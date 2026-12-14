@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explorateur 3D - Carte Mère PC</title>
+    <!-- Tailwind CSS pour l'interface utilisateur moderne -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Polices Inter (FR) et Cairo (AR) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Three.js et OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Cairo', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            background-color: #090d16;
+            color: #f8fafc;
+            user-select: none;
+        }
+        [dir="rtl"] body, [dir="rtl"] {
+            font-family: 'Cairo', 'Inter', sans-serif;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+        /* Scrollbar personnalisée pour la liste des composants */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.4);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.8);
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.65);
+        }
+    </style>
+</head>
+<body>
+
+<div id="canvas-container">
+    <!-- Sélecteur de langue flottant en haut à droite -->
+    <div id="lang-switcher-container" class="absolute top-4 right-4 z-30 glass-panel rounded-xl p-1 flex items-center gap-1 pointer-events-auto">
+        <button data-lang="fr" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-sky-500 text-white shadow">
+            FR
+        </button>
+        <button data-lang="ar" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-300 hover:text-white">
+            عربي
+        </button>
+        <button data-lang="both" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-300 hover:text-white">
+            FR / عربي
+        </button>
+    </div>
+
+    <!-- En-tête flottant -->
+    <div id="header-panel" class="absolute top-16 md:top-4 left-4 right-4 md:right-auto z-10 glass-panel rounded-2xl p-4 max-w-md pointer-events-auto transition-all">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                </svg>
+            </div>
+            <div>
+                <h1 id="ui-title" class="text-base md:text-lg font-bold tracking-tight text-white">Architecture Carte Mère 3D</h1>
+                <p id="ui-subtitle" class="text-xs text-slate-400">Cliquez sur un composant pour découvrir son rôle</p>
+            </div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-700/60 flex flex-wrap gap-2 text-[11px] text-slate-300">
+            <span id="ui-hint-rotate" class="bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-700">🖱️ Clic gauche : Pivoter</span>
+            <span id="ui-hint-zoom" class="bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-700">🔍 Molette : Zoomer</span>
+            <span id="ui-hint-click" class="bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-700">👆 Clic composant : Inspecter</span>
+        </div>
+    </div>
+
+    <!-- Étiquette flottante au survol -->
+    <div id="hover-tooltip" class="fixed pointer-events-none z-30 hidden glass-panel px-3 py-1.5 rounded-lg text-xs font-medium text-sky-300 border-sky-400/50 shadow-lg transform -translate-x-1/2 -translate-y-full mt-[-12px] text-center">
+        Nom du composant
+    </div>
+
+    <!-- Menu rapide des composants (Bas gauche) -->
+    <div id="list-panel" class="absolute bottom-4 left-4 z-10 glass-panel rounded-2xl p-3 w-[calc(100vw-2rem)] md:w-80 max-h-[30vh] md:max-h-[55vh] flex flex-col pointer-events-auto">
+        <div class="flex items-center justify-between mb-2 px-1">
+            <span id="ui-components-label" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Composants (9)</span>
+            <button id="reset-camera-btn" class="text-xs bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 px-2.5 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span id="ui-reset-text">Vue globale</span>
+            </button>
+        </div>
+        <div id="component-list" class="overflow-y-auto space-y-1 pr-1">
+            <!-- Généré dynamiquement en JS -->
+        </div>
+    </div>
+
+    <!-- Panneau d'information détaillé (Droite, sous le sélecteur de langue) -->
+    <div id="info-panel" class="absolute top-16 right-4 z-20 glass-panel rounded-2xl p-5 w-[calc(100vw-2rem)] md:w-[26rem] max-h-[62vh] md:max-h-[82vh] overflow-y-auto transform translate-x-[120%] transition-transform duration-300 ease-out pointer-events-auto">
+        <div class="flex items-start justify-between gap-2">
+            <div>
+                <span id="info-category" class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 mb-2">
+                    Catégorie
+                </span>
+                <h2 id="info-title" class="text-lg md:text-xl font-bold text-white leading-snug">Nom du Composant</h2>
+            </div>
+            <button id="close-info-btn" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer shrink-0" title="Fermer / إغلاق">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="mt-4 space-y-3 text-sm text-slate-300 leading-relaxed">
+            <div class="bg-slate-900/65 rounded-xl p-3.5 border border-slate-800">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-sky-400 mb-1.5 flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="ui-role-label">Rôle principal</span>
+                </h3>
+                <div id="info-role" class="text-slate-200 text-xs md:text-sm space-y-2"></div>
+            </div>
+
+            <div class="bg-slate-900/65 rounded-xl p-3.5 border border-slate-800">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1.5 flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="ui-details-label">Fonctionnement et détails techniques</span>
+                </h3>
+                <div id="info-details" class="text-slate-300 text-xs space-y-2"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * Textes statiques de l'interface utilisateur (Français, Arabe, Bilingue)
+ */
+const UI_STRINGS = {
+    fr: {
+        title: "Architecture Carte Mère 3D",
+        subtitle: "Cliquez sur un composant pour découvrir son rôle",
+        hintRotate: "🖱️ Clic gauche : Pivoter",
+        hintZoom: "🔍 Molette : Zoomer",
+        hintClick: "👆 Clic composant : Inspecter",
+        componentsLabel: "Composants (9)",
+        resetText: "Vue globale",
+        roleLabel: "Rôle principal",
+        detailsLabel: "Fonctionnement et détails techniques"
+    },
+    ar: {
+        title: "بنية اللوحة الأم ثلاثية الأبعاد",
+        subtitle: "انقر على أي مكون للتعرف على اسمه ودوره",
+        hintRotate: "🖱️ النقر الأيسر: تدوير",
+        hintZoom: "🔍 عجلة الفأرة: تكبير",
+        hintClick: "👆 النقر على مكون: فحص",
+        componentsLabel: "المكونات (9)",
+        resetText: "نظرة شاملة",
+        roleLabel: "الدور الرئيسي",
+        detailsLabel: "آلية العمل والتفاصيل التقنية"
+    },
+    both: {
+        title: "Carte Mère 3D / اللوحة الأم",
+        subtitle: "Cliquez sur un composant / انقر على مكون",
+        hintRotate: "🖱️ Pivoter / تدوير",
+        hintZoom: "🔍 Zoomer / تكبير",
+        hintClick: "👆 Inspecter / فحص",
+        componentsLabel: "Composants / المكونات (9)",
+        resetText: "Vue globale / نظرة شاملة",
+        roleLabel: "Rôle principal / الدور الرئيسي",
+        detailsLabel: "Détails techniques / التفاصيل التقنية"
+    }
+};
+
+/**
+ * Base de données bilingue complète des composants de la carte mère
+ */
+const COMPONENTS_DATA = [
+    {
+        id: "cpu_socket",
+        category: { fr: "Traitement Central", ar: "المعالجة المركزية" },
+        name: { fr: "Socket Processeur (CPU)", ar: "مقبس المعالج (CPU Socket)" },
+        role: {
+            fr: "Accueille le processeur (le « cerveau » de l'ordinateur) et assure la liaison électrique et mécanique avec la carte mère.",
+            ar: "يستقبل وحدة المعالجة المركزية (عقل الحاسوب) ويؤمن الاتصال الكهربائي والميكانيكي بين المعالج واللوحة الأم."
+        },
+        details: {
+            fr: "Comporte des centaines de broches ou de contacts dorés (architecture LGA ou PGA) qui acheminent l'alimentation électrique (VRM) et les données à très haute vitesse vers la RAM, le chipset et les ports PCIe.",
+            ar: "يحتوي على مئات الدبابيس أو نقاط التلامس الذهبية (معمارية LGA أو PGA) لنقل الطاقة الكهربائية والبيانات بسرعة فائقة نحو الذاكرة العشوائية والشرائح."
+        },
+        cameraOffset: new THREE.Vector3(0, 6.5, 5.5),
+        targetPos: new THREE.Vector3(-1.2, 0.4, -1.5)
+    },
+    {
+        id: "ram_slots",
+        category: { fr: "Mémoire Vive", ar: "الذاكرة العشوائية" },
+        name: { fr: "Emplacements RAM (DIMM DDR4/DDR5)", ar: "منافذ الذاكرة العشوائية (RAM DIMM)" },
+        role: {
+            fr: "Permettent d'installer les barrettes de mémoire vive, qui stockent temporairement les données et programmes en cours d'exécution.",
+            ar: "تُستخدم لتركيب شرائح الذاكرة العشوائية التي تخزن مؤقتاً البيانات والبرامج قيد التشغيل ليصل إليها المعالج بسرعة."
+        },
+        details: {
+            fr: "Placés au plus près du socket CPU pour minimiser la latence. L'installation par paire sur des canaux alternés active le mode « Dual-Channel », doublant la bande passante mémoire.",
+            ar: "تُوضع بأقرب مسافة ممكنة من مقبس المعالج لتقليل زمن الاستجابة. تركيب شريحتين في قنوات متناوبة يفعل وضع القناة المزدوجة (Dual-Channel) لمضاعفة سرعة النقل."
+        },
+        cameraOffset: new THREE.Vector3(4.5, 6.0, 4.0),
+        targetPos: new THREE.Vector3(2.2, 0.5, -1.5)
+    },
+    {
+        id: "pcie_x16",
+        category: { fr: "Extension Graphique", ar: "توسعة الرسوميات" },
+        name: { fr: "Port PCI Express x16 (GPU)", ar: "منفذ بطاقة الرسوميات (PCIe x16)" },
+        role: {
+            fr: "Connecteur principal à très haut débit destiné à accueillir la carte graphique dédiée (GPU).",
+            ar: "المنفذ الرئيسي عالي السرعة المخصص لتركيب بطاقة الرسوميات (كرت الشاشة) لمعالجة الصور والألعاب والتصميم ثلاثي الأبعاد."
+        },
+        details: {
+            fr: "Renforcé métalliquement pour supporter le poids des cartes graphiques modernes. Il dispose de 16 lignes de communication directe avec le processeur (PCIe 4.0 / 5.0).",
+            ar: "مُدعّم بإطار معدني لتحمل وزن بطاقات الرسوميات الحديثة، ويوفر 16 مسار اتصال مباشر مع المعالج لضمان أقصى تدفق للبيانات."
+        },
+        cameraOffset: new THREE.Vector3(0, 5.5, 7.0),
+        targetPos: new THREE.Vector3(-0.8, 0.4, 2.0)
+    },
+    {
+        id: "m2_nvme",
+        category: { fr: "Stockage Ultra-Rapide", ar: "التخزين فائق السرعة" },
+        name: { fr: "Connecteur M.2 NVMe", ar: "منفذ التخزين السريع (M.2 NVMe)" },
+        role: {
+            fr: "Permet de brancher directement un SSD NVMe ultra-compact sans aucun câble d'alimentation ni de données.",
+            ar: "يسمح بتوصيل أقراص التخزين الصلبة فائقة السرعة (SSD NVMe) مباشرة على اللوحة الأم دون الحاجة لأي كابلات."
+        },
+        details: {
+            fr: "Utilise le bus PCI Express pour atteindre des vitesses de lecture/écriture dépassant 7 000 Mo/s, accélérant considérablement le démarrage du système et le chargement des applications.",
+            ar: "يستخدم ناقل PCI Express لتحقيق سرعات قراءة وكتابة تتجاوز 7000 ميغابايت/ثانية، مما يسرّع إقلاع النظام وتشغيل البرامج بشكل هائل."
+        },
+        cameraOffset: new THREE.Vector3(0, 5.0, 5.5),
+        targetPos: new THREE.Vector3(-0.8, 0.25, 0.8)
+    },
+    {
+        id: "chipset",
+        category: { fr: "Contrôleur Système", ar: "متحكم النظام" },
+        name: { fr: "Chipset (PCH) & Dissipateur", ar: "مجموعة الشرائح (Chipset)" },
+        role: {
+            fr: "Gère les communications entre le processeur et l'ensemble des périphériques (USB, SATA, réseau, audio, slots secondaires).",
+            ar: "ينسق ويدير الاتصال بين المعالج وبقية المكونات الطرفية مثل منافذ USB، أقراص SATA، الشبكة والصوت."
+        },
+        details: {
+            fr: "Agissant comme un « contrôleur aérien » des données internes, il est recouvert d'un radiateur en aluminium pour dissiper la chaleur générée lors des transferts intensifs.",
+            ar: "يعمل كمنظم لحركة البيانات الداخلية، ويكون مغطى بمشتت حراري من الألومنيوم لتبديد الحرارة الناتجة عن نقل البيانات المستمر."
+        },
+        cameraOffset: new THREE.Vector3(5.5, 5.5, 6.0),
+        targetPos: new THREE.Vector3(2.3, 0.4, 2.5)
+    },
+    {
+        id: "atx_power",
+        category: { fr: "Alimentation Électrique", ar: "التزويد بالطاقة" },
+        name: { fr: "Connecteur d'Alimentation ATX 24 broches", ar: "موصل الطاقة الرئيسي (ATX 24-Pin)" },
+        role: {
+            fr: "Reçoit le courant électrique depuis le bloc d'alimentation (PSU) et le distribue à toute la carte mère.",
+            ar: "يستقبل التيار الكهربائي القادم من وحدة التغذية (PSU) ويوزعه على كافة دوائر ومكونات اللوحة الأم."
+        },
+        details: {
+            fr: "Fournit les tensions continues indispensables (+3.3V, +5V et +12V) nécessaires au fonctionnement des puces, des ventilateurs et des ports d'extension.",
+            ar: "يوفر الجهود الكهربائية المستمرة الأساسية (+3.3V و +5V و +12V) اللازمة لتشغيل الشرائح الإلكترونية والمراوح ومنافذ التوسعة."
+        },
+        cameraOffset: new THREE.Vector3(6.5, 5.5, 2.5),
+        targetPos: new THREE.Vector3(3.8, 0.5, -1.2)
+    },
+    {
+        id: "sata_ports",
+        category: { fr: "Stockage Périphérique", ar: "توصيل الأقراص" },
+        name: { fr: "Ports SATA III (6 Gb/s)", ar: "منافذ التخزين (SATA III)" },
+        role: {
+            fr: "Permettent de connecter des disques durs mécaniques (HDD), des SSD 2,5 pouces ou des lecteurs optiques via des câbles SATA.",
+            ar: "تُستخدم لتوصيل الأقراص الصلبة التقليدية (HDD) وأقراص SSD قياس 2.5 بوصة عبر كابلات بيانات SATA."
+        },
+        details: {
+            fr: "Offrent un débit allant jusqu'à 600 Mo/s par port. Idéal pour le stockage de masse (archives, vidéos, sauvegardes) en complément d'un SSD M.2 principal.",
+            ar: "توفر سرعة نقل تصل إلى 600 ميغابايت في الثانية لكل منفذ، وهي مثالية للتخزين ذي السعة الكبيرة كالنسخ الاحتياطي والوسائط."
+        },
+        cameraOffset: new THREE.Vector3(6.5, 4.5, 5.0),
+        targetPos: new THREE.Vector3(3.8, 0.35, 1.8)
+    },
+    {
+        id: "cmos_battery",
+        category: { fr: "Mémoire BIOS / Horloge", ar: "ذاكرة BIOS والساعة" },
+        name: { fr: "Pile CMOS (CR2032)", ar: "بطارية السيموس (CMOS Battery)" },
+        role: {
+            fr: "Maintient l'alimentation de l'horloge interne (RTC) et sauvegarde les paramètres du BIOS/UEFI lorsque le PC est débranché.",
+            ar: "تُبقي الساعة الداخلية للحاسوب قيد العمل وتحفظ إعدادات نظام BIOS/UEFI حتى عند فصل الحاسوب عن الكهرباء."
+        },
+        details: {
+            fr: "Cette pile bouton au lithium de 3 volts dure généralement plusieurs années. La retirer permet de réinitialiser le BIOS aux paramètres d'usine (« Clear CMOS »).",
+            ar: "بطارية ليثيوم بجهد 3 فولت تدوم لسنوات عديدة. إزالتها لبضع ثوانٍ تُعيد إعدادات BIOS إلى ضبط المصنع الأصلي."
+        },
+        cameraOffset: new THREE.Vector3(2.5, 5.0, 6.0),
+        targetPos: new THREE.Vector3(0.4, 0.25, 3.2)
+    },
+    {
+        id: "io_panel",
+        category: { fr: "Connectique Externe", ar: "المنافذ الخارجية" },
+        name: { fr: "Panneau d'Entrées / Sorties (I/O)", ar: "لوحة المنافذ الخلفية (I/O Panel)" },
+        role: {
+            fr: "Regroupe tous les connecteurs accessibles à l'arrière du boîtier PC (USB, réseau Ethernet, sorties vidéo et audio).",
+            ar: "تجمع كافة المنافذ التي تظهر خلف صندوق الحاسوب لتوصيل الشاشة، لوحة المفاتيح، الفأرة، كابل الإنترنت والسماعات."
+        },
+        details: {
+            fr: "Intègre directement les contrôleurs USB 3.2 / USB-C, le port RJ45 Gigabit/2.5G Ethernet, les sorties HDMI/DisplayPort et les prises jack audio haute définition.",
+            ar: "تضم منافذ USB السريعة، منفذ الشبكة السلكية (RJ45 Ethernet)، مخارج الفيديو (HDMI / DisplayPort) ومقابس الصوت المحيطي."
+        },
+        cameraOffset: new THREE.Vector3(-6.5, 5.5, 2.0),
+        targetPos: new THREE.Vector3(-3.6, 0.6, -1.8)
+    }
+];
+
+// Variables globales Three.js et état de l'application
+let scene, camera, renderer, controls;
+let raycaster, mouse;
+let interactiveObjects = [];
+let componentMeshes = {};
+let hoveredComponentId = null;
+let selectedComponentId = null;
+let currentLang = 'fr';
+
+// Transition fluide de caméra
+let isCameraTransitioning = false;
+const defaultCameraPos = new THREE.Vector3(0, 10.5, 9.5);
+const defaultLookAt = new THREE.Vector3(0, 0, 0);
+let targetCameraPos = defaultCameraPos.clone();
+let targetControlsLookAt = defaultLookAt.clone();
+
+/**
+ * Initialise la scène Three.js, les lumières, la caméra et la carte mère 3D
+ */
+function initScene() {
+    const container = document.getElementById('canvas-container');
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x090d16);
+    scene.fog = new THREE.FogExp2(0x090d16, 0.022);
+
+    camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.copy(defaultCameraPos);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 4.0;
+    controls.maxDistance = 20.0;
+    controls.maxPolarAngle = Math.PI / 2 - 0.05;
+    controls.target.copy(defaultLookAt);
+
+    // Éclairage studio équilibré
+    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    dirLight.position.set(7, 14, 8);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 30;
+    const d = 8;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    scene.add(dirLight);
+
+    const rimLight = new THREE.PointLight(0x38bdf8, 0.8, 25);
+    rimLight.position.set(-8, 6, -6);
+    scene.add(rimLight);
+
+    // Grille technologique au sol
+    const gridHelper = new THREE.GridHelper(28, 28, 0x1e293b, 0x0f172a);
+    gridHelper.position.y = -0.15;
+    scene.add(gridHelper);
+
+    // Construction complète de la carte mère
+    buildMotherboard();
+
+    // Raycaster pour la détection souris/tactile
+    raycaster = new THREE.Raycaster();
+    mouse = new THREE.Vector2(-99, -99);
+
+    window.addEventListener('resize', onWindowResize);
+    renderer.domElement.addEventListener('pointermove', onPointerMove);
+    renderer.domElement.addEventListener('pointerdown', onPointerDown);
+}
+
+/**
+ * Helper pour enregistrer un maillage interactif associé à un ID de composant
+ */
+function registerInteractiveMesh(mesh, componentId) {
+    mesh.userData.componentId = componentId;
+    mesh.userData.baseEmissive = mesh.material.emissive ? mesh.material.emissive.clone() : new THREE.Color(0x000000);
+    interactiveObjects.push(mesh);
+    if (!componentMeshes[componentId]) {
+        componentMeshes[componentId] = [];
+    }
+    componentMeshes[componentId].push(mesh);
+}
+
+/**
+ * Construit tous les éléments visuels 3D de la carte mère
+ */
+function buildMotherboard() {
+    const boardGroup = new THREE.Group();
+    scene.add(boardGroup);
+
+    // 1. PCB Principal (Carte imprimée ATX)
+    const pcbGeo = new THREE.BoxGeometry(8.8, 0.16, 9.6);
+    const pcbMat = new THREE.MeshStandardMaterial({
+        color: 0x111827,
+        roughness: 0.45,
+        metalness: 0.25
+    });
+    const pcbMesh = new THREE.Mesh(pcbGeo, pcbMat);
+    pcbMesh.receiveShadow = true;
+    pcbMesh.castShadow = true;
+    boardGroup.add(pcbMesh);
+
+    // Bordure dorée / cuivre décorative et pistes imprimées
+    const traceMat = new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.25,
+        roughness: 0.3
+    });
+    for (let i = -3; i <= 3; i += 0.6) {
+        const trace = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.01, 4.2), traceMat);
+        trace.position.set(i * 0.4, 0.085, 0.2);
+        boardGroup.add(trace);
+    }
+
+    // Trous de fixation (entretoises) aux coins
+    const screwMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.85, roughness: 0.25 });
+    const screwPositions = [
+        [-4.0, -4.4], [4.0, -4.4], [-4.0, 4.4], [4.0, 4.4], [0, -4.4], [0, 4.4]
+    ];
+    screwPositions.forEach(([sx, sz]) => {
+        const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.18, 16), screwMat);
+        ring.position.set(sx, 0.01, sz);
+        boardGroup.add(ring);
+    });
+
+    // Dissipateurs VRM décoratifs autour du CPU
+    const vrmMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 });
+    const vrmTop = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.65, 0.65), vrmMat);
+    vrmTop.position.set(-1.2, 0.4, -3.5);
+    vrmTop.castShadow = true;
+    boardGroup.add(vrmTop);
+
+    const vrmLeft = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 2.4), vrmMat);
+    vrmLeft.position.set(-2.9, 0.4, -1.6);
+    vrmLeft.castShadow = true;
+    boardGroup.add(vrmLeft);
+
+    // 2. SOCKET CPU (cpu_socket)
+    const socketGroup = new THREE.Group();
+    socketGroup.position.set(-1.2, 0.08, -1.5);
+    boardGroup.add(socketGroup);
+
+    const socketBase = new THREE.Mesh(
+        new THREE.BoxGeometry(1.9, 0.18, 1.9),
+        new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.6, roughness: 0.3 })
+    );
+    socketBase.position.y = 0.09;
+    socketBase.castShadow = true;
+    socketGroup.add(socketBase);
+    registerInteractiveMesh(socketBase, "cpu_socket");
+
+    // Processeur (IHS métallique) inséré dans le socket
+    const cpuIhs = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 0.14, 1.5),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.2 })
+    );
+    cpuIhs.position.y = 0.22;
+    cpuIhs.castShadow = true;
+    socketGroup.add(cpuIhs);
+    registerInteractiveMesh(cpuIhs, "cpu_socket");
+
+    // 3. SLOTS RAM DDR4/DDR5 (ram_slots)
+    const ramGroup = new THREE.Group();
+    ramGroup.position.set(2.0, 0.08, -1.5);
+    boardGroup.add(ramGroup);
+
+    for (let i = 0; i < 4; i++) {
+        const slotColor = i % 2 === 0 ? 0x1e293b : 0x475569;
+        const slot = new THREE.Mesh(
+            new THREE.BoxGeometry(0.24, 0.36, 3.6),
+            new THREE.MeshStandardMaterial({ color: slotColor, roughness: 0.4, metalness: 0.3 })
+        );
+        slot.position.set(i * 0.42, 0.18, 0);
+        slot.castShadow = true;
+        ramGroup.add(slot);
+        registerInteractiveMesh(slot, "ram_slots");
+
+        // Loquets blancs aux extrémités des slots RAM
+        const clipMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 });
+        const clip1 = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.44, 0.18), clipMat);
+        clip1.position.set(i * 0.42, 0.22, -1.85);
+        ramGroup.add(clip1);
+        registerInteractiveMesh(clip1, "ram_slots");
+
+        const clip2 = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.44, 0.18), clipMat);
+        clip2.position.set(i * 0.42, 0.22, 1.85);
+        ramGroup.add(clip2);
+        registerInteractiveMesh(clip2, "ram_slots");
+    }
+
+    // 4. PORT PCI EXPRESS x16 (pcie_x16)
+    const pcieSlot = new THREE.Mesh(
+        new THREE.BoxGeometry(4.4, 0.32, 0.36),
+        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.75, roughness: 0.25 })
+    );
+    pcieSlot.position.set(-1.1, 0.24, 1.9);
+    pcieSlot.castShadow = true;
+    boardGroup.add(pcieSlot);
+    registerInteractiveMesh(pcieSlot, "pcie_x16");
+
+    // Petit port PCIe x1 secondaire décoratif
+    const pcieX1 = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.26, 0.28),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 })
+    );
+    pcieX1.position.set(-2.7, 0.21, 3.1);
+    boardGroup.add(pcieX1);
+
+    // 5. SLOT M.2 NVMe (m2_nvme)
+    const m2Slot = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 0.12, 0.75),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.5, roughness: 0.35 })
+    );
+    m2Slot.position.set(-1.1, 0.14, 0.85);
+    m2Slot.castShadow = true;
+    boardGroup.add(m2Slot);
+    registerInteractiveMesh(m2Slot, "m2_nvme");
+
+    // 6. CHIPSET PCH & DISSIPATEUR (chipset)
+    const chipsetHeatsink = new THREE.Mesh(
+        new THREE.BoxGeometry(2.1, 0.38, 2.1),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.25 })
+    );
+    chipsetHeatsink.position.set(2.3, 0.27, 2.5);
+    chipsetHeatsink.castShadow = true;
+    boardGroup.add(chipsetHeatsink);
+    registerInteractiveMesh(chipsetHeatsink, "chipset");
+
+    const chipsetAccent = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 0.04, 1.5),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4 })
+    );
+    chipsetAccent.position.set(2.3, 0.47, 2.5);
+    boardGroup.add(chipsetAccent);
+    registerInteractiveMesh(chipsetAccent, "chipset");
+
+    // 7. ALIMENTATION ATX 24 BROCHES (atx_power)
+    const atxConnector = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.48, 2.1),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.2 })
+    );
+    atxConnector.position.set(3.95, 0.32, -1.2);
+    atxConnector.castShadow = true;
+    boardGroup.add(atxConnector);
+    registerInteractiveMesh(atxConnector, "atx_power");
+
+    // 8. PORTS SATA III (sata_ports)
+    for (let i = 0; i < 3; i++) {
+        const sataPort = new THREE.Mesh(
+            new THREE.BoxGeometry(0.5, 0.32, 0.65),
+            new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.4 })
+        );
+        sataPort.position.set(3.95, 0.24, 1.1 + i * 0.78);
+        sataPort.castShadow = true;
+        boardGroup.add(sataPort);
+        registerInteractiveMesh(sataPort, "sata_ports");
+    }
+
+    // 9. PILE CMOS CR2032 (cmos_battery)
+    const cmosSocket = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.45, 0.14, 24),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 })
+    );
+    cmosSocket.position.set(0.4, 0.15, 3.2);
+    boardGroup.add(cmosSocket);
+    registerInteractiveMesh(cmosSocket, "cmos_battery");
+
+    const cmosBattery = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.38, 0.38, 0.16, 24),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 })
+    );
+    cmosBattery.position.set(0.4, 0.18, 3.2);
+    cmosBattery.castShadow = true;
+    boardGroup.add(cmosBattery);
+    registerInteractiveMesh(cmosBattery, "cmos_battery");
+
+    // 10. PANNEAU E/S ARRIÈRE - I/O PANEL (io_panel)
+    const ioGroup = new THREE.Group();
+    ioGroup.position.set(-3.8, 0.08, -1.8);
+    boardGroup.add(ioGroup);
+
+    const ioBlocks = [
+        { z: -1.6, w: 0.9, h: 0.85, d: 0.8, color: 0x94a3b8 },
+        { z: -0.6, w: 0.9, h: 0.95, d: 0.9, color: 0x64748b },
+        { z: 0.4,  w: 0.9, h: 0.85, d: 0.8, color: 0x3b82f6 },
+        { z: 1.4,  w: 0.9, h: 0.95, d: 0.9, color: 0x94a3b8 }
+    ];
+    ioBlocks.forEach((b) => {
+        const block = new THREE.Mesh(
+            new THREE.BoxGeometry(b.w, b.h, b.d),
+            new THREE.MeshStandardMaterial({ color: b.color, metalness: 0.7, roughness: 0.3 })
+        );
+        block.position.set(0, b.h / 2, b.z);
+        block.castShadow = true;
+        ioGroup.add(block);
+        registerInteractiveMesh(block, "io_panel");
+    });
+}
+
+/**
+ * Met à jour l'état visuel lumineux des composants (survol et sélection)
+ */
+function updateComponentsHighlight() {
+    Object.keys(componentMeshes).forEach((compId) => {
+        const isSelected = compId === selectedComponentId;
+        const isHovered = compId === hoveredComponentId;
+
+        componentMeshes[compId].forEach((mesh) => {
+            if (!mesh.material || !mesh.material.emissive) return;
+            if (isSelected) {
+                mesh.material.emissive.setHex(0x0284c7);
+                mesh.material.emissiveIntensity = 0.75;
+            } else if (isHovered) {
+                mesh.material.emissive.setHex(0x38bdf8);
+                mesh.material.emissiveIntensity = 0.45;
+            } else {
+                mesh.material.emissive.copy(mesh.userData.baseEmissive);
+                mesh.material.emissiveIntensity = 0.25;
+            }
+        });
+    });
+}
+
+/**
+ * Gestion du survol de la souris / pointeur sur les objets 3D
+ */
+function onPointerMove(event) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(mouse, camera);
+    const intersects = raycaster.intersectObjects(interactiveObjects, false);
+
+    const tooltip = document.getElementById('hover-tooltip');
+
+    if (intersects.length > 0) {
+        const compId = intersects[0].object.userData.componentId;
+        if (hoveredComponentId !== compId) {
+            hoveredComponentId = compId;
+            updateComponentsHighlight();
+        }
+        renderer.domElement.style.cursor = 'pointer';
+
+        const compData = COMPONENTS_DATA.find(c => c.id === compId);
+        if (compData) {
+            if (currentLang === 'fr') {
+                tooltip.innerHTML = compData.name.fr;
+            } else if (currentLang === 'ar') {
+                tooltip.innerHTML = compData.name.ar;
+            } else {
+                tooltip.innerHTML = `<div>${compData.name.fr}</div><div class="text-sky-200 text-[11px]" dir="rtl">${compData.name.ar}</div>`;
+            }
+            tooltip.style.left = `${event.clientX}px`;
+            tooltip.style.top = `${event.clientY}px`;
+            tooltip.classList.remove('hidden');
+        }
+    } else {
+        if (hoveredComponentId !== null) {
+            hoveredComponentId = null;
+            updateComponentsHighlight();
+        }
+        renderer.domElement.style.cursor = 'grab';
+        tooltip.classList.add('hidden');
+    }
+}
+
+/**
+ * Sélectionne un composant, déclenche le zoom caméra et affiche sa fiche explicative
+ */
+function selectComponent(compId) {
+    const compData = COMPONENTS_DATA.find(c => c.id === compId);
+    if (!compData) return;
+
+    selectedComponentId = compId;
+    updateComponentsHighlight();
+    updateActiveListButton();
+    renderSelectedComponentInfo();
+
+    // Déplacement fluide de la caméra vers le composant
+    targetControlsLookAt.copy(compData.targetPos);
+    targetCameraPos.copy(compData.targetPos).add(compData.cameraOffset);
+    isCameraTransitioning = true;
+
+    // Ouvrir le panneau latéral d'informations
+    const infoPanel = document.getElementById('info-panel');
+    infoPanel.classList.remove('translate-x-[120%]');
+    infoPanel.classList.add('translate-x-0');
+}
+
+/**
+ * Remplit le panneau d'information selon la langue choisie
+ */
+function renderSelectedComponentInfo() {
+    if (!selectedComponentId) return;
+    const compData = COMPONENTS_DATA.find(c => c.id === selectedComponentId);
+    if (!compData) return;
+
+    const categoryEl = document.getElementById('info-category');
+    const titleEl = document.getElementById('info-title');
+    const roleEl = document.getElementById('info-role');
+    const detailsEl = document.getElementById('info-details');
+
+    if (currentLang === 'fr') {
+        categoryEl.textContent = compData.category.fr;
+        titleEl.innerHTML = compData.name.fr;
+        roleEl.innerHTML = `<p>${compData.role.fr}</p>`;
+        detailsEl.innerHTML = `<p>${compData.details.fr}</p>`;
+    } else if (currentLang === 'ar') {
+        categoryEl.textContent = compData.category.ar;
+        titleEl.innerHTML = compData.name.ar;
+        roleEl.innerHTML = `<p>${compData.role.ar}</p>`;
+        detailsEl.innerHTML = `<p>${compData.details.ar}</p>`;
+    } else {
+        categoryEl.textContent = `${compData.category.fr} • ${compData.category.ar}`;
+        titleEl.innerHTML = `
+            <div>${compData.name.fr}</div>
+            <div class="text-sky-300 text-base mt-0.5" dir="rtl">${compData.name.ar}</div>
+        `;
+        roleEl.innerHTML = `
+            <p>${compData.role.fr}</p>
+            <p class="text-sky-200/90 pt-1.5 border-t border-slate-800/80" dir="rtl">${compData.role.ar}</p>
+        `;
+        detailsEl.innerHTML = `
+            <p>${compData.details.fr}</p>
+            <p class="text-emerald-200/90 pt-1.5 border-t border-slate-800/80" dir="rtl">${compData.details.ar}</p>
+        `;
+    }
+}
+
+/**
+ * Réinitialise la vue caméra et ferme le panneau de détails
+ */
+function resetView() {
+    selectedComponentId = null;
+    updateComponentsHighlight();
+    updateActiveListButton();
+
+    targetCameraPos.copy(defaultCameraPos);
+    targetControlsLookAt.copy(defaultLookAt);
+    isCameraTransitioning = true;
+
+    const infoPanel = document.getElementById('info-panel');
+    infoPanel.classList.remove('translate-x-0');
+    infoPanel.classList.add('translate-x-[120%]');
+}
+
+/**
+ * Met en surbrillance le bouton correspondant dans la liste rapide
+ */
+function updateActiveListButton() {
+    document.querySelectorAll('.comp-btn').forEach((btn) => {
+        if (btn.dataset.id === selectedComponentId) {
+            btn.classList.add('bg-sky-500/25', 'border-sky-400/50', 'text-white');
+            btn.classList.remove('bg-slate-800/40', 'border-transparent', 'text-slate-300');
+        } else {
+            btn.classList.remove('bg-sky-500/25', 'border-sky-400/50', 'text-white');
+            btn.classList.add('bg-slate-800/40', 'border-transparent', 'text-slate-300');
+        }
+    });
+}
+
+/**
+ * Gestion du clic sur la scène 3D (distingue un clic rapide d'une rotation caméra)
+ */
+function onPointerDown(event) {
+    const startX = event.clientX;
+    const startY = event.clientY;
+
+    const onPointerUp = (upEvent) => {
+        renderer.domElement.removeEventListener('pointerup', onPointerUp);
+        const dist = Math.hypot(upEvent.clientX - startX, upEvent.clientY - startY);
+        if (dist < 6) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((upEvent.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((upEvent.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(interactiveObjects, false);
+
+            if (intersects.length > 0) {
+                const compId = intersects[0].object.userData.componentId;
+                selectComponent(compId);
+            }
+        }
+    };
+
+    renderer.domElement.addEventListener('pointerup', onPointerUp);
+}
+
+/**
+ * Redimensionnement de la fenêtre
+ */
+function onWindowResize() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+/**
+ * Génère la liste interactive des composants dans l'interface selon la langue
+ */
+function renderComponentList() {
+    const listContainer = document.getElementById('component-list');
+    listContainer.innerHTML = '';
+
+    COMPONENTS_DATA.forEach((comp, index) => {
+        const btn = document.createElement('button');
+        btn.dataset.id = comp.id;
+        btn.className = 'comp-btn w-full text-start px-3 py-2 rounded-xl text-xs font-medium bg-slate-800/40 hover:bg-slate-800/90 text-slate-300 border border-transparent transition flex items-center justify-between gap-2 cursor-pointer';
+
+        let labelHtml = '';
+        if (currentLang === 'fr') {
+            labelHtml = `<span class="truncate"><span class="text-sky-400 font-mono mx-1.5">0${index + 1}</span>${comp.name.fr}</span>`;
+        } else if (currentLang === 'ar') {
+            labelHtml = `<span class="truncate"><span class="text-sky-400 font-mono mx-1.5">0${index + 1}</span>${comp.name.ar}</span>`;
+        } else {
+            labelHtml = `
+                <div class="flex flex-col text-left overflow-hidden">
+                    <span class="truncate"><span class="text-sky-400 font-mono mr-1.5">0${index + 1}</span>${comp.name.fr}</span>
+                    <span class="truncate text-[11px] text-sky-300/80" dir="rtl">${comp.name.ar}</span>
+                </div>
+            `;
+        }
+
+        const chevronRotation = currentLang === 'ar' ? 'rotate-180' : '';
+        btn.innerHTML = `
+            ${labelHtml}
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-500 shrink-0 ${chevronRotation}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+        `;
+        btn.addEventListener('click', () => selectComponent(comp.id));
+        listContainer.appendChild(btn);
+    });
+
+    updateActiveListButton();
+}
+
+/**
+ * Change la langue active ('fr', 'ar', 'both') et met à jour toute l'interface
+ */
+function setLanguage(lang) {
+    currentLang = lang;
+    const isRTL = lang === 'ar';
+
+    // Direction du texte sur les panneaux d'interface
+    document.getElementById('header-panel').setAttribute('dir', isRTL ? 'rtl' : 'ltr');
+    document.getElementById('list-panel').setAttribute('dir', isRTL ? 'rtl' : 'ltr');
+    document.getElementById('info-panel').setAttribute('dir', isRTL ? 'rtl' : 'ltr');
+    document.getElementById('hover-tooltip').setAttribute('dir', isRTL ? 'rtl' : 'ltr');
+
+    // Mise à jour des textes statiques
+    const strings = UI_STRINGS[lang];
+    document.getElementById('ui-title').textContent = strings.title;
+    document.getElementById('ui-subtitle').textContent = strings.subtitle;
+    document.getElementById('ui-hint-rotate').textContent = strings.hintRotate;
+    document.getElementById('ui-hint-zoom').textContent = strings.hintZoom;
+    document.getElementById('ui-hint-click').textContent = strings.hintClick;
+    document.getElementById('ui-components-label').textContent = strings.componentsLabel;
+    document.getElementById('ui-reset-text').textContent = strings.resetText;
+    document.getElementById('ui-role-label').textContent = strings.roleLabel;
+    document.getElementById('ui-details-label').textContent = strings.detailsLabel;
+
+    // Mise à jour de l'apparence des boutons du sélecteur de langue
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+        if (btn.dataset.lang === lang) {
+            btn.classList.add('bg-sky-500', 'text-white', 'shadow');
+            btn.classList.remove('text-slate-300', 'hover:text-white');
+        } else {
+            btn.classList.remove('bg-sky-500', 'text-white', 'shadow');
+            btn.classList.add('text-slate-300', 'hover:text-white');
+        }
+    });
+
+    // Reconstruire la liste et mettre à jour le panneau d'information ouvert
+    renderComponentList();
+    renderSelectedComponentInfo();
+}
+
+/**
+ * Initialise les écouteurs d'événements de l'interface
+ */
+function buildUI() {
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+    });
+
+    document.getElementById('close-info-btn').addEventListener('click', resetView);
+    document.getElementById('reset-camera-btn').addEventListener('click', resetView);
+
+    // Initialiser l'affichage en français par défaut
+    setLanguage('fr');
+}
+
+/**
+ * Boucle d'animation principale
+ */
+function animate() {
+    requestAnimationFrame(animate);
+
+    // Transition fluide de la caméra lors d'un clic sur un composant
+    if (isCameraTransitioning) {
+        camera.position.lerp(targetCameraPos, 0.06);
+        controls.target.lerp(targetControlsLookAt, 0.06);
+
+        if (camera.position.distanceTo(targetCameraPos) < 0.05 && controls.target.distanceTo(targetControlsLookAt) < 0.05) {
+            isCameraTransitioning = false;
+        }
+    }
+
+    controls.update();
+    renderer.render(scene, camera);
+}
+
+// Démarrage au chargement complet de la page
+window.onload = function () {
+    initScene();
+    buildUI();
+    animate();
+};
+</script>
+</body>
+</html>
