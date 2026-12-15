@@ -19,6 +19,8 @@
             background-color: #090d16;
             color: #f8fafc;
             user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: none;
         }
         [dir="rtl"] body, [dir="rtl"] {
             font-family: 'Cairo', 'Inter', sans-serif;
@@ -26,113 +28,135 @@
         #canvas-container {
             width: 100vw;
             height: 100vh;
+            height: 100dvh;
             position: relative;
+            overflow: hidden;
         }
         canvas {
             display: block;
             width: 100%;
             height: 100%;
             outline: none;
+            touch-action: none;
         }
-        /* Scrollbar personnalisée pour la liste des composants */
+        /* Scrollbar personnalisée et discrète (mobile & desktop) */
         ::-webkit-scrollbar {
-            width: 6px;
+            width: 4px;
+            height: 4px;
         }
         ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.5);
+            background: rgba(15, 23, 42, 0.4);
         }
         ::-webkit-scrollbar-thumb {
-            background: rgba(56, 189, 248, 0.4);
-            border-radius: 3px;
+            background: rgba(56, 189, 248, 0.45);
+            border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: rgba(56, 189, 248, 0.8);
+            background: rgba(56, 189, 248, 0.85);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
         .glass-panel {
-            background: rgba(15, 23, 42, 0.82);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(56, 189, 248, 0.22);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.65);
+            background: rgba(15, 23, 42, 0.86);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.7);
         }
     </style>
 </head>
 <body>
 
 <div id="canvas-container">
-    <!-- Sélecteur de langue flottant en haut à droite -->
-    <div id="lang-switcher-container" class="absolute top-4 right-4 z-30 glass-panel rounded-xl p-1 flex items-center gap-1 pointer-events-auto">
-        <button data-lang="fr" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-sky-500 text-white shadow">
-            FR
-        </button>
-        <button data-lang="ar" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-300 hover:text-white">
-            عربي
-        </button>
-        <button data-lang="both" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-300 hover:text-white">
-            FR / عربي
-        </button>
-    </div>
-
-    <!-- En-tête flottant -->
-    <div id="header-panel" class="absolute top-16 md:top-4 left-4 right-4 md:right-auto z-10 glass-panel rounded-2xl p-4 max-w-md pointer-events-auto transition-all">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
-                </svg>
+    <!-- Barre supérieure adaptative (En-tête compact sur mobile + Sélecteur de langue) -->
+    <div class="absolute top-3 left-3 right-3 md:top-4 md:left-4 md:right-4 z-30 flex items-start justify-between gap-2 pointer-events-none">
+        <!-- En-tête flottant -->
+        <div id="header-panel" class="glass-panel rounded-2xl p-2.5 md:p-4 max-w-[65vw] sm:max-w-md pointer-events-auto transition-all">
+            <div class="flex items-center gap-2.5 md:gap-3">
+                <div class="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="ui-title" class="text-xs sm:text-sm md:text-lg font-bold tracking-tight text-white truncate">Architecture Carte Mère 3D</h1>
+                    <p id="ui-subtitle" class="text-[11px] md:text-xs text-slate-400 truncate">Cliquez sur un composant pour découvrir son rôle</p>
+                </div>
             </div>
-            <div>
-                <h1 id="ui-title" class="text-base md:text-lg font-bold tracking-tight text-white">Architecture Carte Mère 3D</h1>
-                <p id="ui-subtitle" class="text-xs text-slate-400">Cliquez sur un composant pour découvrir son rôle</p>
+            <!-- Astuces Desktop -->
+            <div class="hidden md:flex mt-3 pt-3 border-t border-slate-700/60 flex-wrap gap-2 text-[11px] text-slate-300">
+                <span id="ui-hint-rotate" class="bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-700">🖱️ Clic gauche : Pivoter</span>
+                <span id="ui-hint-zoom" class="bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-700">🔍 Molette : Zoomer</span>
+                <span id="ui-hint-click" class="bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-700">👆 Clic composant : Inspecter</span>
+            </div>
+            <!-- Astuces Tactiles Mobile -->
+            <div class="flex md:hidden mt-2 pt-1.5 border-t border-slate-700/50 gap-1.5 text-[10px] text-slate-300 overflow-x-auto no-scrollbar">
+                <span id="ui-mobile-hint-rotate" class="bg-slate-800/80 px-2 py-0.5 rounded shrink-0">👆 1 doigt : Pivoter</span>
+                <span id="ui-mobile-hint-zoom" class="bg-slate-800/80 px-2 py-0.5 rounded shrink-0">🤏 2 doigts : Zoomer</span>
             </div>
         </div>
-        <div class="mt-3 pt-3 border-t border-slate-700/60 flex flex-wrap gap-2 text-[11px] text-slate-300">
-            <span id="ui-hint-rotate" class="bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-700">🖱️ Clic gauche : Pivoter</span>
-            <span id="ui-hint-zoom" class="bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-700">🔍 Molette : Zoomer</span>
-            <span id="ui-hint-click" class="bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-700">👆 Clic composant : Inspecter</span>
+
+        <!-- Sélecteur de langue flottant (Adapté aux écrans tactiles) -->
+        <div id="lang-switcher-container" class="glass-panel rounded-xl p-1 flex items-center gap-1 pointer-events-auto shrink-0">
+            <button data-lang="fr" class="lang-btn px-2.5 py-1.5 md:px-3 md:py-1.5 rounded-lg text-[11px] md:text-xs font-semibold transition cursor-pointer bg-sky-500 text-white shadow">
+                FR
+            </button>
+            <button data-lang="ar" class="lang-btn px-2.5 py-1.5 md:px-3 md:py-1.5 rounded-lg text-[11px] md:text-xs font-semibold transition cursor-pointer text-slate-300 hover:text-white">
+                عربي
+            </button>
+            <button data-lang="both" class="lang-btn px-2 py-1.5 md:px-3 md:py-1.5 rounded-lg text-[11px] md:text-xs font-semibold transition cursor-pointer text-slate-300 hover:text-white">
+                FR/ع
+            </button>
         </div>
     </div>
 
-    <!-- Étiquette flottante au survol -->
-    <div id="hover-tooltip" class="fixed pointer-events-none z-30 hidden glass-panel px-3 py-1.5 rounded-lg text-xs font-medium text-sky-300 border-sky-400/50 shadow-lg transform -translate-x-1/2 -translate-y-full mt-[-12px] text-center">
+    <!-- Étiquette flottante au survol (Desktop) -->
+    <div id="hover-tooltip" class="hidden md:block fixed pointer-events-none z-30 opacity-0 transition-opacity duration-150 glass-panel px-3 py-1.5 rounded-lg text-xs font-medium text-sky-300 border-sky-400/50 shadow-lg transform -translate-x-1/2 -translate-y-full mt-[-12px] text-center">
         Nom du composant
     </div>
 
-    <!-- Menu rapide des composants (Bas gauche) -->
-    <div id="list-panel" class="absolute bottom-4 left-4 z-10 glass-panel rounded-2xl p-3 w-[calc(100vw-2rem)] md:w-80 max-h-[30vh] md:max-h-[55vh] flex flex-col pointer-events-auto">
+    <!-- Menu rapide des composants : Carrousel horizontal en bas sur Mobile, Liste verticale à gauche sur Desktop -->
+    <div id="list-panel" class="absolute bottom-3 left-3 right-3 md:right-auto md:bottom-4 md:left-4 z-10 glass-panel rounded-2xl p-2.5 md:p-3 md:w-80 md:max-h-[55vh] flex flex-col pointer-events-auto">
         <div class="flex items-center justify-between mb-2 px-1">
-            <span id="ui-components-label" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Composants (9)</span>
-            <button id="reset-camera-btn" class="text-xs bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 px-2.5 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer">
+            <span id="ui-components-label" class="text-[11px] md:text-xs font-semibold uppercase tracking-wider text-slate-400">Composants (9)</span>
+            <button id="reset-camera-btn" class="text-[11px] md:text-xs bg-sky-500/20 hover:bg-sky-500/30 active:bg-sky-500/40 text-sky-300 border border-sky-500/30 px-2.5 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
                 <span id="ui-reset-text">Vue globale</span>
             </button>
         </div>
-        <div id="component-list" class="overflow-y-auto space-y-1 pr-1">
+        <div id="component-list" class="flex flex-row md:flex-col overflow-x-auto md:overflow-y-auto gap-1.5 md:gap-1 pb-1 md:pb-0 md:pr-1 no-scrollbar md:scrollbar-default">
             <!-- Généré dynamiquement en JS -->
         </div>
     </div>
 
-    <!-- Panneau d'information détaillé (Droite, sous le sélecteur de langue) -->
-    <div id="info-panel" class="absolute top-16 right-4 z-20 glass-panel rounded-2xl p-5 w-[calc(100vw-2rem)] md:w-[26rem] max-h-[62vh] md:max-h-[82vh] overflow-y-auto transform translate-x-[120%] transition-transform duration-300 ease-out pointer-events-auto">
+    <!-- Panneau d'information détaillé : Tiroir inférieur (Bottom Sheet) sur Mobile, Panneau latéral droit sur Desktop -->
+    <div id="info-panel" class="fixed md:absolute inset-x-3 bottom-3 md:inset-x-auto md:bottom-auto md:top-20 md:right-4 z-30 glass-panel rounded-2xl p-4 md:p-5 w-auto md:w-[26rem] max-h-[68vh] md:max-h-[80vh] overflow-y-auto transform translate-y-[120%] md:translate-y-0 md:translate-x-[120%] transition-transform duration-300 ease-out pointer-events-auto shadow-2xl">
+        <!-- Poignée visuelle mobile -->
+        <div class="w-10 h-1 bg-slate-600/70 rounded-full mx-auto mb-3 md:hidden"></div>
         <div class="flex items-start justify-between gap-2">
             <div>
-                <span id="info-category" class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 mb-2">
+                <span id="info-category" class="inline-block text-[10px] md:text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 mb-1.5 md:mb-2">
                     Catégorie
                 </span>
-                <h2 id="info-title" class="text-lg md:text-xl font-bold text-white leading-snug">Nom du Composant</h2>
+                <h2 id="info-title" class="text-base md:text-xl font-bold text-white leading-snug">Nom du Composant</h2>
             </div>
-            <button id="close-info-btn" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer shrink-0" title="Fermer / إغلاق">
+            <button id="close-info-btn" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:bg-slate-600 text-slate-300 hover:text-white transition cursor-pointer shrink-0" title="Fermer / إغلاق">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>
         </div>
 
-        <div class="mt-4 space-y-3 text-sm text-slate-300 leading-relaxed">
-            <div class="bg-slate-900/65 rounded-xl p-3.5 border border-slate-800">
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-sky-400 mb-1.5 flex items-center gap-1.5">
+        <div class="mt-3 md:mt-4 space-y-2.5 md:space-y-3 text-sm text-slate-300 leading-relaxed">
+            <div class="bg-slate-900/70 rounded-xl p-3 md:p-3.5 border border-slate-800">
+                <h3 class="text-[11px] md:text-xs font-semibold uppercase tracking-wider text-sky-400 mb-1.5 flex items-center gap-1.5">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -141,8 +165,8 @@
                 <div id="info-role" class="text-slate-200 text-xs md:text-sm space-y-2"></div>
             </div>
 
-            <div class="bg-slate-900/65 rounded-xl p-3.5 border border-slate-800">
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1.5 flex items-center gap-1.5">
+            <div class="bg-slate-900/70 rounded-xl p-3 md:p-3.5 border border-slate-800">
+                <h3 class="text-[11px] md:text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1.5 flex items-center gap-1.5">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -156,15 +180,17 @@
 
 <script>
 /**
- * Textes statiques de l'interface utilisateur (Français, Arabe, Bilingue)
+ * Textes statiques de l'interface utilisateur (Français, Arabe, Bilingue + Mobile)
  */
 const UI_STRINGS = {
     fr: {
         title: "Architecture Carte Mère 3D",
-        subtitle: "Cliquez sur un composant pour découvrir son rôle",
+        subtitle: "Touchez ou cliquez sur un composant",
         hintRotate: "🖱️ Clic gauche : Pivoter",
         hintZoom: "🔍 Molette : Zoomer",
         hintClick: "👆 Clic composant : Inspecter",
+        mobileHintRotate: "👆 1 doigt : Pivoter",
+        mobileHintZoom: "🤏 2 doigts : Zoomer",
         componentsLabel: "Composants (9)",
         resetText: "Vue globale",
         roleLabel: "Rôle principal",
@@ -172,10 +198,12 @@ const UI_STRINGS = {
     },
     ar: {
         title: "بنية اللوحة الأم ثلاثية الأبعاد",
-        subtitle: "انقر على أي مكون للتعرف على اسمه ودوره",
+        subtitle: "المس أو انقر على أي مكون للتعرف على دوره",
         hintRotate: "🖱️ النقر الأيسر: تدوير",
         hintZoom: "🔍 عجلة الفأرة: تكبير",
         hintClick: "👆 النقر على مكون: فحص",
+        mobileHintRotate: "👆 إصبع واحد: تدوير",
+        mobileHintZoom: "🤏 إصبعان: تكبير",
         componentsLabel: "المكونات (9)",
         resetText: "نظرة شاملة",
         roleLabel: "الدور الرئيسي",
@@ -183,10 +211,12 @@ const UI_STRINGS = {
     },
     both: {
         title: "Carte Mère 3D / اللوحة الأم",
-        subtitle: "Cliquez sur un composant / انقر على مكون",
+        subtitle: "Touchez un composant / المس مكوناً",
         hintRotate: "🖱️ Pivoter / تدوير",
         hintZoom: "🔍 Zoomer / تكبير",
         hintClick: "👆 Inspecter / فحص",
+        mobileHintRotate: "👆 Pivoter / تدوير",
+        mobileHintZoom: "🤏 Zoom / تكبير",
         componentsLabel: "Composants / المكونات (9)",
         resetText: "Vue globale / نظرة شاملة",
         roleLabel: "Rôle principal / الدور الرئيسي",
@@ -344,11 +374,14 @@ let hoveredComponentId = null;
 let selectedComponentId = null;
 let currentLang = 'fr';
 
-// Transition fluide de caméra
+// Transition fluide de caméra adaptative (Desktop vs Mobile Portrait)
 let isCameraTransitioning = false;
-const defaultCameraPos = new THREE.Vector3(0, 10.5, 9.5);
+function getDefaultCameraPos() {
+    const isPortraitMobile = window.innerWidth < 768 && window.innerHeight > window.innerWidth;
+    return isPortraitMobile ? new THREE.Vector3(0, 14.5, 13.0) : new THREE.Vector3(0, 10.5, 9.5);
+}
 const defaultLookAt = new THREE.Vector3(0, 0, 0);
-let targetCameraPos = defaultCameraPos.clone();
+let targetCameraPos = getDefaultCameraPos();
 let targetControlsLookAt = defaultLookAt.clone();
 
 /**
@@ -359,10 +392,10 @@ function initScene() {
 
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x090d16);
-    scene.fog = new THREE.FogExp2(0x090d16, 0.022);
+    scene.fog = new THREE.FogExp2(0x090d16, 0.02);
 
     camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.copy(defaultCameraPos);
+    camera.position.copy(getDefaultCameraPos());
 
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -373,11 +406,16 @@ function initScene() {
 
     controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.minDistance = 4.0;
-    controls.maxDistance = 20.0;
+    controls.dampingFactor = 0.07;
+    controls.minDistance = 3.5;
+    controls.maxDistance = 24.0;
     controls.maxPolarAngle = Math.PI / 2 - 0.05;
     controls.target.copy(defaultLookAt);
+
+    // Arrêter l'animation auto de caméra si l'utilisateur touche manuellement l'écran
+    controls.addEventListener('start', () => {
+        isCameraTransitioning = false;
+    });
 
     // Éclairage studio équilibré
     const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
@@ -403,27 +441,30 @@ function initScene() {
 
     // Grille technologique au sol
     const gridHelper = new THREE.GridHelper(28, 28, 0x1e293b, 0x0f172a);
-    gridHelper.position.y = -0.15;
+    gridHelper.position.y = -0.3;
     scene.add(gridHelper);
 
-    // Construction complète de la carte mère
+    raycaster = new THREE.Raycaster();
+    mouse = new THREE.Vector2();
+
+    // Construction complète de la carte mère 3D
     buildMotherboard();
 
-    // Raycaster pour la détection souris/tactile
-    raycaster = new THREE.Raycaster();
-    mouse = new THREE.Vector2(-99, -99);
-
-    window.addEventListener('resize', onWindowResize);
+    // Écouteurs d'événements (Souris, Tactile et Redimensionnement)
     renderer.domElement.addEventListener('pointermove', onPointerMove);
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('resize', onWindowResize);
 }
 
 /**
- * Helper pour enregistrer un maillage interactif associé à un ID de composant
+ * Enregistre un maillage 3D comme partie interactive d'un composant
  */
 function registerInteractiveMesh(mesh, componentId) {
     mesh.userData.componentId = componentId;
-    mesh.userData.baseEmissive = mesh.material.emissive ? mesh.material.emissive.clone() : new THREE.Color(0x000000);
+    mesh.material = mesh.material.clone();
+    mesh.userData.originalEmissive = mesh.material.emissive ? mesh.material.emissive.clone() : new THREE.Color(0x000000);
+    mesh.userData.originalEmissiveIntensity = mesh.material.emissiveIntensity || 0;
+
     interactiveObjects.push(mesh);
     if (!componentMeshes[componentId]) {
         componentMeshes[componentId] = [];
@@ -432,16 +473,40 @@ function registerInteractiveMesh(mesh, componentId) {
 }
 
 /**
- * Construit tous les éléments visuels 3D de la carte mère
+ * Met à jour la surbrillance visuelle des composants survolés ou sélectionnés
+ */
+function updateComponentsHighlight() {
+    Object.keys(componentMeshes).forEach((compId) => {
+        const isSelected = compId === selectedComponentId;
+        const isHovered = compId === hoveredComponentId;
+
+        componentMeshes[compId].forEach((mesh) => {
+            if (!mesh.material.emissive) return;
+            if (isSelected) {
+                mesh.material.emissive.setHex(0x38bdf8);
+                mesh.material.emissiveIntensity = 0.65;
+            } else if (isHovered) {
+                mesh.material.emissive.setHex(0x0ea5e9);
+                mesh.material.emissiveIntensity = 0.4;
+            } else {
+                mesh.material.emissive.copy(mesh.userData.originalEmissive);
+                mesh.material.emissiveIntensity = mesh.userData.originalEmissiveIntensity;
+            }
+        });
+    });
+}
+
+/**
+ * Modélise en 3D la carte mère ATX et chacun de ses composants
  */
 function buildMotherboard() {
     const boardGroup = new THREE.Group();
     scene.add(boardGroup);
 
-    // 1. PCB Principal (Carte imprimée ATX)
+    // 1. CIRCUIT IMPRIMÉ PRINCIPAL (PCB)
     const pcbGeo = new THREE.BoxGeometry(8.8, 0.16, 9.6);
     const pcbMat = new THREE.MeshStandardMaterial({
-        color: 0x111827,
+        color: 0x0f172a,
         roughness: 0.45,
         metalness: 0.25
     });
@@ -649,33 +714,11 @@ function buildMotherboard() {
 }
 
 /**
- * Met à jour l'état visuel lumineux des composants (survol et sélection)
- */
-function updateComponentsHighlight() {
-    Object.keys(componentMeshes).forEach((compId) => {
-        const isSelected = compId === selectedComponentId;
-        const isHovered = compId === hoveredComponentId;
-
-        componentMeshes[compId].forEach((mesh) => {
-            if (!mesh.material || !mesh.material.emissive) return;
-            if (isSelected) {
-                mesh.material.emissive.setHex(0x0284c7);
-                mesh.material.emissiveIntensity = 0.75;
-            } else if (isHovered) {
-                mesh.material.emissive.setHex(0x38bdf8);
-                mesh.material.emissiveIntensity = 0.45;
-            } else {
-                mesh.material.emissive.copy(mesh.userData.baseEmissive);
-                mesh.material.emissiveIntensity = 0.25;
-            }
-        });
-    });
-}
-
-/**
- * Gestion du survol de la souris / pointeur sur les objets 3D
+ * Gestion du survol de la souris / pointeur sur les objets 3D (Desktop)
  */
 function onPointerMove(event) {
+    if (event.pointerType === 'touch') return;
+
     const rect = renderer.domElement.getBoundingClientRect();
     mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
@@ -704,7 +747,7 @@ function onPointerMove(event) {
             }
             tooltip.style.left = `${event.clientX}px`;
             tooltip.style.top = `${event.clientY}px`;
-            tooltip.classList.remove('hidden');
+            tooltip.classList.remove('opacity-0');
         }
     } else {
         if (hoveredComponentId !== null) {
@@ -712,12 +755,12 @@ function onPointerMove(event) {
             updateComponentsHighlight();
         }
         renderer.domElement.style.cursor = 'grab';
-        tooltip.classList.add('hidden');
+        tooltip.classList.add('opacity-0');
     }
 }
 
 /**
- * Sélectionne un composant, déclenche le zoom caméra et affiche sa fiche explicative
+ * Sélectionne un composant, déclenche le zoom caméra (adapté mobile/desktop) et affiche sa fiche
  */
 function selectComponent(compId) {
     const compData = COMPONENTS_DATA.find(c => c.id === compId);
@@ -728,15 +771,21 @@ function selectComponent(compId) {
     updateActiveListButton();
     renderSelectedComponentInfo();
 
-    // Déplacement fluide de la caméra vers le composant
-    targetControlsLookAt.copy(compData.targetPos);
-    targetCameraPos.copy(compData.targetPos).add(compData.cameraOffset);
+    // Déplacement fluide de la caméra vers le composant (légèrement décalé vers le bas sur mobile pour rester visible au-dessus du tiroir)
+    const isMobile = window.innerWidth < 768;
+    const adjustedTarget = compData.targetPos.clone();
+    if (isMobile) {
+        adjustedTarget.z += 1.4;
+    }
+
+    targetControlsLookAt.copy(adjustedTarget);
+    targetCameraPos.copy(adjustedTarget).add(compData.cameraOffset);
     isCameraTransitioning = true;
 
-    // Ouvrir le panneau latéral d'informations
+    // Ouvrir le tiroir mobile ou panneau latéral desktop
     const infoPanel = document.getElementById('info-panel');
-    infoPanel.classList.remove('translate-x-[120%]');
-    infoPanel.classList.add('translate-x-0');
+    infoPanel.classList.remove('translate-y-[120%]', 'md:translate-x-[120%]');
+    infoPanel.classList.add('translate-y-0', 'md:translate-x-0');
 }
 
 /**
@@ -787,41 +836,45 @@ function resetView() {
     updateComponentsHighlight();
     updateActiveListButton();
 
-    targetCameraPos.copy(defaultCameraPos);
+    targetCameraPos.copy(getDefaultCameraPos());
     targetControlsLookAt.copy(defaultLookAt);
     isCameraTransitioning = true;
 
     const infoPanel = document.getElementById('info-panel');
-    infoPanel.classList.remove('translate-x-0');
-    infoPanel.classList.add('translate-x-[120%]');
+    infoPanel.classList.remove('translate-y-0', 'md:translate-x-0');
+    infoPanel.classList.add('translate-y-[120%]', 'md:translate-x-[120%]');
 }
 
 /**
- * Met en surbrillance le bouton correspondant dans la liste rapide
+ * Met en surbrillance et fait défiler jusqu'au bouton actif (carrousel mobile & liste desktop)
  */
 function updateActiveListButton() {
     document.querySelectorAll('.comp-btn').forEach((btn) => {
         if (btn.dataset.id === selectedComponentId) {
             btn.classList.add('bg-sky-500/25', 'border-sky-400/50', 'text-white');
-            btn.classList.remove('bg-slate-800/40', 'border-transparent', 'text-slate-300');
+            btn.classList.remove('bg-slate-800/60', 'border-slate-700/50', 'md:border-transparent', 'text-slate-300');
+            btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
         } else {
             btn.classList.remove('bg-sky-500/25', 'border-sky-400/50', 'text-white');
-            btn.classList.add('bg-slate-800/40', 'border-transparent', 'text-slate-300');
+            btn.classList.add('bg-slate-800/60', 'border-slate-700/50', 'md:border-transparent', 'text-slate-300');
         }
     });
 }
 
 /**
- * Gestion du clic sur la scène 3D (distingue un clic rapide d'une rotation caméra)
+ * Gestion du clic / toucher rapide sur la scène 3D (tolérance adaptée au tactile)
  */
 function onPointerDown(event) {
+    if (!event.isPrimary) return;
     const startX = event.clientX;
     const startY = event.clientY;
+    const tapThreshold = event.pointerType === 'touch' ? 14 : 6;
 
     const onPointerUp = (upEvent) => {
+        if (!upEvent.isPrimary) return;
         renderer.domElement.removeEventListener('pointerup', onPointerUp);
         const dist = Math.hypot(upEvent.clientX - startX, upEvent.clientY - startY);
-        if (dist < 6) {
+        if (dist < tapThreshold) {
             const rect = renderer.domElement.getBoundingClientRect();
             mouse.x = ((upEvent.clientX - rect.left) / rect.width) * 2 - 1;
             mouse.y = -((upEvent.clientY - rect.top) / rect.height) * 2 + 1;
@@ -840,16 +893,22 @@ function onPointerDown(event) {
 }
 
 /**
- * Redimensionnement de la fenêtre
+ * Redimensionnement de la fenêtre et rotation d'écran mobile (Portrait <-> Paysage)
  */
 function onWindowResize() {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    if (!selectedComponentId) {
+        targetCameraPos.copy(getDefaultCameraPos());
+        isCameraTransitioning = true;
+    }
 }
 
 /**
- * Génère la liste interactive des composants dans l'interface selon la langue
+ * Génère la liste interactive (carrousel horizontal sur mobile, liste verticale sur desktop)
  */
 function renderComponentList() {
     const listContainer = document.getElementById('component-list');
@@ -858,18 +917,18 @@ function renderComponentList() {
     COMPONENTS_DATA.forEach((comp, index) => {
         const btn = document.createElement('button');
         btn.dataset.id = comp.id;
-        btn.className = 'comp-btn w-full text-start px-3 py-2 rounded-xl text-xs font-medium bg-slate-800/40 hover:bg-slate-800/90 text-slate-300 border border-transparent transition flex items-center justify-between gap-2 cursor-pointer';
+        btn.className = 'comp-btn shrink-0 md:shrink w-auto md:w-full text-start px-3 py-2 rounded-xl text-xs font-medium bg-slate-800/60 hover:bg-slate-800/90 active:bg-slate-700 text-slate-300 border border-slate-700/50 md:border-transparent transition flex items-center justify-between gap-2 cursor-pointer';
 
         let labelHtml = '';
         if (currentLang === 'fr') {
-            labelHtml = `<span class="truncate"><span class="text-sky-400 font-mono mx-1.5">0${index + 1}</span>${comp.name.fr}</span>`;
+            labelHtml = `<span class="whitespace-nowrap md:truncate"><span class="text-sky-400 font-mono mr-1.5">0${index + 1}</span>${comp.name.fr}</span>`;
         } else if (currentLang === 'ar') {
-            labelHtml = `<span class="truncate"><span class="text-sky-400 font-mono mx-1.5">0${index + 1}</span>${comp.name.ar}</span>`;
+            labelHtml = `<span class="whitespace-nowrap md:truncate"><span class="text-sky-400 font-mono ml-1.5">0${index + 1}</span>${comp.name.ar}</span>`;
         } else {
             labelHtml = `
                 <div class="flex flex-col text-left overflow-hidden">
-                    <span class="truncate"><span class="text-sky-400 font-mono mr-1.5">0${index + 1}</span>${comp.name.fr}</span>
-                    <span class="truncate text-[11px] text-sky-300/80" dir="rtl">${comp.name.ar}</span>
+                    <span class="whitespace-nowrap md:truncate"><span class="text-sky-400 font-mono mr-1.5">0${index + 1}</span>${comp.name.fr}</span>
+                    <span class="whitespace-nowrap md:truncate text-[11px] text-sky-300/80" dir="rtl">${comp.name.ar}</span>
                 </div>
             `;
         }
@@ -877,7 +936,7 @@ function renderComponentList() {
         const chevronRotation = currentLang === 'ar' ? 'rotate-180' : '';
         btn.innerHTML = `
             ${labelHtml}
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-500 shrink-0 ${chevronRotation}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" class="hidden md:block h-3.5 w-3.5 text-slate-500 shrink-0 ${chevronRotation}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
         `;
@@ -901,13 +960,15 @@ function setLanguage(lang) {
     document.getElementById('info-panel').setAttribute('dir', isRTL ? 'rtl' : 'ltr');
     document.getElementById('hover-tooltip').setAttribute('dir', isRTL ? 'rtl' : 'ltr');
 
-    // Mise à jour des textes statiques
+    // Mise à jour des textes statiques (Desktop & Mobile)
     const strings = UI_STRINGS[lang];
     document.getElementById('ui-title').textContent = strings.title;
     document.getElementById('ui-subtitle').textContent = strings.subtitle;
     document.getElementById('ui-hint-rotate').textContent = strings.hintRotate;
     document.getElementById('ui-hint-zoom').textContent = strings.hintZoom;
     document.getElementById('ui-hint-click').textContent = strings.hintClick;
+    document.getElementById('ui-mobile-hint-rotate').textContent = strings.mobileHintRotate;
+    document.getElementById('ui-mobile-hint-zoom').textContent = strings.mobileHintZoom;
     document.getElementById('ui-components-label').textContent = strings.componentsLabel;
     document.getElementById('ui-reset-text').textContent = strings.resetText;
     document.getElementById('ui-role-label').textContent = strings.roleLabel;
