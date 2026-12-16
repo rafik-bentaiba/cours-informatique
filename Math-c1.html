@@ -32,6 +32,10 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
       background-color: var(--bg-page);
@@ -39,10 +43,13 @@
       line-height: 1.75;
       font-size: 16px;
       padding-bottom: 40px;
+      overflow-x: hidden;
+      word-wrap: break-word;
     }
 
     .container {
       max-width: 960px;
+      width: 100%;
       margin: 0 auto;
       background: #ffffff;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
@@ -192,6 +199,7 @@
       border-radius: 8px;
       margin-bottom: 20px;
       border-bottom: 2px solid;
+      line-height: 1.4;
     }
 
     h2 .num-badge {
@@ -263,6 +271,9 @@
       border-radius: 4px;
       font-size: 0.92em;
       border: 1px solid #e2e8f0;
+      max-width: 100%;
+      overflow-x: auto;
+      vertical-align: middle;
     }
 
     pre {
@@ -278,14 +289,25 @@
       font-size: 14.5px;
       line-height: 1.6;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
       margin: 16px 0;
+    }
+
+    /* غلاف الجداول المتجاوب */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 18px 0;
+      border-radius: 8px;
     }
 
     /* الجداول */
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 18px auto;
+      margin: 0 auto;
       font-size: 15px;
       text-align: center;
     }
@@ -353,6 +375,7 @@
       padding: 16px;
       margin: 18px 0;
       text-align: center;
+      overflow: hidden;
     }
 
     .diagram-caption {
@@ -363,8 +386,11 @@
     }
 
     svg {
+      width: 100%;
       max-width: 100%;
       height: auto;
+      display: block;
+      margin: 0 auto;
     }
 
     /* بطاقات التمارين */
@@ -485,6 +511,11 @@
         break-after: avoid;
       }
 
+      .table-wrap {
+        overflow: visible;
+        margin: 10px 0;
+      }
+
       table {
         font-size: 11px;
         margin: 10px auto;
@@ -505,6 +536,7 @@
         font-size: 11px;
         padding: 10px 12px;
         margin: 10px 0;
+        overflow: visible;
         page-break-inside: avoid;
         break-inside: avoid;
         -webkit-print-color-adjust: exact;
@@ -528,10 +560,152 @@
       }
     }
 
-    @media (max-width: 640px) {
-      main { padding: 20px; }
-      header.hero h1 { font-size: 24px; }
-      .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 13px; }
+    /* تحسين العرض على الهواتف الذكية */
+    @media (max-width: 768px) {
+      body {
+        font-size: 14.5px;
+        line-height: 1.65;
+        padding-bottom: 70px;
+      }
+
+      .container {
+        border-radius: 0;
+      }
+
+      main {
+        padding: 18px 14px;
+      }
+
+      header.hero {
+        padding: 28px 16px;
+      }
+
+      header.hero .badge-top {
+        font-size: 12px;
+        padding: 4px 12px;
+      }
+
+      header.hero h1 {
+        font-size: 23px;
+      }
+
+      header.hero .subtitle {
+        font-size: 15px;
+        margin-bottom: 16px;
+      }
+
+      .chip {
+        font-size: 12px;
+        padding: 5px 11px;
+      }
+
+      .toc {
+        padding: 15px 14px;
+        margin-bottom: 24px;
+      }
+
+      .toc ul {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .toc a {
+        font-size: 14px;
+        padding: 4px 0;
+      }
+
+      h2 {
+        font-size: 18px;
+        padding: 9px 12px;
+        gap: 10px;
+      }
+
+      h2 .num-badge {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+      }
+
+      h3 {
+        font-size: 16px;
+        margin: 18px 0 10px 0;
+      }
+
+      ul.clean-list {
+        margin: 8px 18px 14px 0;
+      }
+
+      table {
+        font-size: 12.5px;
+      }
+
+      th, td {
+        padding: 7px 8px;
+      }
+
+      pre {
+        font-size: 12px;
+        padding: 12px;
+        margin: 12px 0;
+      }
+
+      .box, .warn, .ok {
+        padding: 12px 14px;
+        font-size: 14px;
+      }
+
+      .diagram-wrapper {
+        padding: 10px;
+        margin: 14px 0;
+      }
+
+      .diagram-caption {
+        font-size: 12px;
+      }
+
+      .exo-card {
+        padding: 14px;
+      }
+
+      .exo-header {
+        font-size: 15.5px;
+      }
+
+      .sol {
+        padding: 12px;
+      }
+
+      .print-btn {
+        top: auto;
+        bottom: 16px;
+        left: 16px;
+        padding: 10px 16px;
+        font-size: 13.5px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
+      }
+    }
+
+    @media (max-width: 420px) {
+      header.hero h1 {
+        font-size: 20px;
+      }
+
+      h2 {
+        font-size: 16.5px;
+      }
+
+      table {
+        font-size: 11.5px;
+      }
+
+      th, td {
+        padding: 6px;
+      }
+
+      pre {
+        font-size: 11px;
+        padding: 10px;
+      }
     }
   </style>
 </head>
@@ -572,48 +746,50 @@
         <h2><span class="num-badge">1</span> تذكير بالقواعد الأساسية والوحدات المرجعية</h2>
         <p>قبل البدء في حساب حجم المعلومات أو ترميزها، يجب ضبط القواعد الأساسية التي يعتمد عليها الحاسوب في تخزين ومعالجة البيانات:</p>
 
-        <table>
-          <thead>
-            <tr>
-              <th>المصطلح بالعربية</th>
-              <th>المصطلح بالفرنسية / الإنجليزية</th>
-              <th>الرمز</th>
-              <th>التعريف والقيمة المرجعية</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>البت (المعلومة الأولية)</strong></td>
-              <td>Bit (Binary Digit)</td>
-              <td><code class="ltr">b</code></td>
-              <td>أصغر وحدة للمعلومة في الحاسوب، تأخذ القيمة <code class="ltr">0</code> أو <code class="ltr">1</code> فقط.</td>
-            </tr>
-            <tr>
-              <td><strong>البايت / الأوكتيه (الحرف)</strong></td>
-              <td>Octet / Byte</td>
-              <td><code class="ltr">o</code> أو <code class="ltr">B</code></td>
-              <td>تجميع لـ 8 بتات متتالية: <code class="ltr">1 Octet = 8 bits</code> (يمثل حرفاً واحداً).</td>
-            </tr>
-            <tr>
-              <td><strong>الكلمة الذاكرية</strong></td>
-              <td>Mot mémoire (Word)</td>
-              <td><code class="ltr">Mot</code></td>
-              <td>مجموعة من البايتات يعالجها المعالج دفعة واحدة (مثل <code class="ltr">16 bits = 2 octets</code>).</td>
-            </tr>
-            <tr>
-              <td><strong>النظام الثنائي</strong></td>
-              <td>Système Binaire</td>
-              <td><code class="ltr">(...)₂</code></td>
-              <td>نظام عدّ أساسه <code class="ltr">2</code>، يستخدم الرمزين <code class="ltr">0</code> و <code class="ltr">1</code> فقط.</td>
-            </tr>
-            <tr>
-              <td><strong>النظام العشري</strong></td>
-              <td>Système Décimal</td>
-              <td><code class="ltr">(...)₁₀</code></td>
-              <td>نظام عدّ أساسه <code class="ltr">10</code>، يستخدم الأرقام من <code class="ltr">0</code> إلى <code class="ltr">9</code>.</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المصطلح بالعربية</th>
+                <th>المصطلح بالفرنسية / الإنجليزية</th>
+                <th>الرمز</th>
+                <th>التعريف والقيمة المرجعية</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>البت (المعلومة الأولية)</strong></td>
+                <td>Bit (Binary Digit)</td>
+                <td><code class="ltr">b</code></td>
+                <td>أصغر وحدة للمعلومة في الحاسوب، تأخذ القيمة <code class="ltr">0</code> أو <code class="ltr">1</code> فقط.</td>
+              </tr>
+              <tr>
+                <td><strong>البايت / الأوكتيه (الحرف)</strong></td>
+                <td>Octet / Byte</td>
+                <td><code class="ltr">o</code> أو <code class="ltr">B</code></td>
+                <td>تجميع لـ 8 بتات متتالية: <code class="ltr">1 Octet = 8 bits</code> (يمثل حرفاً واحداً).</td>
+              </tr>
+              <tr>
+                <td><strong>الكلمة الذاكرية</strong></td>
+                <td>Mot mémoire (Word)</td>
+                <td><code class="ltr">Mot</code></td>
+                <td>مجموعة من البايتات يعالجها المعالج دفعة واحدة (مثل <code class="ltr">16 bits = 2 octets</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>النظام الثنائي</strong></td>
+                <td>Système Binaire</td>
+                <td><code class="ltr">(...)₂</code></td>
+                <td>نظام عدّ أساسه <code class="ltr">2</code>، يستخدم الرمزين <code class="ltr">0</code> و <code class="ltr">1</code> فقط.</td>
+              </tr>
+              <tr>
+                <td><strong>النظام العشري</strong></td>
+                <td>Système Décimal</td>
+                <td><code class="ltr">(...)₁₀</code></td>
+                <td>نظام عدّ أساسه <code class="ltr">10</code>، يستخدم الأرقام من <code class="ltr">0</code> إلى <code class="ltr">9</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <div class="box">
           <span class="box-title">💡 قاعدة ذهبية في التحويل:</span>
@@ -635,10 +811,8 @@
 
         <!-- رسم توضيحي SVG للحالات الكهربائية والبت -->
         <div class="diagram-wrapper">
-          <svg width="620" height="150" viewBox="0 0 620 150" xmlns="http://www.w3.org/2000/svg">
-            <!-- خلفية -->
+          <svg viewBox="0 0 620 150" xmlns="http://www.w3.org/2000/svg">
             <rect x="5" y="5" width="610" height="140" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
-            <!-- حالة 0 -->
             <rect x="30" y="25" width="250" height="100" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
             <circle cx="80" cy="75" r="22" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
             <text x="80" y="81" font-family="Tahoma" font-size="18" font-weight="bold" fill="#334155" text-anchor="middle">0</text>
@@ -646,7 +820,6 @@
             <text x="195" y="82" font-family="Tahoma" font-size="13" fill="#64748b" text-anchor="middle">دارة مفتوحة / OFF</text>
             <text x="195" y="104" font-family="Tahoma" font-size="12" font-weight="bold" fill="#dc2626" text-anchor="middle">قيمة البت = 0</text>
 
-            <!-- حالة 1 -->
             <rect x="340" y="25" width="250" height="100" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
             <circle cx="390" cy="75" r="22" fill="#fef08a" stroke="#d97706" stroke-width="2.5"/>
             <text x="390" y="81" font-family="Tahoma" font-size="18" font-weight="bold" fill="#92400e" text-anchor="middle">1</text>
@@ -669,27 +842,29 @@
           <li><strong>الخطوة 3:</strong> نكتب جميع التوليفات الممكنة من الأصغر (<code class="ltr">000</code>) إلى الأكبر (<code class="ltr">111</code>) ونتحقق من قيمتها العشرية:</li>
         </ul>
 
-        <table>
-          <thead>
-            <tr>
-              <th>البت 2 (وزن 2²=4)</th>
-              <th>البت 1 (وزن 2¹=2)</th>
-              <th>البت 0 (وزن 2⁰=1)</th>
-              <th>التمثيل الثنائي</th>
-              <th>التحقق في النظام العشري</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>0</td><td>0</td><td>0</td><td><code class="ltr">000</code></td><td><code class="ltr">0×4 + 0×2 + 0×1 = 0</code></td></tr>
-            <tr><td>0</td><td>0</td><td>1</td><td><code class="ltr">001</code></td><td><code class="ltr">0×4 + 0×2 + 1×1 = 1</code></td></tr>
-            <tr><td>0</td><td>1</td><td>0</td><td><code class="ltr">010</code></td><td><code class="ltr">0×4 + 1×2 + 0×1 = 2</code></td></tr>
-            <tr><td>0</td><td>1</td><td>1</td><td><code class="ltr">011</code></td><td><code class="ltr">0×4 + 1×2 + 1×1 = 3</code></td></tr>
-            <tr><td>1</td><td>0</td><td>0</td><td><code class="ltr">100</code></td><td><code class="ltr">1×4 + 0×2 + 0×1 = 4</code></td></tr>
-            <tr><td>1</td><td>0</td><td>1</td><td><code class="ltr">101</code></td><td><code class="ltr">1×4 + 0×2 + 1×1 = 5</code></td></tr>
-            <tr><td>1</td><td>1</td><td>0</td><td><code class="ltr">110</code></td><td><code class="ltr">1×4 + 1×2 + 0×1 = 6</code></td></tr>
-            <tr><td>1</td><td>1</td><td>1</td><td><code class="ltr">111</code></td><td><code class="ltr">1×4 + 1×2 + 1×1 = 7</code></td></tr>
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>البت 2 (وزن 2²=4)</th>
+                <th>البت 1 (وزن 2¹=2)</th>
+                <th>البت 0 (وزن 2⁰=1)</th>
+                <th>التمثيل الثنائي</th>
+                <th>التحقق في النظام العشري</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td>0</td><td>0</td><td><code class="ltr">000</code></td><td><code class="ltr">0×4 + 0×2 + 0×1 = 0</code></td></tr>
+              <tr><td>0</td><td>0</td><td>1</td><td><code class="ltr">001</code></td><td><code class="ltr">0×4 + 0×2 + 1×1 = 1</code></td></tr>
+              <tr><td>0</td><td>1</td><td>0</td><td><code class="ltr">010</code></td><td><code class="ltr">0×4 + 1×2 + 0×1 = 2</code></td></tr>
+              <tr><td>0</td><td>1</td><td>1</td><td><code class="ltr">011</code></td><td><code class="ltr">0×4 + 1×2 + 1×1 = 3</code></td></tr>
+              <tr><td>1</td><td>0</td><td>0</td><td><code class="ltr">100</code></td><td><code class="ltr">1×4 + 0×2 + 0×1 = 4</code></td></tr>
+              <tr><td>1</td><td>0</td><td>1</td><td><code class="ltr">101</code></td><td><code class="ltr">1×4 + 0×2 + 1×1 = 5</code></td></tr>
+              <tr><td>1</td><td>1</td><td>0</td><td><code class="ltr">110</code></td><td><code class="ltr">1×4 + 1×2 + 0×1 = 6</code></td></tr>
+              <tr><td>1</td><td>1</td><td>1</td><td><code class="ltr">111</code></td><td><code class="ltr">1×4 + 1×2 + 1×1 = 7</code></td></tr>
+            </tbody>
+          </table>
+        </div>
 
         <div class="ok">
           <span class="box-title">✅ التحقق من النتيجة:</span>
@@ -706,25 +881,20 @@
 
         <!-- رسم توضيحي SVG لعملية الترميز وفك الترميز -->
         <div class="diagram-wrapper">
-          <svg width="640" height="120" viewBox="0 0 640 120" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 640 120" xmlns="http://www.w3.org/2000/svg">
             <rect x="5" y="5" width="630" height="110" rx="10" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.5"/>
-            <!-- مربع 1 -->
             <rect x="25" y="30" width="130" height="60" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
             <text x="90" y="55" font-family="Tahoma" font-size="13" font-weight="bold" fill="#5b21b6" text-anchor="middle">معلومة بشرية</text>
             <text x="90" y="76" font-family="Consolas" font-size="16" font-weight="bold" fill="#1e293b" text-anchor="middle">حرف 'A'</text>
-            <!-- سهم 1 -->
             <line x1="160" y1="60" x2="235" y2="60" stroke="#7c3aed" stroke-width="2.5"/>
             <polygon points="235,55 245,60 235,65" fill="#7c3aed"/>
             <text x="202" y="48" font-family="Tahoma" font-size="12" font-weight="bold" fill="#7c3aed" text-anchor="middle">ترميز Codage</text>
-            <!-- مربع 2 -->
             <rect x="250" y="30" width="140" height="60" rx="8" fill="#1e293b" stroke="#7c3aed" stroke-width="2"/>
             <text x="320" y="54" font-family="Tahoma" font-size="12" fill="#cbd5e1" text-anchor="middle">لغة الحاسوب (ASCII)</text>
             <text x="320" y="76" font-family="Consolas" font-size="15" font-weight="bold" fill="#38bdf8" text-anchor="middle">01000001</text>
-            <!-- سهم 2 -->
             <line x1="395" y1="60" x2="470" y2="60" stroke="#059669" stroke-width="2.5"/>
             <polygon points="470,55 480,60 470,65" fill="#059669"/>
             <text x="437" y="48" font-family="Tahoma" font-size="12" font-weight="bold" fill="#059669" text-anchor="middle">فك الترميز</text>
-            <!-- مربع 3 -->
             <rect x="485" y="30" width="130" height="60" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2"/>
             <text x="550" y="55" font-family="Tahoma" font-size="13" font-weight="bold" fill="#065f46" text-anchor="middle">عرض على الشاشة</text>
             <text x="550" y="76" font-family="Consolas" font-size="16" font-weight="bold" fill="#1e293b" text-anchor="middle">حرف 'A'</text>
@@ -771,10 +941,9 @@
 
         <!-- رسم توضيحي SVG للبايت والبتات الثمانية -->
         <div class="diagram-wrapper">
-          <svg width="620" height="125" viewBox="0 0 620 125" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 620 125" xmlns="http://www.w3.org/2000/svg">
             <rect x="5" y="5" width="610" height="115" rx="10" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
             <text x="310" y="28" font-family="Tahoma" font-size="14" font-weight="bold" fill="#0369a1" text-anchor="middle">بنية 1 بايت (1 Octet = 8 bits) — مثال تمثيل الحرف 'A' (65)</text>
-            <!-- 8 خانات -->
             <g font-family="Consolas" font-size="16" font-weight="bold" text-anchor="middle">
               <rect x="70" y="42" width="55" height="42" fill="#ffffff" stroke="#0284c7" stroke-width="2"/><text x="97.5" y="69" fill="#0f172a">0</text>
               <rect x="130" y="42" width="55" height="42" fill="#dbeafe" stroke="#0284c7" stroke-width="2"/><text x="157.5" y="69" fill="#1d4ed8">1</text>
@@ -785,7 +954,6 @@
               <rect x="430" y="42" width="55" height="42" fill="#ffffff" stroke="#0284c7" stroke-width="2"/><text x="457.5" y="69" fill="#0f172a">0</text>
               <rect x="490" y="42" width="55" height="42" fill="#dbeafe" stroke="#0284c7" stroke-width="2"/><text x="517.5" y="69" fill="#1d4ed8">1</text>
             </g>
-            <!-- الأوزان -->
             <g font-family="Consolas" font-size="11" fill="#64748b" text-anchor="middle">
               <text x="97.5" y="102">b7 (128)</text>
               <text x="157.5" y="102">b6 (64)</text>
@@ -811,91 +979,95 @@
         <h3>3. مضاعفات الأوكتيه (النظام الثنائي IEC والنظام العشري SI)</h3>
         <p>لقياس حجم الملفات الكبيرة (الصور، الفيديو، الأقراص الصلبة)، نستخدم مضاعفات الأوكتيه. في المناهج الدراسية للمعلوماتية يُعتمد الأساس الثنائي <code class="ltr">1024 = 2¹⁰</code>:</p>
 
-        <table>
-          <thead>
-            <tr>
-              <th>الوحدة</th>
-              <th>الرمز</th>
-              <th>القيمة بالوحدة السابقة (النظام الثنائي)</th>
-              <th>القيمة بالبايت (<code class="ltr">Octets</code>)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>كيلو أوكتيه (كيلوبايت)</strong></td>
-              <td><code class="ltr">Ko</code> (أو <code class="ltr">Kio</code>)</td>
-              <td><code class="ltr">1 Ko = 1024 Octets</code></td>
-              <td><code class="ltr">2¹⁰ = 1 024 Octets</code></td>
-            </tr>
-            <tr>
-              <td><strong>ميغا أوكتيه (ميغابايت)</strong></td>
-              <td><code class="ltr">Mo</code> (أو <code class="ltr">Mio</code>)</td>
-              <td><code class="ltr">1 Mo = 1024 Ko</code></td>
-              <td><code class="ltr">2²⁰ = 1 048 576 Octets</code></td>
-            </tr>
-            <tr>
-              <td><strong>جيغا أوكتيه (جيغابايت)</strong></td>
-              <td><code class="ltr">Go</code> (أو <code class="ltr">Gio</code>)</td>
-              <td><code class="ltr">1 Go = 1024 Mo</code></td>
-              <td><code class="ltr">2³⁰ = 1 073 741 824 Octets</code></td>
-            </tr>
-            <tr>
-              <td><strong>تيرا أوكتيه (تيرابايت)</strong></td>
-              <td><code class="ltr">To</code> (أو <code class="ltr">Tio</code>)</td>
-              <td><code class="ltr">1 To = 1024 Go</code></td>
-              <td><code class="ltr">2⁴⁰ = 1 099 511 627 776 Octets</code></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الوحدة</th>
+                <th>الرمز</th>
+                <th>القيمة بالوحدة السابقة (النظام الثنائي)</th>
+                <th>القيمة بالبايت (<code class="ltr">Octets</code>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>كيلو أوكتيه (كيلوبايت)</strong></td>
+                <td><code class="ltr">Ko</code> (أو <code class="ltr">Kio</code>)</td>
+                <td><code class="ltr">1 Ko = 1024 Octets</code></td>
+                <td><code class="ltr">2¹⁰ = 1 024 Octets</code></td>
+              </tr>
+              <tr>
+                <td><strong>ميغا أوكتيه (ميغابايت)</strong></td>
+                <td><code class="ltr">Mo</code> (أو <code class="ltr">Mio</code>)</td>
+                <td><code class="ltr">1 Mo = 1024 Ko</code></td>
+                <td><code class="ltr">2²⁰ = 1 048 576 Octets</code></td>
+              </tr>
+              <tr>
+                <td><strong>جيغا أوكتيه (جيغابايت)</strong></td>
+                <td><code class="ltr">Go</code> (أو <code class="ltr">Gio</code>)</td>
+                <td><code class="ltr">1 Go = 1024 Mo</code></td>
+                <td><code class="ltr">2³⁰ = 1 073 741 824 Octets</code></td>
+              </tr>
+              <tr>
+                <td><strong>تيرا أوكتيه (تيرابايت)</strong></td>
+                <td><code class="ltr">To</code> (أو <code class="ltr">Tio</code>)</td>
+                <td><code class="ltr">1 To = 1024 Go</code></td>
+                <td><code class="ltr">2⁴⁰ = 1 099 511 627 776 Octets</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <h3>مثال تطبيقي مفصل لحساب حجم جملة وتحويل الوحدات</h3>
         <p><strong>المسألة:</strong> احسب حجم العبارة التالية: <code class="ltr">"Info 2026!"</code> بالبايت (<code class="ltr">Octet</code>)، ثم بالبت (<code class="ltr">bit</code>)، ثم بالكلمات ذات 16 بت (<code class="ltr">Mots de 16 bits</code>).</p>
 
-        <table>
-          <thead>
-            <tr>
-              <th>الترتيب</th>
-              <th>1</th>
-              <th>2</th>
-              <th>3</th>
-              <th>4</th>
-              <th>5</th>
-              <th>6</th>
-              <th>7</th>
-              <th>8</th>
-              <th>9</th>
-              <th>10</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>الرمز</strong></td>
-              <td><code class="ltr">I</code></td>
-              <td><code class="ltr">n</code></td>
-              <td><code class="ltr">f</code></td>
-              <td><code class="ltr">o</code></td>
-              <td><code class="ltr">[فراغ]</code></td>
-              <td><code class="ltr">2</code></td>
-              <td><code class="ltr">0</code></td>
-              <td><code class="ltr">2</code></td>
-              <td><code class="ltr">6</code></td>
-              <td><code class="ltr">!</code></td>
-            </tr>
-            <tr>
-              <td><strong>الحجم</strong></td>
-              <td>1 o</td>
-              <td>1 o</td>
-              <td>1 o</td>
-              <td>1 o</td>
-              <td>1 o</td>
-              <td>1 o</td>
-              <td>1 o</td>
-              <td>1 o</td>
-              <td>1 o</td>
-              <td>1 o</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الترتيب</th>
+                <th>1</th>
+                <th>2</th>
+                <th>3</th>
+                <th>4</th>
+                <th>5</th>
+                <th>6</th>
+                <th>7</th>
+                <th>8</th>
+                <th>9</th>
+                <th>10</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>الرمز</strong></td>
+                <td><code class="ltr">I</code></td>
+                <td><code class="ltr">n</code></td>
+                <td><code class="ltr">f</code></td>
+                <td><code class="ltr">o</code></td>
+                <td><code class="ltr">[فراغ]</code></td>
+                <td><code class="ltr">2</code></td>
+                <td><code class="ltr">0</code></td>
+                <td><code class="ltr">2</code></td>
+                <td><code class="ltr">6</code></td>
+                <td><code class="ltr">!</code></td>
+              </tr>
+              <tr>
+                <td><strong>الحجم</strong></td>
+                <td>1 o</td>
+                <td>1 o</td>
+                <td>1 o</td>
+                <td>1 o</td>
+                <td>1 o</td>
+                <td>1 o</td>
+                <td>1 o</td>
+                <td>1 o</td>
+                <td>1 o</td>
+                <td>1 o</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <pre>1. عدد الرموز الكلي (بما فيها الفراغ وعلامة التعجب) = 10 رموز.
 2. الحجم بالأوكتيه: 10 × 1 Octet = 10 Octets.
@@ -932,47 +1104,49 @@
       <!-- القسم 6: جدول تلخيصي شامل -->
       <section id="sec6" class="s-teal">
         <h2><span class="num-badge">6</span> جدول تلخيصي شامل لقوانين الدرس</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>المطلوب حسابه</th>
-              <th>القانون الرياضي</th>
-              <th>مثال سريع</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>عدد الاحتمالات الممكنة بـ <code class="ltr">n</code> بت</td>
-              <td><code class="ltr">N = 2ⁿ</code></td>
-              <td>بـ <code class="ltr">4 bits</code> لدينا <code class="ltr">2⁴ = 16</code> احتمالاً</td>
-            </tr>
-            <tr>
-              <td>التحويل من <code class="ltr">Octet</code> إلى <code class="ltr">bit</code></td>
-              <td><code class="ltr">bits = Octets × 8</code></td>
-              <td><code class="ltr">5 Octets = 5 × 8 = 40 bits</code></td>
-            </tr>
-            <tr>
-              <td>التحويل من <code class="ltr">bit</code> إلى <code class="ltr">Octet</code></td>
-              <td><code class="ltr">Octets = bits ÷ 8</code></td>
-              <td><code class="ltr">64 bits = 64 ÷ 8 = 8 Octets</code></td>
-            </tr>
-            <tr>
-              <td>حجم نص مكتوب بترميز ASCII</td>
-              <td><code class="ltr">Taille (o) = عدد الرموز الكلي × 1</code></td>
-              <td>كلمة <code class="ltr">"PC 1"</code> = 4 رموز = <code class="ltr">4 Octets</code></td>
-            </tr>
-            <tr>
-              <td>عدد الكلمات ذات <code class="ltr">k</code> بت</td>
-              <td><code class="ltr">Mots = Taille (bits) ÷ k</code></td>
-              <td><code class="ltr">128 bits</code> = <code class="ltr">128 ÷ 32 = 4 mots (32b)</code></td>
-            </tr>
-            <tr>
-              <td>التحويل بين المضاعفات (<code class="ltr">Ko, Mo, Go, To</code>)</td>
-              <td>الضرب في <code class="ltr">1024</code> (نزولاً) أو القسمة على <code class="ltr">1024</code> (صعوداً)</td>
-              <td><code class="ltr">2 Go = 2 × 1024 = 2048 Mo</code></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المطلوب حسابه</th>
+                <th>القانون الرياضي</th>
+                <th>مثال سريع</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>عدد الاحتمالات الممكنة بـ <code class="ltr">n</code> بت</td>
+                <td><code class="ltr">N = 2ⁿ</code></td>
+                <td>بـ <code class="ltr">4 bits</code> لدينا <code class="ltr">2⁴ = 16</code> احتمالاً</td>
+              </tr>
+              <tr>
+                <td>التحويل من <code class="ltr">Octet</code> إلى <code class="ltr">bit</code></td>
+                <td><code class="ltr">bits = Octets × 8</code></td>
+                <td><code class="ltr">5 Octets = 5 × 8 = 40 bits</code></td>
+              </tr>
+              <tr>
+                <td>التحويل من <code class="ltr">bit</code> إلى <code class="ltr">Octet</code></td>
+                <td><code class="ltr">Octets = bits ÷ 8</code></td>
+                <td><code class="ltr">64 bits = 64 ÷ 8 = 8 Octets</code></td>
+              </tr>
+              <tr>
+                <td>حجم نص مكتوب بترميز ASCII</td>
+                <td><code class="ltr">Taille (o) = عدد الرموز الكلي × 1</code></td>
+                <td>كلمة <code class="ltr">"PC 1"</code> = 4 رموز = <code class="ltr">4 Octets</code></td>
+              </tr>
+              <tr>
+                <td>عدد الكلمات ذات <code class="ltr">k</code> بت</td>
+                <td><code class="ltr">Mots = Taille (bits) ÷ k</code></td>
+                <td><code class="ltr">128 bits</code> = <code class="ltr">128 ÷ 32 = 4 mots (32b)</code></td>
+              </tr>
+              <tr>
+                <td>التحويل بين المضاعفات (<code class="ltr">Ko, Mo, Go, To</code>)</td>
+                <td>الضرب في <code class="ltr">1024</code> (نزولاً) أو القسمة على <code class="ltr">1024</code> (صعوداً)</td>
+                <td><code class="ltr">2 Go = 2 × 1024 = 2048 Mo</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <!-- القسم 7: تمارين تطبيقية محلولة -->
