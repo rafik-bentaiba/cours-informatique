@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تطبيق أنظمة التعداد - درس شامل في الإعلام الآلي</title>
+  <style>
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --border-light: #cbd5e1;
+      
+      --c-blue: #1d4ed8;
+      --c-blue-light: #eff6ff;
+      --c-green: #047857;
+      --c-green-light: #ecfdf5;
+      --c-orange: #c2410c;
+      --c-orange-light: #fff7ed;
+      --c-purple: #6d28d9;
+      --c-purple-light: #f5f3ff;
+      --c-red: #b91c1c;
+      --c-red-light: #fef2f2;
+      --c-teal: #0f766e;
+      --c-teal-light: #f0fdfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.75;
+      font-size: 15px;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Bouton d'impression fixe en haut à gauche */
+    .print-btn {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      z-index: 1000;
+      background: linear-gradient(135deg, #1e40af, #3b82f6);
+      color: #ffffff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.45);
+    }
+
+    /* Contenu LTR (Mathématiques / Binaire / Code) */
+    .ltr, code.ltr {
+      direction: ltr;
+      unicode-bidi: embed;
+      font-family: "Consolas", "Courier New", monospace;
+      font-weight: bold;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #0f172a;
+      display: inline-block;
+    }
+
+    pre {
+      direction: ltr;
+      unicode-bidi: embed;
+      background-color: #1e293b;
+      color: #f8fafc;
+      padding: 16px 20px;
+      border-radius: 8px;
+      border-right: 6px solid #38bdf8;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin: 14px 0;
+      text-align: left;
+    }
+
+    pre .hl-cyan { color: #38bdf8; font-weight: bold; }
+    pre .hl-green { color: #4ade80; font-weight: bold; }
+    pre .hl-yellow { color: #facc15; font-weight: bold; }
+    pre .hl-pink { color: #f472b6; font-weight: bold; }
+    pre .hl-muted { color: #94a3b8; }
+
+    /* En-tête Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%);
+      color: #ffffff;
+      padding: 40px 35px;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero .level-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .hero h1 {
+      font-size: 30px;
+      margin-bottom: 10px;
+      letter-spacing: -0.3px;
+    }
+
+    .hero p.subtitle {
+      font-size: 16px;
+      color: #e0f2fe;
+      max-width: 720px;
+      margin: 0 auto 22px auto;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Corps de la page */
+    .content {
+      padding: 30px 35px;
+    }
+
+    /* Table des matières */
+    .toc {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 20px 25px;
+      margin-bottom: 32px;
+    }
+
+    .toc-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #0f172a;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      list-style: none;
+    }
+
+    .toc-grid li a {
+      text-decoration: none;
+      color: #1e40af;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      transition: background 0.2s;
+    }
+
+    .toc-grid li a:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 38px;
+    }
+
+    h2.sec-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      color: #ffffff;
+    }
+
+    h2.sec-title .badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    /* Couleurs distinctes par section */
+    .sec-blue h2.sec-title { background: var(--c-blue); }
+    .sec-blue h2.sec-title .badge { color: var(--c-blue); }
+    .sec-blue h3 { border-right: 5px solid var(--c-blue); color: var(--c-blue); }
+
+    .sec-green h2.sec-title { background: var(--c-green); }
+    .sec-green h2.sec-title .badge { color: var(--c-green); }
+    .sec-green h3 { border-right: 5px solid var(--c-green); color: var(--c-green); }
+
+    .sec-orange h2.sec-title { background: var(--c-orange); }
+    .sec-orange h2.sec-title .badge { color: var(--c-orange); }
+    .sec-orange h3 { border-right: 5px solid var(--c-orange); color: var(--c-orange); }
+
+    .sec-purple h2.sec-title { background: var(--c-purple); }
+    .sec-purple h2.sec-title .badge { color: var(--c-purple); }
+    .sec-purple h3 { border-right: 5px solid var(--c-purple); color: var(--c-purple); }
+
+    .sec-red h2.sec-title { background: var(--c-red); }
+    .sec-red h2.sec-title .badge { color: var(--c-red); }
+    .sec-red h3 { border-right: 5px solid var(--c-red); color: var(--c-red); }
+
+    .sec-teal h2.sec-title { background: var(--c-teal); }
+    .sec-teal h2.sec-title .badge { color: var(--c-teal); }
+    .sec-teal h3 { border-right: 5px solid var(--c-teal); color: var(--c-teal); }
+
+    h3 {
+      font-size: 18px;
+      padding-right: 12px;
+      margin: 22px 0 12px 0;
+    }
+
+    p {
+      margin-bottom: 12px;
+    }
+
+    /* Boîtes d'information */
+    .box, .warn, .ok {
+      padding: 15px 18px;
+      border-radius: 8px;
+      margin: 14px 0;
+      border-right: 5px solid;
+    }
+
+    .box {
+      background-color: #eff6ff;
+      border-color: #2563eb;
+      color: #1e3a8a;
+    }
+
+    .warn {
+      background-color: #fef9c3;
+      border-color: #eab308;
+      color: #713f12;
+    }
+
+    .ok {
+      background-color: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .box-title {
+      font-weight: bold;
+      margin-bottom: 6px;
+      display: block;
+      font-size: 15px;
+    }
+
+    /* Tableaux */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px auto;
+      font-size: 14px;
+      text-align: center;
+      background: #ffffff;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 9px 10px;
+    }
+
+    th {
+      background-color: #1e293b;
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    .th-blue th { background-color: var(--c-blue); }
+    .th-green th { background-color: var(--c-green); }
+    .th-orange th { background-color: var(--c-orange); }
+    .th-purple th { background-color: var(--c-purple); }
+    .th-teal th { background-color: var(--c-teal); }
+
+    tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    /* Illustrations graphiques SVG intégrées */
+    .diagram-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+
+    .diagram-caption {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* Grille 2 colonnes pour exemples côte à côte */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 12px 0;
+    }
+
+    /* Cartes d'exercices */
+    .exo-card {
+      border: 2px solid #cbd5e1;
+      border-right: 6px solid var(--c-teal);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 20px;
+      background: #ffffff;
+    }
+
+    .exo-header {
+      font-weight: bold;
+      font-size: 16px;
+      color: var(--c-teal);
+      margin-bottom: 8px;
+    }
+
+    .sol {
+      margin-top: 12px;
+      padding: 14px;
+      background: #f0fdf4;
+      border: 1px dashed #22c55e;
+      border-radius: 8px;
+    }
+
+    .sol-title {
+      font-weight: bold;
+      color: #15803d;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Pied de page */
+    footer {
+      background: #f1f5f9;
+      border-top: 1px solid #cbd5e1;
+      padding: 18px 30px;
+      text-align: center;
+      color: #475569;
+      font-size: 13px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      body { padding: 10px; }
+      .content { padding: 20px 16px; }
+      .hero { padding: 28px 18px; }
+      .hero h1 { font-size: 23px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .print-btn { top: 10px; left: 10px; padding: 9px 14px; font-size: 12px; }
+    }
+
+    /* Configuration Impression / PDF */
+    @page {
+      margin: 1.4cm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        font-size: 12px !important;
+        line-height: 1.55 !important;
+      }
+
+      .container {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+      }
+
+      .print-btn {
+        display: none !important;
+      }
+
+      .hero {
+        padding: 20px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .hero h1 { font-size: 22px !important; }
+      .content { padding: 15px 5px !important; }
+
+      h2.sec-title, th, .box, .warn, .ok, pre, .exo-card, .diagram-box, .sol, .badge, .chip {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      h2.sec-title {
+        font-size: 16px !important;
+        padding: 8px 12px !important;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      h3 {
+        font-size: 14px !important;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      table { font-size: 11px !important; }
+      th, td { padding: 5px 7px !important; }
+      pre { font-size: 11px !important; padding: 10px 12px !important; }
+
+      table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram-box {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="print-btn" onclick="window.print()" title="طباعة الدرس أو حفظه بصيغة PDF">
+    <span>🖨️</span>
+    <span>طباعة / حفظ PDF</span>
+  </button>
+
+  <div class="container">
+    <!-- En-tête Hero -->
+    <header class="hero">
+      <div class="level-tag">مادة: الإعلام الآلي / بنية الآلة — مستوى مبتدئ</div>
+      <h1>تطبيق أنظمة التعداد (Les Systèmes de Numérotation)</h1>
+      <p class="subtitle">دليل تطبيقي مبسّط لفهم لغة الحاسوب، التحويل بين القواعد العددية، وإجراء العمليات الحسابية في النظام الثنائي خطوة بخطوة.</p>
+      <div class="chips">
+        <span class="chip">أساس النظام (Base)</span>
+        <span class="chip">الثنائي (Binaire - 2)</span>
+        <span class="chip">الثماني (Octal - 8)</span>
+        <span class="chip">السداسي عشر (Hexadécimal - 16)</span>
+        <span class="chip">التحويلات العددية</span>
+        <span class="chip">العمليات الحسابية الثنائية</span>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- Table des matières -->
+      <nav class="toc">
+        <div class="toc-title">📑 فهرس محتويات الدرس</div>
+        <ul class="toc-grid">
+          <li><a href="#sec1">1. مفهوم نظام التعداد وأساسه (Base)</a></li>
+          <li><a href="#sec2">2. أنظمة التعداد الأساسية (2، 8، 10، 16)</a></li>
+          <li><a href="#sec3">3. التحويل من العشري إلى باقي الأنظمة</a></li>
+          <li><a href="#sec4">4. التحويل من أي نظام إلى النظام العشري</a></li>
+          <li><a href="#sec5">5. التحويل السريع (ثنائي ↔ ثماني ↔ سداسي عشر)</a></li>
+          <li><a href="#sec6">6. العمليات الحسابية في النظام الثنائي</a></li>
+          <li><a href="#sec7">7. الأخطاء الشائعة والجدول التلخيصي</a></li>
+          <li><a href="#sec8">8. تمارين تطبيقية محلولة بالكامل</a></li>
+        </ul>
+      </nav>
+
+      <!-- SECTION 1 -->
+      <section id="sec1" class="sec-blue">
+        <h2 class="sec-title"><span class="badge">1</span> أساس نظام التعداد (Base d'un système de numérotation)</h2>
+        
+        <p><strong>نظام التعداد (Système de numérotation)</strong> هو طريقة لكتابة وتمثيل الأعداد باستخدام مجموعة محددة من الرموز تسمى <strong>الأرقام (Chiffres)</strong>. يُعرَّف كل نظام بعدد رموزه، وهو ما يُسمى <strong>الأساس (La Base)</strong> ونرمز له بالحرف <code class="ltr">B</code>.</p>
+
+        <div class="box">
+          <span class="box-title">📌 القاعدة الذهبية للأساس (B):</span>
+          في أي نظام تعداد أساسه <code class="ltr">B</code>، توجد <code class="ltr">B</code> رموز مختلفة تبدأ دائماً من <code class="ltr">0</code> وتنتهي عند <code class="ltr">B - 1</code>. ولا يمكن أبداً أن يظهر الرقم <code class="ltr">B</code> نفسه كرمز مفرد داخل ذلك النظام!
+        </div>
+
+        <p>كما أن كل رقم داخل العدد يملك <strong>وزناً (Poids)</strong> يرتبط بموقعه (المرتبة <code class="ltr">Rang</code>) بدءاً من اليمين بالرتبة <code class="ltr">0</code>. ويُسمى هذا التمثيل <strong>الكتابة متعددة الحدود (Forme polynomiale)</strong>:</p>
+
+        <div class="diagram-box">
+          <svg width="100%" height="135" viewBox="0 0 650 135" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="10" width="630" height="115" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+            <text x="325" y="34" font-family="Tahoma, Arial" font-size="14" font-weight="bold" fill="#1e3a8a" text-anchor="middle">مثال توضيحي لأوزان الخانات في العدد العشري (4725)₁₀</text>
+            
+            <!-- Boxes for digits -->
+            <g font-family="Consolas, monospace" font-weight="bold" text-anchor="middle">
+              <rect x="145" y="48" width="70" height="36" rx="6" fill="#1d4ed8"/><text x="180" y="71" fill="#fff" font-size="18">4</text>
+              <rect x="235" y="48" width="70" height="36" rx="6" fill="#2563eb"/><text x="270" y="71" fill="#fff" font-size="18">7</text>
+              <rect x="325" y="48" width="70" height="36" rx="6" fill="#3b82f6"/><text x="360" y="71" fill="#fff" font-size="18">2</text>
+              <rect x="415" y="48" width="70" height="36" rx="6" fill="#60a5fa"/><text x="450" y="71" fill="#fff" font-size="18">5</text>
+              
+              <!-- Weights -->
+              <text x="180" y="106" fill="#1e40af" font-size="13">× 10³ (1000)</text>
+              <text x="270" y="106" fill="#1e40af" font-size="13">× 10² (100)</text>
+              <text x="360" y="106" fill="#1e40af" font-size="13">× 10¹ (10)</text>
+              <text x="450" y="106" fill="#1e40af" font-size="13">× 10⁰ (1)</text>
+            </g>
+          </svg>
+          <div class="diagram-caption">شكل (1): قيمة كل رقم تتغير حسب موضعه (الوزن = الأساس مرفوعاً لرتبة الخانة)</div>
+        </div>
+      </section>
+
+      <!-- SECTION 2 -->
+      <section id="sec2" class="sec-green">
+        <h2 class="sec-title"><span class="badge">2</span> أنظمة التعداد الأربعة في الإعلام الآلي</h2>
+
+        <p>يعتمد الإنسان في حياته اليومية على النظام العشري (لأنه يملك 10 أصابع)، بينما يعتمد الحاسوب على الكهرباء (وجود تيار أو انقطاعه)، لذلك يستخدم النظام الثنائي، ويستعمل المبرمجون النظامين الثماني والسداسي عشر لتسهيل قراءة واختصار سلاسل الأصفار والواحدات الطويلة.</p>
+
+        <table class="th-green">
+          <thead>
+            <tr>
+              <th>اسم النظام</th>
+              <th>الأساس (Base)</th>
+              <th>الرموز المستعملة (Chiffres)</th>
+              <th>مثال لعدد صحيح</th>
+              <th>مجال الاستخدام</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>النظام العشري</strong><br>(Décimal)</td>
+              <td><code class="ltr">10</code></td>
+              <td><code class="ltr">0, 1, 2, 3, 4, 5, 6, 7, 8, 9</code></td>
+              <td><code class="ltr">(195)₁₀</code></td>
+              <td>الحسابات البشرية اليومية</td>
+            </tr>
+            <tr>
+              <td><strong>النظام الثنائي</strong><br>(Binaire)</td>
+              <td><code class="ltr">2</code></td>
+              <td><code class="ltr">0, 1</code> (يُسمى كل رمز <strong>بت Bit</strong>)</td>
+              <td><code class="ltr">(10110)₂</code></td>
+              <td>المعالجات والذاكرة الداخلية للحاسوب</td>
+            </tr>
+            <tr>
+              <td><strong>النظام الثماني</strong><br>(Octal)</td>
+              <td><code class="ltr">8</code></td>
+              <td><code class="ltr">0, 1, 2, 3, 4, 5, 6, 7</code></td>
+              <td><code class="ltr">(742)₈</code></td>
+              <td>اختصار كل 3 بتات ثنائية (صلاحيات الملفات)</td>
+            </tr>
+            <tr>
+              <td><strong>النظام السداسي عشر</strong><br>(Hexadécimal)</td>
+              <td><code class="ltr">16</code></td>
+              <td><code class="ltr">0..9</code> ثم <code class="ltr">A=10, B=11, C=12, D=13, E=14, F=15</code></td>
+              <td><code class="ltr">(2F9)₁₆</code></td>
+              <td>عناوين الذاكرة، ألوان الويب، عنوان MAC</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Illustration physique du Bit -->
+        <div class="diagram-box">
+          <svg width="100%" height="110" viewBox="0 0 650 110" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="8" width="630" height="94" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+            <!-- Switch 0 -->
+            <rect x="45" y="22" width="240" height="66" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+            <circle cx="95" cy="55" r="18" fill="#ef4444"/>
+            <text x="95" y="61" font-family="Consolas" font-size="18" font-weight="bold" fill="#fff" text-anchor="middle">0</text>
+            <text x="200" y="48" font-family="Tahoma" font-size="13" font-weight="bold" fill="#991b1b" text-anchor="middle">قاطعة مفتوحة (OFF)</text>
+            <text x="200" y="68" font-family="Tahoma" font-size="12" fill="#475569" text-anchor="middle">لا يمر تيار كهربائي (0V)</text>
+            
+            <!-- Switch 1 -->
+            <rect x="365" y="22" width="240" height="66" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+            <circle cx="415" cy="55" r="18" fill="#16a34a"/>
+            <text x="415" y="61" font-family="Consolas" font-size="18" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+            <text x="520" y="48" font-family="Tahoma" font-size="13" font-weight="bold" fill="#166534" text-anchor="middle">قاطعة مغلقة (ON)</text>
+            <text x="520" y="68" font-family="Tahoma" font-size="12" fill="#475569" text-anchor="middle">يمر تيار كهربائي (+5V)</text>
+          </svg>
+          <div class="diagram-caption">شكل (2): تمثيل البت (Bit = Binary Digit) كقاطعة كهربائية داخل مكونات الحاسوب</div>
+        </div>
+
+        <h3>جدول التوافق المرجعي للأعداد من 0 إلى 15</h3>
+        <p>هذا الجدول أساسي جداً؛ احفظه أو افهم منطق بنائه لأنه مفتاح التحويلات السريعة:</p>
+        <table class="th-green">
+          <thead>
+            <tr>
+              <th>العشري (10)</th>
+              <th>الثنائي (4 بت)</th>
+              <th>الثماني (8)</th>
+              <th>السداسي عشر (16)</th>
+              <th>||</th>
+              <th>العشري (10)</th>
+              <th>الثنائي (4 بت)</th>
+              <th>الثماني (8)</th>
+              <th>السداسي عشر (16)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code class="ltr">0</code></td><td><code class="ltr">0000</code></td><td><code class="ltr">0</code></td><td><code class="ltr">0</code></td><td>||</td><td><code class="ltr">8</code></td><td><code class="ltr">1000</code></td><td><code class="ltr">10</code></td><td><code class="ltr">8</code></td></tr>
+            <tr><td><code class="ltr">1</code></td><td><code class="ltr">0001</code></td><td><code class="ltr">1</code></td><td><code class="ltr">1</code></td><td>||</td><td><code class="ltr">9</code></td><td><code class="ltr">1001</code></td><td><code class="ltr">11</code></td><td><code class="ltr">9</code></td></tr>
+            <tr><td><code class="ltr">2</code></td><td><code class="ltr">0010</code></td><td><code class="ltr">2</code></td><td><code class="ltr">2</code></td><td>||</td><td><code class="ltr">10</code></td><td><code class="ltr">1010</code></td><td><code class="ltr">12</code></td><td><code class="ltr">A</code></td></tr>
+            <tr><td><code class="ltr">3</code></td><td><code class="ltr">0011</code></td><td><code class="ltr">3</code></td><td><code class="ltr">3</code></td><td>||</td><td><code class="ltr">11</code></td><td><code class="ltr">1011</code></td><td><code class="ltr">13</code></td><td><code class="ltr">B</code></td></tr>
+            <tr><td><code class="ltr">4</code></td><td><code class="ltr">0100</code></td><td><code class="ltr">4</code></td><td><code class="ltr">4</code></td><td>||</td><td><code class="ltr">12</code></td><td><code class="ltr">1100</code></td><td><code class="ltr">14</code></td><td><code class="ltr">C</code></td></tr>
+            <tr><td><code class="ltr">5</code></td><td><code class="ltr">0101</code></td><td><code class="ltr">5</code></td><td><code class="ltr">5</code></td><td>||</td><td><code class="ltr">13</code></td><td><code class="ltr">1101</code></td><td><code class="ltr">15</code></td><td><code class="ltr">D</code></td></tr>
+            <tr><td><code class="ltr">6</code></td><td><code class="ltr">0110</code></td><td><code class="ltr">6</code></td><td><code class="ltr">6</code></td><td>||</td><td><code class="ltr">14</code></td><td><code class="ltr">1110</code></td><td><code class="ltr">16</code></td><td><code class="ltr">E</code></td></tr>
+            <tr><td><code class="ltr">7</code></td><td><code class="ltr">0111</code></td><td><code class="ltr">7</code></td><td><code class="ltr">7</code></td><td>||</td><td><code class="ltr">15</code></td><td><code class="ltr">1111</code></td><td><code class="ltr">17</code></td><td><code class="ltr">F</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- SECTION 3 -->
+      <section id="sec3" class="sec-orange">
+        <h2 class="sec-title"><span class="badge">3</span> التحويل من النظام العشري إلى باقي الأنظمة</h2>
+
+        <div class="box">
+          <span class="box-title">📐 القاعدة العامة (طريقة القسمات المتتالية - Divisions successives):</span>
+          لتحويل عدد صحيح من النظام العشري <code class="ltr">(N)₁₀</code> إلى نظام أساسه <code class="ltr">B</code>:
+          <br>1. نقسم العدد <code class="ltr">N</code> قسمة إقليدية (صحيحة) على الأساس <code class="ltr">B</code> ونحتفظ بـ <strong>الباقي (Reste)</strong>.
+          <br>2. نأخذ <strong>الحاصل (Quotient)</strong> ونقسمه مجدداً على <code class="ltr">B</code>، ونكرر العملية حتى يصبح الحاصل مساوياً لـ <code class="ltr">0</code>.
+          <br>3. نقرأ البواقي الناتجة <strong>من الأسفل إلى الأعلى</strong> (من آخر باقٍ إلى أول باقٍ).
+        </div>
+
+        <h3>أ) التحويل من العشري إلى الثنائي (Décimal → Binaire)</h3>
+        <p><strong>مثال تطبيقي:</strong> حوّل العدد <code class="ltr">(25)₁₀</code> إلى النظام الثنائي (نقسم على <code class="ltr">2</code>):</p>
+
+        <div class="grid-2">
+          <div>
+<pre><span class="hl-cyan">القسمات المتتالية على 2:</span>
+25 ÷ 2 = 12   <span class="hl-yellow">الباقي = 1</span>  (البت الأقل وزناً LSB)
+12 ÷ 2 = 6    <span class="hl-yellow">الباقي = 0</span>
+ 6 ÷ 2 = 3    <span class="hl-yellow">الباقي = 0</span>
+ 3 ÷ 2 = 1    <span class="hl-yellow">الباقي = 1</span>
+ 1 ÷ 2 = 0    <span class="hl-yellow">الباقي = 1</span>  (البت الأكثر وزناً MSB)
+
+<span class="hl-green">نقرأ البواقي من الأسفل إلى الأعلى ↑ :</span>
+(25)₁₀ = (11001)₂</pre>
+          </div>
+          <div>
+            <table class="th-orange">
+              <thead>
+                <tr>
+                  <th>الخطوة</th>
+                  <th>العملية</th>
+                  <th>الحاصل</th>
+                  <th>الباقي</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td><code class="ltr">25 ÷ 2</code></td><td><code class="ltr">12</code></td><td><strong><code class="ltr">1</code></strong> (يمين)</td></tr>
+                <tr><td>2</td><td><code class="ltr">12 ÷ 2</code></td><td><code class="ltr">6</code></td><td><strong><code class="ltr">0</code></strong></td></tr>
+                <tr><td>3</td><td><code class="ltr">6 ÷ 2</code></td><td><code class="ltr">3</code></td><td><strong><code class="ltr">0</code></strong></td></tr>
+                <tr><td>4</td><td><code class="ltr">3 ÷ 2</code></td><td><code class="ltr">1</code></td><td><strong><code class="ltr">1</code></strong></td></tr>
+                <tr><td>5</td><td><code class="ltr">1 ÷ 2</code></td><td><code class="ltr">0</code> (توقف)</td><td><strong><code class="ltr">1</code></strong> (يسار)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="ok">
+          <span class="box-title">✅ التحقق (Vérification):</span>
+          نجمع أوزان الخانات التي تحتوي على <code class="ltr">1</code> في العدد <code class="ltr">(11001)₂</code>:
+          <br><code class="ltr">1×2⁴ + 1×2³ + 0×2² + 0×2¹ + 1×2⁰ = 16 + 8 + 0 + 0 + 1 = 25</code> (النتيجة صحيحة 100%).
+        </div>
+
+        <h3>ب) التحويل من العشري إلى الثماني (Décimal → Octal)</h3>
+        <p><strong>مثال تطبيقي:</strong> حوّل العدد <code class="ltr">(156)₁₀</code> إلى النظام الثماني (نقسم على <code class="ltr">8</code>):</p>
+<pre><span class="hl-cyan">القسمات المتتالية على 8:</span>
+156 ÷ 8 = 19   <span class="hl-yellow">الباقي = 4</span>   (لأن 19 × 8 = 152 ، والباقي 156 - 152 = 4)
+ 19 ÷ 8 = 2    <span class="hl-yellow">الباقي = 3</span>   (لأن  2 × 8 = 16  ، والباقي 19 - 16 = 3)
+  2 ÷ 8 = 0    <span class="hl-yellow">الباقي = 2</span>   (لأن  0 × 8 = 0   ، والباقي 2 - 0 = 2)
+
+<span class="hl-green">القراءة من الأسفل إلى الأعلى ↑ : (156)₁₀ = (234)₈</span></pre>
+        <div class="ok">
+          <span class="box-title">✅ التحقق:</span>
+          <code class="ltr">2×8² + 3×8¹ + 4×8⁰ = 2×64 + 3×8 + 4×1 = 128 + 24 + 4 = 156</code>.
+        </div>
+
+        <h3>ج) التحويل من العشري إلى السداسي عشر (Décimal → Hexadécimal)</h3>
+        <p><strong>مثال تطبيقي:</strong> حوّل العدد <code class="ltr">(428)₁₀</code> إلى النظام السداسي عشر (نقسم على <code class="ltr">16</code>، ونستبدل البواقي من 10 إلى 15 بالحروف <code class="ltr">A..F</code>):</p>
+<pre><span class="hl-cyan">القسمات المتتالية على 16:</span>
+428 ÷ 16 = 26   <span class="hl-yellow">الباقي = 12</span>  ──► يُكتب <span class="hl-pink">C</span>  (لأن 26 × 16 = 416 ، و 428 - 416 = 12)
+ 26 ÷ 16 = 1    <span class="hl-yellow">الباقي = 10</span>  ──► يُكتب <span class="hl-pink">A</span>  (لأن  1 × 16 = 16  ، و 26 - 16 = 10)
+  1 ÷ 16 = 0    <span class="hl-yellow">الباقي = 1</span>   ──► يُكتب <span class="hl-pink">1</span>
+
+<span class="hl-green">القراءة من الأسفل إلى الأعلى ↑ : (428)₁₀ = (1AC)₁₆</span></pre>
+        <div class="ok">
+          <span class="box-title">✅ التحقق:</span>
+          <code class="ltr">1×16² + 10×16¹ + 12×16⁰ = 256 + 160 + 12 = 428</code>.
+        </div>
+      </section>
+
+      <!-- SECTION 4 -->
+      <section id="sec4" class="sec-purple">
+        <h2 class="sec-title"><span class="badge">4</span> التحويل من أي نظام إلى النظام العشري</h2>
+
+        <div class="box">
+          <span class="box-title">📐 القاعدة العامة (نشر الكتابة متعددة الحدود):</span>
+          لتحويل عدد من أي نظام أساسه <code class="ltr">B</code> إلى النظام العشري: نضرب كل رقم في <strong>الأساس <code class="ltr">B</code> مرفوعاً لرتبة الخانة</strong> (بدءاً من <code class="ltr">0</code> من اليمين إلى اليسار)، ثم نجمع النواتج.
+        </div>
+
+        <table class="th-purple">
+          <thead>
+            <tr>
+              <th>نوع التحويل</th>
+              <th>المثال</th>
+              <th>التفصيل خطوة بخطوة</th>
+              <th>النتيجة في العشري</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ثنائي ← عشري</strong><br><code class="ltr">(B = 2)</code></td>
+              <td><code class="ltr">(101101)₂</code></td>
+              <td><code class="ltr">1×2⁵ + 0×2⁴ + 1×2³ + 1×2² + 0×2¹ + 1×2⁰</code><br><code class="ltr">= 32 + 0 + 8 + 4 + 0 + 1</code></td>
+              <td><strong><code class="ltr">(45)₁₀</code></strong></td>
+            </tr>
+            <tr>
+              <td><strong>ثماني ← عشري</strong><br><code class="ltr">(B = 8)</code></td>
+              <td><code class="ltr">(372)₈</code></td>
+              <td><code class="ltr">3×8² + 7×8¹ + 2×8⁰</code><br><code class="ltr">= 3×64 + 7×8 + 2×1 = 192 + 56 + 2</code></td>
+              <td><strong><code class="ltr">(250)₁₀</code></strong></td>
+            </tr>
+            <tr>
+              <td><strong>سداسي عشر ← عشري</strong><br><code class="ltr">(B = 16)</code></td>
+              <td><code class="ltr">(2B5)₁₆</code></td>
+              <td>نعوّض <code class="ltr">B = 11</code>:<br><code class="ltr">2×16² + 11×16¹ + 5×16⁰ = 2×256 + 176 + 5</code></td>
+              <td><strong><code class="ltr">(693)₁₀</code></strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- SECTION 5 -->
+      <section id="sec5" class="sec-teal">
+        <h2 class="sec-title"><span class="badge">5</span> التحويل السريع (ثنائي ↔ ثماني ↔ سداسي عشر)</h2>
+
+        <p>توجد علاقة رياضية مباشرة تربط هذه الأنظمة الثلاثة دون الحاجة للمرور عبر النظام العشري:</p>
+        <div class="box">
+          <span class="box-title">⚡ سر التحويل السريع:</span>
+          • كل <strong>1 رقم ثماني (Octal)</strong> يُقابل <strong>3 بتات ثنائية (3 bits)</strong> لأن <code class="ltr">8 = 2³</code>.<br>
+          • كل <strong>1 رقم سداسي عشر (Hexa)</strong> يُقابل <strong>4 بتات ثنائية (4 bits)</strong> لأن <code class="ltr">16 = 2⁴</code>.
+        </div>
+
+        <!-- Diagramme SVG du regroupement -->
+        <div class="diagram-box">
+          <svg width="100%" height="145" viewBox="0 0 650 145" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="8" width="630" height="130" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/>
+            <text x="325" y="30" font-family="Tahoma" font-size="14" font-weight="bold" fill="#0f766e" text-anchor="middle">مثال بصري: تحويل العدد الثنائي (11010111)₂ إلى ثماني وإلى سداسي عشر</text>
+            
+            <!-- Octal grouping (3 bits) -->
+            <text x="165" y="54" font-family="Tahoma" font-size="12" font-weight="bold" fill="#115e59" text-anchor="middle">تجميع كل 3 بتات من اليمين (الثماني)</text>
+            <rect x="45" y="64" width="70" height="30" rx="5" fill="#ccfbf1" stroke="#0d9488"/>
+            <text x="80" y="84" font-family="Consolas" font-size="15" font-weight="bold" fill="#0f766e" text-anchor="middle">011</text>
+            <rect x="130" y="64" width="70" height="30" rx="5" fill="#ccfbf1" stroke="#0d9488"/>
+            <text x="165" y="84" font-family="Consolas" font-size="15" font-weight="bold" fill="#0f766e" text-anchor="middle">010</text>
+            <rect x="215" y="64" width="70" height="30" rx="5" fill="#ccfbf1" stroke="#0d9488"/>
+            <text x="250" y="84" font-family="Consolas" font-size="15" font-weight="bold" fill="#0f766e" text-anchor="middle">111</text>
+            <text x="80" y="118" font-family="Consolas" font-size="16" font-weight="bold" fill="#0f172a" text-anchor="middle">3</text>
+            <text x="165" y="118" font-family="Consolas" font-size="16" font-weight="bold" fill="#0f172a" text-anchor="middle">2</text>
+            <text x="250" y="118" font-family="Consolas" font-size="16" font-weight="bold" fill="#0f172a" text-anchor="middle">7  ⇒ (327)₈</text>
+
+            <!-- Divider -->
+            <line x1="325" y1="45" x2="325" y2="128" stroke="#99f6e4" stroke-width="2" stroke-dasharray="4"/>
+
+            <!-- Hex grouping (4 bits) -->
+            <text x="485" y="54" font-family="Tahoma" font-size="12" font-weight="bold" fill="#115e59" text-anchor="middle">تجميع كل 4 بتات من اليمين (السداسي عشر)</text>
+            <rect x="375" y="64" width="95" height="30" rx="5" fill="#e0e7ff" stroke="#4f46e5"/>
+            <text x="422" y="84" font-family="Consolas" font-size="15" font-weight="bold" fill="#3730a3" text-anchor="middle">1101</text>
+            <rect x="495" y="64" width="95" height="30" rx="5" fill="#e0e7ff" stroke="#4f46e5"/>
+            <text x="542" y="84" font-family="Consolas" font-size="15" font-weight="bold" fill="#3730a3" text-anchor="middle">0111</text>
+            <text x="422" y="118" font-family="Consolas" font-size="16" font-weight="bold" fill="#0f172a" text-anchor="middle">13 = D</text>
+            <text x="542" y="118" font-family="Consolas" font-size="16" font-weight="bold" fill="#0f172a" text-anchor="middle">7  ⇒ (D7)₁₆</text>
+          </svg>
+          <div class="diagram-caption">شكل (3): نبدأ التجميع دائماً من اليمين إلى اليسار، ونضيف أصفاراً على أقصى اليسار لإكمال المجموعة الناقصة</div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h3>1. من الثماني إلى الثنائي (Octal → Binaire)</h3>
+            <p>نحوّل كل رقم ثماني مستقل إلى <strong>3 بتات</strong>:</p>
+<pre><span class="hl-cyan">مثال: حول (506)₈ إلى الثنائي</span>
+   5   │   0   │   6
+  101  │  000  │  110
+
+<span class="hl-green">النتيجة: (506)₈ = (101000110)₂</span></pre>
+          </div>
+          <div>
+            <h3>2. من السداسي عشر إلى الثنائي (Hexa → Binaire)</h3>
+            <p>نحوّل كل رقم سداسي عشر مستقل إلى <strong>4 بتات</strong>:</p>
+<pre><span class="hl-cyan">مثال: حول (3A9)₁₆ إلى الثنائي</span>
+   3   │   A (10) │   9
+ 0011  │   1010   │ 1001
+
+<span class="hl-green">النتيجة: (3A9)₁₆ = (1110101001)₂</span></pre>
+          </div>
+        </div>
+
+        <h3>3. التحويل المباشر بين الثماني والسداسي عشر (Octal ↔ Hexadécimal)</h3>
+        <p>لا يوجد تحويل مباشر بخطوة واحدة بين 8 و 16؛ بل نمر عبر <strong>الجسر الثنائي (Binaire)</strong>:</p>
+<pre><span class="hl-cyan">مثال: حوّل (75)₈ إلى النظام السداسي عشر (16)</span>
+الخطوة 1 (ثماني ← ثنائي بـ 3 بتات):   7 = 111  ،  5 = 101   ──►  (111101)₂
+الخطوة 2 (إعادة تجميع بـ 4 بتات من اليمين):  0011 │ 1101
+الخطوة 3 (ثنائي ← سداسي عشر):        0011 = 3  ،  1101 = 13 (D)
+
+<span class="hl-green">النتيجة النهائية: (75)₈ = (3D)₁₆</span>   <span class="hl-muted">(التحقق في العشري: 7×8+5 = 61 ، و 3×16+13 = 61)</span></pre>
+      </section>
+
+      <!-- SECTION 6 -->
+      <section id="sec6" class="sec-blue">
+        <h2 class="sec-title"><span class="badge">6</span> العمليات الحسابية في النظام الثنائي</h2>
+
+        <p>تُجرى العمليات الحسابية في النظام الثنائي بنفس طريقة النظام العشري (الكتابة العمودية من اليمين إلى اليسار)، مع احترام قواعد الأساس <code class="ltr">2</code>.</p>
+
+        <h3>أ) الجمع الثنائي (L'addition binaire)</h3>
+        <div class="grid-2">
+          <div>
+            <table class="th-blue">
+              <thead>
+                <tr><th>العملية</th><th>النتيجة</th><th>الاحتفاظ (Retenue)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code class="ltr">0 + 0</code></td><td><code class="ltr">0</code></td><td><code class="ltr">0</code></td></tr>
+                <tr><td><code class="ltr">0 + 1</code></td><td><code class="ltr">1</code></td><td><code class="ltr">0</code></td></tr>
+                <tr><td><code class="ltr">1 + 0</code></td><td><code class="ltr">1</code></td><td><code class="ltr">0</code></td></tr>
+                <tr><td><code class="ltr">1 + 1</code></td><td><code class="ltr">0</code></td><td><strong><code class="ltr">1</code></strong> (لأن <code class="ltr">2 = (10)₂</code>)</td></tr>
+                <tr><td><code class="ltr">1 + 1 + 1</code></td><td><code class="ltr">1</code></td><td><strong><code class="ltr">1</code></strong> (لأن <code class="ltr">3 = (11)₂</code>)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+<pre><span class="hl-cyan">مثال: احسب (1011)₂ + (1110)₂</span>
+
+  الاحتفاظ :   <span class="hl-yellow">1 1 1 0</span>
+               1 0 1 1   (11 في العشري)
+            +  1 1 1 0   (14 في العشري)
+            ───────────
+  النتيجة  : <span class="hl-green">1 1 0 0 1</span>   (25 في العشري)
+
+<span class="hl-muted">التحقق: 11 + 14 = 25 = 16 + 8 + 1 ✔</span></pre>
+          </div>
+        </div>
+
+        <h3>ب) الطرح الثنائي (La soustraction binaire)</h3>
+        <div class="grid-2">
+          <div>
+            <table class="th-blue">
+              <thead>
+                <tr><th>العملية</th><th>النتيجة</th><th>الاستلاف (Emprunt)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code class="ltr">0 - 0</code></td><td><code class="ltr">0</code></td><td><code class="ltr">0</code></td></tr>
+                <tr><td><code class="ltr">1 - 0</code></td><td><code class="ltr">1</code></td><td><code class="ltr">0</code></td></tr>
+                <tr><td><code class="ltr">1 - 1</code></td><td><code class="ltr">0</code></td><td><code class="ltr">0</code></td></tr>
+                <tr><td><code class="ltr">0 - 1</code></td><td><strong><code class="ltr">1</code></strong></td><td><strong><code class="ltr">1</code></strong> (نستلف <code class="ltr">2</code>، فتصبح <code class="ltr">2 - 1 = 1</code>)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+<pre><span class="hl-cyan">مثال: احسب (10110)₂ - (1001)₂</span>
+
+               1 0 1 1 0   (22 في العشري)
+            -  0 1 0 0 1   ( 9 في العشري)
+            ─────────────
+  النتيجة  :   <span class="hl-green">0 1 1 0 1</span>   (13 في العشري)
+
+<span class="hl-muted">شرح الخانة الأولى يميناً: 0 - 1 لا يمكن، نستلف 1 من الخانة
+المجاورة فتصبح (10)₂ أي 2، و 2 - 1 = 1.
+التحقق: 22 - 9 = 13 = 8 + 4 + 1 ✔</span></pre>
+          </div>
+        </div>
+
+        <h3>ج) الضرب الثنائي (La multiplication binaire)</h3>
+        <p>الضرب الثنائي هو أسهل عملية لأنه يعتمد فقط على <code class="ltr">0 × أي عدد = 0</code> و <code class="ltr">1 × أي عدد = نفس العدد</code>، ثم نجمع النواتج الجزئية مع الإزاحة نحو اليسار:</p>
+<pre><span class="hl-cyan">مثال: احسب (1101)₂ × (101)₂</span>
+
+                 1 1 0 1     (13 في العشري)
+              ×    1 0 1     ( 5 في العشري)
+              ───────────
+                 1 1 0 1     ◄── (1101 × 1)
+               0 0 0 0 ·     ◄── (1101 × 0 مع إزاحة برتبة)
+           + 1 1 0 1 · ·     ◄── (1101 × 1 مع إزاحة برتبتين)
+           ───────────────
+           <span class="hl-green">1 0 0 0 0 0 1</span>     (65 في العشري)
+
+<span class="hl-muted">التحقق: 13 × 5 = 65 = 64 + 1 ✔</span></pre>
+
+        <h3>د) القسمة الثنائية (La division binaire)</h3>
+        <p>تُنجز القسمة الإقليدية في النظام الثنائي بنفس خطوات القسمة العشرية: نأخذ من المقسوم عدداً من البتات يكفي لاحتواء المقسوم عليه (أي أكبر منه أو يساويه)، فنضع <code class="ltr">1</code> في الحاصل ونطرح، وإلا نضع <code class="ltr">0</code> ونُنزل البت الموالي:</p>
+<pre><span class="hl-cyan">مثال: احسب (11011)₂ ÷ (101)₂   (أي 27 ÷ 5 في العشري)</span>
+
+    1 1 0 1 1  │ 1 0 1
+  - 1 0 1      ├─────────
+  ─────────    │ <span class="hl-green">1 0 1</span>   ◄── الحاصل (Quotient) = (101)₂ = 5
+    0 0 1 1    │
+      - 0 0 0  │  (11 أصغر من 101 نضع 0 في الحاصل وننزل 1)
+      ───────  │
+        1 1 1  │
+      - 1 0 1  │
+      ───────  │
+        <span class="hl-yellow">0 1 0</span>  │  ◄── الباقي (Reste) = (10)₂ = 2
+
+<span class="hl-muted">التحقق في العشري: 27 = (5 × 5) + 2 ✔</span></pre>
+      </section>
+
+      <!-- SECTION 7 -->
+      <section id="sec7" class="sec-red">
+        <h2 class="sec-title"><span class="badge">7</span> الأخطاء الشائعة والجدول التلخيصي</h2>
+
+        <div class="warn">
+          <span class="box-title">⚠️ 3 أخطاء شائعة يجب تجنبها في الامتحان:</span>
+          <strong>1. قراءة البواقي من الأعلى إلى الأسفل عند القسمة المتتالية:</strong> هذا يعطي العدد معكوساً! تذكر دائماً السهم الصاعد <code class="ltr">↑</code> (أول باقٍ هو رقم الآحاد على أقصى اليمين).<br>
+          <strong>2. التجميع من اليسار إلى اليمين في التحويل السريع:</strong> عند تحويل الثنائي إلى ثماني أو سداسي عشر، ابدأ دائماً التجميع <strong>من اليمين</strong> وأضف أصفاراً على أقصى اليسار إذا بقيت خانة ناقصة.<br>
+          <strong>3. كتابة أرقام خارج مجال الأساس:</strong> مثلاً كتابة العدد <code class="ltr">(182)₈</code> خطأ فادح لأن الرقم <code class="ltr">8</code> غير موجود في النظام الثماني (أكبر رقم فيه هو <code class="ltr">7</code>).
+        </div>
+
+        <h3>الجدول التلخيصي الشامل لطرق التحويل</h3>
+        <table class="th-purple">
+          <thead>
+            <tr>
+              <th>من النظام</th>
+              <th>إلى النظام</th>
+              <th>الطريقة المتبعة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>العشري <code class="ltr">(10)</code></td>
+              <td>أي أساس <code class="ltr">(B)</code></td>
+              <td>القسمات المتتالية على <code class="ltr">B</code> وقراءة البواقي من الأسفل إلى الأعلى <code class="ltr">↑</code></td>
+            </tr>
+            <tr>
+              <td>أي أساس <code class="ltr">(B)</code></td>
+              <td>العشري <code class="ltr">(10)</code></td>
+              <td>ضرب كل رقم في وزن خانته <code class="ltr">Bⁿ</code> ثم جمع النواتج</td>
+            </tr>
+            <tr>
+              <td>الثنائي <code class="ltr">(2)</code></td>
+              <td>الثماني <code class="ltr">(8)</code> / السداسي عشر <code class="ltr">(16)</code></td>
+              <td>تجميع البتات من اليمين: مجموعات من <strong>3 بتات</strong> للثماني، ومن <strong>4 بتات</strong> للسداسي عشر</td>
+            </tr>
+            <tr>
+              <td>الثماني <code class="ltr">(8)</code> / السداسي عشر <code class="ltr">(16)</code></td>
+              <td>الثنائي <code class="ltr">(2)</code></td>
+              <td>تفكيك كل رمز إلى <strong>3 بتات</strong> (للثماني) أو <strong>4 بتات</strong> (للسداسي عشر)</td>
+            </tr>
+            <tr>
+              <td>الثماني <code class="ltr">(8)</code></td>
+              <td>السداسي عشر <code class="ltr">(16)</code> (والعكس)</td>
+              <td>المرور عبر النظام الثنائي كوسيط (تفكيك ثم إعادة تجميع)</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- SECTION 8 -->
+      <section id="sec8" class="sec-teal">
+        <h2 class="sec-title"><span class="badge">8</span> تمارين تطبيقية محلولة بالكامل</h2>
+
+        <!-- Exercice 1 -->
+        <div class="exo-card">
+          <div class="exo-header">التمرين الأول: التحويل من النظام العشري</div>
+          <p>حوّل العدد العشري <code class="ltr">(185)₁₀</code> إلى كل من: النظام الثنائي <code class="ltr">(2)</code>، النظام الثماني <code class="ltr">(8)</code>، والنظام السداسي عشر <code class="ltr">(16)</code>.</p>
+          <div class="sol">
+            <span class="sol-title">الحل المفصل:</span>
+<pre>1) التحويل إلى الثنائي (القسمة على 2):
+185÷2=92 (R=1) | 92÷2=46 (R=0) | 46÷2=23 (R=0) | 23÷2=11 (R=1)
+11÷2=5 (R=1)   | 5÷2=2 (R=1)   | 2÷2=1 (R=0)   | 1÷2=0 (R=1)
+النتيجة (من الأسفل للأعلى): (185)₁₀ = (10111001)₂
+
+2) التحويل إلى الثماني (القسمة على 8):
+185 ÷ 8 = 23 (R=1)  ──►  23 ÷ 8 = 2 (R=7)  ──►  2 ÷ 8 = 0 (R=2)
+النتيجة: (185)₁₀ = (271)₈
+
+3) التحويل إلى السداسي عشر (القسمة على 16):
+185 ÷ 16 = 11 (R=9) ──►  11 ÷ 16 = 0 (R=11 = B)
+النتيجة: (185)₁₀ = (B9)₁₆</pre>
+          </div>
+        </div>
+
+        <!-- Exercice 2 -->
+        <div class="exo-card">
+          <div class="exo-header">التمرين الثاني: التحويل إلى النظام العشري</div>
+          <p>أوجد القيمة العشرية للأعداد التالية: <code class="ltr">(110110)₂</code> ، <code class="ltr">(425)₈</code> ، <code class="ltr">(1F4)₁₆</code>.</p>
+          <div class="sol">
+            <span class="sol-title">الحل المفصل:</span>
+<pre>• (110110)₂ = 1×2⁵ + 1×2⁴ + 0×2³ + 1×2² + 1×2¹ + 0×2⁰
+            = 32 + 16 + 0 + 4 + 2 + 0 = (54)₁₀
+
+• (425)₈    = 4×8² + 2×8¹ + 5×8⁰
+            = 4×64 + 2×8 + 5×1 = 256 + 16 + 5 = (277)₁₀
+
+• (1F4)₁₆   = 1×16² + 15×16¹ + 4×16⁰   (حيث F = 15)
+            = 256 + 240 + 4 = (500)₁₀</pre>
+          </div>
+        </div>
+
+        <!-- Exercice 3 -->
+        <div class="exo-card">
+          <div class="exo-header">التمرين الثالث: التحويل السريع دون المرور بالعشري</div>
+          <p>1) حوّل العدد الثنائي <code class="ltr">(10111101011)₂</code> إلى النظام الثماني ثم إلى السداسي عشر.<br>
+             2) حوّل العدد السداسي عشر <code class="ltr">(9E)₁₆</code> إلى النظام الثماني.</p>
+          <div class="sol">
+            <span class="sol-title">الحل المفصل:</span>
+<pre>1) العدد (10111101011)₂ :
+   • إلى الثماني (تجميع 3 بتات من اليمين):
+     010 │ 111 │ 101 │ 011  ──►  2 │ 7 │ 5 │ 3  ──►  (2753)₈
+   • إلى السداسي عشر (تجميع 4 بتات من اليمين):
+     0101 │ 1110 │ 1011     ──►  5 │ 14(E) │ 11(B) ──► (5EB)₁₆
+
+2) تحويل (9E)₁₆ إلى الثماني (عبر الثنائي):
+   • تفكيك كل رقم لـ 4 بتات: 9 = 1001  ،  E(14) = 1110  ──► (10011110)₂
+   • إعادة تجميع 3 بتات من اليمين: 010 │ 011 │ 110  ──► 2 │ 3 │ 6 ──► (236)₈</pre>
+          </div>
+        </div>
+
+        <!-- Exercice 4 -->
+        <div class="exo-card">
+          <div class="exo-header">التمرين الرابع: العمليات الحسابية في النظام الثنائي</div>
+          <p>أنجز العمليات التالية في النظام الثنائي مع التحقق في النظام العشري:<br>
+             أ) <code class="ltr">(11011)₂ + (10111)₂</code> &nbsp;&nbsp;|&nbsp;&nbsp; ب) <code class="ltr">(10100)₂ - (1011)₂</code> &nbsp;&nbsp;|&nbsp;&nbsp; ج) <code class="ltr">(1011)₂ × (110)₂</code></p>
+          <div class="sol">
+            <span class="sol-title">الحل المفصل:</span>
+<pre>أ) الجمع: (27 + 23 = 50)            ب) الطرح: (20 - 11 = 9)
+   الاحتفاظ: 1 1 1 1 1                    1 0 1 0 0
+             1 1 0 1 1                 -  0 1 0 1 1
+          +  1 0 1 1 1                 ─────────────
+          ─────────────                   0 1 0 0 1  = (9)₁₀
+           1 1 0 0 1 0  = (50)₁₀
+
+ج) الضرب: (11 × 6 = 66)
+             1 0 1 1
+          ×    1 1 0
+          ───────────
+             0 0 0 0
+           1 0 1 1 ·
+        + 1 0 1 1 · ·
+        ─────────────
+        1 0 0 0 0 1 0  = (66)₁₀</pre>
+          </div>
+        </div>
+
+        <!-- Exercice 5 -->
+        <div class="exo-card">
+          <div class="exo-header">التمرين الخامس: القسمة الثنائية واكتشاف الأخطاء</div>
+          <p>1) أوجد حاصل وباقي القسمة الثنائية: <code class="ltr">(100110)₂ ÷ (110)₂</code>.<br>
+             2) أيٌّ من الكتابات التالية خاطئة ولماذا؟ <code class="ltr">(409)₈</code> ، <code class="ltr">(1021)₂</code> ، <code class="ltr">(A0F)₁₆</code>.</p>
+          <div class="sol">
+            <span class="sol-title">الحل المفصل:</span>
+<pre>1) القسمة الثنائية: (38 ÷ 6 = 6 والباقي 2)
+    1 0 0 1 1 0  │ 1 1 0
+  -   1 1 0      ├─────────
+  ─────────      │ 1 1 0   ◄── الحاصل = (110)₂ = 6
+      0 1 1 1    │
+    -   1 1 0    │
+    ─────────    │
+        0 0 1 0  │ ◄── الباقي = (10)₂ = 2
+
+2) تحليل الكتابات:
+   • (409)₈  : خاطئة لأن الرقم 9 أكبر من أو يساوي الأساس 8.
+   • (1021)₂ : خاطئة لأن الرقم 2 لا ينتمي لمجموعة رموز الثنائي {0, 1}.
+   • (A0F)₁₆ : صحيحة لأن جميع رموزها (A=10, 0, F=15) أقل من 16.</pre>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      وثيقة تعليمية منسّقة لمادة الإعلام الآلي — جاهزة للطباعة والحفظ بصيغة PDF (A4)
+    </footer>
+  </div>
+
+</body>
+</html>
