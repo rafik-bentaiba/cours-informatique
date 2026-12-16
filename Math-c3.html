@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تمثيل المعلومات في الذاكرة - درس شامل</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #3b82f6;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+
+    /* Section Colors */
+    --c1: #0284c7; /* Cyan/Blue - Basics */
+    --c2: #059669; /* Emerald - Signed & Complements */
+    --c3: #d97706; /* Amber - Fixed Point */
+    --c4: #7c3aed; /* Purple - Floating Point */
+    --c5: #db2777; /* Pink/Rose - Characters & Codes */
+    --c6: #0d9488; /* Teal - Instructions */
+    --c7: #dc2626; /* Red - Common Mistakes */
+    --c8: #4f46e5; /* Indigo - Summary & Exercises */
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 15px;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.5);
+  }
+
+  /* Hero Header */
+  header.hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+    color: #ffffff;
+    padding: 42px 35px;
+    text-align: center;
+  }
+  header.hero h1 {
+    font-size: 2.1rem;
+    margin-bottom: 10px;
+    letter-spacing: 0.3px;
+  }
+  header.hero p.subtitle {
+    font-size: 1.05rem;
+    color: #dbeafe;
+    max-width: 720px;
+    margin: 0 auto 22px auto;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 5px 13px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: #f8fafc;
+  }
+
+  /* Content Padding */
+  main {
+    padding: 32px 35px;
+  }
+
+  /* Table of Contents */
+  .toc {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-right: 5px solid var(--primary);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 34px;
+  }
+  .toc h2 {
+    font-size: 1.2rem;
+    color: var(--primary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 18px;
+  }
+  .toc a {
+    text-decoration: none;
+    color: #1e293b;
+    font-weight: 600;
+    font-size: 0.94rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .toc a:hover {
+    background: #e2e8f0;
+    color: var(--primary);
+  }
+  .toc-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 42px;
+  }
+  section h2.sec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.45rem;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    font-weight: bold;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+  }
+
+  /* Section Color Themes */
+  .s1 h2.sec-title { color: var(--c1); border-color: #bae6fd; }
+  .s1 .badge { background: var(--c1); }
+  .s1 h3 { border-right-color: var(--c1); color: #0369a1; }
+
+  .s2 h2.sec-title { color: var(--c2); border-color: #a7f3d0; }
+  .s2 .badge { background: var(--c2); }
+  .s2 h3 { border-right-color: var(--c2); color: #047857; }
+
+  .s3 h2.sec-title { color: var(--c3); border-color: #fde68a; }
+  .s3 .badge { background: var(--c3); }
+  .s3 h3 { border-right-color: var(--c3); color: #b45309; }
+
+  .s4 h2.sec-title { color: var(--c4); border-color: #ddd6fe; }
+  .s4 .badge { background: var(--c4); }
+  .s4 h3 { border-right-color: var(--c4); color: #6d28d9; }
+
+  .s5 h2.sec-title { color: var(--c5); border-color: #fbcfe8; }
+  .s5 .badge { background: var(--c5); }
+  .s5 h3 { border-right-color: var(--c5); color: #be185d; }
+
+  .s6 h2.sec-title { color: var(--c6); border-color: #99f6e4; }
+  .s6 .badge { background: var(--c6); }
+  .s6 h3 { border-right-color: var(--c6); color: #0f766e; }
+
+  .s7 h2.sec-title { color: var(--c7); border-color: #fecaca; }
+  .s7 .badge { background: var(--c7); }
+  .s7 h3 { border-right-color: var(--c7); color: #b91c1c; }
+
+  .s8 h2.sec-title { color: var(--c8); border-color: #c7d2fe; }
+  .s8 .badge { background: var(--c8); }
+  .s8 h3 { border-right-color: var(--c8); color: #4338ca; }
+
+  h3 {
+    font-size: 1.15rem;
+    margin: 22px 0 12px 0;
+    padding-right: 12px;
+    border-right: 4px solid var(--primary);
+  }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul.styled-list {
+    margin: 10px 24px 14px 0;
+  }
+  ul.styled-list li {
+    margin-bottom: 6px;
+  }
+
+  /* LTR Inline & Block Code */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92em;
+    border: 1px solid #e2e8f0;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 14px 18px;
+    border-radius: 8px;
+    border-right: 5px solid #38bdf8;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 auto;
+    font-size: 0.93rem;
+    background: #fff;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 9px 12px;
+    text-align: center;
+  }
+  th {
+    background: #1e3a8a;
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .s1 th { background: var(--c1); }
+  .s2 th { background: var(--c2); }
+  .s3 th { background: var(--c3); }
+  .s4 th { background: var(--c4); }
+  .s5 th { background: var(--c5); }
+  .s6 th { background: var(--c6); }
+  .s8 th { background: var(--c8); }
+
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin: 14px 0;
+    border-right: 5px solid;
+  }
+  .box {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+  .warn {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #854d0e;
+  }
+  .ok {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+  .box-title {
+    font-weight: bold;
+    display: block;
+    margin-bottom: 5px;
+    font-size: 1rem;
+  }
+
+  /* SVG / Visual Diagrams */
+  .diagram-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .diagram-caption {
+    font-size: 0.86rem;
+    color: var(--muted);
+    margin-top: 8px;
+    font-weight: 600;
+  }
+  svg.diag {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* Bit Cell Visuals */
+  .bit-row {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+    margin: 8px 0;
+  }
+  .bit-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    min-width: 34px;
+    overflow: hidden;
+    font-family: "Consolas", monospace;
+  }
+  .bit-idx {
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 0.7rem;
+    width: 100%;
+    text-align: center;
+    padding: 1px 3px;
+  }
+  .bit-val {
+    font-weight: bold;
+    font-size: 0.95rem;
+    padding: 4px 6px;
+    width: 100%;
+    text-align: center;
+  }
+  .b-sign { background: #fee2e2; color: #b91c1c; }
+  .b-exp { background: #fef3c7; color: #b45309; }
+  .b-man { background: #dbeafe; color: #1d4ed8; }
+  .b-data { background: #f1f5f9; color: #0f172a; }
+
+  /* Exercises */
+  .exo-card {
+    border: 2px solid #c7d2fe;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    background: #ffffff;
+  }
+  .exo-header {
+    font-weight: bold;
+    color: #3730a3;
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sol {
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-right: 4px solid #16a34a;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-top: 12px;
+  }
+  .sol-title {
+    font-weight: bold;
+    color: #15803d;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* Footer */
+  footer {
+    background: #f1f5f9;
+    border-top: 1px solid #cbd5e1;
+    text-align: center;
+    padding: 18px;
+    color: #475569;
+    font-size: 0.88rem;
+  }
+
+  /* Responsive Mobile */
+  @media (max-width: 680px) {
+    body { padding: 8px; font-size: 14px; }
+    header.hero { padding: 28px 16px; }
+    header.hero h1 { font-size: 1.5rem; }
+    main { padding: 20px 16px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 13px; font-size: 12px; }
+    th, td { padding: 6px 8px; font-size: 0.85rem; }
+  }
+
+  /* Print Rules */
+  @page {
+    margin: 1.4cm;
+  }
+  @media print {
+    body {
+      background: #ffffff;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .container {
+      box-shadow: none;
+      border: none;
+      max-width: 100%;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    header.hero {
+      padding: 24px 20px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    main {
+      padding: 18px 10px;
+    }
+    table {
+      font-size: 11px;
+    }
+    th, td {
+      padding: 6px 8px;
+    }
+    pre {
+      font-size: 11px;
+      padding: 10px 12px;
+    }
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram-box {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    header.hero, .badge, th, .box, .warn, .ok, pre, .b-sign, .b-exp, .b-man, .b-data, .toc-num {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+  <header class="hero">
+    <h1>تمثيل المعلومات في الذاكرة</h1>
+    <p class="subtitle">دليل مبسّط وشامل لفهم كيفية تخزين الأعداد السالبة والحقيقية والنصوص والتعليمات داخل ذاكرة الحاسوب (نظام العدّ الثنائي)</p>
+    <div class="chips">
+      <span class="chip">الأعداد السالبة</span>
+      <span class="chip">المتمم إلى 1 و 2</span>
+      <span class="chip">الفاصلة الثابتة</span>
+      <span class="chip">الفاصلة العائمة IEEE 754</span>
+      <span class="chip">BCD &amp; Excess-3</span>
+      <span class="chip">ASCII &amp; EBCDIC</span>
+      <span class="chip">ترميز التعليمات</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Table of Contents -->
+    <nav class="toc">
+      <h2>📑 فهرس محتويات الدرس</h2>
+      <ul>
+        <li><a href="#sec1"><span class="toc-num">1</span>تذكير بالقواعد الأساسية ووحدات القياس</a></li>
+        <li><a href="#sec2"><span class="toc-num">2</span>تمثيل الأعداد السالبة والمتمم إلى 1 و 2</a></li>
+        <li><a href="#sec3"><span class="toc-num">3</span>تمثيل الأعداد بالفاصلة الثابتة</a></li>
+        <li><a href="#sec4"><span class="toc-num">4</span>تمثيل الأعداد بالفاصلة العائمة (IEEE 754)</a></li>
+        <li><a href="#sec5"><span class="toc-num">5</span>تمثيل المعلومات غير العددية (الحروف والرموز)</a></li>
+        <li><a href="#sec6"><span class="toc-num">6</span>تمثيل وترميز التعليمات في الذاكرة</a></li>
+        <li><a href="#sec7"><span class="toc-num">7</span>الأخطاء الشائعة التي يجب تجنبها</a></li>
+        <li><a href="#sec8"><span class="toc-num">8</span>جدول ملخص وتمارين محلولة</a></li>
+      </ul>
+    </nav>
+
+    <!-- SECTION 1 -->
+    <section id="sec1" class="s1">
+      <h2 class="sec-title"><span class="badge">1</span>تذكير بالقواعد الأساسية ووحدات الذاكرة</h2>
+      <p>الحاسوب آلة إلكترونية لا تفهم إلا حالتين كهربائيتين: مرور تيار (<code class="ltr">1</code>) أو انعدامه (<code class="ltr">0</code>). لذلك تُخزَّن كل المعلومات (أرقام، نصوص، صور، تعليمات) على شكل سلاسل من الأصفار والواحدات.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المصطلح</th>
+              <th>المقابل بالإنجليزية</th>
+              <th>التعريف والقاعدة الأساسية</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>البت</strong></td>
+              <td><code class="ltr">Bit (Binary Digit)</code></td>
+              <td>أصغر وحدة تخزين في الذاكرة، يأخذ القيمة <code class="ltr">0</code> أو <code class="ltr">1</code> فقط.</td>
+            </tr>
+            <tr>
+              <td><strong>البايت (الثُمانية)</strong></td>
+              <td><code class="ltr">Byte / Octet</code></td>
+              <td>مجموعة متتالية مكونة من <code class="ltr">8 bits</code> (تسمح بتمثيل <code class="ltr">2^8 = 256</code> قيمة مختلفة).</td>
+            </tr>
+            <tr>
+              <td><strong>بت الوزن الأثقل</strong></td>
+              <td><code class="ltr">MSB (Most Significant Bit)</code></td>
+              <td>البت الموجود في أقصى اليسار، وله أكبر قيمة وزن (ويُستعمل للإشارة).</td>
+            </tr>
+            <tr>
+              <td><strong>بت الوزن الأخف</strong></td>
+              <td><code class="ltr">LSB (Least Significant Bit)</code></td>
+              <td>البت الموجود في أقصى اليمين، وقيمته تساوي <code class="ltr">2^0 = 1</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>الجمع الثنائي</strong></td>
+              <td><code class="ltr">Binary Addition</code></td>
+              <td><code class="ltr">0+0=0</code> | <code class="ltr">0+1=1</code> | <code class="ltr">1+1=10</code> (نكتب 0 ونحتفظ بـ 1) | <code class="ltr">1+1+1=11</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diagram-box">
+        <svg class="diag" width="540" height="105" viewBox="0 0 540 105">
+          <rect x="20" y="10" width="500" height="24" rx="4" fill="#e0f2fe" stroke="#0284c7"/>
+          <text x="270" y="26" text-anchor="middle" font-size="13" font-weight="bold" fill="#0369a1">بنية البايت الواحد (1 Byte = 8 Bits)</text>
+          <!-- 8 boxes -->
+          <g font-family="Consolas, monospace" font-size="13" text-anchor="middle">
+            <rect x="20" y="42" width="62.5" height="36" fill="#bae6fd" stroke="#0284c7"/><text x="51" y="65" font-weight="bold">b7 (MSB)</text>
+            <rect x="82.5" y="42" width="62.5" height="36" fill="#f0f9ff" stroke="#0284c7"/><text x="113" y="65">b6</text>
+            <rect x="145" y="42" width="62.5" height="36" fill="#f0f9ff" stroke="#0284c7"/><text x="176" y="65">b5</text>
+            <rect x="207.5" y="42" width="62.5" height="36" fill="#f0f9ff" stroke="#0284c7"/><text x="238" y="65">b4</text>
+            <rect x="270" y="42" width="62.5" height="36" fill="#f0f9ff" stroke="#0284c7"/><text x="301" y="65">b3</text>
+            <rect x="332.5" y="42" width="62.5" height="36" fill="#f0f9ff" stroke="#0284c7"/><text x="363" y="65">b2</text>
+            <rect x="395" y="42" width="62.5" height="36" fill="#f0f9ff" stroke="#0284c7"/><text x="426" y="65">b1</text>
+            <rect x="457.5" y="42" width="62.5" height="36" fill="#bae6fd" stroke="#0284c7"/><text x="488" y="65" font-weight="bold">b0 (LSB)</text>
+          </g>
+          <g font-family="Consolas, monospace" font-size="11" fill="#475569" text-anchor="middle">
+            <text x="51" y="94">2^7=128</text><text x="113" y="94">2^6=64</text><text x="176" y="94">2^5=32</text><text x="238" y="94">2^4=16</text>
+            <text x="301" y="94">2^3=8</text><text x="363" y="94">2^2=4</text><text x="426" y="94">2^1=2</text><text x="488" y="94">2^0=1</text>
+          </g>
+        </svg>
+        <div class="diagram-caption">شكل 1: توزيع الأوزان الثنائية داخل بايت واحد (من اليسار MSB إلى اليمين LSB)</div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="sec2" class="s2">
+      <h2 class="sec-title"><span class="badge">2</span>تمثيل الأعداد السالبة والمتمم إلى 1 و 2</h2>
+      <p>بما أن الذاكرة لا تحتوي على رمزي <code class="ltr">+</code> و <code class="ltr">-</code>، اتفق العلماء على تخصيص <strong>البت الأيسر (<code class="ltr">MSB</code>)</strong> للإشارة: <code class="ltr">0</code> للعدد الموجب و <code class="ltr">1</code> للعدد السالب. توجد 3 طرق رئيسية لتمثيل الأعداد الصحيحة ذات الإشارة (<code class="ltr">Signed Integers</code>) على <code class="ltr">n</code> بت:</p>
+
+      <h3>أ) التمثيل بالإشارة والقيمة المطلقة (Signe et Valeur Absolue - SVA)</h3>
+      <p><strong>القاعدة:</strong> نضع في البت الأيسر إشارة العدد (<code class="ltr">0</code> موجب، <code class="ltr">1</code> سالب)، ونكتب في البتات <code class="ltr">(n-1)</code> المتبقية القيمة المطلقة للعدد بالثنائي.</p>
+      <p><strong>مثال (على 8 بت):</strong> تمثيل العدد <code class="ltr">-25</code>:</p>
+      <ul class="styled-list">
+        <li>القيمة المطلقة <code class="ltr">25</code> بالثنائي على 7 بت هي: <code class="ltr">0011001</code> (لأن <code class="ltr">16 + 8 + 1 = 25</code>).</li>
+        <li>بما أن العدد سالب، نضع <code class="ltr">1</code> في بت الإشارة الأيسر: <code class="ltr">1 0011001</code>.</li>
+      </ul>
+      <div class="warn">
+        <span class="box-title">⚠️ عيب هذه الطريقة:</span>
+        يوجد تمثيلان للصفر! صفر موجب <code class="ltr">00000000</code> وصفر سالب <code class="ltr">10000000</code>، كما أن عمليات الجمع والطرح معقدة إلكترونياً.
+      </div>
+
+      <h3>ب) المتمم إلى واحد (Complément à 1 - C1)</h3>
+      <p><strong>القاعدة:</strong> إذا كان العدد موجباً يُكتب كالمعتاد. وإذا كان سالباً نكتب العدد الموجب ثم <strong>نعكس كل بت</strong> (<code class="ltr">0</code> يصبح <code class="ltr">1</code>، و <code class="ltr">1</code> يصبح <code class="ltr">0</code>).</p>
+      <p><strong>مثال (على 8 بت):</strong> تمثيل العدد <code class="ltr">-25</code> بالمتمم إلى 1:</p>
+      <pre>1) +25 en binaire (8 bits) :  0 0 0 1 1 0 0 1
+2) Inversion des bits (C1)  :  1 1 1 0 0 1 1 0   --> (-25) en C1</pre>
+      <p><strong>التحقق:</strong> إذا جمعنا العدد الموجب مع متممه إلى 1 نحصل على سلسلة من الواحدات: <code class="ltr">00011001 + 11100110 = 11111111</code> (والتي تمثل <code class="ltr">-0</code> في C1).</p>
+
+      <h3>ج) المتمم إلى اثنين (Complément à 2 - C2) — الطريقة المعتمدة في الحواسيب</h3>
+      <p><strong>القاعدة:</strong> المتمم إلى 2 هو ببساطة <strong>المتمم إلى 1 مضافاً إليه <code class="ltr">1</code></strong> (<code class="ltr">C2 = C1 + 1</code>). هذه الطريقة تحل مشكلة الصفر المزدوج وتحول الطرح إلى جمع!</p>
+      <p><strong>مثال مفصّل خطوة بخطوة:</strong> مثّل العدد <code class="ltr">-25</code> على 8 بت بالمتمم إلى 2، ثم احسب <code class="ltr">40 - 25</code>.</p>
+      <pre>الخطوة 1: تمثيل (+25) على 8 بت     :  00011001
+الخطوة 2: عكس البتات (C1)          :  11100110
+الخطوة 3: إضافة 1 (C2 = C1 + 1)    :  11100110 + 1 = 11100111  <-- هذا هو (-25)
+
+--- حساب العملية: 40 + (-25) ---
+  (+40) :   0 0 1 0 1 0 0 0
++ (-25) :   1 1 1 0 0 1 1 1
+---------------------------
+  الناتج : (1) 0 0 0 0 1 1 1 1   (نهمل البت الزائد التاسع Carry)</pre>
+      <div class="ok">
+        <span class="box-title">✅ التحقق بالعشري:</span>
+        النتيجة المتبقية على 8 بت هي <code class="ltr">00001111</code>، وبالتحويل للعشري: <code class="ltr">8 + 4 + 2 + 1 = +15</code>. وهو مطابق تماماً لـ <code class="ltr">40 - 25 = 15</code>!
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>طريقة التمثيل (على n بت)</th>
+              <th>التمثيل المزدوج للصفر</th>
+              <th>المجال الرياضي (Range)</th>
+              <th>المجال على 8 بت (n=8)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>الإشارة والقيمة المطلقة (<code class="ltr">SVA</code>)</td>
+              <td>نعم (<code class="ltr">+0</code> و <code class="ltr">-0</code>)</td>
+              <td><code class="ltr">[ -(2^(n-1) - 1) , +(2^(n-1) - 1) ]</code></td>
+              <td><code class="ltr">[ -127 , +127 ]</code></td>
+            </tr>
+            <tr>
+              <td>المتمم إلى واحد (<code class="ltr">C1</code>)</td>
+              <td>نعم (<code class="ltr">+0</code> و <code class="ltr">-0</code>)</td>
+              <td><code class="ltr">[ -(2^(n-1) - 1) , +(2^(n-1) - 1) ]</code></td>
+              <td><code class="ltr">[ -127 , +127 ]</code></td>
+            </tr>
+            <tr>
+              <td>المتمم إلى اثنين (<code class="ltr">C2</code>)</td>
+              <td><strong>لا (صفر وحيد)</strong></td>
+              <td><code class="ltr">[ -2^(n-1) , +(2^(n-1) - 1) ]</code></td>
+              <td><code class="ltr">[ -128 , +127 ]</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="sec3" class="s3">
+      <h2 class="sec-title"><span class="badge">3</span>تمثيل الأعداد بالفاصلة الثابتة (Virgule Fixe)</h2>
+      <p><strong>القاعدة:</strong> لتمثيل عدد عشري (يحتوي على فاصلة)، نقسم البتات المتاحة (<code class="ltr">n</code> بت) إلى جزأين ثابتين لا يتغير موضعهما: جزء للعدد الصحيح على اليسار، وجزء للكسر على اليمين (الفاصلة تكون افتراضية ولا تُخزّن مادياً).</p>
+      <ul class="styled-list">
+        <li>أوزان الجزء الصحيح (يسار الفاصلة): <code class="ltr">... , 2^2=4 , 2^1=2 , 2^0=1</code></li>
+        <li>أوزان الجزء الكسري (يمين الفاصلة): <code class="ltr">2^-1=0.5 , 2^-2=0.25 , 2^-3=0.125 , 2^-4=0.0625 ...</code></li>
+      </ul>
+
+      <p><strong>مثال مفصّل:</strong> تمثيل العدد <code class="ltr">+13.625</code> بالفاصلة الثابتة على <strong>8 بت</strong> (1 بت للإشارة + 4 بت للجزء الصحيح + 3 بت للجزء الكسري):</p>
+      <pre>1) بت الإشارة: العدد موجب إذن Signe = 0
+2) الجزء الصحيح (13) على 4 بت:
+   13 = 8 + 4 + 0 + 1  --->  1101
+3) الجزء الكسري (0.625) على 3 بت (بالضرب المتتالي في 2):
+   0.625 × 2 = 1.25  ---> نأخذ الجزء الصحيح: 1
+   0.25  × 2 = 0.50  ---> نأخذ الجزء الصحيح: 0
+   0.50  × 2 = 1.00  ---> نأخذ الجزء الصحيح: 1
+   إذن الكسر هو: 101</pre>
+
+      <div class="diagram-box">
+        <div class="bit-row">
+          <div class="bit-cell"><span class="bit-idx">إشارة</span><span class="bit-val b-sign">0</span></div>
+          <div class="bit-cell"><span class="bit-idx">2^3</span><span class="bit-val b-data">1</span></div>
+          <div class="bit-cell"><span class="bit-idx">2^2</span><span class="bit-val b-data">1</span></div>
+          <div class="bit-cell"><span class="bit-idx">2^1</span><span class="bit-val b-data">0</span></div>
+          <div class="bit-cell"><span class="bit-idx">2^0</span><span class="bit-val b-data">1</span></div>
+          <div class="bit-cell" style="border:none; justify-content:flex-end; min-width:14px;"><span style="font-size:1.4rem; font-weight:bold; color:#d97706;">.</span></div>
+          <div class="bit-cell"><span class="bit-idx">2^-1</span><span class="bit-val b-man">1</span></div>
+          <div class="bit-cell"><span class="bit-idx">2^-2</span><span class="bit-val b-man">0</span></div>
+          <div class="bit-cell"><span class="bit-idx">2^-3</span><span class="bit-val b-man">1</span></div>
+        </div>
+        <div class="diagram-caption">شكل 2: تمثيل +13.625 في الذاكرة بصيغة فاصلة ثابتة (01101101)</div>
+      </div>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق بالعشري:</span>
+        <code class="ltr">(1×8 + 1×4 + 0×2 + 1×1) + (1×0.5 + 0×0.25 + 1×0.125) = 13 + 0.625 = 13.625</code>
+      </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="sec4" class="s4">
+      <h2 class="sec-title"><span class="badge">4</span>تمثيل الأعداد بالفاصلة العائمة (Virgule Flottante - IEEE 754)</h2>
+      <p>الفاصلة الثابتة عاجزة عن تمثيل الأرقام الكبيرة جداً (مثل المسافات الفلكية) أو الصغيرة جداً (مثل حجم الذرة). لذلك نستخدم <strong>الفاصلة العائمة</strong> المبنية على الكتابة العلمية: <code class="ltr">(-1)^S × 1.M × 2^E</code>.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المعيار (Standard)</th>
+              <th>الحجم الكلي</th>
+              <th>بت الإشارة (S)</th>
+              <th>الأس الممزوج (E)</th>
+              <th>الجزء العشري (M)</th>
+              <th>الإنحياز (Biais)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>دقة بسيطة (<code class="ltr">Simple Précision</code>)</td>
+              <td><code class="ltr">32 bits</code></td>
+              <td><code class="ltr">1 bit</code></td>
+              <td><code class="ltr">8 bits</code></td>
+              <td><code class="ltr">23 bits</code></td>
+              <td><code class="ltr">127</code></td>
+            </tr>
+            <tr>
+              <td>دقة مضاعفة (<code class="ltr">Double Précision</code>)</td>
+              <td><code class="ltr">64 bits</code></td>
+              <td><code class="ltr">1 bit</code></td>
+              <td><code class="ltr">11 bits</code></td>
+              <td><code class="ltr">52 bits</code></td>
+              <td><code class="ltr">1023</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diagram-box">
+        <svg class="diag" width="560" height="85" viewBox="0 0 560 85">
+          <rect x="10" y="15" width="50" height="40" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="35" y="40" text-anchor="middle" font-weight="bold" fill="#b91c1c" font-size="13">S (1)</text>
+          <rect x="60" y="15" width="150" height="40" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+          <text x="135" y="40" text-anchor="middle" font-weight="bold" fill="#b45309" font-size="13">Exposant E (8 bits)</text>
+          <rect x="210" y="15" width="340" height="40" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+          <text x="380" y="40" text-anchor="middle" font-weight="bold" fill="#6d28d9" font-size="13">Mantisse Normalisée M (23 bits)</text>
+          <text x="35" y="72" text-anchor="middle" font-size="11" fill="#475569">bit 31</text>
+          <text x="135" y="72" text-anchor="middle" font-size="11" fill="#475569">bits 30..23</text>
+          <text x="380" y="72" text-anchor="middle" font-size="11" fill="#475569">bits 22..0</text>
+        </svg>
+        <div class="diagram-caption">شكل 3: تقسيم الـ 32 بت في معيار IEEE 754 دقة بسيطة</div>
+      </div>
+
+      <p><strong>مثال مفصّل خطوة بخطوة:</strong> مثّل العدد <code class="ltr">-12.75</code> بمعيار <code class="ltr">IEEE 754 (32 bits)</code>:</p>
+      <pre>الخطوة 1: الإشارة (S)
+  العدد سالب (-)  ===>  S = 1
+
+الخطوة 2: التحويل إلى الثنائي
+  12   = 8 + 4       = 1100
+  0.75 = 0.5 + 0.25  = 0.11
+  إذن: 12.75 = 1100.11
+
+الخطوة 3: التطبيع (Normalisation) لإزاحة الفاصلة بعد أول رقم 1
+  1100.11 = 1.10011 × 2^3
+  - الجزء العشري بعد الفاصلة (Mantisse M) هو: 10011 (ونكمله بالأصفار حتى 23 بت)
+  - الأس الحقيقي (e) هو: 3
+
+الخطوة 4: حساب الأس المنحاز (Exposant décalé E = e + 127)
+  E = 3 + 127 = 130
+  نحول 130 إلى الثنائي على 8 بت: 130 = 128 + 2 = 10000010
+
+الخطوة 5: تجميع الحقول الثلاثة (S | E | M)
+  1 | 10000010 | 10011000000000000000000</pre>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق من الصيغة:</span>
+        <code class="ltr">(-1)^1 × (1 + 2^-1 + 2^-4 + 2^-5) × 2^(130-127) = -1 × (1 + 0.5 + 0.0625 + 0.03125) × 8 = -1.59375 × 8 = -12.75</code>
+      </div>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="sec5" class="s5">
+      <h2 class="sec-title"><span class="badge">5</span>تمثيل المعلومات غير العددية (الحروف والترميزات)</h2>
+      <p>لتخزين النصوص والرموز، يربط الحاسوب كل حرف أو رقم برمز ثنائي فريد داخل جدول ترميز قياسي. إليك أشهر 4 أنظمة ترميز:</p>
+
+      <h3>1) ترميز BCD (Binary Coded Decimal)</h3>
+      <p><strong>القاعدة:</strong> يُستعمل لتمثيل الأرقام العشرية من <code class="ltr">0</code> إلى <code class="ltr">9</code>. نستبدل <strong>كل رقم عشري</strong> على حدة بمكافئه الثنائي على <strong>4 بت</strong> (ولا نحول العدد كاملاً دفعة واحدة). الرموز من <code class="ltr">1010</code> (10) إلى <code class="ltr">1111</code> (15) غير مسموحة.</p>
+      <p><strong>مثال:</strong> تمثيل العدد <code class="ltr">59</code> بترميز <code class="ltr">BCD</code>:</p>
+      <pre>الرقم 5  --->  0101
+الرقم 9  --->  1001
+إذن: (59)10 = (0101 1001)BCD   [لاحظ الفرق: بالثنائي الصرف 59 = 00111011]</pre>
+
+      <h3>2) ترميز Excess-3 (الزائد 3 / XS-3)</h3>
+      <p><strong>القاعدة:</strong> هو ترميز ذاتي الإتمام (<code class="ltr">Self-complementing</code>) مشتق من <code class="ltr">BCD</code>. للحصول عليه، <strong>نضيف <code class="ltr">3</code> إلى كل رقم عشري</strong> أولاً، ثم نحوّل الناتج إلى ثنائي على <strong>4 بت</strong>.</p>
+      <p><strong>مثال:</strong> تمثيل العدد <code class="ltr">59</code> بترميز <code class="ltr">Excess-3</code>:</p>
+      <pre>الرقم 5:  5 + 3 = 8   --->  1000
+الرقم 9:  9 + 3 = 12  --->  1100
+إذن: (59)10 = (1000 1100)Excess-3</pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الرقم العشري</th>
+              <th>ثنائي / BCD (4 bits)</th>
+              <th>Excess-3 (+3)</th>
+              <th>الرقم العشري</th>
+              <th>ثنائي / BCD (4 bits)</th>
+              <th>Excess-3 (+3)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code class="ltr">0</code></td><td><code class="ltr">0000</code></td><td><code class="ltr">0011</code> (3)</td><td><code class="ltr">5</code></td><td><code class="ltr">0101</code></td><td><code class="ltr">1000</code> (8)</td></tr>
+            <tr><td><code class="ltr">1</code></td><td><code class="ltr">0001</code></td><td><code class="ltr">0100</code> (4)</td><td><code class="ltr">6</code></td><td><code class="ltr">0110</code></td><td><code class="ltr">1001</code> (9)</td></tr>
+            <tr><td><code class="ltr">2</code></td><td><code class="ltr">0010</code></td><td><code class="ltr">0101</code> (5)</td><td><code class="ltr">7</code></td><td><code class="ltr">0111</code></td><td><code class="ltr">1010</code> (10)</td></tr>
+            <tr><td><code class="ltr">3</code></td><td><code class="ltr">0011</code></td><td><code class="ltr">0110</code> (6)</td><td><code class="ltr">8</code></td><td><code class="ltr">1000</code></td><td><code class="ltr">1011</code> (11)</td></tr>
+            <tr><td><code class="ltr">4</code></td><td><code class="ltr">0100</code></td><td><code class="ltr">0111</code> (7)</td><td><code class="ltr">9</code></td><td><code class="ltr">1001</code></td><td><code class="ltr">1100</code> (12)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3) ترميز ASCII (American Standard Code for Information Interchange)</h3>
+      <p><strong>القاعدة:</strong> المعيار العالمي الأكثر انتشاراً لتمثيل الحروف اللاتينية والأرقام وعلامات الترقيم. النسخة القياسية تستخدم <strong>7 بت</strong> (<code class="ltr">2^7 = 128</code> رمزاً)، وتُوسّع إلى <strong>8 بت</strong> (<code class="ltr">Extended ASCII = 256</code> رمزاً).</p>
+      <ul class="styled-list">
+        <li>الأرقام <code class="ltr">'0'</code> إلى <code class="ltr">'9'</code>: من <code class="ltr">48</code> (<code class="ltr">0110000</code>) إلى <code class="ltr">57</code> (<code class="ltr">0111001</code>).</li>
+        <li>الحروف الكبيرة <code class="ltr">'A'</code> إلى <code class="ltr">'Z'</code>: من <code class="ltr">65</code> (<code class="ltr">1000001</code>) إلى <code class="ltr">90</code> (<code class="ltr">1011010</code>).</li>
+        <li>الحروف الصغيرة <code class="ltr">'a'</code> إلى <code class="ltr">'z'</code>: من <code class="ltr">97</code> (<code class="ltr">1100001</code>) إلى <code class="ltr">122</code> (<code class="ltr">1111010</code>) — الفرق بين الكبير والصغير هو <code class="ltr">32</code> دائماً!</li>
+      </ul>
+      <p><strong>مثال:</strong> ترميز الكلمة <code class="ltr">"PC"</code> بجدول <code class="ltr">ASCII</code> (على 8 بت):</p>
+      <pre>الحرف 'P' : رمزه العشري 80 = 64 + 16  --->  01010000
+الحرف 'C' : رمزه العشري 67 = 64 + 3   --->  01000011
+الكلمة "PC" في الذاكرة: 01010000 01000011</pre>
+
+      <h3>4) ترميز EBCDIC (Extended Binary Coded Decimal Interchange Code)</h3>
+      <p><strong>القاعدة:</strong> ترميز طورته شركة <code class="ltr">IBM</code> للحواسيب المركزية الضخمة (<code class="ltr">Mainframes</code>). يعتمد على <strong>8 بت</strong> (<code class="ltr">256</code> رمزاً). يختلف عن <code class="ltr">ASCII</code> في أن الحروف الأبجدية فيه غير متتالية رقمياً (مقسمة إلى 3 مجموعات: A-I، J-R، S-Z).</p>
+      <p><strong>مثال:</strong> في <code class="ltr">EBCDIC</code>، الحرف <code class="ltr">'A'</code> يساوي <code class="ltr">193</code> بالعشري (<code class="ltr">11000001</code>)، بينما <code class="ltr">'0'</code> يساوي <code class="ltr">240</code> (<code class="ltr">11110000</code>).</p>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section id="sec6" class="s6">
+      <h2 class="sec-title"><span class="badge">6</span>تمثيل وترميز التعليمات في الذاكرة</h2>
+      <p>البرنامج المخزن في الذاكرة هو سلسلة من <strong>التعليمات (Instructions)</strong> بلغة الآلة (<code class="ltr">0</code> و <code class="ltr">1</code>). كل تعليمة تُخزن في كلمة ذاكرة وتنقسم أساساً إلى حقلين رئيسيين:</p>
+
+      <div class="diagram-box">
+        <svg class="diag" width="520" height="90" viewBox="0 0 520 90">
+          <rect x="20" y="15" width="160" height="45" rx="4" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+          <text x="100" y="36" text-anchor="middle" font-weight="bold" fill="#0f766e" font-size="13">كود العملية (OpCode)</text>
+          <text x="100" y="52" text-anchor="middle" fill="#115e59" font-size="11">ماذا سيفعل المعالج؟</text>
+
+          <rect x="180" y="15" width="320" height="45" rx="4" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+          <text x="340" y="36" text-anchor="middle" font-weight="bold" fill="#0f766e" font-size="13">المعامل أو العنوان (Opérande / Adresse)</text>
+          <text x="340" y="52" text-anchor="middle" fill="#115e59" font-size="11">على أي بيانات أو عنوان ذاكرة؟</text>
+
+          <text x="100" y="78" text-anchor="middle" font-size="11" fill="#475569">مثال: 4 بت (16 عملية)</text>
+          <text x="340" y="78" text-anchor="middle" font-size="11" fill="#475569">مثال: 12 بت (4096 عنوان)</text>
+        </svg>
+        <div class="diagram-caption">شكل 4: البنية القياسية لتعليمة آلة بحجم 16 بت</div>
+      </div>
+
+      <ul class="styled-list">
+        <li><strong>كود العملية (<code class="ltr">Code Opération / OpCode</code>):</strong> يحدد نوع العملية الحسابية أو المنطقية أو النقل (مثل: جمع <code class="ltr">ADD</code>، تحميل <code class="ltr">LOAD</code>، تخزين <code class="ltr">STORE</code>). إذا كان حجمه <code class="ltr">k</code> بت، يدعم المعالج <code class="ltr">2^k</code> تعليمة مختلفة.</li>
+        <li><strong>المعامل (<code class="ltr">Opérande</code>):</strong> يحدد القيمة الفورية أو عنوان الخانة في الذاكرة التي تحتوي على البيانات المراد معالجتها.</li>
+      </ul>
+
+      <p><strong>مثال تطبيقي:</strong> لنفترض معالجاً بتعليمات طولها <code class="ltr">16 bits</code> (<code class="ltr">4 bits</code> لـ OpCode و <code class="ltr">12 bits</code> للعنوان). إذا كان كود الجمع <code class="ltr">ADD = 0010</code>، وأردنا جمع محتوى العنوان العشري <code class="ltr">10</code> (<code class="ltr">0000 0000 1010</code>):</p>
+      <pre>التعليمة بلغة التجميع (Assembly) :  ADD 10
+التعليمة في الذاكرة (Machine)   :  0010 000000001010  (أو بالست عشري: 200A)</pre>
+    </section>
+
+    <!-- SECTION 7 -->
+    <section id="sec7" class="s7">
+      <h2 class="sec-title"><span class="badge">7</span>الأخطاء الشائعة التي يجب تجنبها</h2>
+
+      <div class="warn">
+        <span class="box-title">🚫 الخطأ الأول: تطبيق المتمم إلى 2 على الأعداد الموجبة!</span>
+        يقوم بعض الطلبة بعكس البتات وإضافة <code class="ltr">1</code> حتى لو كان العدد موجباً (مثل <code class="ltr">+15</code>).
+        <br><strong>الصواب:</strong> المتمم إلى 1 و 2 يُطبق <strong>فقط على الأعداد السالبة</strong>. العدد الموجب يُكتب بالثنائي العادي مع وضع <code class="ltr">0</code> في بت الإشارة الأيسر.
+      </div>
+
+      <div class="warn">
+        <span class="box-title">🚫 الخطأ الثاني: الخلط بين التحويل الثنائي الصرف وترميز BCD</span>
+        مثلاً تحويل <code class="ltr">14</code> إلى <code class="ltr">BCD</code> بكتابة <code class="ltr">1110</code>. هذا خطأ لأن <code class="ltr">1110</code> هو التمثيل الثنائي الصرف لـ <code class="ltr">14</code>، وهو ممنوع في <code class="ltr">BCD</code>!
+        <br><strong>الصواب:</strong> في <code class="ltr">BCD</code> نفصل كل رقم عشري على 4 بت مستقلة: الرقم <code class="ltr">1</code> (<code class="ltr">0001</code>) والرقم <code class="ltr">4</code> (<code class="ltr">0100</code>) ليصبح الناتج <code class="ltr">0001 0100</code>.
+      </div>
+
+      <div class="warn">
+        <span class="box-title">🚫 الخطأ الثالث: نسيان البت الضمني (Bit caché) أو الانحياز في IEEE 754</span>
+        عند كتابة الجزء العشري (<code class="ltr">Mantisse</code>)، يكتب البعض الرقم <code class="ltr">1</code> الذي يسبق الفاصلة في <code class="ltr">1.10011</code>.
+        <br><strong>الصواب:</strong> الرقم <code class="ltr">1.</code> قبل الفاصلة ثابت دائماً في الأعداد المطبّعة لذلك <strong>يُحذف ولا يُخزّن</strong> في الذاكرة لتوفير بت إضافي للدقة؛ نأخذ فقط ما بعد الفاصلة (<code class="ltr">10011</code>).
+      </div>
+    </section>
+
+    <!-- SECTION 8 -->
+    <section id="sec8" class="s8">
+      <h2 class="sec-title"><span class="badge">8</span>جدول ملخص وتمارين محلولة</h2>
+
+      <h3>أ) الجدول الملخص الشامل</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>نوع المعلومة</th>
+              <th>طريقة التمثيل</th>
+              <th>القاعدة الأساسية</th>
+              <th>مثال تطبيقي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>عدد صحيح سالب</td>
+              <td>المتمم إلى 2 (<code class="ltr">C2</code>)</td>
+              <td>عكس بتات العدد الموجب + <code class="ltr">1</code></td>
+              <td><code class="ltr">-5</code> (4 بت) = <code class="ltr">1011</code></td>
+            </tr>
+            <tr>
+              <td>عدد حقيقي (بسيط)</td>
+              <td>الفاصلة الثابتة</td>
+              <td>تقسيم ثابت للبتات (صحيح . كسري)</td>
+              <td><code class="ltr">2.5</code> (4 بت: 2.2) = <code class="ltr">10.10</code></td>
+            </tr>
+            <tr>
+              <td>عدد حقيقي (علمي)</td>
+              <td>الفاصلة العائمة <code class="ltr">IEEE 754</code></td>
+              <td><code class="ltr">S (1) | E=e+127 (8) | M (23)</code></td>
+              <td><code class="ltr">+1.0</code> = <code class="ltr">0 01111111 00...0</code></td>
+            </tr>
+            <tr>
+              <td>أرقام عشرية</td>
+              <td><code class="ltr">BCD</code> / <code class="ltr">Excess-3</code></td>
+              <td>كل رقم في 4 بت (في XS-3 نضيف 3)</td>
+              <td><code class="ltr">7</code>: BCD=<code class="ltr">0111</code> | XS3=<code class="ltr">1010</code></td>
+            </tr>
+            <tr>
+              <td>نصوص وحروف</td>
+              <td><code class="ltr">ASCII</code> / <code class="ltr">EBCDIC</code></td>
+              <td>جدول تقابل (7/8 بت لـ ASCII، 8 لـ EBCDIC)</td>
+              <td><code class="ltr">'A'</code> في ASCII = <code class="ltr">01000001</code> (65)</td>
+            </tr>
+            <tr>
+              <td>تعليمات البرنامج</td>
+              <td>كلمة تعليمة آلة</td>
+              <td><code class="ltr">OpCode</code> (العملية) + <code class="ltr">Opérande</code> (العنوان)</td>
+              <td><code class="ltr">0001 00000101</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>ب) تمارين تدريبية مع الحل المفصل</h3>
+
+      <!-- Exercise 1 -->
+      <div class="exo-card">
+        <div class="exo-header">📝 التمرين 1: الأعداد السالبة والمتمم إلى 2</div>
+        <p>مثّل العدد العشري <code class="ltr">-42</code> في الذاكرة على <strong>8 بت</strong> بالطرق الثلاث: الإشارة والقيمة المطلقة (<code class="ltr">SVA</code>)، المتمم إلى 1 (<code class="ltr">C1</code>)، والمتمم إلى 2 (<code class="ltr">C2</code>).</p>
+        <div class="sol">
+          <span class="sol-title">💡 الحل المفصل:</span>
+          <pre>أولاً: نحول القيمة المطلقة (+42) إلى الثنائي على 8 بت:
+  42 = 32 + 8 + 2  ===>  00101010
+
+1) بطريقة الإشارة والقيمة المطلقة (SVA):
+   نغير بت الإشارة الأيسر فقط إلى 1:
+   (-42)SVA = 10101010
+
+2) بطريقة المتمم إلى 1 (C1):
+   نعكس جميع بتات (+42):
+   (-42)C1  = 11010101
+
+3) بطريقة المتمم إلى 2 (C2):
+   نضيف 1 إلى المتمم إلى 1:
+   11010101 + 1 = 11010110
+   (-42)C2  = 11010110</pre>
+        </div>
+      </div>
+
+      <!-- Exercise 2 -->
+      <div class="exo-card">
+        <div class="exo-header">📝 التمرين 2: الفاصلة الثابتة (Virgule Fixe)</div>
+        <p>ما هي القيمة العشرية للعدد الموجب المخزن بصيغة فاصلة ثابتة على 8 بت: <code class="ltr">00110110</code>، علماً أن 4 بت مخصصة للجزء الصحيح و 4 بت للجزء الكسري؟</p>
+        <div class="sol">
+          <span class="sol-title">💡 الحل المفصل:</span>
+          <pre>نفصل العدد إلى جزأين (4 بت يسار الفاصلة | 4 بت يمين الفاصلة):
+  0011  .  0110
+
+1) حساب الجزء الصحيح (0011):
+   0×2^3 + 0×2^2 + 1×2^1 + 1×2^0 = 0 + 0 + 2 + 1 = 3
+
+2) حساب الجزء الكسري (0110):
+   0×2^-1 + 1×2^-2 + 1×2^-3 + 0×2^-4
+   = 0 + 0.25 + 0.125 + 0 = 0.375
+
+النتيجة العشرية النهائية: 3 + 0.375 = 3.375</pre>
+        </div>
+      </div>
+
+      <!-- Exercise 3 -->
+      <div class="exo-card">
+        <div class="exo-header">📝 التمرين 3: الفاصلة العائمة (IEEE 754)</div>
+        <p>أعطِ التمثيل الثنائي للعدد الحقيقي <code class="ltr">+6.25</code> وفق معيار <code class="ltr">IEEE 754</code> دقة بسيطة (<code class="ltr">32 bits</code>).</p>
+        <div class="sol">
+          <span class="sol-title">💡 الحل المفصل:</span>
+          <pre>1) الإشارة: العدد موجب (+)  ===>  S = 0
+2) التحويل للثنائي:
+   6    = 4 + 2 = 110
+   0.25 = 2^-2  = 0.01
+   إذن: 6.25 = 110.01
+
+3) التطبيع (Normalisation):
+   110.01 = 1.1001 × 2^2
+   - الأس الحقيقي: e = 2
+   - الجزء العشري: M = 10010000000000000000000 (23 بت)
+
+4) الأس المنحاز (E = e + 127):
+   E = 2 + 127 = 129
+   129 بالثنائي (8 بت) = 128 + 1 = 10000001
+
+5) التمثيل النهائي (32 بت):
+   0 | 10000001 | 10010000000000000000000</pre>
+        </div>
+      </div>
+
+      <!-- Exercise 4 -->
+      <div class="exo-card">
+        <div class="exo-header">📝 التمرين 4: ترميز البيانات غير العددية (BCD, Excess-3, ASCII)</div>
+        <p>قم بترميز العدد العشري <code class="ltr">84</code> بـ <code class="ltr">BCD</code> ثم بـ <code class="ltr">Excess-3</code>، ثم أوجد ترميز <code class="ltr">ASCII</code> (على 7 بت) للحرف <code class="ltr">'B'</code> علماً أن <code class="ltr">'A' = 65</code>.</p>
+        <div class="sol">
+          <span class="sol-title">💡 الحل المفصل:</span>
+          <pre>1) ترميز 84 بـ BCD:
+   8 ---> 1000  |  4 ---> 0100
+   النتيجة: (84)10 = (1000 0100)BCD
+
+2) ترميز 84 بـ Excess-3 (نضيف 3 لكل رقم):
+   8 + 3 = 11 ---> 1011
+   4 + 3 = 7  ---> 0111
+   النتيجة: (84)10 = (1011 0111)Excess-3
+
+3) ترميز الحرف 'B' بـ ASCII:
+   بما أن 'A' = 65، فإن 'B' = 66.
+   نحول 66 إلى الثنائي على 7 بت: 66 = 64 + 2 = 1000010</pre>
+        </div>
+      </div>
+
+      <!-- Exercise 5 -->
+      <div class="exo-card">
+        <div class="exo-header">📝 التمرين 5: بنية وترميز التعليمات</div>
+        <p>يملك معالج كلمة تعليمة طولها <code class="ltr">16 bits</code> مقسمة إلى <code class="ltr">5 bits</code> لكود العملية (<code class="ltr">OpCode</code>) و <code class="ltr">11 bits</code> للعنوان. كم عدد العمليات التي يمكن لهذا المعالج تنفيذها؟ وما هو أكبر عنوان ذاكرة يمكن الوصول إليه؟</p>
+        <div class="sol">
+          <span class="sol-title">💡 الحل المفصل:</span>
+          <pre>1) عدد العمليات الممكنة (بـ 5 بت):
+   2^5 = 32 عملية مختلفة (من 00000 إلى 11111).
+
+2) مجال عناوين الذاكرة (بـ 11 بت):
+   عدد الخانات الكلي = 2^11 = 2048 خانة ذاكرة.
+   أكبر عنوان يمكن الوصول إليه = 2^11 - 1 = 2047 (لأن الترقيم يبدأ من 0).</pre>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer>
+    ملخص درس بنية الآلة (Architecture des Ordinateurs) — صفحة منسّقة وجاهزة للطباعة أو الحفظ بصيغة PDF.
+  </footer>
+</div>
+
+</body>
+</html>
