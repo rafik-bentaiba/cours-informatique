@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درس: تنفيذ عملية الطباعة (Effectuer une impression)</title>
+<style>
+  :root {
+    --blue: #1d4ed8;
+    --blue-light: #eff6ff;
+    --green: #15803d;
+    --green-light: #f0fdf4;
+    --orange: #c2410c;
+    --orange-light: #fff7ed;
+    --purple: #6d28d9;
+    --purple-light: #f5f3ff;
+    --red: #b91c1c;
+    --red-light: #fef2f2;
+    --teal: #0f766e;
+    --teal-light: #f0fdfa;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --bg: #f8fafc;
+    --card: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 16px;
+    padding-bottom: 50px;
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 1000;
+    background: #1e3a8a;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(30, 58, 138, 0.35);
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .print-btn:hover {
+    background: #2563eb;
+    transform: translateY(-2px);
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 18px;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 40px 28px 34px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.22);
+    text-align: center;
+  }
+
+  .hero h1 {
+    font-size: clamp(1.7rem, 3.5vw, 2.5rem);
+    margin-bottom: 10px;
+    font-weight: 800;
+  }
+
+  .hero .subtitle {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    opacity: 0.94;
+    margin-bottom: 20px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .chip {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  /* TOC */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 26px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .toc-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--blue);
+    margin-bottom: 12px;
+    border-bottom: 2px solid var(--blue-light);
+    padding-bottom: 8px;
+  }
+
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 8px 18px;
+  }
+
+  .toc a {
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .toc a:hover {
+    background: var(--blue-light);
+    color: var(--blue);
+  }
+
+  .toc-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+
+  /* Sections */
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 26px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.4rem;
+    padding: 10px 16px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    color: #fff;
+  }
+
+  h2 .badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+  }
+
+  .sec-blue h2 { background: linear-gradient(90deg, #1d4ed8, #2563eb); }
+  .sec-green h2 { background: linear-gradient(90deg, #15803d, #16a34a); }
+  .sec-orange h2 { background: linear-gradient(90deg, #c2410c, #ea580c); }
+  .sec-purple h2 { background: linear-gradient(90deg, #6d28d9, #7c3aed); }
+  .sec-red h2 { background: linear-gradient(90deg, #b91c1c, #dc2626); }
+  .sec-teal h2 { background: linear-gradient(90deg, #0f766e, #0d9488); }
+
+  h3 {
+    font-size: 1.12rem;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--blue);
+    color: #0f172a;
+  }
+
+  .sec-green h3 { border-right-color: var(--green); }
+  .sec-orange h3 { border-right-color: var(--orange); }
+  .sec-purple h3 { border-right-color: var(--purple); }
+  .sec-red h3 { border-right-color: var(--red); }
+  .sec-teal h3 { border-right-color: var(--teal); }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul.steps, ol.steps {
+    margin: 10px 22px 16px 0;
+  }
+
+  ul.steps li, ol.steps li {
+    margin-bottom: 7px;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0 18px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    text-align: center;
+  }
+
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    vertical-align: middle;
+  }
+
+  thead th {
+    background: var(--blue);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .sec-green thead th { background: var(--green); }
+  .sec-orange thead th { background: var(--orange); }
+  .sec-purple thead th { background: var(--purple); }
+  .sec-red thead th { background: var(--red); }
+  .sec-teal thead th { background: var(--teal); }
+
+  tbody tr:nth-child(even) {
+    background: #f1f5f9;
+  }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-right: 5px solid;
+  }
+
+  .box {
+    background: #eff6ff;
+    border-right-color: #2563eb;
+  }
+
+  .warn {
+    background: #fef9c3;
+    border-right-color: #ca8a04;
+  }
+
+  .ok {
+    background: #dcfce7;
+    border-right-color: #16a34a;
+  }
+
+  .box-title {
+    font-weight: 800;
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  /* LTR Code & Pre */
+  .ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    font-family: "Consolas", "Courier New", monospace;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.92em;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    margin: 12px 0 16px;
+  }
+
+  /* Inline SVG Diagrams */
+  .diagram-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 16px 0;
+    text-align: center;
+  }
+
+  .diagram-box svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .diagram-caption {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 2px solid var(--purple);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    background: #faf5ff;
+  }
+
+  .exo-title {
+    font-weight: 800;
+    color: var(--purple);
+    margin-bottom: 8px;
+    font-size: 1.05rem;
+  }
+
+  .sol {
+    background: #ffffff;
+    border-right: 4px solid var(--green);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 10px;
+    font-size: 0.95rem;
+  }
+
+  .sol-label {
+    color: var(--green);
+    font-weight: 800;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    body { font-size: 15px; }
+    .container { padding: 12px; }
+    section { padding: 18px 16px; }
+    .hero { padding: 30px 18px 24px; }
+    h2 { font-size: 1.18rem; }
+    .print-btn {
+      top: 10px;
+      left: 10px;
+      padding: 8px 14px;
+      font-size: 12px;
+    }
+  }
+
+  /* Print Styles */
+  @page {
+    size: A4;
+    margin: 1.4cm;
+  }
+
+  @media print {
+    .print-btn {
+      display: none !important;
+    }
+
+    body {
+      background: #fff !important;
+      font-size: 12px !important;
+      line-height: 1.55 !important;
+      padding-bottom: 0 !important;
+    }
+
+    .container {
+      max-width: 100% !important;
+      padding: 0 !important;
+    }
+
+    table {
+      font-size: 11px !important;
+    }
+
+    pre {
+      font-size: 11px !important;
+    }
+
+    section {
+      box-shadow: none !important;
+      padding: 14px 16px !important;
+      margin-bottom: 14px !important;
+    }
+
+    .hero {
+      box-shadow: none !important;
+      padding: 20px 18px !important;
+    }
+
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram-box {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .hero, h2, thead th, .box, .warn, .ok, pre, .toc-num, .chip, .exo-card, .sol {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>تنفيذ عملية الطباعة (Effectuer une impression)</h1>
+    <p class="subtitle">تثبيت الطابعة (Installation d'une imprimante) &bull; اختيار الطابعة الافتراضية (Choix de l'imprimante par défaut)</p>
+    <div class="chips">
+      <span class="chip">مستوى: مبتدئ</span>
+      <span class="chip">تثبيت USB و Wi-Fi</span>
+      <span class="chip">تعريف الطابعة (Pilote / Driver)</span>
+      <span class="chip">الطابعة الافتراضية</span>
+      <span class="chip">اختبارات وتمارين محلولة</span>
+    </div>
+  </header>
+
+  <!-- TOC -->
+  <nav class="toc">
+    <div class="toc-title">📑 فهرس المحتويات</div>
+    <ul>
+      <li><a href="#basics"><span class="toc-num">1</span>تذكير بالمفاهيم الأساسية</a></li>
+      <li><a href="#install"><span class="toc-num">2</span>تثبيت الطابعة (Installation)</a></li>
+      <li><a href="#default"><span class="toc-num">3</span>اختيار الطابعة الافتراضية</a></li>
+      <li><a href="#errors"><span class="toc-num">4</span>الأخطاء الشائعة</a></li>
+      <li><a href="#summary"><span class="toc-num">5</span>الجدول التلخيصي الشامل</a></li>
+      <li><a href="#exercises"><span class="toc-num">6</span>تمارين تطبيقية محلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1: BASICS -->
+  <section id="basics" class="sec-blue">
+    <h2><span class="badge">1</span>تذكير بالمفاهيم الأساسية</h2>
+    <p>
+      قبل البدء في تثبيت الطابعة أو الطباعة، يجب فهم المصطلحات الأساسية التي تسمح للحاسوب بالتواصل مع الطابعة وإرسال المستندات إليها بشكل صحيح.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح</th>
+            <th>بالفرنسية / الإنجليزية</th>
+            <th>التعريف المبسط</th>
+            <th>مثال عملي</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>الطابعة</strong></td>
+            <td>Imprimante (Printer)</td>
+            <td>جهاز إخراج (Périphérique de sortie) ينقل النصوص والصور من الحاسوب إلى الورق.</td>
+            <td>HP LaserJet، Canon Pixma، Epson</td>
+          </tr>
+          <tr>
+            <td><strong>برنامج التشغيل (التعريف)</strong></td>
+            <td>Pilote (Driver)</td>
+            <td>برنامج يترجم أوامر نظام التشغيل (Windows) إلى لغة تفهمها الطابعة.</td>
+            <td>حزمة التعريف الرسمية من موقع الشركة</td>
+          </tr>
+          <tr>
+            <td><strong>طرق التوصيل</strong></td>
+            <td>Types de connexion</td>
+            <td>الوسيلة التي يرتبط بها الحاسوب بالطابعة لنقل البيانات.</td>
+            <td>كابل <code class="ltr">USB</code> أو شبكة <code class="ltr">Wi-Fi</code> أو <code class="ltr">Ethernet</code></td>
+          </tr>
+          <tr>
+            <td><strong>الطابعة الافتراضية</strong></td>
+            <td>Imprimante par défaut</td>
+            <td>الطابعة التي يختارها النظام تلقائيًا عند الضغط على أمر الطباعة (<code class="ltr">Ctrl + P</code>).</td>
+            <td>الطابعة ذات العلامة الخضراء <code class="ltr">✓</code></td>
+          </tr>
+          <tr>
+            <td><strong>قائمة انتظار الطباعة</strong></td>
+            <td>File d'attente (Spooler)</td>
+            <td>مساحة تخزين مؤقتة تحفظ المستندات المرسلة للطباعة بالترتيب.</td>
+            <td>المستند رقم 1 يُطبع قبل المستند رقم 2</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box">
+      <span class="box-title">💡 تشبيه بسيط للتلميذ</span>
+      تخيّل أن الحاسوب شخص يتكلم العربية والطابعة شخص يتكلم لغة أخرى: برنامج التشغيل (<strong>Driver</strong>) هو <strong>المترجم</strong> بينهما. بدون المترجم، لن تفهم الطابعة ما يريد الحاسوب طباعته!
+    </div>
+  </section>
+
+  <!-- SECTION 2: INSTALLATION -->
+  <section id="install" class="sec-green">
+    <h2><span class="badge">2</span>تثبيت الطابعة (Installation d'une imprimante)</h2>
+
+    <h3>القاعدة المبسطة</h3>
+    <p>
+      تثبيت الطابعة يعني <strong>ربطها ماديًا</strong> بالحاسوب (أو عبر الشبكة) ثم <strong>تعريفها برمجيًا</strong> داخل نظام Windows حتى تظهر ضمن الأجهزة الجاهزة للطباعة.
+    </p>
+
+    <!-- SVG Diagram 1: Installation Flow -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 780 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="مخطط مراحل تثبيت الطابعة">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/>
+          </marker>
+        </defs>
+        <rect x="610" y="25" width="150" height="65" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+        <text x="685" y="52" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="14" font-weight="bold" fill="#14532d">1. التوصيل الكهربائي</text>
+        <text x="685" y="72" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="12" fill="#166534">الورق + الحبر + التشغيل</text>
+
+        <line x1="605" y1="58" x2="570" y2="58" stroke="#15803d" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <rect x="415" y="25" width="150" height="65" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="490" y="52" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="14" font-weight="bold" fill="#1e3a8a">2. الربط بالحاسوب</text>
+        <text x="490" y="72" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="12" fill="#1e40af">USB أو Wi-Fi أو الشبكة</text>
+
+        <line x1="410" y1="58" x2="375" y2="58" stroke="#15803d" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <rect x="220" y="25" width="150" height="65" rx="10" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+        <text x="295" y="52" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="14" font-weight="bold" fill="#7c2d12">3. تثبيت التعريف</text>
+        <text x="295" y="72" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="12" fill="#9a3412">Driver (Plug &amp; Play)</text>
+
+        <line x1="215" y1="58" x2="180" y2="58" stroke="#15803d" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <rect x="20" y="25" width="155" height="65" rx="10" fill="#f3e8ff" stroke="#6d28d9" stroke-width="2"/>
+        <text x="97" y="52" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="14" font-weight="bold" fill="#4c1d95">4. صفحة اختبار</text>
+        <text x="97" y="72" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="12" fill="#5b21b6">Page de test</text>
+      </svg>
+      <div class="diagram-caption">الشكل 1: المراحل الأربع الأساسية لتثبيت أي طابعة بنجاح</div>
+    </div>
+
+    <h3>مثال تطبيقي خطوة بخطوة (نظام Windows 10 / 11)</h3>
+    <p>لنقم بتثبيت طابعة مكتبية من نوع <strong>HP LaserJet</strong> متصلة بكابل <code class="ltr">USB</code> أو عبر شبكة <code class="ltr">Wi-Fi</code>:</p>
+    <ol class="steps">
+      <li><strong>تجهيز الطابعة:</strong> ضع خراطيش الحبر (Cartouches) وحمّل أوراق <code class="ltr">A4</code> ثم اضغط على زر التشغيل (<code class="ltr">Power</code>).</li>
+      <li><strong>توصيل الطابعة:</strong> أدخل كابل <code class="ltr">USB</code> في منفذ الحاسوب (أو اربط الطابعة بنفس شبكة <code class="ltr">Wi-Fi</code> التي يتصل بها الحاسوب).</li>
+      <li><strong>فتح إعدادات الطابعات:</strong> اتبع المسار التالي:</li>
+    </ol>
+
+<pre>Start (إبدأ) ──► Settings (الإعدادات) ──► Bluetooth &amp; devices (الأجهزة)
+   ──► Printers &amp; scanners (الطابعات والماسحات الضوئية) ──► Add device (إضافة جهاز)</pre>
+
+    <ol class="steps" start="4">
+      <li><strong>اكتشاف الطابعة:</strong> يبحث النظام تلقائيًا (ميزة <code class="ltr">Plug &amp; Play</code>) ويُظهر اسم الطابعة، فنضغط على <strong>إضافة</strong> (<code class="ltr">Add device</code>).</li>
+      <li><strong>تثبيت التعريف يدويًا (إذا لم يتعرف عليها النظام):</strong> شغّل القرص المرفق أو حمّل التعريف (<code class="ltr">Driver</code>) من الموقع الرسمي للشركة المصنعة.</li>
+    </ol>
+
+    <h3>التحقق من نجاح التثبيت</h3>
+    <div class="ok">
+      <span class="box-title">✅ كيفية التحقق (Vérification)</span>
+      اضغط على اسم الطابعة المثبتة ثم اختر <strong>«طباعة صفحة اختبار»</strong> (<code class="ltr">Print test page</code>). إذا خرجت الورقة تحتوي على شعار Windows وتفاصيل الطابعة دون رسائل خطأ، فالتثبيت ناجح 100%.
+    </div>
+
+    <h3>تقدير حسابي لسرعة الطباعة وعدد الأوراق (مثال تطبيقي)</h3>
+    <p>إذا كانت طابعة تطبع بسرعة <code class="ltr">20 ppm</code> (20 صفحة في الدقيقة)، كم دقيقة تحتاج لطباعة ملف من <strong>120 صفحة</strong> على <strong>3 نسخ</strong>؟</p>
+
+<pre>عدد الصفحات الإجمالي = 120 × 3 = 360 صفحة
+
+العملية العمودية (القسمة):
+      360  │ 20
+     -360  └────
+     ────   18 دقيقة
+        0</pre>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الخطوة</th>
+            <th>العملية الحسابية</th>
+            <th>النتيجة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1. حساب مجموع الصفحات</td>
+            <td><code class="ltr">120 × 3</code></td>
+            <td><code class="ltr">360</code> صفحة</td>
+          </tr>
+          <tr>
+            <td>2. حساب المدة الزمنية</td>
+            <td><code class="ltr">360 ÷ 20</code></td>
+            <td><code class="ltr">18</code> دقيقة</td>
+          </tr>
+          <tr>
+            <td>3. التحقق العكسي</td>
+            <td><code class="ltr">18 × 20</code></td>
+            <td><code class="ltr">360</code> صفحة ✅</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 3: DEFAULT PRINTER -->
+  <section id="default" class="sec-orange">
+    <h2><span class="badge">3</span>اختيار الطابعة الافتراضية (Imprimante par défaut)</h2>
+
+    <h3>القاعدة المبسطة</h3>
+    <p>
+      عندما يكون الحاسوب مرتبطًا بأكثر من طابعة (مثلاً طابعة أبيض وأسود للنصوص، وطابعة ملونة للصور)، يجب تحديد <strong>طابعة افتراضية</strong> حتى يرسل إليها الحاسوب أوامر الطباعة مباشرة دون أن يسألك في كل مرة.
+    </p>
+
+    <!-- SVG Diagram 2: Choosing Default Printer -->
+    <div class="diagram-box">
+      <svg viewBox="0 0 700 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="واجهة اختيار الطابعة الافتراضية">
+        <rect x="20" y="10" width="660" height="155" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+        <rect x="20" y="10" width="660" height="32" rx="12" fill="#ea580c"/>
+        <text x="350" y="31" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="13" font-weight="bold" fill="#ffffff">نافذة الطابعات والماسحات الضوئية (Printers &amp; scanners)</text>
+
+        <!-- Printer 1 (Default) -->
+        <rect x="440" y="58" width="210" height="90" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+        <circle cx="465" cy="80" r="11" fill="#16a34a"/>
+        <text x="465" y="85" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="13" font-weight="bold" fill="#fff">✓</text>
+        <text x="545" y="84" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="13" font-weight="bold" fill="#14532d">HP LaserJet Pro</text>
+        <text x="545" y="106" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="11.5" fill="#166534">الحالة: الافتراضية (Par défaut)</text>
+        <text x="545" y="128" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="11" fill="#166534">أبيض وأسود - سريعة</text>
+
+        <!-- Printer 2 -->
+        <rect x="210" y="58" width="210" height="90" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="315" y="84" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="13" font-weight="bold" fill="#334155">Canon Pixma G3411</text>
+        <text x="315" y="106" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="11.5" fill="#475569">الحالة: جاهزة (Prête)</text>
+        <text x="315" y="128" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="11" fill="#475569">ملونة - للصور</text>
+
+        <!-- Virtual Printer -->
+        <rect x="40" y="58" width="150" height="90" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="115" y="84" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="12" font-weight="bold" fill="#1e3a8a">Print to PDF</text>
+        <text x="115" y="106" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="11" fill="#1d4ed8">طابعة افتراضية وهمية</text>
+        <text x="115" y="128" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial" font-size="11" fill="#1d4ed8">لحفظ الملفات PDF</text>
+      </svg>
+      <div class="diagram-caption">الشكل 2: تظهر الطابعة الافتراضية بعلامة الصح الخضراء (✓) وتمتاز بأولوية الطباعة التلقائية</div>
+    </div>
+
+    <h3>خطوات تغيير الطابعة الافتراضية (مثال تطبيقي)</h3>
+    <ol class="steps">
+      <li>افتح لوحة الإعدادات واذهب إلى <strong>الطابعات والماسحات الضوئية</strong> (<code class="ltr">Printers &amp; scanners</code>).</li>
+      <li>عطّل خيار <strong>«السماح لـ Windows بإدارة طابعتي الافتراضية»</strong> (<code class="ltr">Let Windows manage my default printer</code>) إذا أردت تثبيت اختيارك يدويًا.</li>
+      <li>انقر على اسم الطابعة التي تريدها (مثلاً <code class="ltr">HP LaserJet Pro</code>).</li>
+      <li>اضغط على زر <strong>«تعيين كافتراضية»</strong> (<code class="ltr">Set as default</code>).</li>
+    </ol>
+
+<pre>Control Panel (لوحة التحكم) ──► Devices and Printers (الأجهزة والطابعات)
+   ──► Right Click on Printer (زر الفأرة الأيمن) ──► Set as default printer</pre>
+
+    <div class="ok">
+      <span class="box-title">✅ التحقق من التغيير</span>
+      افتح أي مستند (Word أو PDF) واضغط على الاختصار <code class="ltr">Ctrl + P</code>. يجب أن تجد اسم الطابعة التي اخترتها مكتوبًا تلقائيًا في خانة <strong>الطابعة (Printer)</strong>، وبجانبها العلامة الخضراء <code class="ltr">✓</code> في قائمة الأجهزة.
+    </div>
+  </section>
+
+  <!-- SECTION 4: COMMON ERRORS -->
+  <section id="errors" class="sec-red">
+    <h2><span class="badge">4</span>الأخطاء الشائعة (Les erreurs fréquentes)</h2>
+    <p>تجنب هذه الأخطاء الثلاثة المتكررة عند تثبيت الطابعة أو تنفيذ أمر الطباعة:</p>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الخطأ 1: الطباعة دون تثبيت التعريف الصحيح (Driver)</span>
+      يقوم بعض المستخدمين بتوصيل الكابل فقط والضغط على طباعة فيخرج ورق فارغ أو رموز غريبة، والسبب أن التعريف غير مثبت أو غير متوافق مع إصدار Windows (<code class="ltr">32-bit</code> أو <code class="ltr">64-bit</code>).
+      <br><strong>الحل:</strong> حمّل التعريف الرسمي المطابق تمامًا لطراز الطابعة وإصدار النظام.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الخطأ 2: إرسال المستند إلى «الطابعة الوهمية» (Microsoft Print to PDF)</span>
+      عندما تكون <code class="ltr">Microsoft Print to PDF</code> هي الطابعة الافتراضية، يضغط المستخدم على طباعة فلا يخرج أي ورق ويطلب منه الحاسوب حفظ ملف فقط!
+      <br><strong>الحل:</strong> غيّر الطابعة الافتراضية إلى الطابعة الحقيقية المتصلة بالجهاز.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الخطأ 3: الضغط المتكرر على زر الطباعة عند تأخر الورقة</span>
+      إذا تأخرت الطابعة لثوانٍ، يضغط المبتدئ على زر الطباعة 5 مرات، فتُخزّن 5 نسخ متتالية في قائمة الانتظار (<code class="ltr">File d'attente</code>) وتُطبع جميعها دفعة واحدة وتهدر الورق والحبر.
+      <br><strong>الحل:</strong> انتظر قليلاً وتحقق من أيقونة الطابعة أسفل الشاشة بجانب الساعة لمعرفة حالة المهمة.
+    </div>
+  </section>
+
+  <!-- SECTION 5: SUMMARY TABLE -->
+  <section id="summary" class="sec-teal">
+    <h2><span class="badge">5</span>الجدول التلخيصي الشامل</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>العنصر</th>
+            <th>ماذا يعني؟</th>
+            <th>أين أجده في Windows؟</th>
+            <th>كيف أتأكد من نجاحه؟</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>تثبيت طابعة USB</strong></td>
+            <td>ربط الكابل + تعريف <code class="ltr">Plug &amp; Play</code></td>
+            <td><code class="ltr">Printers &amp; scanners</code></td>
+            <td>ظهور اسم الطابعة بحالة «جاهزة»</td>
+          </tr>
+          <tr>
+            <td><strong>تثبيت طابعة Wi-Fi</strong></td>
+            <td>ربط بنفس الشبكة + إضافة الجهاز</td>
+            <td><code class="ltr">Add device</code></td>
+            <td>طباعة صفحة اختبار <code class="ltr">Page de test</code></td>
+          </tr>
+          <tr>
+            <td><strong>تعيين طابعة افتراضية</strong></td>
+            <td>الطابعة المعتمدة تلقائيًا عند الطباعة</td>
+            <td><code class="ltr">Set as default printer</code></td>
+            <td>ظهور العلامة الخضراء <code class="ltr">✓</code></td>
+          </tr>
+          <tr>
+            <td><strong>أمر الطباعة السريع</strong></td>
+            <td>فتح نافذة إعدادات الطباعة</td>
+            <td>اختصار لوحة المفاتيح <code class="ltr">Ctrl + P</code></td>
+            <td>تحديد عدد النسخ والضغط على <code class="ltr">Imprimer</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 6: EXERCISES -->
+  <section id="exercises" class="sec-purple">
+    <h2><span class="badge">6</span>تمارين تطبيقية محلولة</h2>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 1: ما هو دور برنامج التشغيل (Pilote / Driver) عند تثبيت الطابعة؟</div>
+      <div class="sol">
+        <span class="sol-label">الحل النموذجي:</span>
+        دور برنامج التشغيل (<strong>Driver</strong>) هو العمل كمترجم بين نظام التشغيل (Windows) والطابعة؛ إذ يحوّل المستندات والأوامر الرقمية إلى لغة تفهمها الطابعة لطباعتها بدقة على الورق.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 2: رتب المراحل التالية لتثبيت طابعة جديدة عبر كابل USB:</div>
+      <p>أ) طباعة صفحة اختبار &nbsp;|&nbsp; ب) ربط الطابعة بالكهرباء وتشغيلها &nbsp;|&nbsp; ج) تثبيت التعريف &nbsp;|&nbsp; د) توصيل كابل USB بالحاسوب.</p>
+      <div class="sol">
+        <span class="sol-label">الحل النموذجي:</span>
+        الترتيب الصحيح هو: <strong>ب ← د ← ج ← أ</strong><br>
+        (1. التشغيل الكهربائي ← 2. توصيل كابل <code class="ltr">USB</code> ← 3. تثبيت التعريف ← 4. طباعة صفحة اختبار).
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 3: كيف نميز الطابعة الافتراضية داخل نافذة «الأجهزة والطابعات» (Devices and Printers)؟</div>
+      <div class="sol">
+        <span class="sol-label">الحل النموذجي:</span>
+        تتميز الطابعة الافتراضية بوجود <strong>دائرة خضراء بداخلها علامة صح بيضاء (<code class="ltr">✓</code>)</strong> فوق أيقونتها، كما تظهر تلقائيًا عند فتح نافذة الطباعة عبر <code class="ltr">Ctrl + P</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 4: مشكلة تطبيقية — ضغط أحمد على زر الطباعة فطلب منه الحاسوب حفظ الملف باسم بدل إخراجه على الورق. ما السبب وما الحل؟</div>
+      <div class="sol">
+        <span class="sol-label">الحل النموذجي:</span>
+        <strong>السبب:</strong> الطابعة الافتراضية المحددة حاليًا هي الطابعة الوهمية <code class="ltr">Microsoft Print to PDF</code>.<br>
+        <strong>الحل:</strong> الذهاب إلى إعدادات الطابعات، اختيار الطابعة الحقيقية المتصلة بالحاسوب، ثم الضغط على <strong>«تعيين كافتراضية»</strong> (<code class="ltr">Set as default</code>).
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 5 (حسابي): طابعة تطبع 15 صفحة في الدقيقة (<code class="ltr">15 ppm</code>). كم دقيقة تستغرق لطباعة ملف من 90 صفحة؟</div>
+      <div class="sol">
+        <span class="sol-label">الحل النموذجي:</span>
+        <code class="ltr">الزمن = 90 ÷ 15 = 6 دقائق</code><br>
+        التحقق: <code class="ltr">6 × 15 = 90</code> صفحة ✅.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    تم إعداد هذه الصفحة التعليمية لتكون متجاوبة مع الهواتف وجاهزة للطباعة أو الحفظ بصيغة PDF عبر الزر العلوي (<strong>🖨️ طباعة / حفظ PDF</strong>).
+  </footer>
+
+</div>
+</body>
+</html>

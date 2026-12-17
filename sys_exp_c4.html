@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استخدام ملحقات ويندوز (Utiliser les accessoires de Windows)</title>
+<style>
+  :root {
+    --primary: #1e40af;
+    --primary-light: #3b82f6;
+    --s1: #047857; /* Notepad - Green */
+    --s2: #c2410c; /* Calculator - Orange */
+    --s3: #6d28d9; /* Agenda/Calendar - Purple */
+    --s4: #be123c; /* Paint - Rose/Red */
+    --s5: #0369a1; /* WordPad - Sky Blue */
+    --s6: #b45309; /* Errors - Amber */
+    --s7: #334155; /* Summary - Slate */
+    --s8: #0f766e; /* Exercises - Teal */
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 16px;
+  }
+
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 1000;
+    background: #1e293b;
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    transition: transform 0.15s, background 0.15s;
+  }
+  .print-btn:hover { background: #0f172a; transform: translateY(-1px); }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #3b82f6 100%);
+    color: #fff;
+    padding: 36px 28px;
+    border-radius: 18px;
+    box-shadow: 0 10px 25px rgba(29, 78, 216, 0.2);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero .badge-top {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    line-height: 1.3;
+  }
+  .hero p {
+    margin: 0 0 18px;
+    color: #dbeafe;
+    font-size: 16px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* TOC */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 26px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  }
+  .toc h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+    color: var(--primary);
+    border: none;
+    padding: 0;
+  }
+  .toc ol {
+    margin: 0;
+    padding-right: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 6px 20px;
+  }
+  .toc a {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14.5px;
+  }
+  .toc a:hover { color: var(--primary-light); text-decoration: underline; }
+
+  /* SECTIONS */
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  }
+
+  h2.sec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 16px;
+    font-size: 21px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .num-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .s0 .sec-title { color: var(--primary); border-bottom-color: #bfdbfe; }
+  .s0 .num-badge { background: var(--primary); }
+  .s1 .sec-title { color: var(--s1); border-bottom-color: #a7f3d0; }
+  .s1 .num-badge { background: var(--s1); }
+  .s2 .sec-title { color: var(--s2); border-bottom-color: #fed7aa; }
+  .s2 .num-badge { background: var(--s2); }
+  .s3 .sec-title { color: var(--s3); border-bottom-color: #ddd6fe; }
+  .s3 .num-badge { background: var(--s3); }
+  .s4 .sec-title { color: var(--s4); border-bottom-color: #fecdd3; }
+  .s4 .num-badge { background: var(--s4); }
+  .s5 .sec-title { color: var(--s5); border-bottom-color: #bae6fd; }
+  .s5 .num-badge { background: var(--s5); }
+  .s6 .sec-title { color: var(--s6); border-bottom-color: #fde68a; }
+  .s6 .num-badge { background: var(--s6); }
+  .s7 .sec-title { color: var(--s7); border-bottom-color: #cbd5e1; }
+  .s7 .num-badge { background: var(--s7); }
+  .s8 .sec-title { color: var(--s8); border-bottom-color: #99f6e4; }
+  .s8 .num-badge { background: var(--s8); }
+
+  h3 {
+    margin: 18px 0 8px;
+    font-size: 16.5px;
+    padding-right: 10px;
+    border-right: 4px solid var(--primary);
+    color: #0f172a;
+  }
+  .s1 h3 { border-right-color: var(--s1); }
+  .s2 h3 { border-right-color: var(--s2); }
+  .s3 h3 { border-right-color: var(--s3); }
+  .s4 h3 { border-right-color: var(--s4); }
+  .s5 h3 { border-right-color: var(--s5); }
+  .s6 h3 { border-right-color: var(--s6); }
+  .s8 h3 { border-right-color: var(--s8); }
+
+  /* LTR CODE & MATH */
+  .ltr, code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    font-family: "Consolas", "Courier New", monospace;
+    background: #eef2ff;
+    color: #1e3a8a;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 0.92em;
+  }
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-right: 5px solid #3b82f6;
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin: 12px 0;
+  }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: center;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 10px;
+  }
+  thead th {
+    background: #1e40af;
+    color: #fff;
+    font-weight: 700;
+  }
+  .s1 thead th { background: var(--s1); }
+  .s2 thead th { background: var(--s2); }
+  .s3 thead th { background: var(--s3); }
+  .s4 thead th { background: var(--s4); }
+  .s5 thead th { background: var(--s5); }
+  .s7 thead th { background: var(--s7); }
+  tbody tr:nth-child(even) { background: #f1f5f9; }
+
+  /* BOXES */
+  .box, .warn, .ok {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin: 12px 0;
+    font-size: 14.5px;
+  }
+  .box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-right: 5px solid #2563eb;
+  }
+  .warn {
+    background: #fefce8;
+    border: 1px solid #fde047;
+    border-right: 5px solid #ca8a04;
+  }
+  .ok {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-right: 5px solid #16a34a;
+  }
+
+  /* SVG DIAGRAMS */
+  .diagram {
+    margin: 14px auto;
+    text-align: center;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 12px;
+    max-width: 100%;
+  }
+  .diagram svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .diagram figcaption {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* EXERCISES */
+  .exo-card {
+    border: 1px solid #99f6e4;
+    border-right: 5px solid var(--s8);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    background: #f0fdfa;
+  }
+  .exo-card .exo-title {
+    font-weight: 700;
+    color: var(--s8);
+    margin-bottom: 6px;
+    font-size: 15.5px;
+  }
+  .sol {
+    margin-top: 10px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+  .sol strong { color: #16a34a; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 18px 10px 6px;
+    border-top: 1px solid var(--border);
+    margin-top: 24px;
+  }
+
+  /* MOBILE RESPONSIVE */
+  @media (max-width: 640px) {
+    body { font-size: 14.5px; }
+    .container { padding: 14px 10px 36px; }
+    .hero { padding: 24px 18px; }
+    .hero h1 { font-size: 22px; }
+    section { padding: 16px 14px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 12px; font-size: 12.5px; }
+    table { font-size: 12.5px; }
+  }
+
+  /* PRINT STYLES */
+  @page { margin: 1.4cm; }
+  @media print {
+    .print-btn { display: none !important; }
+    body { background: #fff; font-size: 12px; line-height: 1.55; }
+    .container { max-width: 100%; padding: 0; }
+    section, .hero, .toc { box-shadow: none; }
+    table { font-size: 11px; }
+    pre { font-size: 11px; }
+    h2, h3 { page-break-after: avoid; break-after: avoid; }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .hero, .num-badge, thead th, .box, .warn, .ok, pre, .exo-card {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="badge-top">درس تطبيقي — مستوى مبتدئ (Débutant)</div>
+    <h1>استخدام ملحقات ويندوز (Utiliser les accessoires de Windows)</h1>
+    <p>تعرّف على الأدوات المدمجة في نظام ويندوز لإنجاز مهامك اليومية بسهولة: كتابة النصوص، الحسابات، تنظيم المواعيد، والرسم.</p>
+    <div class="chips">
+      <span class="chip">المفكرة (Bloc-notes)</span>
+      <span class="chip">الآلة الحاسبة (Calculatrice)</span>
+      <span class="chip">المفكرة اليومية / التقويم (Agenda)</span>
+      <span class="chip">الرسام (Paint)</span>
+      <span class="chip">الدفتَر (WordPad)</span>
+    </div>
+  </header>
+
+  <!-- TOC -->
+  <nav class="toc">
+    <h2>📑 فهرس المحتويات</h2>
+    <ol>
+      <li><a href="#s0">تذكير بالقواعد الأساسية</a></li>
+      <li><a href="#s1">المفكرة (Le Bloc-notes / Notepad)</a></li>
+      <li><a href="#s2">الآلة الحاسبة (La Calculatrice)</a></li>
+      <li><a href="#s3">التقويم / المفكرة اليومية (L'agenda)</a></li>
+      <li><a href="#s4">الرسام (Le Paint Brush)</a></li>
+      <li><a href="#s5">الدفتَر (Le WordPad)</a></li>
+      <li><a href="#s6">الأخطاء الشائعة</a></li>
+      <li><a href="#s7">جدول ملخّص نهائي</a></li>
+      <li><a href="#s8">تمارين تطبيقية محلولة</a></li>
+    </ol>
+  </nav>
+
+  <!-- SECTION 0: RAPPEL -->
+  <section id="s0" class="s0">
+    <h2 class="sec-title"><span class="num-badge">0</span> تذكير بالقواعد الأساسية</h2>
+    <p><strong>ملحقات ويندوز (Accessoires Windows)</strong> هي برامج صغيرة وخفيفة تأتي مثبّتة مسبقًا مع نظام التشغيل Windows، ولا تحتاج إلى تحميلها من الإنترنت. تساعدك في كتابة ملاحظات سريعة، إجراء حسابات، تنظيم المواعيد، رسم صور بسيطة، وتنسيق النصوص.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الملحق (بالعربية)</th>
+            <th>الاسم بالفرنسية / الإنجليزية</th>
+            <th>امتداد الملف الافتراضي</th>
+            <th>الدور الأساسي</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>المفكرة</td>
+            <td>Bloc-notes / Notepad</td>
+            <td><code class="ltr">.txt</code></td>
+            <td>كتابة نص بسيط بدون تنسيق</td>
+          </tr>
+          <tr>
+            <td>الآلة الحاسبة</td>
+            <td>Calculatrice / Calculator</td>
+            <td>—</td>
+            <td>إجراء الحسابات الرياضية والمبرمجة</td>
+          </tr>
+          <tr>
+            <td>التقويم / الأجندة</td>
+            <td>Agenda / Calendar</td>
+            <td><code class="ltr">.ics</code></td>
+            <td>تنظيم المواعيد والتذكيرات</td>
+          </tr>
+          <tr>
+            <td>الرسام</td>
+            <td>Paint / Paint Brush</td>
+            <td><code class="ltr">.png</code> / <code class="ltr">.jpg</code></td>
+            <td>إنشاء وتعديل الصور والرسومات</td>
+          </tr>
+          <tr>
+            <td>الدفتَر</td>
+            <td>WordPad</td>
+            <td><code class="ltr">.rtf</code></td>
+            <td>كتابة وتنسيق نصوص متوسطة</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box">
+      <strong>كيف أفتح أي ملحق بسرعة؟</strong> اضغط على زر <code class="ltr">Windows + R</code> لفتح نافذة التشغيل (Exécuter)، ثم اكتب اسم الأمر واضغط <code class="ltr">Enter</code>.
+    </div>
+  </section>
+
+  <!-- SECTION 1: NOTEPAD -->
+  <section id="s1" class="s1">
+    <h2 class="sec-title"><span class="num-badge">1</span> المفكرة (Le Bloc-notes / Notepad)</h2>
+    <h3>القاعدة البسيطة</h3>
+    <p>برنامج مخصّص لكتابة <strong>النص الخام (Texte brut)</strong> فقط، أي بدون ألوان أو صور أو حجم خط مختلف لكل كلمة. يتميز بسرعته الفائقة وصغر حجم ملفاته.</p>
+
+    <h3>مثال عملي خطوة بخطوة</h3>
+    <ol>
+      <li>افتح نافذة التشغيل <code class="ltr">Win + R</code> واكتب <code class="ltr">notepad</code> ثم اضغط <code class="ltr">Enter</code>.</li>
+      <li>اكتب قائمة مهام بسيطة أو كودًا صغيرًا.</li>
+      <li>للحفظ: اضغط <code class="ltr">Ctrl + S</code>، اختر المجلد، سمِّ الملف <code class="ltr">notes.txt</code> ثم اضغط <strong>Enregistrer</strong>.</li>
+    </ol>
+    <pre>=== قائمة المهام اليومية ===
+1. مراجعة درس ملحقات ويندوز
+2. إنشاء ملف ملاحظات
+3. حفظ الملف بصيغة .txt</pre>
+
+    <figure class="diagram">
+      <svg width="460" height="150" viewBox="0 0 460 150" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="10" width="440" height="130" rx="8" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+        <rect x="10" y="10" width="440" height="28" rx="8" fill="#047857"/>
+        <text x="435" y="29" fill="#ffffff" font-size="13" text-anchor="end" font-family="Tahoma">notes.txt - Bloc-notes</text>
+        <rect x="20" y="46" width="420" height="20" fill="#ecfdf5"/>
+        <text x="430" y="61" fill="#065f46" font-size="11" text-anchor="end" font-family="Tahoma">ملف (Fichier)   |   تحرير (Edition)   |   تنسيق (Format)   |   عرض</text>
+        <text x="430" y="88" fill="#1e293b" font-size="13" text-anchor="end" font-family="Tahoma">مرحباً بكم في درس المفكرة!</text>
+        <text x="430" y="112" fill="#475569" font-size="12" text-anchor="end" font-family="Tahoma">نص بسيط وسريع الحفظ بصيغة (.txt)</text>
+      </svg>
+      <figcaption>شكل توضيحي لواجهة برنامج المفكرة (Bloc-notes)</figcaption>
+    </figure>
+
+    <div class="ok">
+      <strong>التحقق:</strong> افتح الملف المحفوظ <code class="ltr">notes.txt</code>؛ ستلاحظ أن حجمه صغير جدًا (بضع بايتات) ويفتح فورًا على أي جهاز كمبيوتر.
+    </div>
+  </section>
+
+  <!-- SECTION 2: CALCULATOR -->
+  <section id="s2" class="s2">
+    <h2 class="sec-title"><span class="num-badge">2</span> الآلة الحاسبة (La Calculatrice)</h2>
+    <h3>القاعدة البسيطة</h3>
+    <p>تتيح إجراء العمليات الحسابية البسيطة (جمع، طرح، ضرب، قسمة) في الوضع <strong>القياسي (Standard)</strong>، بالإضافة إلى وضع <strong>العلمي (Scientifique)</strong> ووضع <strong>المبرمج (Programmeur)</strong> للتحويل بين الأنظمة العددية (ثنائي، عشري، ست عشري).</p>
+
+    <h3>مثال عملي خطوة بخطوة</h3>
+    <p>افتح الآلة الحاسبة عبر الأمر <code class="ltr">calc</code>. لحساب <code class="ltr">245 + 138</code> ثم التحويل في وضع المبرمج للعدد العشري <code class="ltr">13</code> إلى الثنائي (Binary):</p>
+    <pre>العملية في الوضع القياسي (Standard):
+  245
++ 138
+-----
+= 383</pre>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الخطوة</th>
+            <th>القسمة على 2</th>
+            <th>الباقي (Bit)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><code class="ltr">13 ÷ 2 = 6</code></td><td><code class="ltr">1</code></td></tr>
+          <tr><td>2</td><td><code class="ltr">6 ÷ 2 = 3</code></td><td><code class="ltr">0</code></td></tr>
+          <tr><td>3</td><td><code class="ltr">3 ÷ 2 = 1</code></td><td><code class="ltr">1</code></td></tr>
+          <tr><td>4</td><td><code class="ltr">1 ÷ 2 = 0</code></td><td><code class="ltr">1</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ok">
+      <strong>التحقق العشري:</strong> نقرأ البواقي من الأسفل إلى الأعلى فنحصل على <code class="ltr">1101</code>. للتحقق: <code class="ltr">(1×8) + (1×4) + (0×2) + (1×1) = 13</code> ✓.
+    </div>
+  </section>
+
+  <!-- SECTION 3: AGENDA -->
+  <section id="s3" class="s3">
+    <h2 class="sec-title"><span class="num-badge">3</span> التقويم / المفكرة اليومية (L'agenda)</h2>
+    <h3>القاعدة البسيطة</h3>
+    <p>يساعدك <strong>التقويم (Agenda / Calendrier)</strong> على تنظيم وقتك عبر تسجيل المواعيد، الحصص الدراسية، والاجتماعات مع إمكانية تفعيل <strong>التذكير (Rappel)</strong> قبل الموعد.</p>
+
+    <h3>مثال عملي خطوة بخطوة</h3>
+    <ol>
+      <li>انقر على التاريخ والوقت في شريط المهام أسفل يسار الشاشة (أو افتح تطبيق <strong>Calendar</strong>).</li>
+      <li>اختر اليوم المطلوب (مثلاً: 17 ديسمبر).</li>
+      <li>أضف حدثًا جديدًا: العنوان <strong>«مراجعة درس الإعلام الآلي»</strong>، الوقت <code class="ltr">16:00 - 17:00</code>، والتذكير قبل <code class="ltr">15 min</code>.</li>
+      <li>اضغط <strong>حفظ (Enregistrer)</strong>.</li>
+    </ol>
+    <figure class="diagram">
+      <svg width="360" height="170" viewBox="0 0 360 170" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="10" width="320" height="150" rx="10" fill="#ffffff" stroke="#6d28d9" stroke-width="2"/>
+        <rect x="20" y="10" width="320" height="34" rx="10" fill="#6d28d9"/>
+        <text x="180" y="32" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle" font-family="Tahoma">ديسمبر 2026 — Agenda</text>
+        <text x="180" y="64" fill="#475569" font-size="12" text-anchor="middle" font-family="Tahoma">أحد   إثنين   ثلاثاء   أربعاء   خميس   جمعة   سبت</text>
+        <line x1="35" y1="72" x2="325" y2="72" stroke="#e2e8f0"/>
+        <rect x="130" y="88" width="32" height="28" rx="6" fill="#ede9fe" stroke="#6d28d9"/>
+        <text x="146" y="107" fill="#5b21b6" font-size="13" font-weight="bold" text-anchor="middle" font-family="Tahoma">17</text>
+        <text x="220" y="107" fill="#1e293b" font-size="12" text-anchor="middle" font-family="Tahoma">16:00 — حصة مراجعة</text>
+        <text x="180" y="140" fill="#6d28d9" font-size="11.5" text-anchor="middle" font-family="Tahoma">🔔 تذكير قبل 15 دقيقة</text>
+      </svg>
+      <figcaption>مثال مرئي لتنظيم موعد داخل التقويم اليومي</figcaption>
+    </figure>
+    <div class="ok">
+      <strong>التحقق:</strong> سيظهر الحدث ملونًا داخل اليوم المحدد، وسيرسل ويندوز إشعارًا تلقائيًا في الوقت المضبوط.
+    </div>
+  </section>
+
+  <!-- SECTION 4: PAINT -->
+  <section id="s4" class="s4">
+    <h2 class="sec-title"><span class="num-badge">4</span> الرسام (Le Paint Brush)</h2>
+    <h3>القاعدة البسيطة</h3>
+    <p>برنامج رسم نقطي بسيط يُستخدم لإنشاء الرسومات، تلوينها، قصّ الصور (<code class="ltr">Rogner</code>)، أو إضافة نصوص فوق لقطات الشاشة.</p>
+
+    <h3>مثال عملي خطوة بخطوة</h3>
+    <ol>
+      <li>افتح البرنامج عبر الأمر <code class="ltr">mspaint</code>.</li>
+      <li>من شريط الأدوات اختر شكلاً هندسيًا (مثل مستطيل أو دائرة) وارسمه على الورقة البيضاء.</li>
+      <li>اختر أداة <strong>الدلو (Remplissage)</strong> ولونًا مناسبًا لملء الشكل.</li>
+      <li>لحفظ الصورة بجودة عالية، اضغط <code class="ltr">Ctrl + S</code> واختر الصيغة <code class="ltr">.png</code>.</li>
+    </ol>
+    <figure class="diagram">
+      <svg width="420" height="140" viewBox="0 0 420 140" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="10" width="400" height="120" rx="8" fill="#fff" stroke="#be123c" stroke-width="2"/>
+        <rect x="10" y="10" width="400" height="28" rx="8" fill="#be123c"/>
+        <text x="395" y="29" fill="#fff" font-size="13" text-anchor="end" font-family="Tahoma">Paint — dessin.png</text>
+        <rect x="40" y="55" width="90" height="55" rx="6" fill="#fecdd3" stroke="#be123c" stroke-width="2"/>
+        <circle cx="210" cy="82" r="28" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+        <polygon points="320,54 355,110 285,110" fill="#bbf7d0" stroke="#15803d" stroke-width="2"/>
+      </svg>
+      <figcaption>رسم أشكال هندسية بسيطة وتلوينها في برنامج الرسام (Paint)</figcaption>
+    </figure>
+    <div class="ok">
+      <strong>التحقق:</strong> افتح الصورة <code class="ltr">dessin.png</code> بالنقر المزدوج عليها للتأكد من وضوح الألوان والأبعاد.
+    </div>
+  </section>
+
+  <!-- SECTION 5: WORDPAD -->
+  <section id="s5" class="s5">
+    <h2 class="sec-title"><span class="num-badge">5</span> الدفتَر (Le WordPad)</h2>
+    <h3>القاعدة البسيطة</h3>
+    <p>يُعدّ <strong>WordPad</strong> حلًا وسطًا بين المفكرة (Bloc-notes) وبرنامج Microsoft Word؛ فهو يسمح بتنسيق النصوص (عريض، مائل، ألوان، محاذاة) وإدراج الصور، مع الحفظ افتراضيًا بصيغة <code class="ltr">.rtf</code>.</p>
+
+    <h3>مثال عملي خطوة بخطوة</h3>
+    <ol>
+      <li>افتح البرنامج عبر الأمر <code class="ltr">write</code> أو <code class="ltr">wordpad</code>.</li>
+      <li>اكتب عنوانًا ثم حدّده واضغط <code class="ltr">Ctrl + B</code> لجعله عريضًا (Gras) وغيّر لونه.</li>
+      <li>اضبط محاذاة الفقرة إلى اليمين (<code class="ltr">Aligner à droite</code>) للنص العربي.</li>
+      <li>احفظ الملف بصيغة <code class="ltr">rapport.rtf</code>.</li>
+    </ol>
+    <div class="ok">
+      <strong>التحقق:</strong> افتح الملف مرة أخرى؛ ستبقى الألوان وحجم الخط والمحاذاة محفوظة تمامًا على عكس المفكرة العادية.
+    </div>
+  </section>
+
+  <!-- SECTION 6: COMMON ERRORS -->
+  <section id="s6" class="s6">
+    <h2 class="sec-title"><span class="num-badge">6</span> الأخطاء الشائعة</h2>
+    <div class="warn">
+      <strong>1) الخلط بين Bloc-notes و WordPad:</strong> محاولة تلوين كلمة واحدة أو إدراج صورة داخل المفكرة (<code class="ltr">.txt</code>) غير ممكنة؛ استخدم WordPad (<code class="ltr">.rtf</code>) أو Word لذلك.
+    </div>
+    <div class="warn">
+      <strong>2) إغلاق البرنامج دون حفظ:</strong> كثير من المبتدئين يغلقون النافذة بعد كتابة النص أو الرسم دون الضغط على <code class="ltr">Ctrl + S</code>، ما يؤدي لضياع العمل.
+    </div>
+    <div class="warn">
+      <strong>3) حفظ الصور بصيغة غير مناسبة:</strong> حفظ رسومات Paint بصيغة قديمة كبيرة الحجم مثل <code class="ltr">.bmp</code> بدلاً من <code class="ltr">.png</code> أو <code class="ltr">.jpg</code> يستهلك مساحة تخزين كبيرة دون داعٍ.
+    </div>
+  </section>
+
+  <!-- SECTION 7: SUMMARY -->
+  <section id="s7" class="s7">
+    <h2 class="sec-title"><span class="num-badge">7</span> جدول ملخّص نهائي</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>البرنامج</th>
+            <th>أمر التشغيل السريع</th>
+            <th>يدعم الصور والتنسيق؟</th>
+            <th>الامتداد الأشهر</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>المفكرة (Bloc-notes)</td><td><code class="ltr">notepad</code></td><td>لا</td><td><code class="ltr">.txt</code></td></tr>
+          <tr><td>الآلة الحاسبة (Calculatrice)</td><td><code class="ltr">calc</code></td><td>—</td><td>—</td></tr>
+          <tr><td>التقويم (Agenda)</td><td>قائمة ابدأ ← Calendar</td><td>—</td><td><code class="ltr">.ics</code></td></tr>
+          <tr><td>الرسام (Paint)</td><td><code class="ltr">mspaint</code></td><td>نعم (رسومات)</td><td><code class="ltr">.png</code> / <code class="ltr">.jpg</code></td></tr>
+          <tr><td>الدفتَر (WordPad)</td><td><code class="ltr">write</code></td><td>نعم (نص وصور)</td><td><code class="ltr">.rtf</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 8: EXERCISES -->
+  <section id="s8" class="s8">
+    <h2 class="sec-title"><span class="num-badge">8</span> تمارين تطبيقية محلولة</h2>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 1: اختيار الأداة المناسبة</div>
+      <p>أي ملحق من ملحقات ويندوز تختار لكتابة رسالة رسمية فيها عنوان ملون وكلمات عريضة وصورة شعار؟</p>
+      <div class="sol"><strong>الحل:</strong> نختار <strong>WordPad</strong> لأنه يدعم تنسيق النصوص (الألوان، الخط العريض) وإدراج الصور، ويحفظها بصيغة <code class="ltr">.rtf</code>.</div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 2: اختصارات التشغيل السريع</div>
+      <p>ما هو الأمر الذي تكتبه في نافذة <code class="ltr">Win + R</code> لفتح كل من: المفكرة، الآلة الحاسبة، والرسام؟</p>
+      <div class="sol"><strong>الحل:</strong> المفكرة: <code class="ltr">notepad</code> | الآلة الحاسبة: <code class="ltr">calc</code> | الرسام: <code class="ltr">mspaint</code>.</div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 3: التحويل في الآلة الحاسبة (وضع المبرمج)</div>
+      <p>حوّل العدد العشري <code class="ltr">10</code> إلى النظام الثنائي باستخدام القسمة المتتالية على 2 ثم تحقّق من النتيجة.</p>
+      <div class="sol"><strong>الحل:</strong> <code class="ltr">10÷2=5 (0)</code>، <code class="ltr">5÷2=2 (1)</code>، <code class="ltr">2÷2=1 (0)</code>، <code class="ltr">1÷2=0 (1)</code>. النتيجة: <code class="ltr">1010</code>. التحقق: <code class="ltr">(1×8)+(0×4)+(1×2)+(0×1)=10</code> ✓.</div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 4: تنظيم موعد</div>
+      <p>اشرح كيف تضيف موعدًا لامتحان يوم الأحد القادم في التقويم مع تنبيه قبله بـ 30 دقيقة.</p>
+      <div class="sol"><strong>الحل:</strong> نفتح تطبيق <strong>Agenda / Calendar</strong>، نختار تاريخ يوم الأحد، نضيف عنوان «امتحان»، نحدد التوقيت، ثم نختار التذكير <code class="ltr">30 min</code> ونضغط حفظ.</div>
+    </div>
+  </section>
+
+  <footer>
+    تم إعداد هذه الصفحة لتكون جاهزة للطباعة أو الحفظ كملف PDF (<code class="ltr">A4</code>) — اضغط زر «طباعة / حفظ PDF» في الأعلى.
+  </footer>
+
+</div>
+</body>
+</html>

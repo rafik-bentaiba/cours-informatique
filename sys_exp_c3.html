@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درس شامل: استكشاف نظام ويندوز (Explorer Windows)</title>
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --bg: #f4f7fb;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #cbd5e1;
+    
+    --c1: #2563eb; /* أزرق */
+    --c2: #059669; /* أخضر */
+    --c3: #d97706; /* برتقالي */
+    --c4: #7c3aed; /* بنفسجي */
+    --c5: #dc2626; /* أحمر */
+    --c6: #0891b2; /* سماوي */
+    --c7: #4f46e5; /* نيلي */
+    --c8: #be185d; /* وردي داكن */
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* زر الطباعة الثابت */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 9999;
+    background: linear-gradient(135deg, #1d4ed8, #0f172a);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+  }
+
+  .container {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  /* Hero Header */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%);
+    color: #fff;
+    padding: 36px 28px;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(29, 78, 216, 0.25);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    left: -60px;
+    bottom: -60px;
+    width: 220px;
+    height: 220px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 50%;
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: 2.1rem;
+    letter-spacing: -0.5px;
+  }
+  .hero p.subtitle {
+    margin: 0 0 18px;
+    font-size: 1.05rem;
+    color: #e0f2fe;
+    max-width: 780px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* فهرس المحتويات */
+  .toc {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-right: 6px solid var(--primary);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 26px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  }
+  .toc h2 {
+    margin: 0 0 12px;
+    font-size: 1.2rem;
+    color: var(--primary-dark);
+    border: none;
+    padding: 0;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 8px 16px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .toc-grid a {
+    display: block;
+    text-decoration: none;
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 0.92rem;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .toc-grid a:hover {
+    background: #eff6ff;
+    color: var(--primary);
+    border-color: #93c5fd;
+  }
+
+  /* الأقسام الرئيسية */
+  section.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+
+  h2.sec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 16px;
+    font-size: 1.4rem;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+    color: var(--sec-color, var(--primary));
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 50%;
+    background: var(--sec-color, var(--primary));
+    color: #fff;
+    font-weight: bold;
+    font-size: 1rem;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  h3 {
+    margin: 18px 0 10px;
+    font-size: 1.1rem;
+    padding-right: 10px;
+    border-right: 4px solid var(--sec-color, var(--primary));
+    color: #0f172a;
+  }
+
+  .s-blue   { --sec-color: var(--c1); }
+  .s-green  { --sec-color: var(--c2); }
+  .s-orange { --sec-color: var(--c3); }
+  .s-purple { --sec-color: var(--c4); }
+  .s-red    { --sec-color: var(--c5); }
+  .s-cyan   { --sec-color: var(--c6); }
+  .s-indigo { --sec-color: var(--c7); }
+  .s-pink   { --sec-color: var(--c8); }
+
+  /* الجداول */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: center;
+  }
+  th {
+    background: var(--sec-color, var(--primary));
+    color: #fff;
+    padding: 10px 8px;
+    border: 1px solid var(--border);
+    font-weight: 700;
+  }
+  td {
+    padding: 9px 8px;
+    border: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+  tbody tr:hover {
+    background: #f1f5f9;
+  }
+  td.right-align {
+    text-align: right;
+  }
+
+  /* الصناديق المعلوماتية */
+  .box, .warn, .ok {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin: 12px 0;
+    font-size: 0.95rem;
+    border: 1px solid transparent;
+  }
+  .box {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    border-right: 5px solid #2563eb;
+    color: #1e3a8a;
+  }
+  .warn {
+    background: #fefce8;
+    border-color: #fde047;
+    border-right: 5px solid #ca8a04;
+    color: #713f12;
+  }
+  .ok {
+    background: #f0fdf4;
+    border-color: #86efac;
+    border-right: 5px solid #16a34a;
+    color: #14532d;
+  }
+
+  /* الأكواد والمسارات LTR */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9em;
+    font-weight: 600;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-right: 5px solid var(--sec-color, #38bdf8);
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    margin: 12px 0;
+  }
+
+  /* الرسومات التوضيحية SVG */
+  .diagram-box {
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: 12px;
+    padding: 14px;
+    margin: 14px 0;
+    text-align: center;
+  }
+  .diagram-box svg {
+    max-width: 100%;
+    height: auto;
+  }
+  .diagram-caption {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
+  /* بطاقات التمارين */
+  .exo-card {
+    border: 2px solid #cbd5e1;
+    border-right: 6px solid var(--c7);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    background: #ffffff;
+  }
+  .exo-title {
+    font-weight: bold;
+    color: var(--c7);
+    margin-bottom: 6px;
+    font-size: 1rem;
+  }
+  .sol {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    color: #14532d;
+    font-size: 0.92rem;
+  }
+  .sol strong {
+    color: #15803d;
+  }
+
+  ul.steps, ol.steps {
+    padding-right: 22px;
+    margin: 8px 0;
+  }
+  ul.steps li, ol.steps li {
+    margin-bottom: 5px;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 30px;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* التجاوب مع الهاتف */
+  @media (max-width: 640px) {
+    .hero {
+      padding: 24px 18px;
+    }
+    .hero h1 {
+      font-size: 1.5rem;
+    }
+    section.card {
+      padding: 16px 14px;
+    }
+    .print-btn {
+      top: auto;
+      bottom: 14px;
+      left: 14px;
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+  }
+
+  /* إعدادات الطباعة PDF */
+  @page {
+    margin: 1.4cm;
+  }
+  @media print {
+    body {
+      background: #fff !important;
+      font-size: 12px !important;
+      line-height: 1.55 !important;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    .container {
+      max-width: 100% !important;
+      padding: 0 !important;
+    }
+    .hero, h2.sec-title, .badge, th, .box, .warn, .ok, pre, .exo-card, .sol, .chip {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    table {
+      font-size: 11px !important;
+    }
+    pre {
+      font-size: 11px !important;
+    }
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram-box {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    section.card {
+      box-shadow: none !important;
+      margin-bottom: 14px !important;
+      padding: 14px 16px !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- الرأس (Hero) -->
+  <header class="hero">
+    <h1>استكشاف نظام ويندوز (Explorer Windows)</h1>
+    <p class="subtitle">
+      دليل عملي ومبسّط للمبتدئين للتحكم في بيئة العمل داخل الحاسوب: شريط المهام، سطح المكتب، البرامج، إدارة الملفات والمجلدات، الاختصارات، وإيقاف التشغيل بأمان.
+    </p>
+    <div class="chips">
+      <span class="chip">سطح المكتب (Bureau)</span>
+      <span class="chip">شريط المهام (Barre des tâches)</span>
+      <span class="chip">الملفات والمجلدات (Fichiers & Dossiers)</span>
+      <span class="chip">الاختصارات (Raccourcis)</span>
+      <span class="chip">إدارة البرامج (Programmes)</span>
+      <span class="chip">الشبكة (Voisinage réseau)</span>
+    </div>
+  </header>
+
+  <!-- فهرس المحتويات -->
+  <nav class="toc">
+    <h2>📑 فهرس محتويات الدرس</h2>
+    <ul class="toc-grid">
+      <li><a href="#sec-intro">0. تذكير بالقواعد والمفاهيم الأساسية</a></li>
+      <li><a href="#sec-1">1. شريط المهام (Barre des tâches)</a></li>
+      <li><a href="#sec-2">2. جهاز الكمبيوتر وجوار الشبكة</a></li>
+      <li><a href="#sec-3">3. مهام سطح المكتب والاختصارات</a></li>
+      <li><a href="#sec-4">4. إدارة البرامج (تثبيت، حذف، تشغيل، إغلاق)</a></li>
+      <li><a href="#sec-5">5. إدارة الملفات والمجلدات</a></li>
+      <li><a href="#sec-6">6. الملفات المستخدمة بكثرة وإيقاف التشغيل</a></li>
+      <li><a href="#sec-errors">7. الأخطاء الشائعة (3 فخاخ يجب تجنبها)</a></li>
+      <li><a href="#sec-summary">8. جدول ملخّص شامل</a></li>
+      <li><a href="#sec-exos">9. تمارين تطبيقية محلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- القسم 0: تذكير بالقواعد الأساسية -->
+  <section id="sec-intro" class="card s-blue">
+    <h2 class="sec-title"><span class="badge">0</span> تذكير بالقواعد والمفاهيم الأساسية</h2>
+    <p>
+      لفهم طريقة عمل <strong>مستكشف ويندوز (Explorer Windows)</strong> بسهولة، تخيّل الحاسوب كمكتب حقيقي: سطح المكتب هو الطاولة، المجلدات هي الخزائن، والملفات هي الأوراق والوثائق.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح بالعربية</th>
+            <th>المصطلح بالفرنسية / الإنجليزية</th>
+            <th>التعريف المبسط</th>
+            <th>مثال عملي</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>سطح المكتب</strong></td>
+            <td>Bureau (Desktop)</td>
+            <td class="right-align">الشاشة الرئيسية التي تظهر بعد تشغيل ويندوز.</td>
+            <td>أيقونة سلة المحذوفات <code class="ltr">Corbeille</code></td>
+          </tr>
+          <tr>
+            <td><strong>الملف</strong></td>
+            <td>Fichier (File)</td>
+            <td class="right-align">معلومة محفوظة لها اسم وامتداد (Extension).</td>
+            <td><code class="ltr">cours.docx</code> أو <code class="ltr">photo.jpg</code></td>
+          </tr>
+          <tr>
+            <td><strong>المجلد</strong></td>
+            <td>Dossier (Folder)</td>
+            <td class="right-align">حاوية صفراء تُستخدم لتنظيم وترتيب الملفات.</td>
+            <td><code class="ltr">Mes Documents</code></td>
+          </tr>
+          <tr>
+            <td><strong>الاختصار</strong></td>
+            <td>Raccourci (Shortcut)</td>
+            <td class="right-align">أيقونة بسهم صغير تفتح ملفاً أو برنامجاً بسرعة.</td>
+            <td>اختصار متصفح الويب على سطح المكتب</td>
+          </tr>
+          <tr>
+            <td><strong>المسار</strong></td>
+            <td>Chemin (Path)</td>
+            <td class="right-align">عنوان مكان الملف أو المجلد داخل القرص الصلب.</td>
+            <td><code class="ltr">C:\Users\Cours\lecon.pdf</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ok">
+      <strong>تحقق سريع:</strong> تذكّر أن المجلد لا يمتلك امتداداً (مثل <code class="ltr">.txt</code>)، بينما الملف يمتلك امتداداً يحدد نوعه والبرنامج الذي يفتحه.
+    </div>
+  </section>
+
+  <!-- القسم 1: شريط المهام -->
+  <section id="sec-1" class="card s-green">
+    <h2 class="sec-title"><span class="badge">1</span> شريط المهام (Barre des tâches démarrées)</h2>
+    <p>
+      <strong>القاعدة ببساطة:</strong> شريط المهام هو الشريط الأفقي الموجود عادةً أسفل الشاشة. يعرض البرامج المفتوحة حالياً (المشغّلة)، زر ابدأ (<code class="ltr">Démarrer</code>)، الساعة، ومنطقة الإشعارات.
+    </p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 760 80" width="760" height="80" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="10" width="756" height="58" rx="10" fill="#1e293b"/>
+        <!-- زر ابدأ -->
+        <rect x="14" y="20" width="72" height="38" rx="6" fill="#2563eb"/>
+        <text x="50" y="44" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">Démarrer</text>
+        <!-- بحث -->
+        <rect x="96" y="22" width="130" height="34" rx="17" fill="#334155"/>
+        <text x="161" y="44" fill="#cbd5e1" font-size="12" text-anchor="middle">Rechercher...</text>
+        <!-- برامج مشغلة -->
+        <rect x="242" y="20" width="54" height="38" rx="6" fill="#475569"/>
+        <rect x="255" y="54" width="28" height="4" rx="2" fill="#38bdf8"/>
+        <text x="269" y="44" fill="#fff" font-size="12" text-anchor="middle">Word</text>
+
+        <rect x="306" y="20" width="60" height="38" rx="6" fill="#475569"/>
+        <rect x="322" y="54" width="28" height="4" rx="2" fill="#38bdf8"/>
+        <text x="336" y="44" fill="#fff" font-size="12" text-anchor="middle">Chrome</text>
+
+        <rect x="376" y="20" width="64" height="38" rx="6" fill="#0f172a" stroke="#64748b"/>
+        <text x="408" y="44" fill="#e2e8f0" font-size="11" text-anchor="middle">Explorer</text>
+        <!-- منطقة الإشعارات -->
+        <rect x="615" y="20" width="130" height="38" rx="6" fill="#0f172a"/>
+        <text x="680" y="36" fill="#e2e8f0" font-size="11" text-anchor="middle">Wi-Fi | 🔊 | 10:30</text>
+        <text x="680" y="51" fill="#94a3b8" font-size="10" text-anchor="middle">17/12/2026</text>
+      </svg>
+      <div class="diagram-caption">شكل (1): مخطط توضيحي لأجزاء شريط المهام في ويندوز — لاحظ الخط الأزرق تحت البرامج المشغّلة حالياً.</div>
+    </div>
+
+    <h3>مثال عملي خطوة بخطوة: التبديل بين برنامجين مفتوحين</h3>
+    <ol class="steps">
+      <li>افتح برنامج <strong>المفكرة (Bloc-notes)</strong> ثم افتح <strong>مستكشف الملفات (Explorer)</strong>.</li>
+      <li>ستلاحظ ظهور أيقونتيهما على شريط المهام مع خط صغير أسفل كل أيقونة يدل على أنهما قيد التشغيل.</li>
+      <li>اضغط مرة واحدة بزر الفأرة الأيسر على أيقونة البرنامج المطلوب لإظهاره في المقدمة، أو استخدم الاختصار <code class="ltr">Alt + Tab</code>.</li>
+    </ol>
+    <div class="ok">
+      <strong>التحقق:</strong> إذا كان البرنامج مفتوحاً ومصغّراً، سيظهر خط مضيء تحته في شريط المهام ولن يُغلق إلا بالضغط على زر <code class="ltr">X</code>.
+    </div>
+  </section>
+
+  <!-- القسم 2: Poste de travail & Voisinage réseau -->
+  <section id="sec-2" class="card s-orange">
+    <h2 class="sec-title"><span class="badge">2</span> جهاز الكمبيوتر (Poste de travail) وجوار الشبكة (Voisinage réseau)</h2>
+    <p>
+      <strong>القاعدة ببساطة:</strong>
+      <br>• <strong>جهاز الكمبيوتر (Poste de travail / Ce PC):</strong> يعرض جميع أقراص التخزين الداخلية والخارجية (القرص الصلب، مفتاح USB، قارئ الأقراص).
+      <br>• <strong>جوار الشبكة (Voisinage réseau / Réseau):</strong> يعرض الحواسيب والطابعات الأخرى المتصلة بنفس الشبكة المحلية (LAN / Wi-Fi) لتبادل الملفات.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>العنصر</th>
+            <th>الرمز الشائع</th>
+            <th>الوظيفة الأساسية</th>
+            <th>مثال</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>القرص المحلي (النظام)</strong></td>
+            <td><code class="ltr">C:\</code></td>
+            <td class="right-align">يحتوي على نظام ويندوز والبرامج المثبّتة.</td>
+            <td><code class="ltr">C:\Windows</code></td>
+          </tr>
+          <tr>
+            <td><strong>قرص البيانات</strong></td>
+            <td><code class="ltr">D:\</code></td>
+            <td class="right-align">مخصص لحفظ ملفاتك الشخصية ودروسك بأمان.</td>
+            <td><code class="ltr">D:\Cours\</code></td>
+          </tr>
+          <tr>
+            <td><strong>ذاكرة فلاش (USB)</strong></td>
+            <td><code class="ltr">E:\</code> أو <code class="ltr">F:\</code></td>
+            <td class="right-align">تظهر تلقائياً عند توصيلها وتُستخدم لنقل الملفات.</td>
+            <td><code class="ltr">E:\Expose.pdf</code></td>
+          </tr>
+          <tr>
+            <td><strong>جوار الشبكة</strong></td>
+            <td><code class="ltr">Réseau</code></td>
+            <td class="right-align">الوصول إلى المجلدات المشتركة على حواسيب أخرى.</td>
+            <td><code class="ltr">\\PC-PROF\Partage</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre>C:\   (Disque local — Système Windows)
+D:\   (Données — Dossiers et fichiers personnels)
+E:\   (Clé USB — Stockage amovible)
+\\PC-02\Documents   (Voisinage réseau — Dossier partagé)</pre>
+
+    <div class="ok">
+      <strong>التحقق العملي:</strong> لمعرفة المساحة المتبقية في القرص <code class="ltr">C:\</code>، افتح <code class="ltr">Ce PC</code> وانظر إلى الشريط الأزرق تحت كل قرص (أزرق = مساحة مستعملة، أبيض = مساحة فارغة).
+    </div>
+  </section>
+
+  <!-- القسم 3: مهام سطح المكتب وإنشاء الاختصارات -->
+  <section id="sec-3" class="card s-purple">
+    <h2 class="sec-title"><span class="badge">3</span> مهام سطح المكتب وإنشاء الاختصارات (Créer un raccourci)</h2>
+    <p>
+      <strong>القاعدة ببساطة:</strong> من سطح المكتب يمكنك ترتيب الأيقونات، تغيير الخلفية، إنشاء مجلد جديد، أو وضع <strong>اختصار (Raccourci)</strong> للوصول السريع إلى ملف أو برنامج دون نسخه.
+    </p>
+
+    <h3>المهام اليومية من سطح المكتب (بالنقر بزر الفأرة الأيمن على مساحة فارغة)</h3>
+    <ul class="steps">
+      <li><strong>ترتيب الأيقونات (<code class="ltr">Trier par</code>):</strong> حسب الاسم، الحجم، النوع، أو تاريخ التعديل.</li>
+      <li><strong>تحديث العرض (<code class="ltr">Actualiser</code>):</strong> لإعادة تحميل أيقونات سطح المكتب (<code class="ltr">F5</code>).</li>
+      <li><strong>إنشاء عنصر جديد (<code class="ltr">Nouveau</code>):</strong> مجلد، مستند نصي، أو اختصار.</li>
+      <li><strong>تخصيص المظهر (<code class="ltr">Personnaliser</code>):</strong> تغيير صورة الخلفية، الألوان، أو شاشة التوقف.</li>
+    </ul>
+
+    <h3>مثال تفصيلي: إنشاء اختصار (Raccourci) لملف على سطح المكتب</h3>
+    <ol class="steps">
+      <li>افتح المجلد الذي يحتوي على الملف الأصلي (مثلاً: <code class="ltr">D:\Cours\emploi.pdf</code>).</li>
+      <li>اضغط على الملف <strong>بزر الفأرة الأيمن</strong>.</li>
+      <li>اختر <code class="ltr">Envoyer vers</code> (إرسال إلى) ← ثم <code class="ltr">Bureau (créer un raccourci)</code>.</li>
+      <li>عد إلى سطح المكتب: ستجد الأيقونة الجديدة وعليها <strong>سهم أزرق صغير</strong> في الزاوية.</li>
+    </ol>
+
+    <div class="box">
+      <strong>معلومة مهمة:</strong> حذف <strong>الاختصار</strong> من سطح المكتب <u>لا يحذف الملف الأصلي</u> الموجود في القرص <code class="ltr">D:\</code>، بل يزيل فقط "الباب السريع" المؤدي إليه.
+    </div>
+  </section>
+
+  <!-- القسم 4: البرامج -->
+  <section id="sec-4" class="card s-red">
+    <h2 class="sec-title"><span class="badge">4</span> إدارة البرامج: إضافة، حذف، تشغيل، وإغلاق</h2>
+
+    <h3>أ) إضافة برنامج (تثبيت — Installation)</h3>
+    <ol class="steps">
+      <li>شغّل ملف التثبيت (عادةً ينتهي بـ <code class="ltr">.exe</code> أو <code class="ltr">.msi</code>).</li>
+      <li>اتبع تعليمات المعالج: <code class="ltr">Suivant (Next)</code> ← قبول الشروط ← <code class="ltr">Installer</code>.</li>
+      <li>بعد الانتهاء اضغط <code class="ltr">Terminer (Finish)</code>.</li>
+    </ol>
+
+    <h3>ب) حذف برنامج (إزالة التثبيت — Désinstallation)</h3>
+    <ol class="steps">
+      <li>افتح قائمة ابدأ ← <strong>الإعدادات (<code class="ltr">Paramètres</code>)</strong> ← <strong>التطبيقات (<code class="ltr">Applications</code>)</strong> (أو لوحة التحكم <code class="ltr">Panneau de configuration</code>).</li>
+      <li>ابحث عن اسم البرنامج المطلوب حذفه.</li>
+      <li>اضغط على <strong>إلغاء التثبيت (<code class="ltr">Désinstaller</code>)</strong> وأكّد العملية.</li>
+    </ol>
+
+    <h3>ج) تشغيل وإغلاق البرامج (Démarrage et fermeture)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>العملية</th>
+            <th>الطريقة العادية (بالفأرة)</th>
+            <th>الطريقة السريعة (بلوحة المفاتيح)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>تشغيل برنامج</strong></td>
+            <td>نقر مزدوج على أيقونته، أو من قائمة <code class="ltr">Démarrer</code></td>
+            <td><code class="ltr">Win</code> ثم اكتب اسم البرنامج + <code class="ltr">Enter</code></td>
+          </tr>
+          <tr>
+            <td><strong>إغلاق برنامج</strong></td>
+            <td>الضغط على زر <code class="ltr">X</code> الأحمر أعلى النافذة</td>
+            <td><code class="ltr">Alt + F4</code></td>
+          </tr>
+          <tr>
+            <td><strong>إجبار برنامج متوقف على الإغلاق</strong></td>
+            <td>مدير المهام (<code class="ltr">Gestionnaire des tâches</code>) ← <code class="ltr">Fin de tâche</code></td>
+            <td><code class="ltr">Ctrl + Shift + Esc</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- القسم 5: إدارة الملفات والمجلدات -->
+  <section id="sec-5" class="card s-cyan">
+    <h2 class="sec-title"><span class="badge">5</span> إدارة الملفات والمجلدات (Gestion des fichiers et dossiers)</h2>
+    <p>
+      <strong>القاعدة ببساطة:</strong> لتنظيم عملك بشكل احترافي، أنشئ مجلداً لكل مادة أو مشروع، وأعطِ ملفاتك أسماء واضحة بدون رموز ممنوعة.
+    </p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 680 140" width="680" height="140" xmlns="http://www.w3.org/2000/svg">
+        <!-- المجلد الرئيسي -->
+        <rect x="275" y="10" width="130" height="34" rx="6" fill="#0891b2"/>
+        <text x="340" y="32" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">D:\Informatique</text>
+        <!-- خطوط -->
+        <line x1="340" y1="44" x2="340" y2="66" stroke="#64748b" stroke-width="2"/>
+        <line x1="120" y1="66" x2="560" y2="66" stroke="#64748b" stroke-width="2"/>
+        <line x1="120" y1="66" x2="120" y2="84" stroke="#64748b" stroke-width="2"/>
+        <line x1="340" y1="66" x2="340" y2="84" stroke="#64748b" stroke-width="2"/>
+        <line x1="560" y1="66" x2="560" y2="84" stroke="#64748b" stroke-width="2"/>
+        <!-- مجلدات فرعية -->
+        <rect x="55" y="84" width="130" height="34" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="120" y="106" fill="#92400e" font-size="12" font-weight="bold" text-anchor="middle">📁 Cours</text>
+
+        <rect x="275" y="84" width="130" height="34" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="340" y="106" fill="#92400e" font-size="12" font-weight="bold" text-anchor="middle">📁 Exercices</text>
+
+        <rect x="495" y="84" width="130" height="34" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+        <text x="560" y="106" fill="#075985" font-size="12" font-weight="bold" text-anchor="middle">📄 Resume.pdf</text>
+      </svg>
+      <div class="diagram-caption">شكل (2): بنية شجرية نموذجية لتنظيم مجلد رئيسي يحتوي على مجلدات فرعية وملفات.</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>العملية</th>
+            <th>الخطوات باستخدام الفأرة</th>
+            <th>اختصار لوحة المفاتيح</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>إنشاء مجلد جديد</strong></td>
+            <td class="right-align">زر أيمن ← <code class="ltr">Nouveau</code> ← <code class="ltr">Dossier</code></td>
+            <td><code class="ltr">Ctrl + Shift + N</code></td>
+          </tr>
+          <tr>
+            <td><strong>فتح ملف أو مجلد</strong></td>
+            <td class="right-align">نقر مزدوج (Double-clic) بزر الفأرة الأيسر</td>
+            <td><code class="ltr">Enter</code></td>
+          </tr>
+          <tr>
+            <td><strong>إعادة التسمية</strong></td>
+            <td class="right-align">زر أيمن ← <code class="ltr">Renommer</code> ← اكتب الاسم + <code class="ltr">Enter</code></td>
+            <td><code class="ltr">F2</code></td>
+          </tr>
+          <tr>
+            <td><strong>الحذف (إلى سلة المحذوفات)</strong></td>
+            <td class="right-align">زر أيمن ← <code class="ltr">Supprimer</code></td>
+            <td><code class="ltr">Suppr (Delete)</code></td>
+          </tr>
+          <tr>
+            <td><strong>الحذف النهائي</strong></td>
+            <td class="right-align">إفراغ سلة المحذوفات (<code class="ltr">Vider la corbeille</code>)</td>
+            <td><code class="ltr">Shift + Suppr</code></td>
+          </tr>
+          <tr>
+            <td><strong>النسخ / القص / اللصق</strong></td>
+            <td class="right-align">زر أيمن ← <code class="ltr">Copier / Couper / Coller</code></td>
+            <td><code class="ltr">Ctrl+C / Ctrl+X / Ctrl+V</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn">
+      <strong>تنبيه:</strong> عند تسمية ملف أو مجلد في ويندوز، يُمنع استخدام هذه الرموز التسعة:
+      <code class="ltr">\ / : * ? " &lt; &gt; |</code>
+    </div>
+  </section>
+
+  <!-- القسم 6: الملفات المستخدمة بكثرة وإيقاف التشغيل -->
+  <section id="sec-6" class="card s-indigo">
+    <h2 class="sec-title"><span class="badge">6</span> الملفات المستخدمة بكثرة وإيقاف التشغيل</h2>
+
+    <h3>أ) إدارة الملفات المستخدمة بكثرة (Accès rapide / Fichiers récents)</h3>
+    <p>
+      يعرض <strong>مستكشف الملفات (Explorer)</strong> قسماً خاصاً يُسمى <strong>الوصول السريع (<code class="ltr">Accès rapide</code>)</strong> يجمع لك آخر الملفات التي فتحتها والمجلدات التي تزورها يومياً.
+    </p>
+    <ul class="steps">
+      <li><strong>تثبيت مجلد مفضل:</strong> اضغط بزر الفأرة الأيمن على المجلد ← اختر <code class="ltr">Épingler à l'accès rapide</code>.</li>
+      <li><strong>إزالة ملف من القائمة الحديثة:</strong> زر أيمن على الملف ← <code class="ltr">Supprimer de l'accès rapide</code> (لا يحذف الملف من الحاسوب).</li>
+    </ul>
+
+    <h3>ب) إيقاف تشغيل الحاسوب بشكل صحيح (Arrêt de l'ordinateur)</h3>
+    <ol class="steps">
+      <li>احفظ جميع أعمالك المفتوحة (<code class="ltr">Ctrl + S</code>) وأغلق البرامج.</li>
+      <li>اضغط على زر <strong>ابدأ (<code class="ltr">Démarrer</code>)</strong> ← ثم أيقونة الطاقة (<strong>Power</strong>).</li>
+      <li>اختر الخيار المناسب حسب حاجتك:
+        <ul>
+          <li><strong><code class="ltr">Arrêter</code> (إيقاف التشغيل):</strong> يغلق الحاسوب تماماً ويقطع الطاقة.</li>
+          <li><strong><code class="ltr">Redémarrer</code> (إعادة التشغيل):</strong> يغلق النظام ويعيد تشغيله (مفيد بعد تثبيت التحديثات أو البرامج).</li>
+          <li><strong><code class="ltr">Mettre en veille</code> (السكون):</strong> يطفئ الشاشة ويحفظ البرامج المفتوحة للعودة إليها بسرعة.</li>
+        </ul>
+      </li>
+    </ol>
+    <div class="ok">
+      <strong>قاعدة ذهبية:</strong> لا تفصل كابل الكهرباء أو تضغط مطوّلاً على زر الطاقة إلا في حالة التجمد التام للنظام، لأن الإيقاف المفاجئ قد يفسد الملفات المفتوحة.
+    </div>
+  </section>
+
+  <!-- القسم 7: الأخطاء الشائعة -->
+  <section id="sec-errors" class="card s-red">
+    <h2 class="sec-title"><span class="badge">7</span> الأخطاء الشائعة (3 فخاخ يجب تجنبها)</h2>
+
+    <div class="warn">
+      <strong>الخطأ 1 — تغيير امتداد الملف أثناء إعادة التسمية:</strong>
+      عند إعادة تسمية ملف مثل <code class="ltr">devoir.docx</code>، قد يمسح المبتدئ <code class="ltr">.docx</code> فيفشل ويندوز في فتح الملف! <strong>الحل:</strong> غيّر الاسم الذي <u>قبل النقطة فقط</u>.
+    </div>
+
+    <div class="warn">
+      <strong>الخطأ 2 — الاعتقاد أن حذف أيقونة من سطح المكتب يحذف البرنامج:</strong>
+      حذف اختصار البرنامج (الأيقونة ذات السهم) يبقي البرنامج مثبتاً ويستهلك مساحة القرص الصلب. <strong>الحل:</strong> لإزالة برنامج، استخدم دائماً <code class="ltr">Désinstaller</code> من الإعدادات.
+    </div>
+
+    <div class="warn">
+      <strong>الخطأ 3 — إطفاء الحاسوب مباشرة من الزر الكهربائي أو فصل USB أثناء النسخ:</strong>
+      يؤدي ذلك إلى تلف الملفات أو ضياع العمل غير المحفوظ. <strong>الحل:</strong> استخدم دائماً <code class="ltr">Démarrer ← Arrêter</code>، وقم بـ "إخراج آمن" لذاكرة USB قبل سحبها.
+    </div>
+  </section>
+
+  <!-- القسم 8: جدول ملخص شامل -->
+  <section id="sec-summary" class="card s-green">
+    <h2 class="sec-title"><span class="badge">8</span> جدول ملخّص شامل للمراجعة السريعة</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المهمة</th>
+            <th>المكان / الأداة</th>
+            <th>الاختصار</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>فتح مستكشف الملفات</td><td>شريط المهام</td><td><code class="ltr">Win + E</code></td></tr>
+          <tr><td>إنشاء مجلد جديد</td><td>داخل أي مجلد / سطح المكتب</td><td><code class="ltr">Ctrl + Shift + N</code></td></tr>
+          <tr><td>إعادة تسمية ملف/مجلد</td><td>زر أيمن ← Renommer</td><td><code class="ltr">F2</code></td></tr>
+          <tr><td>التبديل بين البرامج المفتوحة</td><td>شريط المهام</td><td><code class="ltr">Alt + Tab</code></td></tr>
+          <tr><td>إغلاق النافذة الحالية</td><td>زر X الأحمر</td><td><code class="ltr">Alt + F4</code></td></tr>
+          <tr><td>فتح مدير المهام</td><td>شريط المهام (زر أيمن)</td><td><code class="ltr">Ctrl + Shift + Esc</code></td></tr>
+          <tr><td>تحديث العرض</td><td>سطح المكتب / مجلد</td><td><code class="ltr">F5</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- القسم 9: التمارين المحلولة -->
+  <section id="sec-exos" class="card s-indigo">
+    <h2 class="sec-title"><span class="badge">9</span> تمارين تطبيقية محلولة</h2>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 1: الفرق بين الملف والمجلد والاختصار</div>
+      صنّف العناصر التالية إلى: (ملف / مجلد / اختصار):
+      <br>أ) <code class="ltr">cours_pc.pdf</code> &nbsp;|&nbsp; ب) <code class="ltr">D:\Travaux</code> &nbsp;|&nbsp; ج) أيقونة <code class="ltr">Word</code> على سطح المكتب عليها سهم أزرق صغير.
+      <div class="sol">
+        <strong>الحل:</strong>
+        أ) <code class="ltr">cours_pc.pdf</code> = <strong>ملف</strong> (لأنه يحتوي على الامتداد <code class="ltr">.pdf</code>).<br>
+        ب) <code class="ltr">D:\Travaux</code> = <strong>مجلد</strong> (حاوية بدون امتداد داخل القرص D).<br>
+        ج) الأيقونة ذات السهم = <strong>اختصار (Raccourci)</strong> يفتح البرنامج الأصلي.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 2: التسمية الصحيحة للملفات</div>
+      أراد طالب تسمية ملفه بهذا الاسم: <code class="ltr">TP1:windows*.txt</code>. هل يقبل ويندوز هذا الاسم؟ ولماذا؟
+      <div class="sol">
+        <strong>الحل:</strong> <strong>لا يقبله</strong>، لأنه يحتوي على الرمزين الممنوعين <code class="ltr">:</code> و <code class="ltr">*</code>.<br>
+        <strong>البديل الصحيح:</strong> <code class="ltr">TP1_windows.txt</code>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 3: حذف برنامج بطريقة صحيحة</div>
+      أخبرك زميلك أنه حذف برنامجاً من حاسوبه عن طريق سحب أيقونته من سطح المكتب إلى سلة المحذوفات. هل طريقته صحيحة؟
+      <div class="sol">
+        <strong>الحل:</strong> <strong>خطأ</strong>، لأنه حذف <strong>الاختصار</strong> فقط بينما ما زال البرنامج مثبّتاً.<br>
+        <strong>الطريقة الصحيحة:</strong> الدخول إلى <code class="ltr">Paramètres ← Applications</code> والضغط على <code class="ltr">Désinstaller</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 4: إنشاء بنية مجلدات</div>
+      اكتب الخطوات المختصرة لإنشاء مجلد باسم <code class="ltr">Informatique</code> على سطح المكتب ثم إعادة تسميته إلى <code class="ltr">Cours_Info</code>.
+      <div class="sol">
+        <strong>الحل:</strong>
+        1) اضغط بزر الفأرة الأيمن على مكان فارغ في سطح المكتب ← <code class="ltr">Nouveau</code> ← <code class="ltr">Dossier</code>.<br>
+        2) اكتب <code class="ltr">Informatique</code> ثم اضغط <code class="ltr">Enter</code>.<br>
+        3) حدّد المجلد واضغط المفتاح <code class="ltr">F2</code>، ثم اكتب <code class="ltr">Cours_Info</code> واضغط <code class="ltr">Enter</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 5: اختصارات لوحة المفاتيح</div>
+      تجمّد أحد البرامج ولم يعد يستجيب للضغط على زر الإغلاق <code class="ltr">X</code>. ما هو الاختصار الذي يفتح مدير المهام لإنهائه؟
+      <div class="sol">
+        <strong>الحل:</strong> اضغط على <code class="ltr">Ctrl + Shift + Esc</code>، ثم اختر البرنامج المتوقف واضغط على <code class="ltr">Fin de tâche</code>.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    درس تعليمي مبسّط: <strong>Explorer Windows</strong> — صفحة مستقلة جاهزة للطباعة أو الحفظ بصيغة PDF عبر زر الطباعة أعلى اليسار.
+  </footer>
+
+</div>
+</body>
+</html>

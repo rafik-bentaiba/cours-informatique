@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تقديم البيئة المعلوماتية | Présenter l'environnement informatique</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --c-blue: #1d4ed8;
+      --c-green: #059669;
+      --c-orange: #ea580c;
+      --c-purple: #7c3aed;
+      --c-red: #dc2626;
+      --c-teal: #0d9488;
+      --c-indigo: #4f46e5;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    /* Bouton d'impression fixe en haut à gauche */
+    .print-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 999;
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(29, 78, 216, 0.45);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%);
+      color: #fff;
+      padding: 36px 28px;
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 2rem;
+      line-height: 1.3;
+    }
+    .hero .subtitle {
+      margin: 0 0 18px;
+      font-size: 1.05rem;
+      color: #e0f2fe;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .chip {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* Sommaire */
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .toc h2 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+      color: var(--c-blue);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    .toc ol {
+      margin: 0;
+      padding-right: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px 24px;
+    }
+    .toc a {
+      color: #1e3a8a;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .toc a:hover { text-decoration: underline; }
+
+    /* Sections */
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 16px;
+      font-size: 1.45rem;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+    .s-blue .section-title { color: var(--c-blue); border-color: #bfdbfe; }
+    .s-blue .badge { background: var(--c-blue); }
+    .s-green .section-title { color: var(--c-green); border-color: #a7f3d0; }
+    .s-green .badge { background: var(--c-green); }
+    .s-orange .section-title { color: var(--c-orange); border-color: #fed7aa; }
+    .s-orange .badge { background: var(--c-orange); }
+    .s-purple .section-title { color: var(--c-purple); border-color: #ddd6fe; }
+    .s-purple .badge { background: var(--c-purple); }
+    .s-red .section-title { color: var(--c-red); border-color: #fecaca; }
+    .s-red .badge { background: var(--c-red); }
+    .s-teal .section-title { color: var(--c-teal); border-color: #99f6e4; }
+    .s-teal .badge { background: var(--c-teal); }
+    .s-indigo .section-title { color: var(--c-indigo); border-color: #c7d2fe; }
+    .s-indigo .badge { background: var(--c-indigo); }
+
+    h3 {
+      margin: 20px 0 10px;
+      padding-right: 12px;
+      border-right: 4px solid var(--c-blue);
+      font-size: 1.15rem;
+      color: #0f172a;
+    }
+    .s-green h3 { border-right-color: var(--c-green); }
+    .s-orange h3 { border-right-color: var(--c-orange); }
+    .s-purple h3 { border-right-color: var(--c-purple); }
+    .s-red h3 { border-right-color: var(--c-red); }
+    .s-teal h3 { border-right-color: var(--c-teal); }
+    .s-indigo h3 { border-right-color: var(--c-indigo); }
+
+    /* LTR */
+    .ltr, code.ltr {
+      direction: ltr;
+      unicode-bidi: embed;
+      font-family: "Consolas", "Courier New", monospace;
+      background: #eef2ff;
+      color: #1e3a8a;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.92em;
+    }
+    pre {
+      direction: ltr;
+      unicode-bidi: embed;
+      text-align: left;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border-right: 5px solid #38bdf8;
+      overflow-x: auto;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      margin: 12px 0;
+    }
+
+    /* Boîtes */
+    .box, .warn, .ok {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin: 14px 0;
+      border-right: 5px solid;
+    }
+    .box {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1e3a8a;
+    }
+    .warn {
+      background: #fef9c3;
+      border-color: #ca8a04;
+      color: #713f12;
+    }
+    .ok {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    /* Tableaux */
+    .table-wrap { overflow-x: auto; margin: 14px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+    }
+    th {
+      background: #1d4ed8;
+      color: #fff;
+      font-weight: 700;
+    }
+    .s-green th { background: var(--c-green); }
+    .s-orange th { background: var(--c-orange); }
+    .s-purple th { background: var(--c-purple); }
+    .s-red th { background: var(--c-red); }
+    .s-teal th { background: var(--c-teal); }
+    .s-indigo th { background: var(--c-indigo); }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+
+    /* Illustrations SVG */
+    .diagram-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    .diagram-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .diagram-caption {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Timeline OS */
+    .timeline {
+      border-right: 4px solid var(--c-purple);
+      padding-right: 20px;
+      margin: 16px 0;
+    }
+    .tl-item {
+      position: relative;
+      background: #faf5ff;
+      border: 1px solid #ddd6fe;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      right: -28px;
+      top: 14px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--c-purple);
+      border: 2px solid #fff;
+    }
+    .tl-year {
+      font-weight: 800;
+      color: var(--c-purple);
+      font-size: 0.95rem;
+    }
+
+    /* Exercices */
+    .exo-card {
+      border: 2px solid #c7d2fe;
+      border-right: 6px solid var(--c-indigo);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .exo-title {
+      font-weight: 800;
+      color: var(--c-indigo);
+      margin-bottom: 8px;
+      font-size: 1.05rem;
+    }
+    .sol {
+      margin-top: 10px;
+      background: #ecfdf5;
+      border: 1px solid #86efac;
+      border-right: 4px solid #16a34a;
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #14532d;
+    }
+
+    /* Pied de page */
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 18px 10px 6px;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    /* Responsive Mobile */
+    @media (max-width: 680px) {
+      body { font-size: 15px; }
+      .hero { padding: 26px 16px; }
+      .hero h1 { font-size: 1.5rem; }
+      .section-card { padding: 16px; }
+      .section-title { font-size: 1.2rem; }
+      .print-btn {
+        top: 10px;
+        left: 10px;
+        padding: 8px 14px;
+        font-size: 13px;
+      }
+      th, td { padding: 6px 5px; font-size: 0.85rem; }
+    }
+
+    /* Impression PDF A4 */
+    @page { margin: 1.4cm; }
+    @media print {
+      .print-btn { display: none !important; }
+      body {
+        background: #fff !important;
+        font-size: 12px !important;
+        line-height: 1.55 !important;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+      }
+      .hero, .section-card, .toc {
+        box-shadow: none !important;
+        margin-bottom: 14px;
+      }
+      table { font-size: 11px !important; }
+      pre { font-size: 11px !important; }
+      h2, h3, .section-title { page-break-after: avoid; }
+      table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram-box, .tl-item {
+        page-break-inside: avoid;
+      }
+      .hero, .badge, th, .box, .warn, .ok, pre, .sol, .tl-item, .chip, .section-title {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+  <div class="container">
+
+    <!-- HERO -->
+    <header class="hero">
+      <h1>تقديم البيئة المعلوماتية</h1>
+      <p class="subtitle">Présenter l'environnement informatique — درس مبسط وشامل للمبتدئين</p>
+      <div class="chips">
+        <span class="chip">الحاسوب المصغر (Micro-ordinateur)</span>
+        <span class="chip">القرص الصلب (HDD / SSD)</span>
+        <span class="chip">وسائط التخزين</span>
+        <span class="chip">وحدات القياس الثنائية (Bit / Octet)</span>
+        <span class="chip">تاريخ أنظمة التشغيل (OS)</span>
+      </div>
+    </header>
+
+    <!-- SOMMAIRE -->
+    <nav class="toc">
+      <h2>فهرس المحتويات</h2>
+      <ol>
+        <li><a href="#s1">تذكير بالقواعد الأساسية ووحدات القياس</a></li>
+        <li><a href="#s2">وصف الحاسوب المصغر ومكوناته</a></li>
+        <li><a href="#s3">وصف القرص الصلب (Disque dur)</a></li>
+        <li><a href="#s4">وسائط تسجيل البيانات (Supports)</a></li>
+        <li><a href="#s5">نبذة تاريخية عن أنظمة التشغيل (OS)</a></li>
+        <li><a href="#s6">الأخطاء الشائعة (3 فخاخ يجب تجنبها)</a></li>
+        <li><a href="#s7">الجدول التلخيصي الشامل</a></li>
+        <li><a href="#s8">تمارين محلولة مع التصحيح المفصل</a></li>
+      </ol>
+    </nav>
+
+    <!-- SECTION 1 : RAPPEL -->
+    <section id="s1" class="section-card s-blue">
+      <h2 class="section-title"><span class="badge">1</span> تذكير بالقواعد الأساسية ووحدات القياس</h2>
+      <p>
+        يعمل الحاسوب بلغة كهربائية بسيطة تُسمى <strong>النظام الثنائي (Binaire)</strong>، وهي لا تفهم سوى حالتين:
+        <code class="ltr">0</code> (لا يوجد تيار / مطفأ) و <code class="ltr">1</code> (يوجد تيار / مشغّل).
+        لكي نقيس حجم البيانات المخزنة في القرص الصلب أو وسائط التخزين، نستخدم الوحدات التالية:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الوحدة (عربي)</th>
+              <th>الرمز / المصطلح (فرنسي/إنجليزي)</th>
+              <th>التعريف أو القيمة التقريبية</th>
+              <th>القيمة الدقيقة في الحاسوب</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>البت</td>
+              <td><code class="ltr">bit (b)</code></td>
+              <td>أصغر وحدة معلومات (<code class="ltr">0</code> أو <code class="ltr">1</code>)</td>
+              <td><code class="ltr">1 bit</code></td>
+            </tr>
+            <tr>
+              <td>البايت (الأوكتي)</td>
+              <td><code class="ltr">Octet (o) / Byte (B)</code></td>
+              <td>مجموعة من 8 بت (تكفي لتخزين حرف واحد)</td>
+              <td><code class="ltr">1 o = 8 bits</code></td>
+            </tr>
+            <tr>
+              <td>الكيلو أوكتي</td>
+              <td><code class="ltr">Ko / KB</code></td>
+              <td>ألف بايت تقريبًا</td>
+              <td><code class="ltr">1 Ko = 1024 o</code></td>
+            </tr>
+            <tr>
+              <td>الميغا أوكتي</td>
+              <td><code class="ltr">Mo / MB</code></td>
+              <td>مليون بايت تقريبًا</td>
+              <td><code class="ltr">1 Mo = 1024 Ko</code></td>
+            </tr>
+            <tr>
+              <td>الغيغا أوكتي</td>
+              <td><code class="ltr">Go / GB</code></td>
+              <td>مليار بايت تقريبًا</td>
+              <td><code class="ltr">1 Go = 1024 Mo</code></td>
+            </tr>
+            <tr>
+              <td>التيرا أوكتي</td>
+              <td><code class="ltr">To / TB</code></td>
+              <td>ألف غيغا أوكتي تقريبًا</td>
+              <td><code class="ltr">1 To = 1024 Go</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <strong>القاعدة الذهبية:</strong> في الإعلام الآلي، ننتقل من وحدة أصغر إلى أكبر بالقسمة على <code class="ltr">1024</code>، ومن أكبر إلى أصغر بالضرب في <code class="ltr">1024</code>.
+        (أما عند التحويل بين <code class="ltr">bit</code> و <code class="ltr">Octet</code> فنضرب أو نقسم على <code class="ltr">8</code>).
+      </div>
+
+      <h3>مثال تطبيقي محلول خطوة بخطوة: تحويل سعة قرص تخزين</h3>
+      <p><strong>المطلوب:</strong> لدينا مفتاح USB سعته <code class="ltr">2 Go</code>. كم يساوي بـ <code class="ltr">Mo</code>؟ ثم كم حرفًا (أوكتي) يمكنه تخزينه تقريبًا؟</p>
+      <pre>
+Step 1: Go -> Mo  (× 1024)
+   2 × 1024 = 2048 Mo
+
+Step 2: Mo -> Ko  (× 1024)
+   2048 × 1024 = 2 097 152 Ko
+
+Step 3: Ko -> Octet (× 1024)
+   2 097 152 × 1024 = 2 147 483 648 o
+      </pre>
+      <div class="ok">
+        <strong>التحقق العشري:</strong> بما أن <code class="ltr">1 Go ≈ 10^9 o</code> فإن <code class="ltr">2 Go ≈ 2 000 000 000 o</code>، والنتيجة الدقيقة <code class="ltr">2 147 483 648 o</code> قريبة جدًا ومنطقية!
+      </div>
+    </section>
+
+    <!-- SECTION 2 : MICRO-ORDINATEUR -->
+    <section id="s2" class="section-card s-green">
+      <h2 class="section-title"><span class="badge">2</span> وصف الحاسوب المصغر ومكوناته</h2>
+      <p>
+        <strong>الحاسوب المصغر (Micro-ordinateur)</strong> هو جهاز إلكتروني مخصص لاستقبال البيانات، معالجتها تلقائيًا، تخزينها، ثم إخراجها في شكل نتائج مفهومة للمستخدم.
+        يتكون نظام الحاسوب من شقّين متكاملين: <strong>العتاد (Matériel / Hardware)</strong> و<strong>البرمجيات (Logiciel / Software)</strong>.
+      </p>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 760 220" width="760" height="220" xmlns="http://www.w3.org/2000/svg">
+          <!-- Input -->
+          <rect x="520" y="30" width="200" height="150" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+          <text x="620" y="62" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="16" font-weight="bold" fill="#1e3a8a">وحدات الإدخال</text>
+          <text x="620" y="84" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="12" fill="#1e40af">(Périphériques d'entrée)</text>
+          <text x="620" y="116" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="14" fill="#0f172a">⌨️ لوحة المفاتيح</text>
+          <text x="620" y="140" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="14" fill="#0f172a">🖱️ الفأرة</text>
+          <text x="620" y="164" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="14" fill="#0f172a">🎤 الميكروفون / الماسح</text>
+
+          <!-- CPU -->
+          <rect x="275" y="20" width="210" height="175" rx="14" fill="#dcfce7" stroke="#059669" stroke-width="2.5"/>
+          <text x="380" y="52" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="16" font-weight="bold" fill="#065f46">الوحدة المركزية</text>
+          <text x="380" y="72" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="12" fill="#047857">(Unité Centrale)</text>
+          <rect x="295" y="86" width="170" height="30" rx="6" fill="#fff" stroke="#10b981"/>
+          <text x="380" y="106" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="13" font-weight="bold" fill="#0f172a">المعالج (CPU)</text>
+          <rect x="295" y="124" width="80" height="54" rx="6" fill="#fff" stroke="#10b981"/>
+          <text x="335" y="148" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="12" font-weight="bold" fill="#0f172a">الذاكرة الحية</text>
+          <text x="335" y="166" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="11" fill="#047857">RAM</text>
+          <rect x="385" y="124" width="80" height="54" rx="6" fill="#fff" stroke="#10b981"/>
+          <text x="425" y="148" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="12" font-weight="bold" fill="#0f172a">القرص الصلب</text>
+          <text x="425" y="166" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="11" fill="#047857">HDD / SSD</text>
+
+          <!-- Output -->
+          <rect x="40" y="30" width="200" height="150" rx="14" fill="#ffedd5" stroke="#ea580c" stroke-width="2.5"/>
+          <text x="140" y="62" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="16" font-weight="bold" fill="#9a3412">وحدات الإخراج</text>
+          <text x="140" y="84" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="12" fill="#c2410c">(Périphériques de sortie)</text>
+          <text x="140" y="116" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="14" fill="#0f172a">🖥️ الشاشة (Écran)</text>
+          <text x="140" y="140" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="14" fill="#0f172a">🖨️ الطابعة (Imprimante)</text>
+          <text x="140" y="164" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="14" fill="#0f172a">🔊 مكبرات الصوت</text>
+
+          <!-- Arrows RTL -->
+          <line x1="520" y1="105" x2="492" y2="105" stroke="#1d4ed8" stroke-width="4"/>
+          <polygon points="495,97 482,105 495,113" fill="#1d4ed8"/>
+          <line x1="275" y1="105" x2="247" y2="105" stroke="#ea580c" stroke-width="4"/>
+          <polygon points="250,97 237,105 250,113" fill="#ea580c"/>
+        </svg>
+        <div class="diagram-caption">شكل (1): مخطط وظيفي مبسط لمكونات الحاسوب وتدفق البيانات (إدخال ← معالجة وتخزين ← إخراج)</div>
+      </div>
+
+      <h3>المكونات الداخلية الأساسية للوحدة المركزية (Unité Centrale)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المكون</th>
+              <th>الاسم التقني</th>
+              <th>الدور الرئيسي بلغة مبسطة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>اللوحة الأم</strong></td>
+              <td><code class="ltr">Carte mère (Motherboard)</code></td>
+              <td>البطاقة الكبيرة التي تربط جميع المكونات ببعضها وتنقل بينها الإشارات والطاقة.</td>
+            </tr>
+            <tr>
+              <td><strong>المعالج</strong></td>
+              <td><code class="ltr">Processeur (CPU)</code></td>
+              <td>«عقل الحاسوب»؛ ينفذ التعليمات والعمليات الحسابية والمنطقية. تقاس سرعته بالغيغاهرتز (<code class="ltr">GHz</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>الذاكرة الحية</strong></td>
+              <td><code class="ltr">Mémoire vive (RAM)</code></td>
+              <td>ذاكرة سريعة ومؤقتة تحفظ البرامج المفتوحة حاليًا. <strong>تفقد محتواها عند انقطاع الكهرباء.</strong></td>
+            </tr>
+            <tr>
+              <td><strong>الذاكرة الميتة</strong></td>
+              <td><code class="ltr">Mémoire morte (ROM)</code></td>
+              <td>ذاكرة للقراءة فقط، تحتوي على برنامج بدء التشغيل الأساسي (<code class="ltr">BIOS/UEFI</code>). لا تُمحى بالانقطاع.</td>
+            </tr>
+            <tr>
+              <td><strong>مزود الطاقة</strong></td>
+              <td><code class="ltr">Bloc d'alimentation (PSU)</code></td>
+              <td>يحوّل التيار الكهربائي المنزلي إلى تيار منخفض ومستقر يغذي مكونات الحاسوب.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <strong>مثال واقعي (تشبيه المكتب):</strong> تخيل أن الحاسوب هو مكتب دراسة:
+        <strong>المعالج (CPU)</strong> هو التلميذ الذي يفكر ويحل التمارين،
+        <strong>الذاكرة الحية (RAM)</strong> هي سطح المكتب الذي تضع عليه الكراريس المفتوحة حاليًا،
+        و<strong>القرص الصلب (Disque dur)</strong> هو الخزانة التي تحفظ فيها كل الكتب بشكل دائم!
+      </div>
+    </section>
+
+    <!-- SECTION 3 : DISQUE DUR -->
+    <section id="s3" class="section-card s-orange">
+      <h2 class="section-title"><span class="badge">3</span> وصف القرص الصلب (Disque dur)</h2>
+      <p>
+        <strong>القرص الصلب</strong> هو وحدة التخزين الرئيسية والدائمة في الحاسوب. تُحفظ فيه الملفات الشخصية، البرامج، ونظام التشغيل (<code class="ltr">Windows</code> أو <code class="ltr">Linux</code>)، ولا تضيع بياناته عند إطفاء الجهاز.
+      </p>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 720 210" width="720" height="210" xmlns="http://www.w3.org/2000/svg">
+          <!-- HDD Graphic -->
+          <rect x="390" y="20" width="290" height="170" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+          <text x="535" y="45" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="14" font-weight="bold" fill="#9a3412">القرص الصلب الميكانيكي (HDD)</text>
+          <circle cx="535" cy="115" r="56" fill="#e2e8f0" stroke="#475569" stroke-width="3"/>
+          <circle cx="535" cy="115" r="38" fill="none" stroke="#94a3b8" stroke-dasharray="6,4" stroke-width="1.5"/>
+          <circle cx="535" cy="115" r="14" fill="#64748b"/>
+          <line x1="635" y1="158" x2="562" y2="122" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="635" cy="158" r="8" fill="#1e293b"/>
+          <text x="432" y="102" font-family="Segoe UI, Tahoma" font-size="11" fill="#334155">أقراص ممغنطة</text>
+          <text x="615" y="100" font-family="Segoe UI, Tahoma" font-size="11" fill="#dc2626">رأس القراءة</text>
+
+          <!-- SSD Graphic -->
+          <rect x="40" y="20" width="290" height="170" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+          <text x="185" y="45" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="14" font-weight="bold" fill="#065f46">القرص الثابت الحديث (SSD)</text>
+          <rect x="75" y="68" width="220" height="98" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+          <rect x="95" y="88" width="44" height="58" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+          <rect x="150" y="88" width="44" height="58" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+          <rect x="205" y="88" width="44" height="58" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+          <rect x="260" y="98" width="22" height="38" rx="3" fill="#f59e0b"/>
+          <text x="185" y="182" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="11" fill="#065f46">رقائق ذاكرة فلاش — بدون أجزاء متحركة</text>
+        </svg>
+        <div class="diagram-caption">شكل (2): مقارنة بصرية بين القرص الميكانيكي (HDD) وقرص الحالة الصلبة (SSD)</div>
+      </div>
+
+      <h3>مقارنة بين القرص الميكانيكي (HDD) وقرص الحالة الصلبة (SSD)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المعيار</th>
+              <th>القرص الميكانيكي (<code class="ltr">HDD</code>)</th>
+              <th>قرص الحالة الصلبة (<code class="ltr">SSD</code>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>طريقة العمل</td>
+              <td>أقراص معدنية تدور بسرعة + رأس قراءة ميكانيكي</td>
+              <td>رقائق ذاكرة إلكترونية (Flash)، بدون حركة ميكانيكية</td>
+            </tr>
+            <tr>
+              <td>السرعة</td>
+              <td>متوسطة إلى بطيئة (<code class="ltr">≈ 100-150 Mo/s</code>)</td>
+              <td>سريعة جدًا (<code class="ltr">500 Mo/s</code> إلى أكثر من <code class="ltr">7000 Mo/s</code>)</td>
+            </tr>
+            <tr>
+              <td>مقاومة الصدمات</td>
+              <td>حساس للصدمات والاهتزازات أثناء العمل</td>
+              <td>مقاوم ممتاز للصدمات وصامت تمامًا</td>
+            </tr>
+            <tr>
+              <td>السعر مقابل السعة</td>
+              <td>رخيص جدًا لسعات كبيرة (<code class="ltr">1 To - 4 To</code>)</td>
+              <td>أغلى سعرًا لكنه أصبح الخيار القياسي لنظام التشغيل</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>مثال حسابي عملي: وقت نسخ ملف فيلم على HDD مقابل SSD</h3>
+      <p><strong>المعطيات:</strong> نريد نسخ ملف حجمه <code class="ltr">2000 Mo</code> (أي حوالي <code class="ltr">2 Go</code>). لنقارن الزمن اللازم على <code class="ltr">HDD</code> بسرعة <code class="ltr">100 Mo/s</code> وعلى <code class="ltr">SSD</code> بسرعة <code class="ltr">500 Mo/s</code>:</p>
+      <pre>
+القانون: الزمن (t) = الحجم (V) ÷ السرعة (D)
+
+على HDD:
+  t = 2000 Mo ÷ 100 Mo/s = 20 ثانية
+
+على SSD:
+  t = 2000 Mo ÷ 500 Mo/s = 4 ثوانٍ
+      </pre>
+      <div class="ok">
+        <strong>النتيجة والتحقق:</strong> <code class="ltr">20 ÷ 4 = 5</code>، إذًا <code class="ltr">SSD</code> في هذا المثال أسرع بـ <strong>5 مرات</strong> من <code class="ltr">HDD</code>.
+      </div>
+    </section>
+
+    <!-- SECTION 4 : SUPPORTS D'ENREGISTREMENT -->
+    <section id="s4" class="section-card s-teal">
+      <h2 class="section-title"><span class="badge">4</span> وصف وسائط تسجيل البيانات (Supports d'enregistrement)</h2>
+      <p>
+        <strong>وسائط التخزين</strong> هي أدوات تسمح بحفظ البيانات ونقلها من حاسوب إلى آخر. تُصنف حسب تقنية التسجيل إلى 4 عائلات رئيسية:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>العائلة</th>
+              <th>أمثلة شائعة</th>
+              <th>السعة التقريبية</th>
+              <th>المميزات / الملاحظات</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>وسائط مغناطيسية</strong><br>(Magnétiques)</td>
+              <td>القرص الصلب <code class="ltr">HDD</code><br>القرص المرن (قديماً) <code class="ltr">Disquette</code></td>
+              <td><code class="ltr">HDD: 500 Go – 20 To</code><br><code class="ltr">Disquette: 1.44 Mo</code></td>
+              <td>سعات ضخمة وتكلفة منخفضة، لكنها تتأثر بالمغناطيس والصدمات.</td>
+            </tr>
+            <tr>
+              <td><strong>وسائط ضوئية</strong><br>(Optiques)</td>
+              <td>الأقراص المضغوطة <code class="ltr">CD / DVD / Blu-ray</code></td>
+              <td><code class="ltr">CD: 700 Mo</code><br><code class="ltr">DVD: 4.7 Go</code><br><code class="ltr">Blu-ray: 25 Go</code></td>
+              <td>تُقرأ بأشعة الليزر؛ حساسة للخدوش، واستخدامها يتناقص اليوم.</td>
+            </tr>
+            <tr>
+              <td><strong>وسائط فلاش إلكترونية</strong><br>(Mémoire Flash)</td>
+              <td>مفتاح <code class="ltr">USB</code><br>بطاقة الذاكرة <code class="ltr">SD</code><br>أقراص <code class="ltr">SSD</code></td>
+              <td><code class="ltr">8 Go – 4 To</code></td>
+              <td>صغيرة الحجم، سريعة، عملية جدًا لنقل الملفات بين الأجهزة.</td>
+            </tr>
+            <tr>
+              <td><strong>التخزين السحابي</strong><br>(Cloud / Nuage)</td>
+              <td><code class="ltr">Google Drive</code><br><code class="ltr">OneDrive</code></td>
+              <td><code class="ltr">15 Go</code> مجانًا (حتى عدة <code class="ltr">To</code> باشتراك)</td>
+              <td>حفظ الملفات على خوادم عبر الإنترنت؛ يمكن الوصول إليها من أي مكان.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 700 175" width="700" height="175" xmlns="http://www.w3.org/2000/svg">
+          <text x="350" y="24" text-anchor="middle" font-family="Segoe UI, Tahoma" font-size="14" font-weight="bold" fill="#0f766e">مقارنة بيانية تقريبية لسعة بعض وسائط التخزين الشائعة</text>
+          <!-- CD -->
+          <text x="610" y="60" text-anchor="end" font-family="Segoe UI, Tahoma" font-size="12" font-weight="bold" fill="#1e293b">CD (700 Mo)</text>
+          <rect x="440" y="45" width="18" height="22" rx="4" fill="#94a3b8"/>
+          <!-- DVD -->
+          <text x="610" y="92" text-anchor="end" font-family="Segoe UI, Tahoma" font-size="12" font-weight="bold" fill="#1e293b">DVD (4.7 Go)</text>
+          <rect x="378" y="77" width="80" height="22" rx="4" fill="#38bdf8"/>
+          <!-- USB -->
+          <text x="610" y="124" text-anchor="end" font-family="Segoe UI, Tahoma" font-size="12" font-weight="bold" fill="#1e293b">USB (64 Go)</text>
+          <rect x="238" y="109" width="220" height="22" rx="4" fill="#14b8a6"/>
+          <!-- HDD -->
+          <text x="610" y="156" text-anchor="end" font-family="Segoe UI, Tahoma" font-size="12" font-weight="bold" fill="#1e293b">HDD / SSD (1 To)</text>
+          <rect x="48" y="141" width="410" height="22" rx="4" fill="#0f766e"/>
+          <text x="40" y="156" text-anchor="end" font-family="Segoe UI, Tahoma" font-size="10" fill="#64748b">(سلم تصويري)</text>
+        </svg>
+        <div class="diagram-caption">شكل (3): تطور السعة من الأقراص الضوئية إلى وسائط الفلاش والأقراص الصلبة الحديثة</div>
+      </div>
+
+      <h3>مثال عملي: حساب عدد أقراص CD اللازمة لحفظ ملفاتك</h3>
+      <p><strong>المعطيات:</strong> لديك مجلد صور حجمه <code class="ltr">3.5 Go</code> وتريد نسخه على أقراص <code class="ltr">CD</code> سعة كل واحد <code class="ltr">700 Mo</code>. كم قرصًا تحتاج؟</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>الخطوة</th><th>العملية</th><th>النتيجة</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1. توحيد الوحدة (Go → Mo)</td><td><code class="ltr">3.5 × 1024</code></td><td><code class="ltr">3584 Mo</code></td></tr>
+            <tr><td>2. القسمة على سعة القرص</td><td><code class="ltr">3584 ÷ 700</code></td><td><code class="ltr">5.12</code></td></tr>
+            <tr><td>3. التقريب للأعلى</td><td>لا يمكن استخدام جزء من قرص</td><td><strong>6 أقراص CD</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ok">
+        <strong>التحقق:</strong> <code class="ltr">5 × 700 = 3500 Mo</code> (لا تكفي لأن <code class="ltr">3500 &lt; 3584</code>)، أما <code class="ltr">6 × 700 = 4200 Mo</code> (تكفي ويتبقى <code class="ltr">616 Mo</code> فارغة).
+      </div>
+    </section>
+
+    <!-- SECTION 5 : HISTORIQUE DES OS -->
+    <section id="s5" class="section-card s-purple">
+      <h2 class="section-title"><span class="badge">5</span> نبذة تاريخية عن أنظمة التشغيل (Systèmes d'exploitation)</h2>
+      <p>
+        <strong>نظام التشغيل (OS - Operating System)</strong> هو البرنامج الأساسي الذي يدير عتاد الحاسوب ويشكّل حلقة الوصل بين المستخدم والأجهزة. بدونه، يصبح الحاسوب مجرد قطعة إلكترونية صامتة.
+      </p>
+
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-year">1950 – 1969: البدايات (الأنظمة الدفعية و UNIX)</div>
+          لم تكن هناك شاشات رسومية؛ كان المبرمجون يستخدمون البطاقات المثقوبة. في أواخر الستينات ظهر نظام <code class="ltr">UNIX</code> الذي وضع أسس الأنظمة الحديثة (متعدد المهام والمستخدمين).
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">1981: عصر سطر الأوامر (MS-DOS)</div>
+          أطلقت شركة <code class="ltr">Microsoft</code> نظام <code class="ltr">MS-DOS</code>؛ كان يعتمد كليًا على كتابة الأوامر نصيًا في شاشة سوداء دون فأرة أو أيقونات.
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">1984 – 1995: ثورة الواجهة الرسومية (Mac OS و Windows)</div>
+          بدأت <code class="ltr">Apple</code> مع <code class="ltr">Macintosh</code> (1984) ثم اشتهرت <code class="ltr">Microsoft</code> عالميًا بـ <code class="ltr">Windows 95</code> الذي جلب النوافذ، الأيقونات، وزر «ابدأ» (<code class="ltr">Démarrer</code>).
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">1991: ميلاد المصادر المفتوحة (Linux)</div>
+          طوّر لينوس تورفالدس نواة <code class="ltr">Linux</code>، مما أتاح للعالم أنظمة مجانية ومفتوحة المصدر تُستخدم اليوم بقوة في الخوادم (<code class="ltr">Serveurs</code>) والتطوير.
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2007 – اليوم: عصر الهواتف الذكية والأنظمة الحديثة</div>
+          ظهرت أنظمة اللمس مثل <code class="ltr">iOS</code> و<code class="ltr">Android</code>، وتطورت أنظمة الحواسيب إلى <code class="ltr">Windows 11</code> و<code class="ltr">macOS</code> مع دعم الذكاء الاصطناعي والربط السحابي.
+        </div>
+      </div>
+
+      <div class="box">
+        <strong>مثال يوضح الفرق بين سطر الأوامر والواجهة الرسومية:</strong> لإنشاء مجلد باسم <code class="ltr">cours</code>:
+        <pre>
+في MS-DOS / سطر الأوامر (CLI):
+  mkdir cours
+
+في Windows / الواجهة الرسومية (GUI):
+  نقر بالزر الأيمن ← جديد (Nouveau) ← مجلد (Dossier) ← كتابة cours
+        </pre>
+      </div>
+    </section>
+
+    <!-- SECTION 6 : ERREURS FRÉQUENTES -->
+    <section id="s6" class="section-card s-red">
+      <h2 class="section-title"><span class="badge">6</span> الأخطاء الشائعة (3 فخاخ يجب تجنبها)</h2>
+
+      <div class="warn">
+        <strong>الخطأ #1: الخلط بين الذاكرة الحية (RAM) والقرص الصلب (Disque dur).</strong><br>
+        • <em>الصحيح:</em> <strong>RAM</strong> ذاكرة عمل <strong>مؤقتة</strong> تُمحى عند انقطاع الكهرباء، بينما <strong>القرص الصلب</strong> ذاكرة تخزين <strong>دائمة</strong> تحفظ ملفاتك حتى بعد إطفاء الحاسوب.
+      </div>
+
+      <div class="warn">
+        <strong>الخطأ #2: الظن أن نظام التشغيل مجرد برنامج مكتبي مثل Word.</strong><br>
+        • <em>الصحيح:</em> برنامج <code class="ltr">Word</code> هو <strong>تطبيق (Application)</strong> يعمل <em>فوق</em> نظام التشغيل؛ أما <strong>نظام التشغيل (OS)</strong> فهو الأساس الذي يدير الذاكرة والمعالج ويشغّل التطبيقات.
+      </div>
+
+      <div class="warn">
+        <strong>الخطأ #3: الخلط بين البت (bit) والأوكتي (Octet/Byte).</strong><br>
+        • <em>الصحيح:</em> الحرف الصغير <code class="ltr">b</code> يشير إلى <strong>bit</strong>، والحرف الكبير <code class="ltr">B</code> (أو <code class="ltr">o</code> بالفرنسية) يشير إلى <strong>Byte/Octet</strong>. وتذكر دائمًا: <code class="ltr">1 Octet = 8 bits</code>!
+      </div>
+    </section>
+
+    <!-- SECTION 7 : TABLEAU RÉCAPITULATIF -->
+    <section id="s7" class="section-card s-teal">
+      <h2 class="section-title"><span class="badge">7</span> الجدول التلخيصي الشامل</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المحور</th>
+              <th>المفهوم الأساسي</th>
+              <th>مثال عملي / وحدة قياس</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>وحدات القياس</td>
+              <td>تحويل من الصغير للكبير ÷ <code class="ltr">1024</code></td>
+              <td><code class="ltr">1 Octet = 8 bits</code> | <code class="ltr">1 Go = 1024 Mo</code></td>
+            </tr>
+            <tr>
+              <td>مكونات الحاسوب</td>
+              <td>عتاد (Hardware) + برمجيات (Software)</td>
+              <td>المعالج (<code class="ltr">CPU</code>)، <code class="ltr">RAM</code>، الشاشة، الفأرة</td>
+            </tr>
+            <tr>
+              <td>القرص الصلب</td>
+              <td>وحدة التخزين الرئيسية الدائمة</td>
+              <td><code class="ltr">HDD</code> (ميكانيكي) مقابل <code class="ltr">SSD</code> (سريع جدًا)</td>
+            </tr>
+            <tr>
+              <td>وسائط التخزين</td>
+              <td>مغناطيسية، ضوئية، فلاش، سحابية</td>
+              <td><code class="ltr">USB</code>، <code class="ltr">DVD</code>، <code class="ltr">Google Drive</code></td>
+            </tr>
+            <tr>
+              <td>أنظمة التشغيل</td>
+              <td>وسيط بين المستخدم وعتاد الحاسوب</td>
+              <td><code class="ltr">MS-DOS</code> → <code class="ltr">Windows</code>، <code class="ltr">Linux</code>، <code class="ltr">Android</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 8 : EXERCICES CORRIGÉS -->
+    <section id="s8" class="section-card s-indigo">
+      <h2 class="section-title"><span class="badge">8</span> تمارين محلولة مع التصحيح المفصل</h2>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 1: تصنيف وحدات الإدخال والإخراج</div>
+        صنّف المكونات التالية إلى <strong>وحدات إدخال</strong> أو <strong>وحدات إخراج</strong>:
+        (الطابعة، لوحة المفاتيح، الشاشة، الميكروفون، مكبرات الصوت، الفأرة).
+        <div class="sol">
+          <strong>الحل:</strong><br>
+          • <strong>وحدات إدخال (Entrée):</strong> لوحة المفاتيح، الميكروفون، الفأرة.<br>
+          • <strong>وحدات إخراج (Sortie):</strong> الطابعة، الشاشة، مكبرات الصوت.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 2: تحويل وحدات التخزين</div>
+        حوّل القيم التالية إلى الوحدة المطلوبة:<br>
+        أ) <code class="ltr">4 Octets = ... bits</code> &nbsp;|&nbsp;
+        ب) <code class="ltr">3 Go = ... Mo</code> &nbsp;|&nbsp;
+        ج) <code class="ltr">2048 Ko = ... Mo</code>
+        <div class="sol">
+          <strong>الحل المفصل:</strong><br>
+          أ) <code class="ltr">4 × 8 = 32 bits</code><br>
+          ب) <code class="ltr">3 × 1024 = 3072 Mo</code><br>
+          ج) <code class="ltr">2048 ÷ 1024 = 2 Mo</code>
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 3: اختيار القرص الصلب المناسب</div>
+        تريد ترقية حاسوب قديم ليُقلع (Start) بسرعة كبيرة ويفتح البرامج فورًا، أيهما تختار: <code class="ltr">HDD</code> أم <code class="ltr">SSD</code>؟ ولماذا؟
+        <div class="sol">
+          <strong>الحل:</strong><br>
+          الخيار الأفضل هو <strong>قرص SSD</strong>، لأنه يعتمد على رقائق ذاكرة فلاش إلكترونية دون أجزاء ميكانيكية متحركة، مما يجعله أسرع بعدة مرات من <code class="ltr">HDD</code>، كما أنه صامت ومقاوم للصدمات.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 4: مسألة وسائط التخزين</div>
+        لديك ملفات دروس حجمها الإجمالي <code class="ltr">16 Go</code>. هل تكفي 3 مفاتيح <code class="ltr">USB</code> سعة كل واحد <code class="ltr">4 Go</code>؟ إذا لا، كم مفتاحًا تحتاج؟
+        <div class="sol">
+          <strong>الحل:</strong><br>
+          سعة 3 مفاتيح = <code class="ltr">3 × 4 = 12 Go</code>.<br>
+          بما أن <code class="ltr">12 Go &lt; 16 Go</code>، فإنها <strong>لا تكفي</strong>.<br>
+          العدد المطلوب: <code class="ltr">16 ÷ 4 = 4 مفاتيح USB</code>.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 5: الترتيب الزمني لأنظمة التشغيل</div>
+        رتب أنظمة التشغيل التالية من الأقدم إلى الأحدث:
+        (<code class="ltr">Android</code>، <code class="ltr">MS-DOS</code>، <code class="ltr">Windows 95</code>، <code class="ltr">Linux</code>).
+        <div class="sol">
+          <strong>الحل:</strong><br>
+          1) <code class="ltr">MS-DOS</code> (1981) ← 2) <code class="ltr">Linux</code> (1991) ← 3) <code class="ltr">Windows 95</code> (1995) ← 4) <code class="ltr">Android</code> (2008).
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      تم إعداد هذا الدرس التعليمي ليكون مرجعًا مبسطًا للمبتدئين — هذه الصفحة <strong>جاهزة للطباعة أو الحفظ بصيغة PDF</strong> (اضغط زر «طباعة / حفظ PDF» في أعلى اليسار).
+    </footer>
+
+  </div>
+</body>
+</html>

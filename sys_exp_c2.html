@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>التعرف على بيئة ويندوز (Identifier l'environnement Windows)</title>
+  <style>
+    :root {
+      --blue: #1e40af;
+      --blue-light: #dbeafe;
+      --green: #15803d;
+      --green-light: #dcfce7;
+      --orange: #c2410c;
+      --orange-light: #ffedd5;
+      --purple: #6b21a8;
+      --purple-light: #f3e8ff;
+      --red: #b91c1c;
+      --red-light: #fee2e2;
+      --teal: #0f766e;
+      --teal-light: #ccfbf1;
+      --dark: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+      background-color: var(--bg);
+      color: var(--dark);
+      line-height: 1.75;
+      font-size: 15px;
+      padding: 20px 14px 40px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    /* Fixed Print Button (Top Left) */
+    .print-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 9999;
+      background: linear-gradient(135deg, #0f172a, #1e40af);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(30, 64, 175, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(30, 64, 175, 0.45);
+    }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%);
+      color: #ffffff;
+      padding: 42px 32px 34px;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .hero p.subtitle {
+      font-size: 1.05rem;
+      opacity: 0.92;
+      max-width: 720px;
+      margin: 0 auto 22px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .content {
+      padding: 28px 32px;
+    }
+
+    /* Table of Contents */
+    .toc {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-right: 5px solid var(--blue);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 28px;
+    }
+
+    .toc-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--blue);
+      margin-bottom: 10px;
+    }
+
+    .toc ul {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 8px 18px;
+    }
+
+    .toc a {
+      text-decoration: none;
+      color: var(--slate);
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toc a:hover {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+
+    /* Sections & Headings */
+    section {
+      margin-bottom: 34px;
+    }
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.38rem;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      color: #ffffff;
+    }
+
+    h2 .num {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.24);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .sec-blue h2 { background: linear-gradient(90deg, #1d4ed8, #2563eb); }
+    .sec-green h2 { background: linear-gradient(90deg, #15803d, #16a34a); }
+    .sec-orange h2 { background: linear-gradient(90deg, #c2410c, #ea580c); }
+    .sec-purple h2 { background: linear-gradient(90deg, #6b21a8, #7e22ce); }
+    .sec-red h2 { background: linear-gradient(90deg, #b91c1c, #dc2626); }
+    .sec-teal h2 { background: linear-gradient(90deg, #0f766e, #0d9488); }
+
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin: 18px 0 10px;
+      padding-right: 12px;
+      border-right: 4px solid var(--blue);
+    }
+
+    .sec-green h3 { border-right-color: var(--green); }
+    .sec-orange h3 { border-right-color: var(--orange); }
+    .sec-purple h3 { border-right-color: var(--purple); }
+    .sec-red h3 { border-right-color: var(--red); }
+    .sec-teal h3 { border-right-color: var(--teal); }
+
+    p {
+      margin-bottom: 10px;
+    }
+
+    ul.clean-list, ol.clean-list {
+      margin: 8px 22px 14px 0;
+    }
+
+    ul.clean-list li, ol.clean-list li {
+      margin-bottom: 6px;
+    }
+
+    /* LTR Technical Code */
+    .ltr, code.ltr {
+      direction: ltr;
+      unicode-bidi: embed;
+      display: inline-block;
+      font-family: "Consolas", "Courier New", monospace;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.92em;
+      font-weight: 600;
+    }
+
+    pre {
+      direction: ltr;
+      unicode-bidi: embed;
+      text-align: left;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px 18px;
+      border-radius: 8px;
+      border-right: 5px solid #38bdf8;
+      overflow-x: auto;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.65;
+      margin: 12px 0;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: center;
+      background: #ffffff;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      vertical-align: middle;
+    }
+
+    thead th {
+      background: var(--blue);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .sec-green thead th { background: var(--green); }
+    .sec-orange thead th { background: var(--orange); }
+    .sec-purple thead th { background: var(--purple); }
+    .sec-red thead th { background: var(--red); }
+    .sec-teal thead th { background: var(--teal); }
+
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    /* Callout Boxes */
+    .box, .warn, .ok {
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin: 14px 0;
+      font-size: 14.5px;
+    }
+
+    .box {
+      background: var(--blue-light);
+      border-right: 5px solid var(--blue);
+      color: #1e3a8a;
+    }
+
+    .warn {
+      background: #fef9c3;
+      border-right: 5px solid #ca8a04;
+      color: #713f12;
+    }
+
+    .ok {
+      background: var(--green-light);
+      border-right: 5px solid var(--green);
+      color: #14532d;
+    }
+
+    /* Visual Diagrams (SVG Wrappers) */
+    .diagram-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+
+    .diagram-card svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* Step-by-step Cards */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .step {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--orange);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .step strong {
+      display: block;
+      color: var(--orange);
+      margin-bottom: 4px;
+    }
+
+    /* Exercises */
+    .exo-card {
+      border: 2px solid var(--teal);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin: 16px 0;
+      background: #ffffff;
+    }
+
+    .exo-title {
+      font-weight: 800;
+      color: var(--teal);
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .sol {
+      margin-top: 12px;
+      background: var(--teal-light);
+      border-right: 4px solid var(--teal);
+      padding: 10px 14px;
+      border-radius: 6px;
+      color: #134e4a;
+      font-size: 14px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 18px 24px;
+      background: #f1f5f9;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    /* Responsive Mobile */
+    @media (max-width: 680px) {
+      body { padding: 10px 6px 28px; font-size: 14px; }
+      .hero { padding: 34px 18px 24px; }
+      .hero h1 { font-size: 1.45rem; }
+      .content { padding: 18px 16px; }
+      .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 12.5px; }
+      h2 { font-size: 1.15rem; padding: 8px 12px; }
+      table { font-size: 12.5px; }
+      th, td { padding: 7px 6px; }
+    }
+
+    /* Print / PDF Rules */
+    @page {
+      margin: 1.4cm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .container {
+        box-shadow: none;
+        border-radius: 0;
+        max-width: 100%;
+      }
+
+      .print-btn {
+        display: none !important;
+      }
+
+      .content {
+        padding: 14px 10px;
+      }
+
+      .hero {
+        padding: 24px 20px;
+      }
+
+      table {
+        font-size: 11px;
+      }
+
+      pre {
+        font-size: 11px;
+      }
+
+      h2, h3 {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram-card {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .hero, h2, thead th, .box, .warn, .ok, pre, .sol, .step, .chip {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+  <div class="container">
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="hero-badge">مادة الإعلام الآلي — المستوى المبتدئ</div>
+      <h1>التعرف على بيئة ويندوز<br><span class="ltr" style="background:transparent;color:#e0f2fe;font-size:0.7em;">Identifier l'environnement Windows</span></h1>
+      <p class="subtitle">درس شامل ومبسط لفهم سطح المكتب ومكوناته الأساسية، وإتقان استخدام الفأرة ولوحة المفاتيح مع أمثلة تطبيقية ورسوم توضيحية وتمارين محلولة.</p>
+      <div class="chips">
+        <span class="chip">🖥️ سطح المكتب (Bureau)</span>
+        <span class="chip">📁 الأيقونات (Icônes)</span>
+        <span class="chip">📌 شريط المهام (Barre des tâches)</span>
+        <span class="chip">🖱️ الفأرة (Souris)</span>
+        <span class="chip">⌨️ لوحة المفاتيح (Clavier)</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Table of Contents -->
+      <nav class="toc" aria-label="فهرس المحتويات">
+        <div class="toc-title">📑 فهرس محتويات الدرس</div>
+        <ul>
+          <li><a href="#sec1">1. تذكير بالقواعد والمفاهيم الأساسية</a></li>
+          <li><a href="#sec2">2. ما هو سطح المكتب؟ (Le Bureau)</a></li>
+          <li><a href="#sec3">3. تعريف مختلف مكونات سطح المكتب</a></li>
+          <li><a href="#sec4">4. استخدام الفأرة ولوحة المفاتيح</a></li>
+          <li><a href="#sec5">5. الأخطاء الشائعة التي يجب تجنبها</a></li>
+          <li><a href="#sec6">6. جدول تلخيصي شامل</a></li>
+          <li><a href="#sec7">7. تمارين تطبيقية محلولة</a></li>
+        </ul>
+      </nav>
+
+      <!-- Section 1: Basic Rules -->
+      <section id="sec1" class="sec-blue">
+        <h2><span class="num">1</span> تذكير بالقواعد والمفاهيم الأساسية</h2>
+        <p>قبل البدء في استكشاف نظام التشغيل <strong>ويندوز (Windows)</strong>، يجب فهم المصطلحات الأساسية التي سنعتمد عليها في هذا الدرس:</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المصطلح بالعربية</th>
+                <th>المصطلح بالفرنسية / الإنجليزية</th>
+                <th>التعريف المبسط</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>نظام التشغيل</td>
+                <td><span class="ltr">Système d'exploitation (OS)</span></td>
+                <td>البرنامج الرئيسي الذي يشغّل الحاسوب ويدير المكونات المادية والبرامج، مثل ويندوز (Windows).</td>
+              </tr>
+              <tr>
+                <td>الواجهة الرسومية</td>
+                <td><span class="ltr">Interface graphique (GUI)</span></td>
+                <td>طريقة عرض تعتمد على الصور، الأيقونات والنوافذ لتسهيل التفاعل مع الحاسوب.</td>
+              </tr>
+              <tr>
+                <td>الأيقونة</td>
+                <td><span class="ltr">Icône</span></td>
+                <td>رمز صغير على الشاشة يمثل ملفاً، مجلداً، برنامجاً أو أداة نظام.</td>
+              </tr>
+              <tr>
+                <td>المؤشر</td>
+                <td><span class="ltr">Pointeur / Curseur</span></td>
+                <td>السهم الصغير الذي يتحرك على الشاشة استجابةً لحركة الفأرة.</td>
+              </tr>
+              <tr>
+                <td>الاختصار</td>
+                <td><span class="ltr">Raccourci</span></td>
+                <td>رمز يفتح ملفاً أو برنامجاً بسرعة (يُعرف بوجود سهم صغير في زاويته).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="box">
+          <strong>💡 قاعدة مهمة للمبتدئين:</strong> فكّر في نظام ويندوز كأنه <strong>مكتب حقيقي في غرفتك</strong>؛ السطح الذي تعمل عليه هو "سطح المكتب"، الملفات هي "الأوراق"، المجلدات هي "الحافظات"، وسلة المهملات هي "السلة تحت المكتب".
+        </div>
+      </section>
+
+      <!-- Section 2: What is the Desktop? -->
+      <section id="sec2" class="sec-green">
+        <h2><span class="num">2</span> ما هو سطح المكتب؟ (<span class="ltr" style="background:rgba(255,255,255,0.2);color:#fff;">Le Bureau</span>)</h2>
+        <p><strong>القاعدة:</strong> <strong>سطح المكتب (Bureau / Desktop)</strong> هو الشاشة الرئيسية التي تظهر مباشرةً بعد تشغيل الحاسوب وتسجيل الدخول إلى نظام ويندوز. وهو بمثابة نقطة الانطلاق لفتح البرامج، تنظيم الملفات، والوصول إلى إعدادات النظام.</p>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 720 340" width="700" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="رسم توضيحي لمكونات سطح المكتب في ويندوز">
+            <!-- Screen Frame -->
+            <rect x="10" y="10" width="700" height="320" rx="14" fill="#1e293b"/>
+            <!-- Wallpaper -->
+            <rect x="24" y="24" width="672" height="260" rx="4" fill="#dbeafe"/>
+            <!-- Wallpaper wave -->
+            <path d="M24 210 Q 200 130, 390 190 T 696 150 L 696 284 L 24 284 Z" fill="#93c5fd" opacity="0.6"/>
+            <text x="360" y="155" font-family="Tahoma, Arial" font-size="22" font-weight="bold" fill="#1e3a8a" text-anchor="middle">خلفية سطح المكتب (Fond d'écran)</text>
+
+            <!-- Icons on Left (standard Windows) -->
+            <rect x="44" y="42" width="54" height="44" rx="6" fill="#3b82f6"/>
+            <text x="71" y="70" font-family="Tahoma, Arial" font-size="20" fill="#fff" text-anchor="middle">💻</text>
+            <text x="71" y="100" font-family="Tahoma, Arial" font-size="11" fill="#0f172a" font-weight="bold" text-anchor="middle">هذا الحاسوب</text>
+
+            <rect x="44" y="116" width="54" height="44" rx="6" fill="#eab308"/>
+            <text x="71" y="144" font-family="Tahoma, Arial" font-size="20" fill="#fff" text-anchor="middle">📁</text>
+            <text x="71" y="174" font-family="Tahoma, Arial" font-size="11" fill="#0f172a" font-weight="bold" text-anchor="middle">ملفاتي</text>
+
+            <rect x="44" y="190" width="54" height="44" rx="6" fill="#64748b"/>
+            <text x="71" y="218" font-family="Tahoma, Arial" font-size="20" fill="#fff" text-anchor="middle">🗑️</text>
+            <text x="71" y="248" font-family="Tahoma, Arial" font-size="11" fill="#0f172a" font-weight="bold" text-anchor="middle">سلة المهملات</text>
+
+            <!-- Callout Badge for Icons -->
+            <line x1="104" y1="138" x2="170" y2="138" stroke="#15803d" stroke-width="2" stroke-dasharray="4,3"/>
+            <rect x="172" y="122" width="108" height="30" rx="6" fill="#15803d"/>
+            <text x="226" y="142" font-family="Tahoma, Arial" font-size="12" fill="#fff" font-weight="bold" text-anchor="middle">الأيقونات (Icônes)</text>
+
+            <!-- Open Window Example -->
+            <rect x="430" y="45" width="240" height="120" rx="6" fill="#ffffff" stroke="#1e40af" stroke-width="2"/>
+            <rect x="430" y="45" width="240" height="26" rx="4" fill="#1e40af"/>
+            <text x="550" y="63" font-family="Tahoma, Arial" font-size="11" fill="#fff" font-weight="bold" text-anchor="middle">نافذة برنامج مفتوح</text>
+            <text x="450" y="63" font-family="Tahoma, Arial" font-size="12" fill="#fca5a5" font-weight="bold">✕  □  −</text>
+            <text x="550" y="115" font-family="Tahoma, Arial" font-size="12" fill="#475569" text-anchor="middle">منطقة العمل داخل النافذة</text>
+
+            <!-- Taskbar -->
+            <rect x="24" y="284" width="672" height="34" rx="2" fill="#0f172a"/>
+            <!-- Start Button -->
+            <rect x="30" y="289" width="76" height="24" rx="4" fill="#2563eb"/>
+            <text x="68" y="306" font-family="Tahoma, Arial" font-size="11" fill="#fff" font-weight="bold" text-anchor="middle">⊞ ابدأ</text>
+            <!-- Search -->
+            <rect x="114" y="289" width="130" height="24" rx="4" fill="#334155"/>
+            <text x="179" y="306" font-family="Tahoma, Arial" font-size="10" fill="#cbd5e1" text-anchor="middle">🔍 بحث (Rechercher)</text>
+            <!-- Middle Apps -->
+            <rect x="270" y="289" width="26" height="24" rx="4" fill="#475569"/>
+            <text x="283" y="306" font-family="Tahoma, Arial" font-size="12" text-anchor="middle">📁</text>
+            <rect x="304" y="289" width="26" height="24" rx="4" fill="#475569"/>
+            <text x="317" y="306" font-family="Tahoma, Arial" font-size="12" text-anchor="middle">🌐</text>
+            <text x="440" y="306" font-family="Tahoma, Arial" font-size="11" fill="#e2e8f0" text-anchor="middle">شريط المهام (Barre des tâches)</text>
+            <!-- Notification Area -->
+            <rect x="570" y="289" width="118" height="24" rx="4" fill="#1e293b" stroke="#475569"/>
+            <text x="629" y="305" font-family="Consolas, Arial" font-size="10" fill="#38bdf8" text-anchor="middle">🔊 📶 14:30</text>
+          </svg>
+          <div class="diagram-caption">الشكل 1: رسم تخطيطي يوضح العناصر الأساسية لسطح المكتب في نظام ويندوز.</div>
+        </div>
+
+        <h3>مثال تطبيقي: كيف تصل إلى سطح المكتب بسرعة؟</h3>
+        <div class="steps">
+          <div class="step">
+            <strong>الخطوة 1:</strong>
+            افتح عدة نوافذ (مثلاً: متصفح الإنترنت ومجلد المستندات).
+          </div>
+          <div class="step">
+            <strong>الخطوة 2:</strong>
+            اضغط على المفتاحين معاً: <code class="ltr">Win + D</code> من لوحة المفاتيح.
+          </div>
+          <div class="step">
+            <strong>الخطوة 3 (التحقق):</strong>
+            ستنكمش جميع النوافذ وتظهر شاشة سطح المكتب فوراً أمامك.
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Components of the Desktop -->
+      <section id="sec3" class="sec-orange">
+        <h2><span class="num">3</span> تعريف مختلف مكونات سطح المكتب</h2>
+        <p>يتكون سطح المكتب من عدة عناصر متكاملة تعمل معاً لتنظيم عملك على الحاسوب:</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المكوّن</th>
+                <th>بالفرنسية</th>
+                <th>وظيفته الأساسية</th>
+                <th>مثال عملي</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>خلفية الشاشة</strong></td>
+                <td><span class="ltr">Fond d'écran</span></td>
+                <td>الصورة أو اللون الذي يملأ خلفية سطح المكتب.</td>
+                <td>تغييرها بزر الفأرة الأيمن ثم <code class="ltr">Personnaliser</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>الأيقونات</strong></td>
+                <td><span class="ltr">Les icônes</span></td>
+                <td>رموز للوصول السريع إلى الملفات، المجلدات والبرامج.</td>
+                <td>أيقونة "هذا الحاسوب" أو "سلة المهملات".</td>
+              </tr>
+              <tr>
+                <td><strong>قائمة ابدأ</strong></td>
+                <td><span class="ltr">Menu Démarrer</span></td>
+                <td>تجمع كل البرامج المثبتة، الإعدادات، وزر إيقاف التشغيل.</td>
+                <td>النقر على رمز ويندوز أو ضغط مفتاح <code class="ltr">Win</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>شريط المهام</strong></td>
+                <td><span class="ltr">Barre des tâches</span></td>
+                <td>شريط أفقي أسفل الشاشة يعرض البرامج المفتوحة والمثبتة.</td>
+                <td>التنقل بين نافذتين مفتوحتين بنقرة واحدة.</td>
+              </tr>
+              <tr>
+                <td><strong>منطقة الإشعارات</strong></td>
+                <td><span class="ltr">Zone de notification</span></td>
+                <td>تظهر الساعة، التاريخ، الصوت، شبكة <span class="ltr">Wi-Fi</span> والبطارية.</td>
+                <td>التحقق من الوقت أو رفع مستوى الصوت.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>التحقق العملي: حساب المساحة المستخدمة في شريط المهام / النوافذ</h3>
+        <p>كل نافذة مفتوحة تحتوي على 3 أزرار رئيسية في الزاوية العليا (تحكم كامل في عرض البرنامج):</p>
+        <pre>[- ]  Réduire   (تصغير)   : يُخفي النافذة داخل شريط المهام دون إغلاقها.
+[□ ]  Agrandir  (تكبير)   : يجعل النافذة تملأ كامل الشاشة أو يعيدها لحجمها السابق.
+[✕ ]  Fermer    (إغلاق)   : يُنهي البرنامج أو يغلق المجلد تماماً.</pre>
+        <div class="ok">
+          <strong>✅ نتيجة التحقق:</strong> إذا أردت إيقاف تشغيل الحاسوب بطريقة سليمة، انتقل دائماً إلى: <strong>قائمة ابدأ (Démarrer) ← زر الطاقة (Marche/Arrêt) ← إيقاف التشغيل (Arrêter)</strong>.
+        </div>
+      </section>
+
+      <!-- Section 4: Mouse & Keyboard -->
+      <section id="sec4" class="sec-purple">
+        <h2><span class="num">4</span> استخدام الفأرة ولوحة المفاتيح</h2>
+
+        <h3>أولاً: استخدام الفأرة (<span class="ltr">La souris</span>)</h3>
+        <p>تسمح الفأرة بتحريك المؤشر على الشاشة وتنفيذ الأوامر بدقة من خلال 3 أجزاء رئيسية:</p>
+
+        <div class="diagram-card">
+          <svg viewBox="0 0 600 210" width="560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="رسم توضيحي لأزرار الفأرة">
+            <!-- Mouse Body -->
+            <rect x="210" y="25" width="180" height="160" rx="75" fill="#e2e8f0" stroke="#334155" stroke-width="3"/>
+            <!-- Left Button -->
+            <path d="M210 100 L297 100 L297 26 Q210 30 210 100 Z" fill="#3b82f6" stroke="#334155" stroke-width="2"/>
+            <!-- Right Button -->
+            <path d="M303 100 L390 100 Q390 30 303 26 Z" fill="#f97316" stroke="#334155" stroke-width="2"/>
+            <!-- Scroll Wheel -->
+            <rect x="291" y="45" width="18" height="40" rx="9" fill="#0f172a" stroke="#fff" stroke-width="2"/>
+
+            <!-- Left Label -->
+            <line x1="210" y1="68" x2="155" y2="68" stroke="#1d4ed8" stroke-width="2"/>
+            <text x="148" y="64" font-family="Tahoma, Arial" font-size="13" font-weight="bold" fill="#1d4ed8" text-anchor="end">الزر الأيسر (Clic gauche)</text>
+            <text x="148" y="82" font-family="Tahoma, Arial" font-size="11" fill="#334155" text-anchor="end">تحديد / فتح (نقر مزدوج)</text>
+
+            <!-- Right Label -->
+            <line x1="390" y1="68" x2="445" y2="68" stroke="#c2410c" stroke-width="2"/>
+            <text x="452" y="64" font-family="Tahoma, Arial" font-size="13" font-weight="bold" fill="#c2410c" text-anchor="start">الزر الأيمن (Clic droit)</text>
+            <text x="452" y="82" font-family="Tahoma, Arial" font-size="11" fill="#334155" text-anchor="start">عرض قائمة الخيارات</text>
+
+            <!-- Wheel Label -->
+            <line x1="300" y1="45" x2="300" y2="12" stroke="#0f172a" stroke-width="2"/>
+            <text x="300" y="10" font-family="Tahoma, Arial" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="middle">عجلة التمرير (Molette) للتصفح للأعلى والأسفل</text>
+          </svg>
+          <div class="diagram-caption">الشكل 2: الأجزاء الثلاثة الأساسية في الفأرة ووظيفة كل زر.</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الحركة</th>
+                <th>الاسم بالفرنسية</th>
+                <th>النتيجة العملية</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>نقرة واحدة بالزر الأيسر</td>
+                <td><span class="ltr">Clic gauche</span></td>
+                <td>تحديد أيقونة أو ملف أو تفعيل زر.</td>
+              </tr>
+              <tr>
+                <td>نقر مزدوج بالزر الأيسر</td>
+                <td><span class="ltr">Double-clic</span></td>
+                <td>فتح المجلد، الملف أو تشغيل البرنامج.</td>
+              </tr>
+              <tr>
+                <td>نقرة بالزر الأيمن</td>
+                <td><span class="ltr">Clic droit</span></td>
+                <td>إظهار قائمة سياقية (نسخ، حذف، إعادة تسمية...).</td>
+              </tr>
+              <tr>
+                <td>السحب والإفلات</td>
+                <td><span class="ltr">Glisser-déposer</span></td>
+                <td>نقل أيقونة أو ملف من مكان إلى آخر على الشاشة.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>ثانياً: استخدام لوحة المفاتيح (<span class="ltr">Le clavier</span>)</h3>
+        <p>تُستخدم لوحة المفاتيح لإدخال النصوص والأرقام والأوامر السريعة (الاختصارات). إليك أهم المفاتيح والاختصارات للمبتدئين:</p>
+
+        <pre>[Entrée / Enter] : تأكيد الأمر أو النزول إلى سطر جديد.
+[Espace / Space] : ترك مسافة بين الكلمات.
+[Backspace / ←]  : مسح الحرف الموجود قبل المؤشر.
+[Suppr / Delete] : مسح الحرف بعد المؤشر أو حذف ملف محدد.
+[Shift / Maj]    : كتابة حرف كبير أو رمز علوي في المفتاح.
+[Ctrl] / [Alt]   : مفاتيح مساعدة تُدمج مع حروف لتنفيذ اختصارات.
+
+أهم الاختصارات اليومية (Raccourcis clavier):
+Ctrl + C  ==>  نسخ (Copier)
+Ctrl + V  ==>  لصق (Coller)
+Ctrl + X  ==>  قص / نقل (Couper)
+Ctrl + Z  ==>  تراجع عن آخر خطوة (Annuler)
+Alt + F4  ==>  إغلاق النافذة الحالية</pre>
+
+        <h3>مثال تطبيقي متدرج: إنشاء مجلد جديد وتسميته</h3>
+        <ol class="clean-list">
+          <li>انقر بـ <strong>الزر الأيمن للفأرة</strong> في مساحة فارغة على سطح المكتب.</li>
+          <li>مرّر المؤشر فوق <code class="ltr">Nouveau</code> ثم اختر <code class="ltr">Dossier</code> (مجلد).</li>
+          <li>اكتب الاسم <code class="ltr">Cours_Info</code> باستخدام <strong>لوحة المفاتيح</strong>.</li>
+          <li>اضغط على مفتاح <code class="ltr">Entrée</code> لتأكيد التسمية.</li>
+        </ol>
+      </section>
+
+      <!-- Section 5: Common Mistakes -->
+      <section id="sec5" class="sec-red">
+        <h2><span class="num">5</span> الأخطاء الشائعة التي يجب تجنبها</h2>
+
+        <div class="warn">
+          <strong>⚠️ الخطأ 1: إيقاف تشغيل الحاسوب بضغط زر الكهرباء مباشرةً</strong><br>
+          فصل الكهرباء أو الضغط المطوّل على زر الطاقة يُفسد ملفات النظام ويضيع عملك غير المحفوظ. استعمل دائماً قائمة <strong>ابدأ ← إيقاف التشغيل</strong>.
+        </div>
+
+        <div class="warn">
+          <strong>⚠️ الخطأ 2: النقر المزدوج على كل شيء</strong><br>
+          النقر المزدوج يُستخدم لفتح الأيقونات على سطح المكتب فقط، أما الروابط داخل المتصفح أو الأزرار في شريط المهام فتُفتح بـ <strong>نقرة واحدة فقط</strong>.
+        </div>
+
+        <div class="warn">
+          <strong>⚠️ الخطأ 3: حذف ملفات من سطح المكتب بالخطأ دون معرفة مكانها</strong><br>
+          عندما تضغط <code class="ltr">Suppr</code>، لا يختفي الملف نهائياً بل يذهب إلى <strong>سلة المهملات (Corbeille)</strong>؛ يمكنك استعادته قبل إفراغ السلة.
+        </div>
+      </section>
+
+      <!-- Section 6: Summary Table -->
+      <section id="sec6" class="sec-blue">
+        <h2><span class="num">6</span> جدول تلخيصي شامل</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المحور</th>
+                <th>الأداة / العنصر</th>
+                <th>الوظيفة المختصرة</th>
+                <th>اختصار أو طريقة سريعة</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>سطح المكتب</td>
+                <td><span class="ltr">Bureau</span></td>
+                <td>واجهة العمل الأساسية بعد التشغيل</td>
+                <td><code class="ltr">Win + D</code></td>
+              </tr>
+              <tr>
+                <td>شريط المهام</td>
+                <td><span class="ltr">Barre des tâches</span></td>
+                <td>التنقل بين البرامج + عرض الساعة والصوت</td>
+                <td>نقرة واحدة بالزر الأيسر</td>
+              </tr>
+              <tr>
+                <td>الفأرة</td>
+                <td><span class="ltr">Clic droit</span></td>
+                <td>إظهار قائمة الخيارات (نسخ، حذف، خصائص)</td>
+                <td>الزر الأيمن للفأرة</td>
+              </tr>
+              <tr>
+                <td>لوحة المفاتيح</td>
+                <td><span class="ltr">Copier / Coller</span></td>
+                <td>نسخ ولصق نص أو ملف</td>
+                <td><code class="ltr">Ctrl + C</code> ثم <code class="ltr">Ctrl + V</code></td>
+              </tr>
+              <tr>
+                <td>الحذف والتراجع</td>
+                <td><span class="ltr">Suppr / Annuler</span></td>
+                <td>نقل إلى السلة / التراجع عن خطأ</td>
+                <td><code class="ltr">Suppr</code> / <code class="ltr">Ctrl + Z</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 7: Exercises -->
+      <section id="sec7" class="sec-teal">
+        <h2><span class="num">7</span> تمارين تطبيقية محلولة</h2>
+
+        <div class="exo-card">
+          <div class="exo-title">التمرين 1: تحديد وظيفة أزرار الفأرة</div>
+          <p>أي زر من أزرار الفأرة تستعمله للقيام بكل عملية من العمليات التالية؟</p>
+          <p>1) فتح مجلد على سطح المكتب. &nbsp;|&nbsp; 2) إظهار قائمة «إنشاء مجلد جديد». &nbsp;|&nbsp; 3) النزول لأسفل في صفحة ويب.</p>
+          <div class="sol">
+            <strong>✅ الحل النموذجي:</strong><br>
+            1) نقر مزدوج بالزر الأيسر (<code class="ltr">Double-clic gauche</code>).<br>
+            2) نقرة واحدة بالزر الأيمن (<code class="ltr">Clic droit</code>).<br>
+            3) تدوير عجلة التمرير (<code class="ltr">Molette</code>) نحو الأسفل.
+          </div>
+        </div>
+
+        <div class="exo-card">
+          <div class="exo-title">التمرين 2: اختصارات لوحة المفاتيح</div>
+          <p>ما هو الاختصار المناسب من لوحة المفاتيح لتنفيذ ما يلي: (أ) نسخ ملف، (ب) لصقه، (ج) التراجع عن حذف بالخطأ؟</p>
+          <div class="sol">
+            <strong>✅ الحل النموذجي:</strong><br>
+            (أ) النسخ: <code class="ltr">Ctrl + C</code> &nbsp;|&nbsp; (ب) اللصق: <code class="ltr">Ctrl + V</code> &nbsp;|&nbsp; (ج) التراجع: <code class="ltr">Ctrl + Z</code>.
+          </div>
+        </div>
+
+        <div class="exo-card">
+          <div class="exo-title">التمرين 3: التمييز بين أزرار النافذة</div>
+          <p>أثناء كتابة درس، تريد إخفاء النافذة مؤقتاً دون إغلاقها لتفقد مجلد آخر، ثم العودة إليها. أي زر تضغط؟ وما مصير النافذة؟</p>
+          <div class="sol">
+            <strong>✅ الحل النموذجي:</strong><br>
+            نضغط على زر <strong>التصغير (<code class="ltr">Réduire −</code>)</strong>؛ تختفي النافذة من سطح المكتب وتبقى محفوظة ومفتوحة في <strong>شريط المهام</strong>، ويمكن إعادتها بنقرة واحدة على أيقونتها.
+          </div>
+        </div>
+
+        <div class="exo-card">
+          <div class="exo-title">التمرين 4: صحيح أم خطأ؟</div>
+          <p>1) أيقونة الاختصار تتميز بوجود سهم صغير في زاويتها السفلية.<br>
+             2) عند ضغط مفتاح <code class="ltr">Backspace</code> يُحذف الملف بأكمله مباشرة.<br>
+             3) منطقة الإشعارات توجد عادةً في طرف شريط المهام وتعرض الوقت والشبكة.</p>
+          <div class="sol">
+            <strong>✅ الحل النموذجي:</strong><br>
+            1) <strong>صحيح</strong> (السهم الصغير يدل على اختصار <code class="ltr">Raccourci</code>).<br>
+            2) <strong>خطأ</strong> (<code class="ltr">Backspace</code> يمسح الحروف أثناء الكتابة؛ أما حذف الملفات فيتم عبر <code class="ltr">Suppr</code>).<br>
+            3) <strong>صحيح</strong> (تعرض الساعة، الصوت، <span class="ltr">Wi-Fi</span> وحالة البطارية).
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      تم إعداد هذه الصفحة التربوية لمادة الإعلام الآلي — <strong>الصفحة جاهزة للطباعة أو الحفظ بصيغة PDF</strong> عبر الزر الموجود أعلى اليسار.
+    </footer>
+  </div>
+
+</body>
+</html>
