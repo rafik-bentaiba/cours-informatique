@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أساسيات لغة جافاسكريبت (JavaScript)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #64748b;
+      --border: #dbe3ee;
+      --code-bg: #1e293b;
+      --code-text: #f8fafc;
+
+      --c-blue: #1d4ed8;
+      --c-green: #15803d;
+      --c-orange: #c2410c;
+      --c-purple: #6d28d9;
+      --c-red: #b91c1c;
+      --c-teal: #0f766e;
+      --c-indigo: #4338ca;
+      --c-slate: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+      padding-bottom: 50px;
+    }
+
+    /* Print Button */
+    .print-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 999;
+      background: linear-gradient(135deg, #0f172a, #1d4ed8);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(29, 78, 216, 0.45);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(135deg, #0f2a66 0%, #1d4ed8 55%, #0284c7 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 36px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 30px rgba(15, 42, 102, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "{ }";
+      position: absolute;
+      left: 24px;
+      bottom: -18px;
+      font-size: 130px;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.08);
+      font-family: Consolas, monospace;
+      pointer-events: none;
+      direction: ltr;
+    }
+
+    .hero .badge-top {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .hero h1 {
+      font-size: 2.1rem;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: #e0f2fe;
+      max-width: 720px;
+      margin-bottom: 20px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* TOC */
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-right: 6px solid var(--c-blue);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 26px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .toc-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--c-blue);
+      margin-bottom: 12px;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px 18px;
+      list-style: none;
+    }
+
+    .toc-grid a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 14.5px;
+      font-weight: 600;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .toc-grid a:hover {
+      background: #eff6ff;
+      color: var(--c-blue);
+    }
+
+    .toc-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: var(--c-blue);
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Sections */
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 26px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.45rem;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    h2 .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .sec-blue h2 { color: var(--c-blue); border-bottom-color: #bfdbfe; }
+    .sec-blue h2 .badge { background: var(--c-blue); }
+    .sec-blue h3 { border-right-color: var(--c-blue); color: #1e3a8a; }
+
+    .sec-green h2 { color: var(--c-green); border-bottom-color: #bbf7d0; }
+    .sec-green h2 .badge { background: var(--c-green); }
+    .sec-green h3 { border-right-color: var(--c-green); color: #14532d; }
+
+    .sec-orange h2 { color: var(--c-orange); border-bottom-color: #fed7aa; }
+    .sec-orange h2 .badge { background: var(--c-orange); }
+    .sec-orange h3 { border-right-color: var(--c-orange); color: #7c2d12; }
+
+    .sec-purple h2 { color: var(--c-purple); border-bottom-color: #ddd6fe; }
+    .sec-purple h2 .badge { background: var(--c-purple); }
+    .sec-purple h3 { border-right-color: var(--c-purple); color: #4c1d95; }
+
+    .sec-teal h2 { color: var(--c-teal); border-bottom-color: #99f6e4; }
+    .sec-teal h2 .badge { background: var(--c-teal); }
+    .sec-teal h3 { border-right-color: var(--c-teal); color: #134e4a; }
+
+    .sec-red h2 { color: var(--c-red); border-bottom-color: #fecaca; }
+    .sec-red h2 .badge { background: var(--c-red); }
+    .sec-red h3 { border-right-color: var(--c-red); color: #7f1d1d; }
+
+    .sec-indigo h2 { color: var(--c-indigo); border-bottom-color: #c7d2fe; }
+    .sec-indigo h2 .badge { background: var(--c-indigo); }
+    .sec-indigo h3 { border-right-color: var(--c-indigo); color: #312e81; }
+
+    .sec-slate h2 { color: var(--c-slate); border-bottom-color: #cbd5e1; }
+    .sec-slate h2 .badge { background: var(--c-slate); }
+    .sec-slate h3 { border-right-color: var(--c-slate); color: #0f172a; }
+
+    h3 {
+      font-size: 1.12rem;
+      margin: 18px 0 10px;
+      padding-right: 12px;
+      border-right: 4px solid var(--c-blue);
+    }
+
+    p {
+      margin-bottom: 12px;
+    }
+
+    ul, ol {
+      margin: 8px 22px 14px 0;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    /* LTR & Code */
+    .ltr {
+      direction: ltr;
+      unicode-bidi: embed;
+      display: inline-block;
+    }
+
+    code.ltr {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.92em;
+      font-weight: 600;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      direction: ltr;
+      unicode-bidi: embed;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border-right: 5px solid #38bdf8;
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.65;
+      margin: 12px 0 16px;
+    }
+
+    pre .cm { color: #94a3b8; font-style: italic; }
+    pre .kw { color: #c084fc; font-weight: 700; }
+    pre .st { color: #86efac; }
+    pre .nu { color: #fbbf24; }
+    pre .fn { color: #38bdf8; }
+
+    /* Boxes */
+    .box, .warn, .ok {
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin: 14px 0;
+      border: 1px solid transparent;
+    }
+
+    .box {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      border-right: 5px solid var(--c-blue);
+      color: #1e3a8a;
+    }
+
+    .warn {
+      background: #fefce8;
+      border-color: #fde047;
+      border-right: 5px solid #ca8a04;
+      color: #713f12;
+    }
+
+    .ok {
+      background: #f0fdf4;
+      border-color: #86efac;
+      border-right: 5px solid var(--c-green);
+      color: #14532d;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: center;
+      background: #fff;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 9px 10px;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #1e293b;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .sec-blue th { background: var(--c-blue); }
+    .sec-green th { background: var(--c-green); }
+    .sec-orange th { background: var(--c-orange); }
+    .sec-purple th { background: var(--c-purple); }
+    .sec-teal th { background: var(--c-teal); }
+    .sec-red th { background: var(--c-red); }
+    .sec-indigo th { background: var(--c-indigo); }
+
+    /* Diagrams (SVG container) */
+    .diagram {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 16px 0;
+      text-align: center;
+    }
+
+    .diagram svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .diagram-caption {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    /* Exercises */
+    .exo-card {
+      border: 1px solid #cbd5e1;
+      border-right: 5px solid var(--c-indigo);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      background: #fafbff;
+    }
+
+    .exo-title {
+      font-weight: 800;
+      color: var(--c-indigo);
+      margin-bottom: 8px;
+      font-size: 1.05rem;
+    }
+
+    .sol {
+      margin-top: 12px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-right: 4px solid var(--c-green);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .sol-label {
+      font-weight: 700;
+      color: var(--c-green);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 30px;
+      padding-top: 16px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .hero {
+        padding: 26px 18px;
+      }
+      .hero h1 {
+        font-size: 1.55rem;
+      }
+      section.card {
+        padding: 18px 16px;
+      }
+      h2 {
+        font-size: 1.25rem;
+      }
+      .print-btn {
+        top: 10px;
+        left: 10px;
+        padding: 8px 14px;
+        font-size: 12.5px;
+      }
+    }
+
+    /* Print / PDF */
+    @page {
+      margin: 1.4cm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        font-size: 12px;
+        line-height: 1.55;
+        padding-bottom: 0;
+      }
+
+      .print-btn {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .hero,
+      .toc,
+      section.card,
+      .box,
+      .warn,
+      .ok,
+      .exo-card,
+      .sol,
+      pre,
+      table,
+      th,
+      td,
+      h2 .badge,
+      .toc-num,
+      .chip {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .hero {
+        padding: 22px 20px;
+        box-shadow: none;
+        margin-bottom: 14px;
+      }
+
+      .hero h1 { font-size: 20px; }
+      .hero p { font-size: 12px; margin-bottom: 10px; }
+
+      section.card {
+        box-shadow: none;
+        padding: 14px 16px;
+        margin-bottom: 14px;
+      }
+
+      table {
+        font-size: 11px;
+      }
+
+      pre {
+        font-size: 11px;
+        padding: 10px 12px;
+      }
+
+      h2, h3 {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+  <div class="container">
+
+    <!-- Hero -->
+    <header class="hero">
+      <span class="badge-top">درس تفاعلي للمبتدئين في البرمجة</span>
+      <h1>أساسيات لغة جافاسكريبت (JavaScript)</h1>
+      <p>دليل مبسّط وشامل يغطّي المفاهيم الخمسة الأساسية لبناء برامج تفاعلية: المتغيرات والأنواع، الشروط، الحلقات، الدوال، والمصفوفات، مع أمثلة تطبيقية ورسوم توضيحية وتمارين محلولة.</p>
+      <div class="chips">
+        <span class="chip">المتغيرات (Variables)</span>
+        <span class="chip">الشروط (Conditions)</span>
+        <span class="chip">الحلقات (Boucles)</span>
+        <span class="chip">الدوال (Fonctions)</span>
+        <span class="chip">المصفوفات (Tableaux)</span>
+      </div>
+    </header>
+
+    <!-- Table of Contents -->
+    <nav class="toc">
+      <div class="toc-title">📑 فهرس محتويات الدرس</div>
+      <ul class="toc-grid">
+        <li><a href="#sec-intro"><span class="toc-num">1</span>تذكير بالقواعد الأساسية</a></li>
+        <li><a href="#sec-vars"><span class="toc-num">2</span>المتغيرات والأنواع (Variables & Types)</a></li>
+        <li><a href="#sec-cond"><span class="toc-num">3</span>الشروط (Conditions)</a></li>
+        <li><a href="#sec-loops"><span class="toc-num">4</span>الحلقات (Boucles)</a></li>
+        <li><a href="#sec-funcs"><span class="toc-num">5</span>الدوال (Fonctions)</a></li>
+        <li><a href="#sec-arrays"><span class="toc-num">6</span>المصفوفات (Tableaux)</a></li>
+        <li><a href="#sec-errors"><span class="toc-num">7</span>الأخطاء الشائعة (3 فخاخ)</a></li>
+        <li><a href="#sec-summary"><span class="toc-num">8</span>الجدول التلخيصي الشامل</a></li>
+        <li><a href="#sec-exo"><span class="toc-num">9</span>تمارين تطبيقية محلولة</a></li>
+      </ul>
+    </nav>
+
+    <!-- Section 1: Intro -->
+    <section id="sec-intro" class="card sec-blue">
+      <h2><span class="badge">1</span>تذكير بالقواعد الأساسية</h2>
+      <p>لغة <strong>جافاسكريبت (JavaScript)</strong> هي اللغة المسؤولة عن جعل صفحات الويب <strong>تفاعلية</strong> وذكية. قبل البدء، إليك جدولاً يلخّص أهم الأدوات والعوامل الأساسية التي سترافقك طوال الدرس.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>العنصر / العامل</th>
+              <th>الرمز في الكود</th>
+              <th>الوظيفة</th>
+              <th>مثال</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>الطباعة في وحدة التحكم</td>
+              <td><code class="ltr">console.log()</code></td>
+              <td>عرض النتائج أو الرسائل للمبرمج</td>
+              <td><code class="ltr">console.log("مرحبا")</code></td>
+            </tr>
+            <tr>
+              <td>العمليات الحسابية</td>
+              <td><code class="ltr">+ - * / %</code></td>
+              <td>جمع، طرح، ضرب، قسمة، باقي القسمة</td>
+              <td><code class="ltr">10 % 3</code> الناتج <code class="ltr">1</code></td>
+            </tr>
+            <tr>
+              <td>المقارنة الصارمة</td>
+              <td><code class="ltr">===</code> / <code class="ltr">!==</code></td>
+              <td>مقارنة القيمة <strong>والنوع</strong> معاً</td>
+              <td><code class="ltr">5 === 5</code> (<code class="ltr">true</code>)</td>
+            </tr>
+            <tr>
+              <td>أكبر / أصغر</td>
+              <td><code class="ltr">&gt; &lt; &gt;= &lt;=</code></td>
+              <td>مقارنة الأرقام</td>
+              <td><code class="ltr">18 &gt;= 18</code> (<code class="ltr">true</code>)</td>
+            </tr>
+            <tr>
+              <td>العوامل المنطقية</td>
+              <td><code class="ltr">&amp;&amp;</code> / <code class="ltr">||</code> / <code class="ltr">!</code></td>
+              <td>و (AND)، أو (OR)، النفي (NOT)</td>
+              <td><code class="ltr">a &gt; 0 &amp;&amp; a &lt; 10</code></td>
+            </tr>
+            <tr>
+              <td>التعليق (Commentaire)</td>
+              <td><code class="ltr">// ...</code></td>
+              <td>ملاحظة لا ينفذها الحاسوب</td>
+              <td><code class="ltr">// حساب المعدل</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <strong>معلومة مهمة:</strong> جافاسكريبت <strong>حساسة لحالة الأحرف (Case-sensitive)</strong>، أي أن <code class="ltr">age</code> و <code class="ltr">Age</code> متغيران مختلفان تماماً.
+      </div>
+    </section>
+
+    <!-- Section 2: Variables & Types -->
+    <section id="sec-vars" class="card sec-green">
+      <h2><span class="badge">2</span>المتغيرات والأنواع (Variables et Types)</h2>
+
+      <h3>ما هو المتغير؟ (القاعدة)</h3>
+      <p>المتغير يشبه <strong>صندوقاً</strong> يحمل اسماً نضع بداخله قيمة (رقم، نص، إلخ) لنستعملها لاحقاً في البرنامج. نصرّح عن المتغير باستخدام:</p>
+      <ul>
+        <li><code class="ltr">let</code> : لمتغير يمكن <strong>تغيير</strong> قيمته لاحقاً.</li>
+        <li><code class="ltr">const</code> : لثابت <strong>لا يمكن تغيير</strong> قيمته بعد إنشائه.</li>
+      </ul>
+
+      <div class="diagram">
+        <svg viewBox="0 0 600 130" width="560" aria-label="رسم توضيحي للمتغيرات كصناديق">
+          <rect x="20" y="25" width="160" height="80" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
+          <rect x="20" y="25" width="160" height="26" rx="10" fill="#15803d"/>
+          <text x="100" y="43" text-anchor="middle" fill="#fff" font-family="Consolas, monospace" font-size="14" font-weight="bold">let age</text>
+          <text x="100" y="82" text-anchor="middle" fill="#14532d" font-family="Consolas, monospace" font-size="22" font-weight="bold">20</text>
+          <text x="100" y="122" text-anchor="middle" fill="#475569" font-size="12">Number (رقم)</text>
+
+          <rect x="220" y="25" width="160" height="80" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+          <rect x="220" y="25" width="160" height="26" rx="10" fill="#1d4ed8"/>
+          <text x="300" y="43" text-anchor="middle" fill="#fff" font-family="Consolas, monospace" font-size="14" font-weight="bold">const nom</text>
+          <text x="300" y="82" text-anchor="middle" fill="#1e3a8a" font-family="Consolas, monospace" font-size="20" font-weight="bold">"Amine"</text>
+          <text x="300" y="122" text-anchor="middle" fill="#475569" font-size="12">String (نص)</text>
+
+          <rect x="420" y="25" width="160" height="80" rx="10" fill="#f3e8ff" stroke="#6d28d9" stroke-width="2.5"/>
+          <rect x="420" y="25" width="160" height="26" rx="10" fill="#6d28d9"/>
+          <text x="500" y="43" text-anchor="middle" fill="#fff" font-family="Consolas, monospace" font-size="14" font-weight="bold">let admis</text>
+          <text x="500" y="82" text-anchor="middle" fill="#4c1d95" font-family="Consolas, monospace" font-size="20" font-weight="bold">true</text>
+          <text x="500" y="122" text-anchor="middle" fill="#475569" font-size="12">Boolean (منطقي)</text>
+        </svg>
+        <div class="diagram-caption">الشكل 1: تمثيل المتغيرات كصناديق تخزّن قيماً بأنواع بيانات مختلفة.</div>
+      </div>
+
+      <h3>الأنواع الأساسية للبيانات (Types de données)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>النوع</th>
+              <th>الاسم بالإنجليزية</th>
+              <th>الوصف</th>
+              <th>أمثلة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>عدد</td>
+              <td><code class="ltr">Number</code></td>
+              <td>أعداد صحيحة أو عشرية</td>
+              <td><code class="ltr">15</code> , <code class="ltr">12.5</code> , <code class="ltr">-4</code></td>
+            </tr>
+            <tr>
+              <td>سلسلة نصية</td>
+              <td><code class="ltr">String</code></td>
+              <td>نص محصور بين علامتي تنصيص</td>
+              <td><code class="ltr">"Ali"</code> , <code class="ltr">'JavaScript'</code></td>
+            </tr>
+            <tr>
+              <td>منطقي</td>
+              <td><code class="ltr">Boolean</code></td>
+              <td>قيمتان فقط: صحيح أو خطأ</td>
+              <td><code class="ltr">true</code> , <code class="ltr">false</code></td>
+            </tr>
+            <tr>
+              <td>غير معرّف</td>
+              <td><code class="ltr">undefined</code></td>
+              <td>متغير أُنشئ دون إعطائه قيمة</td>
+              <td><code class="ltr">let x;</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>مثال تطبيقي مفصّل خطوة بخطوة</h3>
+      <pre><span class="cm">// 1. التصريح عن المتغيرات</span>
+<span class="kw">const</span> prixUnitaire = <span class="nu">250</span>;
+<span class="kw">let</span> quantite = <span class="nu">3</span>;
+<span class="kw">let</span> total = prixUnitaire * quantite;
+
+<span class="cm">// 2. عرض النتيجة</span>
+console.<span class="fn">log</span>(<span class="st">"المجموع: "</span> + total);
+console.<span class="fn">log</span>(<span class="kw">typeof</span> total);</pre>
+
+      <div class="ok">
+        <strong>التحقق الحسابي:</strong> <code class="ltr">250 * 3 = 750</code>، ونوع المتغير <code class="ltr">total</code> هو <code class="ltr">"number"</code>.
+      </div>
+    </section>
+
+    <!-- Section 3: Conditions -->
+    <section id="sec-cond" class="card sec-orange">
+      <h2><span class="badge">3</span>الشروط (Conditions)</h2>
+
+      <h3>القاعدة الأساسية</h3>
+      <p>تسمح الشروط للبرنامج بـ <strong>اتخاذ قرار</strong>: إذا تحقق الشرط (<code class="ltr">true</code>) نفّذ كتلة أوامر، وإلا (<code class="ltr">false</code>) نفّذ كتلة أخرى.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 600 180" width="540" aria-label="مخطط انسيابي للشرط if else">
+          <rect x="230" y="10" width="140" height="36" rx="18" fill="#1e293b"/>
+          <text x="300" y="33" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">البداية</text>
+
+          <line x1="300" y1="46" x2="300" y2="66" stroke="#475569" stroke-width="2"/>
+          <polygon points="300,66 400,98 300,130 200,98" fill="#ffedd5" stroke="#c2410c" stroke-width="2.5"/>
+          <text x="300" y="103" text-anchor="middle" fill="#7c2d12" font-family="Consolas, monospace" font-size="13" font-weight="bold">note &gt;= 10 ?</text>
+
+          <!-- True branch -->
+          <line x1="400" y1="98" x2="490" y2="98" stroke="#15803d" stroke-width="2.5"/>
+          <line x1="490" y1="98" x2="490" y2="128" stroke="#15803d" stroke-width="2.5"/>
+          <text x="445" y="90" text-anchor="middle" fill="#15803d" font-size="12" font-weight="bold">نعم (true)</text>
+          <rect x="420" y="128" width="140" height="38" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+          <text x="490" y="152" text-anchor="middle" fill="#14532d" font-size="13" font-weight="bold">"ناجح"</text>
+
+          <!-- False branch -->
+          <line x1="200" y1="98" x2="110" y2="98" stroke="#b91c1c" stroke-width="2.5"/>
+          <line x1="110" y1="98" x2="110" y2="128" stroke="#b91c1c" stroke-width="2.5"/>
+          <text x="155" y="90" text-anchor="middle" fill="#b91c1c" font-size="12" font-weight="bold">لا (false)</text>
+          <rect x="40" y="128" width="140" height="38" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+          <text x="110" y="152" text-anchor="middle" fill="#7f1d1d" font-size="13" font-weight="bold">"راسب"</text>
+        </svg>
+        <div class="diagram-caption">الشكل 2: المخطط الانسيابي لجملة الشرط <code class="ltr">if / else</code>.</div>
+      </div>
+
+      <h3>مثال تطبيقي: تحديد نتيجة طالب</h3>
+      <pre><span class="kw">let</span> note = <span class="nu">14</span>;
+
+<span class="kw">if</span> (note &gt;= <span class="nu">16</span>) {
+  console.<span class="fn">log</span>(<span class="st">"ممتاز"</span>);
+} <span class="kw">else if</span> (note &gt;= <span class="nu">10</span>) {
+  console.<span class="fn">log</span>(<span class="st">"ناجح"</span>);
+} <span class="kw">else</span> {
+  console.<span class="fn">log</span>(<span class="st">"راسب"</span>);
+}</pre>
+
+      <div class="ok">
+        <strong>التحقق خطوة بخطوة:</strong> بما أن <code class="ltr">note = 14</code>: الشرط الأول (<code class="ltr">14 &gt;= 16</code>) خطأ، الشرط الثاني (<code class="ltr">14 &gt;= 10</code>) صحيح! لذلك تُطبع عبارة <strong>«ناجح»</strong> ويتوقف الفحص عند هذا الحد.
+      </div>
+    </section>
+
+    <!-- Section 4: Loops -->
+    <section id="sec-loops" class="card sec-purple">
+      <h2><span class="badge">4</span>الحلقات (Boucles)</h2>
+
+      <h3>القاعدة الأساسية</h3>
+      <p>الحلقة (Loop) تسمح بـ <strong>تكرار</strong> تنفيذ مجموعة من الأوامر عدة مرات دون إعادة كتابتها يدوياً. أشهر نوعين للمبتدئين هما:</p>
+      <ul>
+        <li><code class="ltr">for</code> : عندما نعرف <strong>عدد التكرارات</strong> مسبقاً.</li>
+        <li><code class="ltr">while</code> : عندما نكرر طالما أن <strong>شرطاً معيناً</strong> ما يزال صحيحاً.</li>
+      </ul>
+
+      <h3>مثال تطبيقي مع جدول تتبع (Trace)</h3>
+      <p>نريد حساب مجموع الأعداد من 1 إلى 4 باستخدام الحلقة <code class="ltr">for</code>:</p>
+      <pre><span class="kw">let</span> somme = <span class="nu">0</span>;
+
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="nu">1</span>; i &lt;= <span class="nu">4</span>; i++) {
+  somme = somme + i;
+}
+
+console.<span class="fn">log</span>(somme);</pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الدورة</th>
+              <th>قيمة <code class="ltr">i</code></th>
+              <th>هل <code class="ltr">i &lt;= 4</code>؟</th>
+              <th>العملية (<code class="ltr">somme + i</code>)</th>
+              <th>القيمة الجديدة لـ <code class="ltr">somme</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><code class="ltr">1</code></td><td>نعم (<code class="ltr">true</code>)</td><td><code class="ltr">0 + 1</code></td><td><strong>1</strong></td></tr>
+            <tr><td>2</td><td><code class="ltr">2</code></td><td>نعم (<code class="ltr">true</code>)</td><td><code class="ltr">1 + 2</code></td><td><strong>3</strong></td></tr>
+            <tr><td>3</td><td><code class="ltr">3</code></td><td>نعم (<code class="ltr">true</code>)</td><td><code class="ltr">3 + 3</code></td><td><strong>6</strong></td></tr>
+            <tr><td>4</td><td><code class="ltr">4</code></td><td>نعم (<code class="ltr">true</code>)</td><td><code class="ltr">6 + 4</code></td><td><strong>10</strong></td></tr>
+            <tr><td>توقف</td><td><code class="ltr">5</code></td><td>لا (<code class="ltr">false</code>)</td><td>خروج من الحلقة</td><td><strong>10</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ok">
+        <strong>التحقق الحسابي:</strong> <code class="ltr">1 + 2 + 3 + 4 = 10</code>. النتيجة مطابقة للجدول.
+      </div>
+    </section>
+
+    <!-- Section 5: Functions -->
+    <section id="sec-funcs" class="card sec-teal">
+      <h2><span class="badge">5</span>الدوال (Fonctions)</h2>
+
+      <h3>القاعدة الأساسية</h3>
+      <p>الدالة (Function) هي <strong>كتلة كود قابلة لإعادة الاستخدام</strong> تؤدي مهمة محددة. تستقبل <strong>مدخلات (paramètres)</strong> وتعيد <strong>نتيجة (<code class="ltr">return</code>)</strong>.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 600 100" width="540" aria-label="رسم توضيحي للدالة: مدخلات معالجة مخرجات">
+          <rect x="25" y="25" width="130" height="50" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+          <text x="90" y="47" text-anchor="middle" fill="#0c4a6e" font-size="13" font-weight="bold">المدخلات</text>
+          <text x="90" y="65" text-anchor="middle" fill="#0369a1" font-family="Consolas, monospace" font-size="12">(a=5, b=3)</text>
+
+          <line x1="155" y1="50" x2="210" y2="50" stroke="#0f766e" stroke-width="3"/>
+          <polygon points="210,44 222,50 210,56" fill="#0f766e"/>
+
+          <rect x="225" y="18" width="150" height="64" rx="12" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.5"/>
+          <text x="300" y="46" text-anchor="middle" fill="#134e4a" font-family="Consolas, monospace" font-size="14" font-weight="bold">addition(a, b)</text>
+          <text x="300" y="68" text-anchor="middle" fill="#0f766e" font-family="Consolas, monospace" font-size="12">return a + b</text>
+
+          <line x1="375" y1="50" x2="430" y2="50" stroke="#0f766e" stroke-width="3"/>
+          <polygon points="430,44 442,50 430,56" fill="#0f766e"/>
+
+          <rect x="445" y="25" width="130" height="50" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+          <text x="510" y="47" text-anchor="middle" fill="#14532d" font-size="13" font-weight="bold">المخرجات</text>
+          <text x="510" y="65" text-anchor="middle" fill="#15803d" font-family="Consolas, monospace" font-size="14" font-weight="bold">8</text>
+        </svg>
+        <div class="diagram-caption">الشكل 3: آلية عمل الدالة (مدخلات ← معالجة ← مخرجات).</div>
+      </div>
+
+      <h3>مثال تطبيقي: حساب مساحة مستطيل</h3>
+      <pre><span class="cm">// تعريف الدالة</span>
+<span class="kw">function</span> <span class="fn">surface</span>(longueur, largeur) {
+  <span class="kw">return</span> longueur * largeur;
+}
+
+<span class="cm">// استدعاء الدالة</span>
+<span class="kw">let</span> res = <span class="fn">surface</span>(<span class="nu">6</span>, <span class="nu">4</span>);
+console.<span class="fn">log</span>(res); <span class="cm">// 24</span></pre>
+
+      <div class="ok">
+        <strong>التحقق:</strong> <code class="ltr">6 * 4 = 24</code>. يمكن استدعاء نفس الدالة لأي مستطيل آخر بسهولة، مثل <code class="ltr">surface(10, 5)</code> لتعيد <code class="ltr">50</code>.
+      </div>
+    </section>
+
+    <!-- Section 6: Arrays -->
+    <section id="sec-arrays" class="card sec-blue">
+      <h2><span class="badge">6</span>المصفوفات (Tableaux)</h2>
+
+      <h3>القاعدة الأساسية</h3>
+      <p>المصفوفة (Array) هي متغير واحد يخزّن <strong>قائمة من القيم</strong> مرتبة داخل أقواس مربعة <code class="ltr">[ ]</code>. أهم قاعدة: <strong>الترقيم (index) يبدأ دائماً من الصفر <code class="ltr">0</code>!</strong></p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 600 105" width="520" aria-label="تمثيل المصفوفة والفهارس">
+          <!-- Cells -->
+          <rect x="60" y="32" width="120" height="48" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+          <rect x="180" y="32" width="120" height="48" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+          <rect x="300" y="32" width="120" height="48" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+          <rect x="420" y="32" width="120" height="48" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+          <!-- Values -->
+          <text x="120" y="61" text-anchor="middle" fill="#1e3a8a" font-family="Consolas, monospace" font-size="18" font-weight="bold">12</text>
+          <text x="240" y="61" text-anchor="middle" fill="#1e3a8a" font-family="Consolas, monospace" font-size="18" font-weight="bold">15</text>
+          <text x="360" y="61" text-anchor="middle" fill="#1e3a8a" font-family="Consolas, monospace" font-size="18" font-weight="bold">9</text>
+          <text x="480" y="61" text-anchor="middle" fill="#1e3a8a" font-family="Consolas, monospace" font-size="18" font-weight="bold">18</text>
+          <!-- Indices -->
+          <text x="120" y="22" text-anchor="middle" fill="#475569" font-family="Consolas, monospace" font-size="13">index: 0</text>
+          <text x="240" y="22" text-anchor="middle" fill="#475569" font-family="Consolas, monospace" font-size="13">index: 1</text>
+          <text x="360" y="22" text-anchor="middle" fill="#475569" font-family="Consolas, monospace" font-size="13">index: 2</text>
+          <text x="480" y="22" text-anchor="middle" fill="#475569" font-family="Consolas, monospace" font-size="13">index: 3</text>
+          <!-- Length -->
+          <text x="300" y="98" text-anchor="middle" fill="#1d4ed8" font-family="Consolas, monospace" font-size="13" font-weight="bold">notes.length === 4</text>
+        </svg>
+        <div class="diagram-caption">الشكل 4: المصفوفة <code class="ltr">notes = [12, 15, 9, 18]</code> وفهارس عناصرها من 0 إلى 3.</div>
+      </div>
+
+      <h3>مثال تطبيقي: الوصول والتعديل والإضافة</h3>
+      <pre><span class="kw">let</span> notes = [<span class="nu">12</span>, <span class="nu">15</span>, <span class="nu">9</span>, <span class="nu">18</span>];
+
+console.<span class="fn">log</span>(notes[<span class="nu">0</span>]);     <span class="cm">// 12 (أول عنصر)</span>
+console.<span class="fn">log</span>(notes.length); <span class="cm">// 4  (عدد العناصر)</span>
+
+notes.<span class="fn">push</span>(<span class="nu">16</span>);            <span class="cm">// إضافة 16 في آخر المصفوفة</span>
+console.<span class="fn">log</span>(notes);        <span class="cm">// [12, 15, 9, 18, 16]</span></pre>
+    </section>
+
+    <!-- Section 7: Common Errors -->
+    <section id="sec-errors" class="card sec-red">
+      <h2><span class="badge">7</span>الأخطاء الشائعة (Erreurs fréquentes)</h2>
+      <p>هذه هي 3 فخاخ يقع فيها أغلب المبتدئين في جافاسكريبت:</p>
+
+      <div class="warn">
+        <strong>الفخ 1 — الخلط بين <code class="ltr">=</code> و <code class="ltr">===</code> داخل الشرط:</strong><br>
+        الرمز <code class="ltr">=</code> يُستعمل للإسناد (إعطاء قيمة)، أما <code class="ltr">===</code> فيُستعمل للمقارنة.<br>
+        خطأ: <code class="ltr">if (x = 5)</code> &nbsp;|&nbsp; صحيح: <code class="ltr">if (x === 5)</code>
+      </div>
+
+      <div class="warn">
+        <strong>الفخ 2 — الحلقة اللانهائية (Boucle infinie):</strong><br>
+        نسيان زيادة العداد <code class="ltr">i++</code> داخل حلقة <code class="ltr">while</code> يجعل المتصفح يتجمّد لأن الشرط يبقى صحيحاً إلى الأبد.
+      </div>
+
+      <div class="warn">
+        <strong>الفخ 3 — بدء عدّ المصفوفة من 1 بدلاً من 0:</strong><br>
+        في <code class="ltr">let arr = ["A", "B", "C"]</code>، العنصر الأول هو <code class="ltr">arr[0]</code> وليس <code class="ltr">arr[1]</code>، وآخر عنصر هو <code class="ltr">arr[arr.length - 1]</code>.
+      </div>
+    </section>
+
+    <!-- Section 8: Summary Table -->
+    <section id="sec-summary" class="card sec-slate">
+      <h2><span class="badge">8</span>الجدول التلخيصي الشامل</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المفهوم</th>
+              <th>الهدف</th>
+              <th>الصيغة المختصرة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>المتغيرات</strong></td>
+              <td>تخزين البيانات في الذاكرة</td>
+              <td><code class="ltr">let x = 10; const y = "JS";</code></td>
+            </tr>
+            <tr>
+              <td><strong>الشروط</strong></td>
+              <td>اتخاذ قرار حسب نتيجة فحص</td>
+              <td><code class="ltr">if (cond) { ... } else { ... }</code></td>
+            </tr>
+            <tr>
+              <td><strong>الحلقات</strong></td>
+              <td>تكرار الأوامر آلياً</td>
+              <td><code class="ltr">for (let i=0; i&lt;n; i++) { ... }</code></td>
+            </tr>
+            <tr>
+              <td><strong>الدوال</strong></td>
+              <td>تنظيم الكود وإعادة استخدامه</td>
+              <td><code class="ltr">function f(a) { return a; }</code></td>
+            </tr>
+            <tr>
+              <td><strong>المصفوفات</strong></td>
+              <td>تخزين قائمة مرتبة من القيم</td>
+              <td><code class="ltr">let t = [1, 2, 3];</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 9: Exercises -->
+    <section id="sec-exo" class="card sec-indigo">
+      <h2><span class="badge">9</span>تمارين تطبيقية محلولة</h2>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 1: المتغيرات والعمليات الحسابية</div>
+        <p>اكتب كوداً يعرّف متغيرين <code class="ltr">a = 12</code> و <code class="ltr">b = 8</code>، ثم يحسب ويطبع مجموعهما وحاصل ضربهما.</p>
+        <div class="sol">
+          <span class="sol-label">الحل:</span>
+          <pre><span class="kw">let</span> a = <span class="nu">12</span>, b = <span class="nu">8</span>;
+console.<span class="fn">log</span>(<span class="st">"المجموع:"</span>, a + b); <span class="cm">// 20</span>
+console.<span class="fn">log</span>(<span class="st">"الجداء:"</span>, a * b);  <span class="cm">// 96</span></pre>
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 2: الشروط (زوجي أم فردي؟)</div>
+        <p>تحقق مما إذا كان العدد <code class="ltr">n = 7</code> زوجياً (<code class="ltr">pair</code>) أم فردياً (<code class="ltr">impair</code>) باستعمال العامل <code class="ltr">%</code>.</p>
+        <div class="sol">
+          <span class="sol-label">الحل:</span>
+          <pre><span class="kw">let</span> n = <span class="nu">7</span>;
+<span class="kw">if</span> (n % <span class="nu">2</span> === <span class="nu">0</span>) {
+  console.<span class="fn">log</span>(<span class="st">"زوجي"</span>);
+} <span class="kw">else</span> {
+  console.<span class="fn">log</span>(<span class="st">"فردي"</span>); <span class="cm">// لأن باقي 7 ÷ 2 هو 1</span>
+}</pre>
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 3: الحلقات (جدول الضرب في 5)</div>
+        <p>اطبع نواتج ضرب العدد <code class="ltr">5</code> في الأعداد من <code class="ltr">1</code> إلى <code class="ltr">5</code> باستخدام حلقة <code class="ltr">for</code>.</p>
+        <div class="sol">
+          <span class="sol-label">الحل:</span>
+          <pre><span class="kw">for</span> (<span class="kw">let</span> i = <span class="nu">1</span>; i &lt;= <span class="nu">5</span>; i++) {
+  console.<span class="fn">log</span>(<span class="nu">5</span> + <span class="st">" x "</span> + i + <span class="st">" = "</span> + (<span class="nu">5</span> * i));
+}
+<span class="cm">// الناتج: 5، 10، 15، 20، 25</span></pre>
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 4: الدوال (مضاعفة عدد)</div>
+        <p>أنشئ دالة اسمها <code class="ltr">double(x)</code> تعيد ضعف العدد المدخل، ثم اختبرها مع القيمة <code class="ltr">9</code>.</p>
+        <div class="sol">
+          <span class="sol-label">الحل:</span>
+          <pre><span class="kw">function</span> <span class="fn">double</span>(x) {
+  <span class="kw">return</span> x * <span class="nu">2</span>;
+}
+console.<span class="fn">log</span>(<span class="fn">double</span>(<span class="nu">9</span>)); <span class="cm">// 18</span></pre>
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 5: المصفوفات والحلقات معاً</div>
+        <p>احسب مجموع عناصر المصفوفة <code class="ltr">prix = [100, 200, 50]</code> باستعمال حلقة <code class="ltr">for</code>.</p>
+        <div class="sol">
+          <span class="sol-label">الحل:</span>
+          <pre><span class="kw">let</span> prix = [<span class="nu">100</span>, <span class="nu">200</span>, <span class="nu">50</span>];
+<span class="kw">let</span> total = <span class="nu">0</span>;
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="nu">0</span>; i &lt; prix.length; i++) {
+  total = total + prix[i];
+}
+console.<span class="fn">log</span>(total); <span class="cm">// 350</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      ورقة درس: أساسيات لغة جافاسكريبت (JavaScript) — هذه الصفحة <strong>prête à imprimer en PDF</strong> (جاهزة للطباعة بصيغة PDF).
+    </footer>
+
+  </div>
+</body>
+</html>

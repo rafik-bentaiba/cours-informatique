@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التعامل مع الـ DOM في JavaScript — درس مبسّط</title>
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Segoe UI","Tahoma","Arial",sans-serif;
+    background:#eef2f7;
+    color:#1f2937;
+    font-size:15px;
+    line-height:1.9;
+    -webkit-text-size-adjust:100%;
+  }
+
+  /* ====== زر الطباعة ====== */
+  .print-btn{
+    position:fixed; top:12px; left:12px; z-index:999;
+    background:#2563eb; color:#fff; border:none; border-radius:999px;
+    padding:10px 18px; font-size:.95rem; font-family:inherit; cursor:pointer;
+    box-shadow:0 4px 14px rgba(37,99,235,.45);
+    transition:background .2s;
+  }
+  .print-btn:hover{ background:#1d4ed8; }
+
+  /* ====== Hero ====== */
+  .hero{
+    background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 55%,#0ea5e9 100%);
+    color:#fff; padding:36px 22px 30px; text-align:center;
+    border-bottom:6px solid #fbbf24;
+  }
+  .hero h1{ font-size:2rem; margin:0 0 8px; line-height:1.5; }
+  .hero p{ margin:0; opacity:.93; font-size:1.05rem; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:16px; }
+  .chip{
+    background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.45);
+    padding:4px 12px; border-radius:999px; font-size:.85rem;
+    direction:ltr; unicode-bidi:embed;
+  }
+
+  .container{ max-width:1040px; margin:0 auto; padding:20px 16px 40px; }
+
+  /* ====== Table des matières ====== */
+  .toc{
+    background:#fff; border-radius:14px; padding:16px 22px; margin-bottom:22px;
+    box-shadow:0 2px 10px rgba(15,23,42,.08);
+    border-right:6px solid #0ea5e9;
+  }
+  .toc h2{ font-size:1.05rem; color:#0e7490; margin:0 0 8px; }
+  .toc ol{ margin:0; padding-right:22px; }
+  .toc li{ margin:3px 0; }
+  .toc a{ color:#1d4ed8; text-decoration:none; }
+  .toc a:hover{ text-decoration:underline; }
+
+  /* ====== Cartes de section ====== */
+  .card{
+    --c:#2563eb;
+    background:#fff; border-radius:14px;
+    padding:20px 22px 24px; margin:0 0 22px;
+    box-shadow:0 2px 10px rgba(15,23,42,.08);
+    border-right:6px solid var(--c);
+  }
+  .card h2{
+    display:flex; align-items:center; gap:10px;
+    font-size:1.22rem; color:var(--c);
+    margin:0 0 16px; padding-bottom:10px;
+    border-bottom:2px dashed #e2e8f0;
+  }
+  .badge{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:34px; height:34px; border-radius:50%;
+    background:var(--c); color:#fff; font-size:.95rem; flex:0 0 auto;
+  }
+  .card h3{
+    color:#0f172a; font-size:1.05rem;
+    margin:22px 0 8px; padding-right:12px;
+    border-right:5px solid var(--c);
+  }
+  .card h3:first-of-type{ margin-top:14px; }
+
+  /* ====== Tableaux ====== */
+  .table-wrap{ overflow-x:auto; }
+  table{
+    width:100%; border-collapse:collapse;
+    margin:12px 0 16px; font-size:.92rem;
+  }
+  th{
+    background:var(--c,#2563eb); color:#fff;
+    padding:8px 10px; text-align:right; font-weight:600;
+    border:1px solid rgba(255,255,255,.25);
+  }
+  td{ padding:7px 10px; border:1px solid #e2e8f0; vertical-align:top; }
+  tbody tr:nth-child(even){ background:#f8fafc; }
+  caption{ caption-side:top; text-align:right; font-weight:700; color:#334155; padding-bottom:6px; }
+
+  /* ====== Code ====== */
+  code.ltr, code{
+    font-family:"Consolas","Courier New",monospace;
+    background:#eef2ff; color:#3730a3;
+    padding:1px 5px; border-radius:4px; font-size:.9em;
+    direction:ltr; unicode-bidi:embed;
+  }
+  pre{
+    direction:ltr; text-align:left; unicode-bidi:embed;
+    background:#0f172a; color:#e2e8f0;
+    padding:14px 16px; border-radius:10px;
+    border-right:5px solid var(--c,#2563eb);
+    overflow-x:auto;
+    font-family:"Consolas","Courier New",monospace;
+    font-size:.86rem; line-height:1.7;
+    margin:10px 0 16px;
+  }
+  pre code{ background:none; color:inherit; padding:0; font-size:1em; }
+  pre .cm{ color:#94a3b8; }
+
+  /* ====== Boîtes d'information ====== */
+  .box,.warn,.ok{
+    padding:12px 16px; border-radius:10px;
+    margin:12px 0; border-right:5px solid;
+    font-size:.95rem;
+  }
+  .box{ background:#eff6ff; border-color:#2563eb; }
+  .warn{ background:#fef9c3; border-color:#eab308; }
+  .ok{ background:#dcfce7; border-color:#16a34a; }
+  .box b,.warn b,.ok b{ display:block; margin-bottom:4px; }
+  .warn b{ color:#a16207; }
+  .ok b{ color:#166534; }
+  .box b{ color:#1d4ed8; }
+
+  /* ====== Exercices ====== */
+  .exo-card{
+    border:1px solid #cbd5e1;
+    border-right:5px solid #f59e0b;
+    border-radius:10px;
+    padding:12px 16px; margin:14px 0;
+    background:#fffbeb;
+  }
+  .exo-card h4{
+    margin:0 0 8px; font-size:1rem; color:#b45309;
+  }
+  .sol{
+    background:#f0fdf4; border-right:4px solid #16a34a;
+    padding:10px 14px; border-radius:8px; margin-top:10px;
+  }
+  .sol b{ display:block; color:#166534; margin-bottom:6px; }
+
+  /* ====== Schémas ====== */
+  svg.tree{ width:100%; height:auto; max-width:700px; display:block; margin:14px auto; }
+  .flow{
+    display:flex; flex-wrap:wrap; gap:8px;
+    align-items:center; justify-content:center;
+    margin:14px 0;
+  }
+  .flow-step{
+    background:#eef2ff; border:2px solid #6366f1;
+    color:#3730a3; border-radius:10px;
+    padding:8px 14px; font-size:.88rem; font-weight:600;
+  }
+  .arrow{ color:#6366f1; font-size:1.2rem; font-weight:700; }
+
+  /* ====== Pied de page ====== */
+  footer{
+    text-align:center; color:#64748b;
+    font-size:.85rem; padding:18px 12px 30px;
+    border-top:1px solid #cbd5e1;
+    margin-top:10px;
+  }
+
+  /* ====== Responsive mobile ====== */
+  @media (max-width:640px){
+    body{ font-size:14px; }
+    .hero{ padding:28px 14px 22px; }
+    .hero h1{ font-size:1.35rem; }
+    .hero p{ font-size:.95rem; }
+    .container{ padding:14px 10px 30px; }
+    .card{ padding:16px 14px 18px; border-right-width:5px; }
+    .card h2{ font-size:1.05rem; }
+    .badge{ width:28px; height:28px; font-size:.8rem; }
+    th,td{ padding:6px 8px; font-size:.85rem; }
+    pre{ font-size:.78rem; padding:12px; }
+    .toc{ padding:14px 16px; }
+    .print-btn{ padding:8px 14px; font-size:.82rem; top:8px; left:8px; }
+  }
+
+  /* ====== Impression / PDF ====== */
+  @page{ margin:1.4cm; }
+
+  @media print{
+    body{
+      background:#fff;
+      font-size:12px;
+      line-height:1.75;
+    }
+    .print-btn{ display:none !important; }
+    .hero{
+      border-radius:0; padding:22px 16px 18px;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .hero h1{ font-size:1.5rem; }
+    .container{ max-width:none; padding:0; }
+    .card,.toc{
+      box-shadow:none;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .card{
+      border:1px solid #cbd5e1;
+      border-right:6px solid var(--c);
+      padding:14px 16px 16px;
+      margin-bottom:14px;
+    }
+    .card h2{ font-size:1.05rem; }
+    .card h3{ font-size:.95rem; }
+    table{ font-size:11px; }
+    th,td{ padding:5px 7px; }
+    th{
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    tbody tr:nth-child(even){
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    pre{
+      font-size:11px; padding:10px 12px;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .box,.warn,.ok,.exo-card,.sol{
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .chip{
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    h2,h3{ page-break-after:avoid; break-after:avoid; }
+    table,pre,.box,.warn,.ok,.exo-card,.toc,svg,figure{
+      page-break-inside:avoid; break-inside:avoid;
+    }
+    .table-wrap{ overflow:visible; }
+    a{ color:#1d4ed8; text-decoration:none; }
+    footer{ font-size:10px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<header class="hero">
+  <h1>التعامل مع الـ DOM في JavaScript</h1>
+  <p>درس مبسّط للمبتدئين — من تحديد العناصر إلى إدارة الأحداث</p>
+  <div class="chips">
+    <span class="chip">DOM</span>
+    <span class="chip">querySelector</span>
+    <span class="chip">textContent</span>
+    <span class="chip">style</span>
+    <span class="chip">createElement</span>
+    <span class="chip">remove()</span>
+    <span class="chip">addEventListener</span>
+    <span class="chip">input.value</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ═══════════════ TOC ═══════════════ -->
+  <nav class="toc">
+    <h2>📑 فهرس الدرس</h2>
+    <ol>
+      <li><a href="#s1">ما هو الـ DOM؟</a></li>
+      <li><a href="#s2">تحديد العناصر (Sélectionner)</a></li>
+      <li><a href="#s3">تعديل المحتوى</a></li>
+      <li><a href="#s4">تعديل التنسيق (Style)</a></li>
+      <li><a href="#s5">إضافة عنصر</a></li>
+      <li><a href="#s6">حذف عنصر</a></li>
+      <li><a href="#s7">إدارة الأحداث (Événements)</a></li>
+      <li><a href="#s8">مثال كامل بسيط</a></li>
+      <li><a href="#s9">استرجاع قيمة input</a></li>
+      <li><a href="#s10">الأخطاء الشائعة</a></li>
+      <li><a href="#s11">الجدول التلخيصي النهائي</a></li>
+      <li><a href="#s12">تمارين محلولة</a></li>
+    </ol>
+  </nav>
+
+  <!-- ═══════════════ 1. DOM ═══════════════ -->
+  <section class="card" id="s1" style="--c:#2563eb">
+    <h2><span class="badge">1</span> ما هو الـ DOM؟</h2>
+
+    <div class="box">
+      <b>تعريف</b>
+      الـ <strong>DOM</strong> (Document Object Model — نموذج كائن المستند) هو
+      <strong>تمثيل برمجي</strong> لصفحة HTML على شكل <strong>شجرة من الكائنات</strong>.
+      عند فتح الصفحة، يحوّل المتصفح كل وسم HTML إلى عنصر (élément) داخل هذه الشجرة،
+      فيصبح بإمكان JavaScript قراءتها وتعديلها وحذفها وإضافة عناصر جديدة إليها.
+    </div>
+
+    <h3>المصطلحات الأساسية</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>المصطلح</th><th>المعنى</th><th>مثال</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="ltr">document</code></td>
+            <td>الكائن الجذر الذي يمثّل الصفحة كلها</td>
+            <td><code class="ltr">document.title</code></td>
+          </tr>
+          <tr>
+            <td>عنصر (élément)</td>
+            <td>كل وسم HTML داخل الصفحة</td>
+            <td><code class="ltr">&lt;p&gt;</code>, <code class="ltr">&lt;button&gt;</code></td>
+          </tr>
+          <tr>
+            <td>عقدة (nœud)</td>
+            <td>أي شيء في الشجرة: عنصر، نص، أو تعليق</td>
+            <td>النص داخل <code class="ltr">&lt;p&gt;مرحبا&lt;/p&gt;</code></td>
+          </tr>
+          <tr>
+            <td>خاصية (attribut)</td>
+            <td>معلومة ملحقة بالوسم</td>
+            <td><code class="ltr">id</code>, <code class="ltr">class</code>, <code class="ltr">src</code></td>
+          </tr>
+          <tr>
+            <td>حدث (événement)</td>
+            <td>فعل يقوم به المستخدم أو المتصفح</td>
+            <td><code class="ltr">click</code>, <code class="ltr">input</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>شجرة الـ DOM</h3>
+    <p>كل صفحة HTML تتحول إلى شجرة هرمية. الجذر هو <code class="ltr">document</code>،
+       ثم <code class="ltr">html</code>، ثم يتفرّع إلى <code class="ltr">head</code>
+       و <code class="ltr">body</code>، وهكذا:</p>
+
+    <svg class="tree" viewBox="0 0 700 260" role="img" aria-label="شجرة الـ DOM">
+      <g stroke="#94a3b8" stroke-width="2" fill="none">
+        <line x1="350" y1="50" x2="350" y2="74"/>
+        <line x1="350" y1="110" x2="200" y2="134"/>
+        <line x1="350" y1="110" x2="500" y2="134"/>
+        <line x1="200" y1="170" x2="140" y2="194"/>
+        <line x1="500" y1="170" x2="390" y2="194"/>
+        <line x1="500" y1="170" x2="500" y2="194"/>
+        <line x1="500" y1="170" x2="610" y2="194"/>
+      </g>
+      <g font-family="Consolas, monospace" font-size="15" fill="#1e3a8a"
+         text-anchor="middle" dominant-baseline="middle">
+        <rect x="290" y="14" width="120" height="36" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="350" y="32">document</text>
+
+        <rect x="290" y="74" width="120" height="36" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="350" y="92">html</text>
+
+        <rect x="140" y="134" width="120" height="36" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="200" y="152">head</text>
+
+        <rect x="440" y="134" width="120" height="36" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="500" y="152">body</text>
+
+        <rect x="80" y="194" width="120" height="36" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="140" y="212">title</text>
+
+        <rect x="335" y="194" width="110" height="36" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="390" y="212">h1</text>
+
+        <rect x="445" y="194" width="110" height="36" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="500" y="212">p</text>
+
+        <rect x="555" y="194" width="110" height="36" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="610" y="212">ul &gt; li</text>
+      </g>
+    </svg>
+
+    <h3>لماذا نحتاج إلى الـ DOM؟</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الحاجة</th><th>مثال عملي</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>تغيير نص في الصفحة</td><td>تغيير عنوان عند الضغط على زر</td></tr>
+          <tr><td>تغيير الألوان والأحجام</td><td>إظهار رسالة خطأ بالأحمر</td></tr>
+          <tr><td>إضافة عناصر جديدة</td><td>إضافة سطر جديد إلى قائمة مهام</td></tr>
+          <tr><td>حذف عناصر</td><td>حذف سطر من القائمة</td></tr>
+          <tr><td>الاستجابة للمستخدم</td><td>القراءة من حقل إدخال (input)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>كيف نربط JavaScript بالصفحة؟</h3>
+    <p>هناك طريقتان أساسيتان:</p>
+
+    <pre><code><span class="cm">&lt;!-- الطريقة 1 : ملف خارجي (الأفضل) --&gt;</span>
+&lt;script src="script.js"&gt;&lt;/script&gt;
+
+<span class="cm">&lt;!-- الطريقة 2 : كود مباشر داخل الصفحة --&gt;</span>
+&lt;script&gt;
+  console.log("مرحبا من JavaScript");
+&lt;/script&gt;</code></pre>
+
+    <div class="warn">
+      <b>⚠️ انتبه</b>
+      يجب وضع وسم <code class="ltr">&lt;script&gt;</code> <strong>قبل</strong> إغلاق
+      <code class="ltr">&lt;/body&gt;</code> (أو إضافة <code class="ltr">defer</code>)،
+      وإلا فلن يجد الكود العناصر لأنها لم تُنشأ بعد.
+    </div>
+  </section>
+
+  <!-- ═══════════════ 2. SÉLECTIONNER ═══════════════ -->
+  <section class="card" id="s2" style="--c:#16a34a">
+    <h2><span class="badge">2</span> تحديد العناصر (Sélectionner)</h2>
+
+    <div class="box">
+      <b>القاعدة</b>
+      قبل أن نعدّل أي عنصر، يجب أولاً <strong>الإمساك به</strong> (le sélectionner).
+      نستعمل لذلك دوال الكائن <code class="ltr">document</code>.
+    </div>
+
+    <h3>الدوال الأساسية</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الدالة</th><th>الدور</th><th>مثال</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="ltr">getElementById("id")</code></td>
+            <td>يجلب عنصراً واحداً بواسطة المعرّف</td>
+            <td><code class="ltr">document.getElementById("titre")</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">querySelector("sel")</code></td>
+            <td>يجلب <strong>أول</strong> عنصر يطابق المحدّد</td>
+            <td><code class="ltr">document.querySelector(".item")</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">querySelectorAll("sel")</code></td>
+            <td>يجلب <strong>كل</strong> العناصر المطابقة (NodeList)</td>
+            <td><code class="ltr">document.querySelectorAll("li")</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">getElementsByClassName("c")</code></td>
+            <td>كل العناصر ذات الصنف المحدّد</td>
+            <td><code class="ltr">document.getElementsByClassName("item")</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">getElementsByTagName("t")</code></td>
+            <td>كل العناصر من نوع وسم معيّن</td>
+            <td><code class="ltr">document.getElementsByTagName("p")</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>المحدّدات (Sélecteurs) الأكثر استعمالاً</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>المحدّد</th><th>المعنى</th><th>مثال</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="ltr">#id</code></td><td>بواسطة المعرّف</td><td><code class="ltr">#titre</code></td></tr>
+          <tr><td><code class="ltr">.classe</code></td><td>بواسطة الصنف</td><td><code class="ltr">.item</code></td></tr>
+          <tr><td><code class="ltr">tag</code></td><td>بواسطة اسم الوسم</td><td><code class="ltr">button</code></td></tr>
+          <tr><td><code class="ltr">div p</code></td><td>كل <code class="ltr">p</code> داخل <code class="ltr">div</code></td><td><code class="ltr">.card p</code></td></tr>
+          <tr><td><code class="ltr">ul &gt; li</code></td><td>أبناء مباشرون</td><td><code class="ltr">#liste &gt; li</code></td></tr>
+          <tr><td><code class="ltr">input[type="text"]</code></td><td>بواسطة خاصية</td><td><code class="ltr">input[type="text"]</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>مثال تطبيقي خطوة بخطوة</h3>
+    <p><strong>هيكل HTML:</strong></p>
+    <pre><code>&lt;h1 id="titre"&gt;عنوان الصفحة&lt;/h1&gt;
+&lt;p class="paragraphe"&gt;فقرة أولى&lt;/p&gt;
+&lt;p class="paragraphe"&gt;فقرة ثانية&lt;/p&gt;
+&lt;button id="btn"&gt;اضغط هنا&lt;/button&gt;</code></pre>
+
+    <p><strong>كود JavaScript:</strong></p>
+    <pre><code><span class="cm">// 1) عنصر واحد بواسطة id</span>
+const titre = document.getElementById("titre");
+console.log(titre.textContent);          <span class="cm">// "عنوان الصفحة"</span>
+
+<span class="cm">// 2) أول عنصر يطابق المحدّد</span>
+const premierP = document.querySelector(".paragraphe");
+console.log(premierP.textContent);       <span class="cm">// "فقرة أولى"</span>
+
+<span class="cm">// 3) كل العناصر المطابقة</span>
+const tousLesP = document.querySelectorAll(".paragraphe");
+console.log(tousLesP.length);            <span class="cm">// 2</span>
+
+<span class="cm">// 4) المرور على كل عنصر (forEach متاح على NodeList)</span>
+tousLesP.forEach(function (p) {
+  console.log(p.textContent);
+});</code></pre>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      الناتج في الـ console:
+      <code class="ltr">"عنوان الصفحة"</code> ثم <code class="ltr">"فقرة أولى"</code>
+      ثم <code class="ltr">2</code> ثم الفقرتان واحدة بعد الأخرى.
+    </div>
+
+    <div class="warn">
+      <b>⚠️ خطأ شائع</b>
+      إذا لم يجد <code class="ltr">getElementById</code> العنصر، فإنه يعيد
+      <code class="ltr">null</code>. ومحاولة قراءة خاصية منه تُنتج الخطأ:
+      <code class="ltr">Cannot read properties of null</code>.
+    </div>
+  </section>
+
+  <!-- ═══════════════ 3. MODIFIER LE CONTENU ═══════════════ -->
+  <section class="card" id="s3" style="--c:#ea580c">
+    <h2><span class="badge">3</span> تعديل المحتوى</h2>
+
+    <h3>الدوال الأساسية</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الخاصية / الدالة</th><th>الدور</th><th>مثال</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="ltr">textContent</code></td>
+            <td>قراءة أو تغيير <strong>النص الخام</strong> فقط</td>
+            <td><code class="ltr">el.textContent = "مرحبا"</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">innerHTML</code></td>
+            <td>قراءة أو تغيير المحتوى <strong>مع تفسير وسوم HTML</strong></td>
+            <td><code class="ltr">el.innerHTML = "&lt;b&gt;عريض&lt;/b&gt;"</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">value</code></td>
+            <td>قراءة أو تغيير قيمة حقول الإدخال</td>
+            <td><code class="ltr">input.value = "أحمد"</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">getAttribute("x")</code></td>
+            <td>قراءة خاصية</td>
+            <td><code class="ltr">lien.getAttribute("href")</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">setAttribute("x","v")</code></td>
+            <td>تعيين خاصية</td>
+            <td><code class="ltr">lien.setAttribute("href","page.html")</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">classList</code></td>
+            <td>إدارة الأصناف (classes)</td>
+            <td><code class="ltr">el.classList.add("actif")</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>الفرق بين textContent و innerHTML</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>العنصر</th><th>textContent</th><th>innerHTML</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="ltr">&lt;p&gt;مرحبا &lt;b&gt;علي&lt;/b&gt;&lt;/p&gt;</code></td>
+            <td><code class="ltr">"مرحبا علي"</code></td>
+            <td><code class="ltr">"مرحبا &lt;b&gt;علي&lt;/b&gt;"</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">el.textContent = "&lt;b&gt;x&lt;/b&gt;"</code></td>
+            <td>يظهر نصاً حرفياً: <code class="ltr">&lt;b&gt;x&lt;/b&gt;</code></td>
+            <td>يظهر <strong>x</strong> بخط عريض</td>
+          </tr>
+          <tr>
+            <td>السرعة والأمان</td>
+            <td>أسرع وآمن</td>
+            <td>أبطأ وأخطر</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>مثال كامل</h3>
+    <pre><code><span class="cm">// HTML : &lt;p id="msg"&gt;نص قديم&lt;/p&gt;</span>
+const msg = document.querySelector("#msg");
+
+<span class="cm">// تغيير النص فقط</span>
+msg.textContent = "نص جديد";
+
+<span class="cm">// تغيير النص مع HTML</span>
+msg.innerHTML = "&lt;strong&gt;نص عريض&lt;/strong&gt;";
+
+<span class="cm">// إضافة صنف</span>
+msg.classList.add("important");
+
+<span class="cm">// قراءة خاصية وتعيينها</span>
+const lien = document.querySelector("a");
+console.log(lien.getAttribute("href"));
+lien.setAttribute("href", "https://example.com");</code></pre>
+
+    <div class="warn">
+      <b>⚠️ خطر أمني (XSS)</b>
+      لا تستعمل <code class="ltr">innerHTML</code> مع نص يأتي من المستخدم
+      (مثل قيمة <code class="ltr">input.value</code>). فقد يُدخل المستخدم كوداً
+      خبيثاً. استعمل <code class="ltr">textContent</code> دائماً في هذه الحالة.
+    </div>
+  </section>
+
+  <!-- ═══════════════ 4. STYLE ═══════════════ -->
+  <section class="card" id="s4" style="--c:#7c3aed">
+    <h2><span class="badge">4</span> تعديل التنسيق (Style)</h2>
+
+    <h3>طريقتان لتغيير الشكل</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الطريقة</th><th>الكود</th><th>ملاحظة</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>عبر <code class="ltr">style</code> مباشرة</td>
+            <td><code class="ltr">el.style.color = "red"</code></td>
+            <td>تعدّل نمطاً واحداً فقط، وتكتب فوق ما قبله</td>
+          </tr>
+          <tr>
+            <td>عبر <code class="ltr">classList</code></td>
+            <td><code class="ltr">el.classList.add("actif")</code></td>
+            <td><strong>الأفضل</strong>: الأنماط تبقى في CSS</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>تحويل أسماء خصائص CSS إلى JavaScript</h3>
+    <p>في JavaScript تُكتب أسماء الخصائص بـ <strong>camelCase</strong> (بدون شرطة):</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>في CSS</th><th>في JavaScript</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="ltr">background-color</code></td><td><code class="ltr">backgroundColor</code></td></tr>
+          <tr><td><code class="ltr">font-size</code></td><td><code class="ltr">fontSize</code></td></tr>
+          <tr><td><code class="ltr">border-radius</code></td><td><code class="ltr">borderRadius</code></td></tr>
+          <tr><td><code class="ltr">margin-top</code></td><td><code class="ltr">marginTop</code></td></tr>
+          <tr><td><code class="ltr">text-align</code></td><td><code class="ltr">textAlign</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>مثال كامل</h3>
+    <pre><code><span class="cm">// HTML : &lt;div id="carre"&gt;&lt;/div&gt;</span>
+const carre = document.querySelector("#carre");
+
+<span class="cm">// 1) عبر style مباشرة</span>
+carre.style.backgroundColor = "#2563eb";
+carre.style.width = "200px";
+carre.style.height = "200px";
+carre.style.borderRadius = "12px";
+carre.style.transition = "0.3s";
+
+<span class="cm">// 2) عبر classList (الطريقة المفضّلة)</span>
+carre.classList.add("actif");       <span class="cm">// إضافة صنف</span>
+carre.classList.remove("actif");    <span class="cm">// حذف صنف</span>
+carre.classList.toggle("actif");    <span class="cm">// تبديل (إضافة/حذف)</span>
+console.log(carre.classList.contains("actif"));   <span class="cm">// true / false</span></code></pre>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      بعد تنفيذ الكود، يصبح العنصر مربّعاً أزرق بقياس
+      <code class="ltr">200px × 200px</code> وزوايا دائرية
+      <code class="ltr">12px</code>.
+    </div>
+
+    <div class="warn">
+      <b>⚠️ خطأ شائع</b>
+      كتابة <code class="ltr">el.style.background-color = "red"</code> تُنتج خطأً في
+      JavaScript. الصحيح هو <code class="ltr">el.style.backgroundColor = "red"</code>.
+    </div>
+  </section>
+
+  <!-- ═══════════════ 5. AJOUTER ═══════════════ -->
+  <section class="card" id="s5" style="--c:#0891b2">
+    <h2><span class="badge">5</span> إضافة عنصر</h2>
+
+    <div class="box">
+      <b>القاعدة</b>
+      لإضافة عنصر جديد نتبع <strong>ثلاث خطوات</strong>:
+      (1) إنشاء العنصر، (2) إعطاؤه محتوى، (3) إلحاقه بالصفحة.
+    </div>
+
+    <div class="flow">
+      <div class="flow-step">1. createElement</div>
+      <div class="arrow">←</div>
+      <div class="flow-step">2. textContent</div>
+      <div class="arrow">←</div>
+      <div class="flow-step">3. appendChild</div>
+    </div>
+
+    <h3>الدوال المتاحة</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الدالة</th><th>الدور</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="ltr">createElement("li")</code></td><td>ينشئ عنصراً جديداً في الذاكرة (غير ظاهر بعد)</td></tr>
+          <tr><td><code class="ltr">appendChild(el)</code></td><td>يضيف العنصر في <strong>آخر</strong> الأبناء</td></tr>
+          <tr><td><code class="ltr">append(el)</code></td><td>مثل appendChild لكنه يقبل النصوص أيضاً</td></tr>
+          <tr><td><code class="ltr">prepend(el)</code></td><td>يضيف العنصر في <strong>أول</strong> الأبناء</td></tr>
+          <tr><td><code class="ltr">insertBefore(new, ref)</code></td><td>يضيف قبل عنصر مرجعي</td></tr>
+          <tr><td><code class="ltr">insertAdjacentHTML(pos, html)</code></td><td>يضيف HTML في موضع محدّد</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>مثال خطوة بخطوة</h3>
+    <p><strong>هيكل HTML:</strong></p>
+    <pre><code>&lt;ul id="liste"&gt;
+  &lt;li&gt;عنصر أول&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+
+    <p><strong>كود JavaScript:</strong></p>
+    <pre><code><span class="cm">// 1) نجلب الحاوية</span>
+const liste = document.querySelector("#liste");
+
+<span class="cm">// 2) ننشئ العنصر الجديد</span>
+const li = document.createElement("li");
+
+<span class="cm">// 3) نضيف له المحتوى</span>
+li.textContent = "عنصر جديد";
+
+<span class="cm">// 4) نضيف له صنفاً</span>
+li.classList.add("item");
+
+<span class="cm">// 5) نلحقه بالصفحة</span>
+liste.appendChild(li);</code></pre>
+
+    <p><strong>لإضافته في بداية القائمة:</strong></p>
+    <pre><code>liste.prepend(li);
+
+<span class="cm">// أو قبل عنصر مرجعي معيّن</span>
+liste.insertBefore(li, liste.firstElementChild);</code></pre>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      بعد التنفيذ تصبح القائمة تحتوي على عنصرين:
+      <code class="ltr">"عنصر أول"</code> ثم <code class="ltr">"عنصر جديد"</code>،
+      وعدد الأبناء <code class="ltr">liste.children.length === 2</code>.
+    </div>
+
+    <div class="warn">
+      <b>⚠️ خطأ شائع</b>
+      إنشاء العنصر بـ <code class="ltr">createElement</code> <strong>لا يكفي</strong>:
+      يبقى في الذاكرة ولا يظهر على الشاشة حتى نلحقه بـ
+      <code class="ltr">appendChild</code>.
+    </div>
+  </section>
+
+  <!-- ═══════════════ 6. SUPPRIMER ═══════════════ -->
+  <section class="card" id="s6" style="--c:#dc2626">
+    <h2><span class="badge">6</span> حذف عنصر</h2>
+
+    <h3>الدوال المتاحة</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الدالة</th><th>الدور</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="ltr">el.remove()</code></td><td>يحذف العنصر نفسه مباشرة (الطريقة الحديثة)</td></tr>
+          <tr><td><code class="ltr">parent.removeChild(el)</code></td><td>يحذف العنصر من خلال أبيه</td></tr>
+          <tr><td><code class="ltr">parent.replaceChildren()</code></td><td>يفرّغ الحاوية من كل الأبناء</td></tr>
+          <tr><td><code class="ltr">parent.innerHTML = ""</code></td><td>طريقة سريعة لتفريغ الحاوية</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>مثال كامل</h3>
+    <pre><code><span class="cm">// 1) حذف عنصر مباشرة</span>
+const item = document.querySelector(".item");
+item.remove();
+
+<span class="cm">// 2) حذف آخر عنصر في قائمة</span>
+const liste = document.querySelector("#liste");
+liste.removeChild(liste.lastElementChild);
+
+<span class="cm">// 3) حذف أول عنصر</span>
+liste.removeChild(liste.firstElementChild);
+
+<span class="cm">// 4) تفريغ القائمة كلها</span>
+liste.innerHTML = "";
+
+<span class="cm">// 5) طريقة حديثة للتفريغ</span>
+liste.replaceChildren();</code></pre>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      إذا كانت القائمة تحتوي على 3 عناصر، فإن
+      <code class="ltr">liste.innerHTML = ""</code> يجعل
+      <code class="ltr">liste.children.length === 0</code>.
+    </div>
+
+    <div class="warn">
+      <b>⚠️ خطأ شائع</b>
+      <code class="ltr">removeChild</code> يجب أن يُستدعى على <strong>الأب</strong>
+      لا على العنصر نفسه. و<code class="ltr">el.parentNode.removeChild(el)</code>
+      يعمل، لكن إن لم يكن للعنصر أب فإنه يُنتج خطأً.
+      الأسهل والأأمن: <code class="ltr">el.remove()</code>.
+    </div>
+  </section>
+
+  <!-- ═══════════════ 7. ÉVÉNEMENTS ═══════════════ -->
+  <section class="card" id="s7" style="--c:#4f46e5">
+    <h2><span class="badge">7</span> إدارة الأحداث (Événements)</h2>
+
+    <div class="box">
+      <b>القاعدة</b>
+      الحدث (événement) هو فعل يقوم به المستخدم (نقرة، كتابة، تمرير الفأرة…).
+      نستعمل <code class="ltr">addEventListener("type", fonction)</code>
+      لربط دالة بهذا الحدث.
+    </div>
+
+    <h3>أشهر الأحداث</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الحدث</th><th>متى يُطلق؟</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="ltr">click</code></td><td>عند النقر على العنصر</td></tr>
+          <tr><td><code class="ltr">dblclick</code></td><td>عند النقر المزدوج</td></tr>
+          <tr><td><code class="ltr">input</code></td><td>عند كل تغيير في حقل الإدخال (فوري)</td></tr>
+          <tr><td><code class="ltr">change</code></td><td>عند تغيير القيمة ثم مغادرة الحقل</td></tr>
+          <tr><td><code class="ltr">submit</code></td><td>عند إرسال نموذج (form)</td></tr>
+          <tr><td><code class="ltr">keydown</code></td><td>عند الضغط على مفتاح</td></tr>
+          <tr><td><code class="ltr">mouseover</code></td><td>عند مرور الفأرة فوق العنصر</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>الصيغة العامة</h3>
+    <pre><code><span class="cm">// HTML : &lt;button id="btn"&gt;اضغط&lt;/button&gt;</span>
+const btn = document.querySelector("#btn");
+
+<span class="cm">// دالة عادية</span>
+btn.addEventListener("click", function () {
+  alert("تم الضغط!");
+});
+
+<span class="cm">// أو دالة سهمية (arrow function) — الأقصر</span>
+btn.addEventListener("click", () => alert("تم الضغط!"));</code></pre>
+
+    <h3>كائن الحدث (event)</h3>
+    <p>الدالة تستقبل تلقائياً كائناً اسمه عادة <code class="ltr">e</code> يحتوي معلومات عن الحدث:</p>
+    <pre><code>btn.addEventListener("click", (e) => {
+  console.log(e.target);       <span class="cm">// العنصر الذي أطلق الحدث</span>
+  console.log(e.type);         <span class="cm">// "click"</span>
+  e.preventDefault();          <span class="cm">// منع السلوك الافتراضي</span>
+});</code></pre>
+
+    <h3>إزالة المستمع (removeEventListener)</h3>
+    <pre><code>function saluer() {
+  alert("مرحبا");
+}
+
+btn.addEventListener("click", saluer);      <span class="cm">// إضافة</span>
+btn.removeEventListener("click", saluer);   <span class="cm">// إزالة</span></code></pre>
+
+    <div class="warn">
+      <b>⚠️ خطأ شائع</b>
+      <code class="ltr">removeEventListener</code> لا يعمل مع الدوال المجهولة
+      (anonymous functions)، لأن كل دالة جديدة تُعتبر دالة مختلفة.
+      يجب استعمال <strong>دالة مسماة</strong> كما في المثال أعلاه.
+    </div>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      عند الضغط على الزر تظهر نافذة <code class="ltr">alert</code> مرة واحدة
+      فقط. وإذا استدعينا <code class="ltr">removeEventListener</code> فلن تظهر
+      بعد ذلك أبداً.
+    </div>
+  </section>
+
+  <!-- ═══════════════ 8. EXEMPLE COMPLET ═══════════════ -->
+  <section class="card" id="s8" style="--c:#db2777">
+    <h2><span class="badge">8</span> مثال كامل بسيط</h2>
+
+    <p>هذا المثال يجمع كل ما تعلّمناه: تحديد العناصر، قراءة <code class="ltr">input</code>،
+       تغيير النص واللون، إضافة عنصر إلى قائمة، والاستجابة لحدث <code class="ltr">click</code>.</p>
+
+    <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ar" dir="rtl"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;مثال بسيط&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1 id="titre"&gt;مرحباً&lt;/h1&gt;
+  &lt;input id="nom" type="text" placeholder="اكتب اسمك"&gt;
+  &lt;button id="btn"&gt;تغيير العنوان&lt;/button&gt;
+  &lt;ul id="liste"&gt;&lt;/ul&gt;
+
+  &lt;script&gt;
+    const btn    = document.getElementById("btn");
+    const titre  = document.getElementById("titre");
+    const nom    = document.getElementById("nom");
+    const liste  = document.getElementById("liste");
+
+    btn.addEventListener("click", () => {
+      <span class="cm">// 1) نقرأ قيمة الحقل</span>
+      const valeur = nom.value.trim();
+
+      <span class="cm">// 2) نغيّر العنوان</span>
+      titre.textContent = "مرحباً " + valeur;
+
+      <span class="cm">// 3) نغيّر اللون</span>
+      titre.style.color = "#2563eb";
+
+      <span class="cm">// 4) نضيف سطراً إلى القائمة</span>
+      const li = document.createElement("li");
+      li.textContent = valeur;
+      liste.appendChild(li);
+
+      <span class="cm">// 5) نفرّغ الحقل</span>
+      nom.value = "";
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+    <h3>شرح الخطوات</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>الخطوة</th><th>الكود</th><th>النتيجة</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>تحديد العناصر</td><td><code class="ltr">getElementById</code></td><td>4 متغيّرات تشير إلى عناصر الصفحة</td></tr>
+          <tr><td>2</td><td>ربط الحدث</td><td><code class="ltr">addEventListener("click", …)</code></td><td>الدالة تُنفَّذ عند الضغط فقط</td></tr>
+          <tr><td>3</td><td>قراءة الحقل</td><td><code class="ltr">nom.value.trim()</code></td><td>نص بدون فراغات زائدة</td></tr>
+          <tr><td>4</td><td>تغيير النص</td><td><code class="ltr">titre.textContent = …</code></td><td>العنوان يتغيّر</td></tr>
+          <tr><td>5</td><td>تغيير اللون</td><td><code class="ltr">titre.style.color</code></td><td>العنوان يصبح أزرق</td></tr>
+          <tr><td>6</td><td>إضافة عنصر</td><td><code class="ltr">createElement + appendChild</code></td><td>سطر جديد في القائمة</td></tr>
+          <tr><td>7</td><td>تفريغ الحقل</td><td><code class="ltr">nom.value = ""</code></td><td>الحقل يعود فارغاً</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════ 9. INPUT ═══════════════ -->
+  <section class="card" id="s9" style="--c:#0d9488">
+    <h2><span class="badge">9</span> استرجاع قيمة input في JavaScript</h2>
+
+    <div class="box">
+      <b>الفكرة الأساسية</b>
+      قيمة حقل الإدخال لا تُقرأ بـ <code class="ltr">textContent</code> ولا
+      <code class="ltr">innerHTML</code>، بل بالخاصية <strong><code class="ltr">value</code></strong>.
+    </div>
+
+    <div class="flow">
+      <div class="flow-step">1. HTML</div>
+      <div class="arrow">←</div>
+      <div class="flow-step">2. ربط JS</div>
+      <div class="arrow">←</div>
+      <div class="flow-step">3. استهداف الزر</div>
+      <div class="arrow">←</div>
+      <div class="flow-step">4. حدث click</div>
+      <div class="arrow">←</div>
+      <div class="flow-step">5. قراءة value</div>
+    </div>
+
+    <h3>1) هيكل HTML</h3>
+    <pre><code>&lt;label for="nom"&gt;الاسم:&lt;/label&gt;
+&lt;input id="nom" type="text" placeholder="اكتب اسمك"&gt;
+
+&lt;button id="btn"&gt;اعرض الاسم&lt;/button&gt;
+
+&lt;p id="resultat"&gt;&lt;/p&gt;</code></pre>
+
+    <h3>2) ربط JavaScript بالصفحة</h3>
+    <p>نضع وسم <code class="ltr">&lt;script&gt;</code> في آخر <code class="ltr">&lt;body&gt;</code>:</p>
+    <pre><code>&lt;body&gt;
+  <span class="cm">&lt;!-- العناصر هنا --&gt;</span>
+
+  &lt;script&gt;
+    <span class="cm">// الكود هنا</span>
+  &lt;/script&gt;
+&lt;/body&gt;</code></pre>
+
+    <h3>3) استهداف الزر (Cibler le bouton)</h3>
+    <pre><code>const btn = document.getElementById("btn");</code></pre>
+
+    <h3>4) إضافة حدث (click)</h3>
+    <pre><code>btn.addEventListener("click", () => {
+  <span class="cm">// الكود الذي يُنفَّذ عند الضغط</span>
+});</code></pre>
+
+    <h3>5) طريقة العمل الإجمالية</h3>
+    <pre><code>const btn      = document.getElementById("btn");
+const nom      = document.getElementById("nom");
+const resultat = document.getElementById("resultat");
+
+btn.addEventListener("click", () => {
+  const valeur = nom.value;              <span class="cm">// قراءة القيمة</span>
+
+  if (valeur.trim() === "") {
+    resultat.textContent = "⚠️ الرجاء كتابة اسمك";
+    resultat.style.color = "#dc2626";
+    return;
+  }
+
+  resultat.textContent = "مرحباً " + valeur + " 👋";
+  resultat.style.color = "#16a34a";
+  nom.value = "";                        <span class="cm">// تفريغ الحقل</span>
+});</code></pre>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      اكتب <code class="ltr">"أحمد"</code> ثم اضغط الزر:
+      يظهر <code class="ltr">"مرحباً أحمد 👋"</code> باللون الأخضر.
+      وإذا تركت الحقل فارغاً يظهر تحذير بالأحمر.
+    </div>
+
+    <h3>قراءة فورية أثناء الكتابة (حدث input)</h3>
+    <p>إذا أردنا القراءة عند كل حرف يكتبه المستخدم:</p>
+    <pre><code>nom.addEventListener("input", () => {
+  console.log(nom.value);        <span class="cm">// يُطبع مع كل ضغطة</span>
+});</code></pre>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الحدث</th><th>وقت التنفيذ</th><th>الاستعمال</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="ltr">input</code></td><td>مع كل تغيير</td><td>عدّاد أحرف، بحث فوري</td></tr>
+          <tr><td><code class="ltr">change</code></td><td>عند مغادرة الحقل</td><td>التحقق من صحة القيمة</td></tr>
+          <tr><td><code class="ltr">click</code></td><td>عند النقر على زر</td><td>إرسال أو حساب</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn">
+      <b>⚠️ خطأ شائع جداً</b>
+      استعمال <code class="ltr">nom.textContent</code> لقراءة قيمة حقل إدخال
+      يُنتج <strong>نصاً فارغاً</strong> دائماً. الصحيح هو
+      <code class="ltr">nom.value</code>.
+    </div>
+  </section>
+
+  <!-- ═══════════════ 10. ERREURS FRÉQUENTES ═══════════════ -->
+  <section class="card" id="s10" style="--c:#b45309">
+    <h2><span class="badge">10</span> الأخطاء الشائعة</h2>
+
+    <div class="warn">
+      <b>⚠️ الفخّ 1 — نسيان value مع الحقول</b>
+      <code class="ltr">document.querySelector("input").textContent</code>
+      يعطي دائماً نصاً فارغاً <code class="ltr">""</code>.
+      الصحيح: <code class="ltr">document.querySelector("input").value</code>.
+      والعكس صحيح: <code class="ltr">el.value</code> لا يُستعمل مع
+      <code class="ltr">&lt;p&gt;</code> أو <code class="ltr">&lt;div&gt;</code>
+      (فهي تعطي <code class="ltr">undefined</code>).
+    </div>
+
+    <div class="warn">
+      <b>⚠️ الفخّ 2 — تنفيذ الكود قبل وجود العناصر</b>
+      إذا وضعنا <code class="ltr">&lt;script&gt;</code> في <code class="ltr">&lt;head&gt;</code>
+      فسيعمل قبل إنشاء العناصر، و<code class="ltr">getElementById</code> يعيد
+      <code class="ltr">null</code>، فيظهر الخطأ:
+      <code class="ltr">Cannot read properties of null</code>.
+      <br>الحل: ضع السكربت قبل <code class="ltr">&lt;/body&gt;</code>، أو استعمل
+      <code class="ltr">&lt;script defer src="script.js"&gt;&lt;/script&gt;</code>،
+      أو غلّف الكود بـ <code class="ltr">DOMContentLoaded</code>.
+    </div>
+
+    <div class="warn">
+      <b>⚠️ الفخّ 3 — استدعاء الدالة بدل تمريرها</b>
+      <code class="ltr">btn.addEventListener("click", maFonction())</code>
+      — لاحظ الأقواس <code class="ltr">()</code>. هذا <strong>يُنفّذ</strong>
+      الدالة فوراً عند تحميل الصفحة ولا يربطها بالحدث.
+      الصحيح: <code class="ltr">btn.addEventListener("click", maFonction)</code>
+      بدون أقواس.
+    </div>
+
+    <h3>أخطاء إضافية شائعة</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الخطأ</th><th>السبب</th><th>الحل</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="ltr">el.style.background-color = "red"</code></td>
+            <td>الشرطة ممنوعة في اسم الخاصية</td>
+            <td><code class="ltr">el.style.backgroundColor = "red"</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">querySelectorAll(...).map()</code></td>
+            <td>NodeList ليست مصفوفة (Array)</td>
+            <td><code class="ltr">Array.from(liste).map(...)</code> أو <code class="ltr">forEach</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">el.innerHTML = "&lt;b&gt;نص&lt;/b&gt;"</code> مع مدخل مستخدم</td>
+            <td>خطر XSS</td>
+            <td><code class="ltr">el.textContent = "نص"</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">parent.removeChild(el)</code> مع <code class="ltr">el</code> غير موجود</td>
+            <td>العنصر ليس ابناً للأب</td>
+            <td>استعمل <code class="ltr">el.remove()</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════ 11. RÉCAPITULATIF ═══════════════ -->
+  <section class="card" id="s11" style="--c:#475569">
+    <h2><span class="badge">11</span> الجدول التلخيصي النهائي</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>العملية</th><th>الدالة / الخاصية</th><th>مثال</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>تحديد بواسطة id</td>
+            <td><code class="ltr">getElementById</code></td>
+            <td><code class="ltr">document.getElementById("titre")</code></td>
+          </tr>
+          <tr>
+            <td>تحديد أول عنصر</td>
+            <td><code class="ltr">querySelector</code></td>
+            <td><code class="ltr">document.querySelector(".item")</code></td>
+          </tr>
+          <tr>
+            <td>تحديد كل العناصر</td>
+            <td><code class="ltr">querySelectorAll</code></td>
+            <td><code class="ltr">document.querySelectorAll("li")</code></td>
+          </tr>
+          <tr>
+            <td>تغيير النص</td>
+            <td><code class="ltr">textContent</code></td>
+            <td><code class="ltr">el.textContent = "جديد"</code></td>
+          </tr>
+          <tr>
+            <td>تغيير HTML</td>
+            <td><code class="ltr">innerHTML</code></td>
+            <td><code class="ltr">el.innerHTML = "&lt;b&gt;x&lt;/b&gt;"</code></td>
+          </tr>
+          <tr>
+            <td>قراءة حقل إدخال</td>
+            <td><code class="ltr">value</code></td>
+            <td><code class="ltr">input.value</code></td>
+          </tr>
+          <tr>
+            <td>تغيير خاصية</td>
+            <td><code class="ltr">setAttribute</code></td>
+            <td><code class="ltr">a.setAttribute("href","page.html")</code></td>
+          </tr>
+          <tr>
+            <td>تغيير النمط</td>
+            <td><code class="ltr">style</code></td>
+            <td><code class="ltr">el.style.color = "red"</code></td>
+          </tr>
+          <tr>
+            <td>إدارة الأصناف</td>
+            <td><code class="ltr">classList</code></td>
+            <td><code class="ltr">el.classList.add("actif")</code></td>
+          </tr>
+          <tr>
+            <td>إنشاء عنصر</td>
+            <td><code class="ltr">createElement</code></td>
+            <td><code class="ltr">document.createElement("li")</code></td>
+          </tr>
+          <tr>
+            <td>إضافة عنصر</td>
+            <td><code class="ltr">appendChild</code></td>
+            <td><code class="ltr">liste.appendChild(li)</code></td>
+          </tr>
+          <tr>
+            <td>حذف عنصر</td>
+            <td><code class="ltr">remove</code></td>
+            <td><code class="ltr">el.remove()</code></td>
+          </tr>
+          <tr>
+            <td>ربط حدث</td>
+            <td><code class="ltr">addEventListener</code></td>
+            <td><code class="ltr">btn.addEventListener("click", fn)</code></td>
+          </tr>
+          <tr>
+            <td>إزالة حدث</td>
+            <td><code class="ltr">removeEventListener</code></td>
+            <td><code class="ltr">btn.removeEventListener("click", fn)</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════ 12. EXERCICES ═══════════════ -->
+  <section class="card" id="s12" style="--c:#f59e0b">
+    <h2><span class="badge">12</span> تمارين محلولة</h2>
+
+    <!-- Exercice 1 -->
+    <div class="exo-card">
+      <h4>التمرين 1 — تحديد العناصر</h4>
+      <p>أمامك هذا الهيكل:</p>
+      <pre><code>&lt;h1 id="titre"&gt;مرحبا&lt;/h1&gt;
+&lt;p class="txt"&gt;الأول&lt;/p&gt;
+&lt;p class="txt"&gt;الثاني&lt;/p&gt;
+&lt;button class="btn"&gt;زر 1&lt;/button&gt;
+&lt;button class="btn"&gt;زر 2&lt;/button&gt;</code></pre>
+      <p>اكتب كود JavaScript يجلب: (1) العنوان، (2) أول فقرة، (3) كل الفقرات، (4) كل الأزرار.</p>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <pre><code><span class="cm">// 1) العنوان بواسطة id</span>
+const titre = document.getElementById("titre");
+
+<span class="cm">// 2) أول فقرة</span>
+const premier = document.querySelector(".txt");
+
+<span class="cm">// 3) كل الفقرات</span>
+const paragraphes = document.querySelectorAll(".txt");
+
+<span class="cm">// 4) كل الأزرار</span>
+const boutons = document.querySelectorAll(".btn");
+
+console.log(titre.textContent);     <span class="cm">// "مرحبا"</span>
+console.log(premier.textContent);   <span class="cm">// "الأول"</span>
+console.log(paragraphes.length);    <span class="cm">// 2</span>
+console.log(boutons.length);        <span class="cm">// 2</span></code></pre>
+      </div>
+    </div>
+
+    <!-- Exercice 2 -->
+    <div class="exo-card">
+      <h4>التمرين 2 — تغيير النص واللون</h4>
+      <p>عند الضغط على الزر <code class="ltr">#btn</code>، غيّر نص العنصر
+         <code class="ltr">#msg</code> إلى «تم التعديل» ولونه إلى الأخضر.</p>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <pre><code>const btn = document.getElementById("btn");
+const msg = document.getElementById("msg");
+
+btn.addEventListener("click", () => {
+  msg.textContent = "تم التعديل";
+  msg.style.color = "#16a34a";
+  msg.style.fontWeight = "bold";
+});</code></pre>
+        <p>ملاحظة: <code class="ltr">fontWeight</code> لا <code class="ltr">font-weight</code>.</p>
+      </div>
+    </div>
+
+    <!-- Exercice 3 -->
+    <div class="exo-card">
+      <h4>التمرين 3 — إضافة عنصر إلى قائمة</h4>
+      <p>لدينا حقل <code class="ltr">#tache</code> وقائمة <code class="ltr">#taches</code>
+         وزر <code class="ltr">#ajouter</code>. عند الضغط، أضف قيمة الحقل كعنصر
+         <code class="ltr">&lt;li&gt;</code> جديد، ثم فرّغ الحقل. امنع إضافة عنصر فارغ.</p>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <pre><code>const input = document.getElementById("tache");
+const btn   = document.getElementById("ajouter");
+const ul    = document.getElementById("taches");
+
+btn.addEventListener("click", () => {
+  const valeur = input.value.trim();
+
+  <span class="cm">// منع العناصر الفارغة</span>
+  if (valeur === "") {
+    alert("اكتب مهمة أولاً");
+    return;
+  }
+
+  <span class="cm">// إنشاء العنصر وإضافته</span>
+  const li = document.createElement("li");
+  li.textContent = valeur;
+  ul.appendChild(li);
+
+  <span class="cm">// تفريغ الحقل وإرجاع التركيز إليه</span>
+  input.value = "";
+  input.focus();
+});</code></pre>
+      </div>
+    </div>
+
+    <!-- Exercice 4 -->
+    <div class="exo-card">
+      <h4>التمرين 4 — حذف عنصر عند النقر عليه</h4>
+      <p>اجعل أي عنصر <code class="ltr">&lt;li&gt;</code> داخل القائمة
+         <code class="ltr">#taches</code> يُحذف عند النقر عليه.</p>
+      <div class="sol">
+        <b>✅ الحل (تفويض الحدث — délégation d'événement)</b>
+        <pre><code>const ul = document.getElementById("taches");
+
+ul.addEventListener("click", (e) => {
+  if (e.target.tagName === "LI") {
+    e.target.remove();
+  }
+});</code></pre>
+        <p><strong>لماذا هذا الحل أفضل؟</strong> لأننا نربط مستمعاً واحداً على الأب
+           بدل ربط مستمع لكل عنصر. وهذا يعمل أيضاً مع العناصر التي نضيفها لاحقاً.</p>
+      </div>
+    </div>
+
+    <!-- Exercice 5 -->
+    <div class="exo-card">
+      <h4>التمرين 5 — قراءة input وحساب</h4>
+      <p>لدينا حقل <code class="ltr">#prix</code> وزر <code class="ltr">#calcul</code>
+         وفقرة <code class="ltr">#resultat</code>. عند الضغط، احسب السعر مع ضريبة
+         <strong>20%</strong> واعرض النتيجة بمنزلتين عشريتين.</p>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <pre><code>const prix     = document.getElementById("prix");
+const btn      = document.getElementById("calcul");
+const resultat = document.getElementById("resultat");
+
+btn.addEventListener("click", () => {
+  <span class="cm">// 1) قراءة القيمة وتحويلها إلى عدد</span>
+  const valeur = Number(prix.value);
+
+  <span class="cm">// 2) التحقق من صحة الرقم</span>
+  if (isNaN(valeur) || valeur &lt;= 0) {
+    resultat.textContent = "⚠️ أدخل رقماً صحيحاً";
+    resultat.style.color = "#dc2626";
+    return;
+  }
+
+  <span class="cm">// 3) الحساب</span>
+  const taxe  = valeur * 0.20;
+  const total = valeur + taxe;
+
+  <span class="cm">// 4) العرض</span>
+  resultat.textContent = "المجموع: " + total.toFixed(2);
+  resultat.style.color = "#16a34a";
+});</code></pre>
+
+        <p><strong>مثال عددي مع الجدول خطوة بخطوة:</strong> إذا كتب المستخدم
+           <code class="ltr">100</code>:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>الخطوة</th><th>العملية</th><th>النتيجة</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td><code class="ltr">Number("100")</code></td><td>100</td></tr>
+              <tr><td>2</td><td>الضريبة: <code class="ltr">100 × 0.20</code></td><td>20</td></tr>
+              <tr><td>3</td><td>المجموع: <code class="ltr">100 + 20</code></td><td>120</td></tr>
+              <tr><td>4</td><td><code class="ltr">120..toFixed(2)</code> ← <code class="ltr">120.toFixed(2)</code></td><td>120.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>النتيجة المعروضة: <code class="ltr">"المجموع: 120.00"</code> باللون الأخضر.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  📄 صفحة جاهزة للطباعة بصيغة PDF — درس «التعامل مع الـ DOM في JavaScript»
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة الأحداث في JavaScript — درس مبسّط</title>
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Segoe UI","Tahoma","Arial",sans-serif;
+    background:#eef2f7;
+    color:#1f2937;
+    font-size:15px;
+    line-height:1.9;
+    -webkit-text-size-adjust:100%;
+  }
+
+  /* ====== زر الطباعة ====== */
+  .print-btn{
+    position:fixed; top:12px; left:12px; z-index:999;
+    background:#2563eb; color:#fff; border:none; border-radius:999px;
+    padding:10px 18px; font-size:.95rem; font-family:inherit; cursor:pointer;
+    box-shadow:0 4px 14px rgba(37,99,235,.45);
+    transition:background .2s;
+  }
+  .print-btn:hover{ background:#1d4ed8; }
+
+  /* ====== Hero ====== */
+  .hero{
+    background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 55%,#0ea5e9 100%);
+    color:#fff; padding:36px 22px 30px; text-align:center;
+    border-bottom:6px solid #fbbf24;
+  }
+  .hero h1{ font-size:2rem; margin:0 0 8px; line-height:1.5; }
+  .hero p{ margin:0; opacity:.93; font-size:1.05rem; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:16px; }
+  .chip{
+    background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.45);
+    padding:4px 12px; border-radius:999px; font-size:.85rem;
+    direction:ltr; unicode-bidi:embed;
+  }
+
+  .container{ max-width:1040px; margin:0 auto; padding:20px 16px 40px; }
+
+  /* ====== Table des matières ====== */
+  .toc{
+    background:#fff; border-radius:14px; padding:16px 22px; margin-bottom:22px;
+    box-shadow:0 2px 10px rgba(15,23,42,.08);
+    border-right:6px solid #0ea5e9;
+  }
+  .toc h2{ font-size:1.05rem; color:#0e7490; margin:0 0 8px; }
+  .toc ol{ margin:0; padding-right:22px; }
+  .toc li{ margin:3px 0; }
+  .toc a{ color:#1d4ed8; text-decoration:none; }
+  .toc a:hover{ text-decoration:underline; }
+
+  /* ====== Cartes de section ====== */
+  .card{
+    --c:#2563eb;
+    background:#fff; border-radius:14px;
+    padding:20px 22px 24px; margin:0 0 22px;
+    box-shadow:0 2px 10px rgba(15,23,42,.08);
+    border-right:6px solid var(--c);
+  }
+  .card h2{
+    display:flex; align-items:center; gap:10px;
+    font-size:1.22rem; color:var(--c);
+    margin:0 0 16px; padding-bottom:10px;
+    border-bottom:2px dashed #e2e8f0;
+  }
+  .badge{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:34px; height:34px; border-radius:50%;
+    background:var(--c); color:#fff; font-size:.95rem; flex:0 0 auto;
+  }
+  .card h3{
+    color:#0f172a; font-size:1.05rem;
+    margin:22px 0 8px; padding-right:12px;
+    border-right:5px solid var(--c);
+  }
+  .card h3:first-of-type{ margin-top:14px; }
+
+  /* ====== Tableaux ====== */
+  .table-wrap{ overflow-x:auto; }
+  table{
+    width:100%; border-collapse:collapse;
+    margin:12px 0 16px; font-size:.92rem;
+  }
+  th{
+    background:var(--c,#2563eb); color:#fff;
+    padding:8px 10px; text-align:right; font-weight:600;
+    border:1px solid rgba(255,255,255,.25);
+  }
+  td{ padding:7px 10px; border:1px solid #e2e8f0; vertical-align:top; }
+  tbody tr:nth-child(even){ background:#f8fafc; }
+  caption{ caption-side:top; text-align:right; font-weight:700; color:#334155; padding-bottom:6px; }
+
+  /* ====== Code ====== */
+  code.ltr, code{
+    font-family:"Consolas","Courier New",monospace;
+    background:#eef2ff; color:#3730a3;
+    padding:1px 5px; border-radius:4px; font-size:.9em;
+    direction:ltr; unicode-bidi:embed;
+  }
+  pre{
+    direction:ltr; text-align:left; unicode-bidi:embed;
+    background:#0f172a; color:#e2e8f0;
+    padding:14px 16px; border-radius:10px;
+    border-right:5px solid var(--c,#2563eb);
+    overflow-x:auto;
+    font-family:"Consolas","Courier New",monospace;
+    font-size:.86rem; line-height:1.7;
+    margin:10px 0 16px;
+  }
+  pre code{ background:none; color:inherit; padding:0; font-size:1em; }
+  pre .cm{ color:#94a3b8; }
+
+  /* ====== Boîtes d'information ====== */
+  .box,.warn,.ok{
+    padding:12px 16px; border-radius:10px;
+    margin:12px 0; border-right:5px solid;
+    font-size:.95rem;
+  }
+  .box{ background:#eff6ff; border-color:#2563eb; }
+  .warn{ background:#fef9c3; border-color:#eab308; }
+  .ok{ background:#dcfce7; border-color:#16a34a; }
+  .box b,.warn b,.ok b{ display:block; margin-bottom:4px; }
+  .warn b{ color:#a16207; }
+  .ok b{ color:#166534; }
+  .box b{ color:#1d4ed8; }
+
+  /* ====== Exercices ====== */
+  .exo-card{
+    border:1px solid #cbd5e1;
+    border-right:5px solid #f59e0b;
+    border-radius:10px;
+    padding:12px 16px; margin:14px 0;
+    background:#fffbeb;
+  }
+  .exo-card h4{
+    margin:0 0 8px; font-size:1rem; color:#b45309;
+  }
+  .sol{
+    background:#f0fdf4; border-right:4px solid #16a34a;
+    padding:10px 14px; border-radius:8px; margin-top:10px;
+  }
+  .sol b{ display:block; color:#166534; margin-bottom:6px; }
+
+  /* ====== Schémas ====== */
+  svg.flow{ width:100%; height:auto; max-width:760px; display:block; margin:14px auto; }
+  .flow-steps{
+    display:flex; flex-wrap:wrap; gap:8px;
+    align-items:center; justify-content:center;
+    margin:14px 0;
+  }
+  .flow-step{
+    background:#eef2ff; border:2px solid #6366f1;
+    color:#3730a3; border-radius:10px;
+    padding:8px 14px; font-size:.88rem; font-weight:600;
+  }
+  .arrow{ color:#6366f1; font-size:1.2rem; font-weight:700; }
+
+  /* ====== Pied de page ====== */
+  footer{
+    text-align:center; color:#64748b;
+    font-size:.85rem; padding:18px 12px 30px;
+    border-top:1px solid #cbd5e1;
+    margin-top:10px;
+  }
+
+  /* ====== Responsive mobile ====== */
+  @media (max-width:640px){
+    body{ font-size:14px; }
+    .hero{ padding:28px 14px 22px; }
+    .hero h1{ font-size:1.35rem; }
+    .hero p{ font-size:.95rem; }
+    .container{ padding:14px 10px 30px; }
+    .card{ padding:16px 14px 18px; border-right-width:5px; }
+    .card h2{ font-size:1.05rem; }
+    .badge{ width:28px; height:28px; font-size:.8rem; }
+    th,td{ padding:6px 8px; font-size:.85rem; }
+    pre{ font-size:.78rem; padding:12px; }
+    .toc{ padding:14px 16px; }
+    .print-btn{ padding:8px 14px; font-size:.82rem; top:8px; left:8px; }
+  }
+
+  /* ====== Impression / PDF ====== */
+  @page{ margin:1.4cm; }
+
+  @media print{
+    body{
+      background:#fff;
+      font-size:12px;
+      line-height:1.75;
+    }
+    .print-btn{ display:none !important; }
+    .hero{
+      border-radius:0; padding:22px 16px 18px;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .hero h1{ font-size:1.5rem; }
+    .container{ max-width:none; padding:0; }
+    .card,.toc{
+      box-shadow:none;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .card{
+      border:1px solid #cbd5e1;
+      border-right:6px solid var(--c);
+      padding:14px 16px 16px;
+      margin-bottom:14px;
+    }
+    .card h2{ font-size:1.05rem; }
+    .card h3{ font-size:.95rem; }
+    table{ font-size:11px; }
+    th,td{ padding:5px 7px; }
+    th{
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    tbody tr:nth-child(even){
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    pre{
+      font-size:11px; padding:10px 12px;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .box,.warn,.ok,.exo-card,.sol{
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .chip{
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    h2,h3{ page-break-after:avoid; break-after:avoid; }
+    table,pre,.box,.warn,.ok,.exo-card,.toc,svg,figure{
+      page-break-inside:avoid; break-inside:avoid;
+    }
+    .table-wrap{ overflow:visible; }
+    a{ color:#1d4ed8; text-decoration:none; }
+    footer{ font-size:10px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<header class="hero">
+  <h1>إدارة الأحداث في JavaScript</h1>
+  <p>درس مبسّط للمبتدئين — من الحدث البسيط إلى منع السلوك الافتراضي</p>
+  <div class="chips">
+    <span class="chip">événement</span>
+    <span class="chip">addEventListener</span>
+    <span class="chip">click</span>
+    <span class="chip">input</span>
+    <span class="chip">submit</span>
+    <span class="chip">preventDefault</span>
+    <span class="chip">stopPropagation</span>
+    <span class="chip">event.target</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ═══════════════ TOC ═══════════════ -->
+  <nav class="toc">
+    <h2>📑 فهرس الدرس</h2>
+    <ol>
+      <li><a href="#s1">ما هو الحدث (Événement)؟</a></li>
+      <li><a href="#s2">كيف نستمع إلى حدث؟</a></li>
+      <li><a href="#s3">مثال بسيط</a></li>
+      <li><a href="#s4">الأحداث الشائعة</a></li>
+      <li><a href="#s5">مثال مع input</a></li>
+      <li><a href="#s6">منع السلوك الافتراضي</a></li>
+      <li><a href="#s7">ملخّص</a></li>
+      <li><a href="#s8">الأخطاء الشائعة</a></li>
+      <li><a href="#s9">تمارين محلولة</a></li>
+    </ol>
+  </nav>
+
+  <!-- ═══════════════ 1. QU'EST-CE QU'UN ÉVÉNEMENT ═══════════════ -->
+  <section class="card" id="s1" style="--c:#2563eb">
+    <h2><span class="badge">1</span> ما هو الحدث (Événement)؟</h2>
+
+    <div class="box">
+      <b>تعريف</b>
+      <strong>الحدث (événement)</strong> هو <strong>فعل يقع في الصفحة</strong>:
+      نقرة على زر، كتابة في حقل، إرسال نموذج، تحميل الصفحة، الضغط على مفتاح…
+      JavaScript تستطيع <strong>الاستماع</strong> إلى هذه الأحداث
+      و<strong>التفاعل</strong> معها بتشغيل دالة معيّنة.
+    </div>
+
+    <h3>المصطلحات الأساسية</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>المصطلح</th><th>المعنى</th><th>مثال</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>الحدث (événement)</td>
+            <td>الفعل الذي يقع</td>
+            <td><code class="ltr">click</code>, <code class="ltr">input</code></td>
+          </tr>
+          <tr>
+            <td>المُطلِق (déclencheur)</td>
+            <td>العنصر الذي وقع عليه الحدث</td>
+            <td>الزر <code class="ltr">&lt;button&gt;</code></td>
+          </tr>
+          <tr>
+            <td>المستمع (écouteur / listener)</td>
+            <td>الوسيلة التي تربط الحدث بالدالة</td>
+            <td><code class="ltr">addEventListener</code></td>
+          </tr>
+          <tr>
+            <td>الدالة المعالجة (gestionnaire / handler)</td>
+            <td>الكود الذي يُنفَّذ عند وقوع الحدث</td>
+            <td><code class="ltr">function () { … }</code></td>
+          </tr>
+          <tr>
+            <td>كائن الحدث (event object)</td>
+            <td>معلومات عن الحدث (العنصر، النوع…)</td>
+            <td><code class="ltr">e.target</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>كيف يعمل الحدث؟</h3>
+    <p>التسلسل دائماً هو:</p>
+    <div class="flow-steps">
+      <div class="flow-step">المستخدم يقوم بفعل</div>
+      <div class="arrow">←</div>
+      <div class="flow-step">المتصفح يُطلق الحدث</div>
+      <div class="arrow">←</div>
+      <div class="flow-step">المستمع يستقبل الحدث</div>
+      <div class="arrow">←</div>
+      <div class="flow-step">الدالة تُنفَّذ</div>
+    </div>
+
+    <svg class="flow" viewBox="0 0 760 150" role="img" aria-label="سلسلة الحدث">
+      <defs>
+        <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3"
+                orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L0,6 L9,3 z" fill="#6366f1"/>
+        </marker>
+      </defs>
+      <g font-family="Segoe UI, Tahoma, Arial" font-size="14" fill="#1e293b"
+         text-anchor="middle" dominant-baseline="middle">
+        <rect x="10" y="45" width="150" height="60" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="85" y="75">المستخدم ينقر</text>
+
+        <line x1="160" y1="75" x2="210" y2="75" stroke="#6366f1" stroke-width="3" marker-end="url(#arr)"/>
+
+        <rect x="215" y="45" width="150" height="60" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="290" y="75">الحدث click</text>
+
+        <line x1="365" y1="75" x2="415" y2="75" stroke="#6366f1" stroke-width="3" marker-end="url(#arr)"/>
+
+        <rect x="420" y="45" width="150" height="60" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="495" y="75">المستمع listener</text>
+
+        <line x1="570" y1="75" x2="620" y2="75" stroke="#6366f1" stroke-width="3" marker-end="url(#arr)"/>
+
+        <rect x="625" y="45" width="125" height="60" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+        <text x="687" y="75">الدالة handler</text>
+      </g>
+    </svg>
+
+    <div class="warn">
+      <b>⚠️ مهم</b>
+      الحدث <strong>لا يفعل شيئاً</strong> إذا لم يكن له مستمع (listener).
+      مجرّد وجود زر لا يعني أن النقر عليه سينفّذ كوداً؛ يجب ربط حدث به.
+    </div>
+  </section>
+
+  <!-- ═══════════════ 2. COMMENT ÉCOUTER ═══════════════ -->
+  <section class="card" id="s2" style="--c:#16a34a">
+    <h2><span class="badge">2</span> كيف نستمع إلى حدث؟</h2>
+
+    <div class="box">
+      <b>القاعدة</b>
+      نستعمل الدالة <code class="ltr">addEventListener("type", fonction)</code>
+      لربط حدث بعنصر. وهي تستقبل <strong>وسيطين</strong>:
+      (1) نوع الحدث كنص، (2) الدالة التي تُنفَّذ عند وقوعه.
+    </div>
+
+    <h3>الصيغة العامة</h3>
+    <pre><code>element.addEventListener("type", fonction);</code></pre>
+
+    <h3>ثلاث طرق لكتابة الدالة</h3>
+    <pre><code><span class="cm">// 1) دالة مجهولة (anonymous)</span>
+btn.addEventListener("click", function () {
+  alert("مرحبا");
+});
+
+<span class="cm">// 2) دالة سهمية (arrow function) — الأقصر</span>
+btn.addEventListener("click", () => {
+  alert("مرحبا");
+});
+
+<span class="cm">// 3) دالة مسماة (named function) — الأفضل لإزالة المستمع لاحقاً</span>
+function saluer() {
+  alert("مرحبا");
+}
+btn.addEventListener("click", saluer);</code></pre>
+
+    <h3>إزالة المستمع</h3>
+    <p>لاستعمال <code class="ltr">removeEventListener</code> يجب أن تكون الدالة
+       <strong>مسماة</strong> (وليس مجهولة):</p>
+    <pre><code>function saluer() {
+  alert("مرحبا");
+}
+
+btn.addEventListener("click", saluer);      <span class="cm">// إضافة</span>
+btn.removeEventListener("click", saluer);   <span class="cm">// إزالة</span></code></pre>
+
+    <h3>مقارنة: onclick مقابل addEventListener</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الطريقة</th><th>الميزة</th><th>العيب</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="ltr">btn.onclick = fn</code></td>
+            <td>بسيطة</td>
+            <td>تستبدل أي مستمع سابق (واحد فقط)</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">addEventListener</code></td>
+            <td>تقبل عدة مستمعين، وتُزال بسهولة</td>
+            <td>أطول قليلاً</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn">
+      <b>⚠️ خطأ شائع</b>
+      كتابة <code class="ltr">btn.addEventListener("click", saluer())</code>
+      <strong>بأقواس</strong> تُنفّذ الدالة فوراً عند تحميل الصفحة ولا تربطها بالحدث.
+      الصحيح: <code class="ltr">btn.addEventListener("click", saluer)</code>
+      <strong>بدون أقواس</strong>.
+    </div>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      بعد الضغط على الزر تظهر نافذة <code class="ltr">alert</code> مرة واحدة.
+      وإذا أزلنا المستمع بـ <code class="ltr">removeEventListener</code>
+      فلن تظهر بعد ذلك أبداً.
+    </div>
+  </section>
+
+  <!-- ═══════════════ 3. EXEMPLE SIMPLE ═══════════════ -->
+  <section class="card" id="s3" style="--c:#ea580c">
+    <h2><span class="badge">3</span> مثال بسيط</h2>
+
+    <p>هدف المثال: عند الضغط على زر، يتغيّر نص العنوان ولونه، ويزداد عدّاد النقرات.</p>
+
+    <h3>هيكل HTML</h3>
+    <pre><code>&lt;h1 id="titre"&gt;مرحباً&lt;/h1&gt;
+&lt;button id="btn"&gt;اضغط هنا&lt;/button&gt;
+&lt;p id="compteur"&gt;عدد النقرات: 0&lt;/p&gt;</code></pre>
+
+    <h3>كود JavaScript</h3>
+    <pre><code>const btn      = document.getElementById("btn");
+const titre    = document.getElementById("titre");
+const compteur = document.getElementById("compteur");
+
+let nombre = 0;
+
+btn.addEventListener("click", () => {
+  <span class="cm">// 1) تغيير النص</span>
+  titre.textContent = "تم الضغط!";
+
+  <span class="cm">// 2) تغيير اللون</span>
+  titre.style.color = "#ea580c";
+
+  <span class="cm">// 3) زيادة العدّاد</span>
+  nombre = nombre + 1;
+  compteur.textContent = "عدد النقرات: " + nombre;
+});</code></pre>
+
+    <h3>شرح الخطوات</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>الخطوة</th><th>الكود</th><th>النتيجة</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>تحديد العناصر</td><td><code class="ltr">getElementById</code></td><td>3 متغيّرات تشير إلى عناصر الصفحة</td></tr>
+          <tr><td>2</td><td>تهيئة العدّاد</td><td><code class="ltr">let nombre = 0</code></td><td>قيمة ابتدائية 0</td></tr>
+          <tr><td>3</td><td>ربط الحدث</td><td><code class="ltr">addEventListener("click", …)</code></td><td>الدالة تُنفَّذ عند الضغط فقط</td></tr>
+          <tr><td>4</td><td>تغيير النص</td><td><code class="ltr">titre.textContent = …</code></td><td>العنوان يتغيّر</td></tr>
+          <tr><td>5</td><td>تغيير اللون</td><td><code class="ltr">titre.style.color</code></td><td>العنوان يصبح برتقالياً</td></tr>
+          <tr><td>6</td><td>زيادة العدّاد</td><td><code class="ltr">nombre = nombre + 1</code></td><td>العدّاد يزداد واحداً</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      اضغط الزر 3 مرات: يظهر <code class="ltr">"عدد النقرات: 3"</code>،
+      والعنوان يصبح <code class="ltr">"تم الضغط!"</code> باللون البرتقالي.
+    </div>
+  </section>
+
+  <!-- ═══════════════ 4. ÉVÉNEMENTS COURANTS ═══════════════ -->
+  <section class="card" id="s4" style="--c:#7c3aed">
+    <h2><span class="badge">4</span> الأحداث الشائعة</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الحدث</th><th>متى يُطلق؟</th><th>مثال استعمال</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="ltr">click</code></td>
+            <td>عند النقر على العنصر</td>
+            <td>زر تنفيذ، قائمة منسدلة</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">dblclick</code></td>
+            <td>عند النقر المزدوج</td>
+            <td>تعديل عنصر</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">input</code></td>
+            <td>عند كل تغيير في حقل الإدخال (فوري)</td>
+            <td>بحث فوري، عدّاد أحرف</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">change</code></td>
+            <td>عند تغيير القيمة ثم مغادرة الحقل</td>
+            <td>التحقق من صحة القيمة</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">submit</code></td>
+            <td>عند إرسال نموذج (form)</td>
+            <td>التحقق قبل الإرسال</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">keydown</code></td>
+            <td>عند الضغط على مفتاح</td>
+            <td>اختصارات لوحة المفاتيح</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">keyup</code></td>
+            <td>عند رفع المفتاح</td>
+            <td>التحقق بعد الكتابة</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">focus</code></td>
+            <td>عند دخول التركيز إلى العنصر</td>
+            <td>إظهار تلميح</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">blur</code></td>
+            <td>عند خروج التركيز من العنصر</td>
+            <td>إخفاء تلميح</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">mouseover</code></td>
+            <td>عند مرور الفأرة فوق العنصر</td>
+            <td>تغيير لون عند المرور</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">mouseout</code></td>
+            <td>عند خروج الفأرة من العنصر</td>
+            <td>إرجاع اللون الأصلي</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">load</code></td>
+            <td>عند اكتمال تحميل الصفحة</td>
+            <td>تهيئة أولية</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">scroll</code></td>
+            <td>عند التمرير</td>
+            <td>إظهار زر العودة للأعلى</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box">
+      <b>الفرق بين input و change</b>
+      <code class="ltr">input</code> يُطلق <strong>مع كل حرف</strong> يكتبه المستخدم.
+      <code class="ltr">change</code> يُطلق <strong>فقط</strong> عند مغادرة الحقل
+      بعد تغيير القيمة. للبحث الفوري استعمل <code class="ltr">input</code>،
+      وللتحقق النهائي استعمل <code class="ltr">change</code>.
+    </div>
+  </section>
+
+  <!-- ═══════════════ 5. EXEMPLE AVEC INPUT ═══════════════ -->
+  <section class="card" id="s5" style="--c:#0891b2">
+    <h2><span class="badge">5</span> مثال مع input</h2>
+
+    <p>هدف المثال: عرض ما يكتبه المستخدم <strong>فورياً</strong>، مع عدّ عدد الأحرف،
+       ومنع إرسال قيمة فارغة.</p>
+
+    <h3>هيكل HTML</h3>
+    <pre><code>&lt;input id="nom" type="text" placeholder="اكتب اسمك"&gt;
+&lt;p id="apercu"&gt;الاسم: —&lt;/p&gt;
+&lt;p id="nb"&gt;عدد الأحرف: 0&lt;/p&gt;
+&lt;button id="btn"&gt;تأكيد&lt;/button&gt;
+&lt;p id="message"&gt;&lt;/p&gt;</code></pre>
+
+    <h3>كود JavaScript</h3>
+    <pre><code>const nom     = document.getElementById("nom");
+const apercu  = document.getElementById("apercu");
+const nb      = document.getElementById("nb");
+const btn     = document.getElementById("btn");
+const message = document.getElementById("message");
+
+<span class="cm">// 1) قراءة فورية مع كل حرف</span>
+nom.addEventListener("input", () => {
+  const valeur = nom.value;
+
+  apercu.textContent = "الاسم: " + (valeur || "—");
+  nb.textContent     = "عدد الأحرف: " + valeur.length;
+});
+
+<span class="cm">// 2) تأكيد عند الضغط على الزر</span>
+btn.addEventListener("click", () => {
+  const valeur = nom.value.trim();
+
+  if (valeur === "") {
+    message.textContent = "⚠️ الرجاء كتابة اسمك";
+    message.style.color = "#dc2626";
+    return;
+  }
+
+  message.textContent = "مرحباً " + valeur + " 👋";
+  message.style.color = "#16a34a";
+});</code></pre>
+
+    <h3>شرح الخطوات</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>الخطوة</th><th>الكود</th><th>النتيجة</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>تحديد العناصر</td><td><code class="ltr">getElementById</code></td><td>5 متغيّرات</td></tr>
+          <tr><td>2</td><td>الاستماع إلى input</td><td><code class="ltr">addEventListener("input", …)</code></td><td>الدالة تُنفَّذ مع كل حرف</td></tr>
+          <tr><td>3</td><td>قراءة القيمة</td><td><code class="ltr">nom.value</code></td><td>نص الحقل الحالي</td></tr>
+          <tr><td>4</td><td>عدّ الأحرف</td><td><code class="ltr">valeur.length</code></td><td>عدد الأحرف</td></tr>
+          <tr><td>5</td><td>التحقق عند التأكيد</td><td><code class="ltr">valeur.trim() === ""</code></td><td>منع القيمة الفارغة</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      اكتب <code class="ltr">"أحمد"</code>: يظهر <code class="ltr">"الاسم: أحمد"</code>
+      و<code class="ltr">"عدد الأحرف: 4"</code> فورياً. ثم اضغط الزر:
+      يظهر <code class="ltr">"مرحباً أحمد 👋"</code> بالأخضر.
+      وإذا تركت الحقل فارغاً يظهر تحذير بالأحمر.
+    </div>
+
+    <div class="warn">
+      <b>⚠️ خطأ شائع جداً</b>
+      استعمال <code class="ltr">nom.textContent</code> لقراءة قيمة حقل إدخال
+      يُنتج <strong>نصاً فارغاً</strong> دائماً. الصحيح هو
+      <code class="ltr">nom.value</code>.
+    </div>
+  </section>
+
+  <!-- ═══════════════ 6. EMPÊCHER UN COMPORTEMENT ═══════════════ -->
+  <section class="card" id="s6" style="--c:#dc2626">
+    <h2><span class="badge">6</span> منع السلوك الافتراضي</h2>
+
+    <div class="box">
+      <b>القاعدة</b>
+      بعض العناصر لها <strong>سلوك افتراضي</strong> (comportement par défaut):
+      النموذج (form) يُرسل الصفحة، والرابط (a) ينتقل إلى عنوان جديد.
+      لمنع ذلك نستعمل <code class="ltr">e.preventDefault()</code>.
+    </div>
+
+    <h3>مثال 1: منع إرسال النموذج</h3>
+    <pre><code>&lt;form id="monForm"&gt;
+  &lt;input id="email" type="email" placeholder="البريد الإلكتروني"&gt;
+  &lt;button type="submit"&gt;إرسال&lt;/button&gt;
+&lt;/form&gt;
+&lt;p id="resultat"&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  const form     = document.getElementById("monForm");
+  const email    = document.getElementById("email");
+  const resultat = document.getElementById("resultat");
+
+  form.addEventListener("submit", (e) => {
+    <span class="cm">// 1) منع إرسال النموذج وإعادة تحميل الصفحة</span>
+    e.preventDefault();
+
+    <span class="cm">// 2) قراءة القيمة والتحقق</span>
+    const valeur = email.value.trim();
+
+    if (valeur === "") {
+      resultat.textContent = "⚠️ البريد مطلوب";
+      resultat.style.color = "#dc2626";
+      return;
+    }
+
+    resultat.textContent = "✅ تم استلام البريد: " + valeur;
+    resultat.style.color = "#16a34a";
+  });
+&lt;/script&gt;</code></pre>
+
+    <h3>مثال 2: منع انتقال الرابط</h3>
+    <pre><code>&lt;a id="lien" href="https://example.com"&gt;اذهب&lt;/a&gt;
+
+&lt;script&gt;
+  const lien = document.getElementById("lien");
+
+  lien.addEventListener("click", (e) => {
+    e.preventDefault();
+    alert("تم منع الانتقال!");
+  });
+&lt;/script&gt;</code></pre>
+
+    <h3>مثال 3: إيقاف انتشار الحدث (stopPropagation)</h3>
+    <p>عند وجود عنصر داخل عنصر، ينتقل الحدث من الابن إلى الأب
+       (وهذا ما يسمى <strong>الفقاعة / bubbling</strong>).
+       لإيقاف هذا الانتشار نستعمل <code class="ltr">e.stopPropagation()</code>:</p>
+    <pre><code>&lt;div id="parent"&gt;
+  &lt;button id="enfant"&gt;زر داخل الأب&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  const parent = document.getElementById("parent");
+  const enfant = document.getElementById("enfant");
+
+  parent.addEventListener("click", () => {
+    console.log("نقر على الأب");
+  });
+
+  enfant.addEventListener("click", (e) => {
+    e.stopPropagation();          <span class="cm">// يمنع وصول الحدث إلى الأب</span>
+    console.log("نقر على الابن فقط");
+  });
+&lt;/script&gt;</code></pre>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الدالة</th><th>الدور</th><th>متى نستعملها؟</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="ltr">e.preventDefault()</code></td>
+            <td>يمنع السلوك الافتراضي للعنصر</td>
+            <td>form submit، a click، checkbox</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">e.stopPropagation()</code></td>
+            <td>يوقف انتشار الحدث إلى الأب</td>
+            <td>قوائم منسدلة، نوافذ داخلية</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn">
+      <b>⚠️ خطأ شائع</b>
+      استعمال <code class="ltr">return false</code> بدل
+      <code class="ltr">e.preventDefault()</code>. هذه الطريقة قديمة وغير موثوقة
+      مع <code class="ltr">addEventListener</code>. الصحيح دائماً:
+      <code class="ltr">e.preventDefault()</code>.
+    </div>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      بعد الضغط على زر الإرسال لا تُعاد الصفحة إلى الأعلى ولا تُرسل.
+      تظهر الرسالة أسفل النموذج فقط.
+    </div>
+  </section>
+
+  <!-- ═══════════════ 7. RÉSUMÉ ═══════════════ -->
+  <section class="card" id="s7" style="--c:#475569">
+    <h2><span class="badge">7</span> ملخّص</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>العملية</th><th>الطريقة / الخاصية</th><th>مثال</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ربط حدث</td>
+            <td><code class="ltr">addEventListener</code></td>
+            <td><code class="ltr">btn.addEventListener("click", fn)</code></td>
+          </tr>
+          <tr>
+            <td>إزالة حدث</td>
+            <td><code class="ltr">removeEventListener</code></td>
+            <td><code class="ltr">btn.removeEventListener("click", fn)</code></td>
+          </tr>
+          <tr>
+            <td>قراءة العنصر المُطلِق</td>
+            <td><code class="ltr">e.target</code></td>
+            <td><code class="ltr">e.target.id</code></td>
+          </tr>
+          <tr>
+            <td>نوع الحدث</td>
+            <td><code class="ltr">e.type</code></td>
+            <td><code class="ltr">"click"</code></td>
+          </tr>
+          <tr>
+            <td>قراءة قيمة حقل</td>
+            <td><code class="ltr">input.value</code></td>
+            <td><code class="ltr">nom.value</code></td>
+          </tr>
+          <tr>
+            <td>منع السلوك الافتراضي</td>
+            <td><code class="ltr">e.preventDefault()</code></td>
+            <td>داخل <code class="ltr">submit</code> أو <code class="ltr">click</code></td>
+          </tr>
+          <tr>
+            <td>إيقاف الانتشار</td>
+            <td><code class="ltr">e.stopPropagation()</code></td>
+            <td>داخل حدث الابن</td>
+          </tr>
+          <tr>
+            <td>الاستماع الفوري للكتابة</td>
+            <td><code class="ltr">input</code></td>
+            <td><code class="ltr">nom.addEventListener("input", fn)</code></td>
+          </tr>
+          <tr>
+            <td>التحقق بعد مغادرة الحقل</td>
+            <td><code class="ltr">change</code></td>
+            <td><code class="ltr">nom.addEventListener("change", fn)</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box">
+      <b>خلاصة ذهبية</b>
+      الحدث = فعل. المستمع = <code class="ltr">addEventListener</code>.
+      الدالة = ما نريد تنفيذه. وكائن الحدث <code class="ltr">e</code>
+      يمنحنا التحكّم في السلوك الافتراضي والانتشار.
+    </div>
+  </section>
+
+  <!-- ═══════════════ 8. ERREURS FRÉQUENTES ═══════════════ -->
+  <section class="card" id="s8" style="--c:#b45309">
+    <h2><span class="badge">8</span> الأخطاء الشائعة</h2>
+
+    <div class="warn">
+      <b>⚠️ الفخّ 1 — استدعاء الدالة بدل تمريرها</b>
+      <code class="ltr">btn.addEventListener("click", saluer())</code>
+      — لاحظ الأقواس. هذا <strong>يُنفّذ</strong> الدالة فوراً عند تحميل الصفحة
+      ولا يربطها بالحدث. الصحيح:
+      <code class="ltr">btn.addEventListener("click", saluer)</code>
+      بدون أقواس.
+    </div>
+
+    <div class="warn">
+      <b>⚠️ الفخّ 2 — textContent بدل value مع الحقول</b>
+      <code class="ltr">document.querySelector("input").textContent</code>
+      يعطي دائماً نصاً فارغاً <code class="ltr">""</code>.
+      الصحيح: <code class="ltr">.value</code>.
+      والعكس صحيح: <code class="ltr">el.value</code> لا يُستعمل مع
+      <code class="ltr">&lt;p&gt;</code> أو <code class="ltr">&lt;div&gt;</code>
+      (فهي تعطي <code class="ltr">undefined</code>).
+    </div>
+
+    <div class="warn">
+      <b>⚠️ الفخّ 3 — تنفيذ الكود قبل وجود العناصر</b>
+      إذا وضعنا <code class="ltr">&lt;script&gt;</code> في
+      <code class="ltr">&lt;head&gt;</code> فسيعمل قبل إنشاء العناصر،
+      و<code class="ltr">getElementById</code> يعيد <code class="ltr">null</code>،
+      فيظهر الخطأ:
+      <code class="ltr">Cannot read properties of null</code>.
+      الحل: ضع السكربت قبل <code class="ltr">&lt;/body&gt;</code>، أو استعمل
+      <code class="ltr">&lt;script defer src="script.js"&gt;&lt;/script&gt;</code>.
+    </div>
+
+    <h3>أخطاء إضافية</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الخطأ</th><th>السبب</th><th>الحل</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="ltr">removeEventListener</code> مع دالة مجهولة</td>
+            <td>كل دالة مجهولة تُعتبر مختلفة</td>
+            <td>استعمل دالة مسماة</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">return false</code> لمنع السلوك</td>
+            <td>غير موثوق مع addEventListener</td>
+            <td><code class="ltr">e.preventDefault()</code></td>
+          </tr>
+          <tr>
+            <td>نسيان <code class="ltr">e.preventDefault()</code> في submit</td>
+            <td>الصفحة تُعاد إلى الأعلى</td>
+            <td>أضفها أول سطر في الدالة</td>
+          </tr>
+          <tr>
+            <td>استعمال <code class="ltr">innerHTML</code> مع قيمة input</td>
+            <td>خطر XSS</td>
+            <td><code class="ltr">textContent</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════ 9. EXERCICES ═══════════════ -->
+  <section class="card" id="s9" style="--c:#f59e0b">
+    <h2><span class="badge">9</span> تمارين محلولة</h2>
+
+    <!-- Exercice 1 -->
+    <div class="exo-card">
+      <h4>التمرين 1 — تحديد الحدث المناسب</h4>
+      <p>اختر الحدث المناسب لكل حالة:
+        (1) عرض عدد الأحرف أثناء الكتابة،
+        (2) التحقق من صحة البريد بعد مغادرة الحقل،
+        (3) منع إرسال النموذج،
+        (4) تغيير لون زر عند مرور الفأرة.</p>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>الحالة</th><th>الحدث</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>عرض عدد الأحرف أثناء الكتابة</td><td><code class="ltr">input</code></td></tr>
+              <tr><td>التحقق بعد مغادرة الحقل</td><td><code class="ltr">change</code> أو <code class="ltr">blur</code></td></tr>
+              <tr><td>منع إرسال النموذج</td><td><code class="ltr">submit</code></td></tr>
+              <tr><td>تغيير لون عند مرور الفأرة</td><td><code class="ltr">mouseover</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exercice 2 -->
+    <div class="exo-card">
+      <h4>التمرين 2 — عدّاد نقرات</h4>
+      <p>أنشئ زراً <code class="ltr">#btn</code> وفقرة <code class="ltr">#nb</code>.
+         عند كل نقرة، زد العدّاد بواحد واعرض القيمة في الفقرة.</p>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <pre><code>const btn = document.getElementById("btn");
+const nb  = document.getElementById("nb");
+
+let compteur = 0;
+
+btn.addEventListener("click", () => {
+  compteur++;
+  nb.textContent = "عدد النقرات: " + compteur;
+});</code></pre>
+        <p>ملاحظة: <code class="ltr">compteur++</code> تعني
+           <code class="ltr">compteur = compteur + 1</code>.</p>
+      </div>
+    </div>
+
+    <!-- Exercice 3 -->
+    <div class="exo-card">
+      <h4>التمرين 3 — عرض فوري للكتابة</h4>
+      <p>لدينا حقل <code class="ltr">#nom</code> وفقرة <code class="ltr">#apercu</code>.
+         اعرض قيمة الحقل في الفقرة <strong>مع كل حرف</strong> يكتبه المستخدم.
+         وإذا كان الحقل فارغاً اعرض «—».</p>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <pre><code>const nom    = document.getElementById("nom");
+const apercu = document.getElementById("apercu");
+
+nom.addEventListener("input", () => {
+  const valeur = nom.value;
+  apercu.textContent = valeur === "" ? "—" : valeur;
+});</code></pre>
+        <p>العامل الثلاثي <code class="ltr">? :</code> يختار بين قيمتين:
+           إذا كان الشرط صحيحاً نأخذ ما بعد <code class="ltr">?</code>،
+           وإلا نأخذ ما بعد <code class="ltr">:</code>.</p>
+      </div>
+    </div>
+
+    <!-- Exercice 4 -->
+    <div class="exo-card">
+      <h4>التمرين 4 — منع إرسال نموذج والتحقق</h4>
+      <p>لدينا نموذج <code class="ltr">#form</code> وحقل <code class="ltr">#email</code>
+         وفقرة <code class="ltr">#msg</code>. امنع الإرسال الافتراضي،
+         وتحقق من أن البريد غير فارغ ويحتوي على <code class="ltr">@</code>.</p>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <pre><code>const form  = document.getElementById("form");
+const email = document.getElementById("email");
+const msg   = document.getElementById("msg");
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const valeur = email.value.trim();
+
+  if (valeur === "") {
+    msg.textContent = "⚠️ البريد مطلوب";
+    msg.style.color = "#dc2626";
+    return;
+  }
+
+  if (!valeur.includes("@")) {
+    msg.textContent = "⚠️ البريد غير صحيح (يجب أن يحتوي على @)";
+    msg.style.color = "#dc2626";
+    return;
+  }
+
+  msg.textContent = "✅ البريد صحيح: " + valeur;
+  msg.style.color = "#16a34a";
+});</code></pre>
+        <p><code class="ltr">valeur.includes("@")</code> تعيد
+           <code class="ltr">true</code> إذا وُجدت @ داخل النص.</p>
+      </div>
+    </div>
+
+    <!-- Exercice 5 -->
+    <div class="exo-card">
+      <h4>التمرين 5 — إيقاف انتشار الحدث</h4>
+      <p>لدينا <code class="ltr">div#parent</code> يحتوي على
+         <code class="ltr">button#enfant</code>. عند النقر على الزر
+         يجب أن تظهر رسالة «الابن» فقط، دون تنفيذ حدث الأب.</p>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <pre><code>const parent = document.getElementById("parent");
+const enfant = document.getElementById("enfant");
+
+parent.addEventListener("click", () => {
+  console.log("الأب");
+});
+
+enfant.addEventListener("click", (e) => {
+  e.stopPropagation();
+  console.log("الابن");
+});</code></pre>
+        <p>بدون <code class="ltr">stopPropagation</code> ستُطبع
+           «الابن» ثم «الأب» (لأن الحدث ينتقل إلى الأب).
+           ومعها تُطبع «الابن» فقط.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  📄 صفحة جاهزة للطباعة بصيغة PDF — درس «إدارة الأحداث في JavaScript»
+</footer>
+
+</body>
+</html>
