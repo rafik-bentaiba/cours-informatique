@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دراسة مختلف مكونات الحاسوب</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-light: #dbeafe;
+      --sec1: #047857;
+      --sec1-bg: #ecfdf5;
+      --sec2: #c2410c;
+      --sec2-bg: #fff7ed;
+      --sec3: #6d28d9;
+      --sec3-bg: #f5f3ff;
+      --sec4: #1d4ed8;
+      --sec4-bg: #eff6ff;
+      --sec5: #b91c1c;
+      --sec5-bg: #fef2f2;
+      --sec6: #0f766e;
+      --sec6-bg: #f0fdfa;
+      --sec7: #a16207;
+      --sec7-bg: #fefce8;
+      --sec8: #374151;
+      --sec8-bg: #f3f4f6;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --border: #d1d5db;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+      background-color: #f8fafc;
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 15px;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+      padding-bottom: 30px;
+    }
+
+    /* Bouton d'impression fixe en haut à gauche */
+    .print-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 1000;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.45);
+    }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+      color: #ffffff;
+      padding: 40px 30px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    .hero .subtitle {
+      font-size: 1.05rem;
+      color: #dbeafe;
+      margin-bottom: 20px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .content {
+      padding: 25px 30px;
+    }
+
+    /* Table des matières */
+    .toc {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 28px;
+    }
+
+    .toc h2.toc-title {
+      font-size: 1.15rem;
+      color: #0f172a;
+      border: none;
+      background: none;
+      padding: 0;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toc ol {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 8px 20px;
+      padding-right: 20px;
+    }
+
+    .toc a {
+      color: #1e40af;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .toc a:hover {
+      text-decoration: underline;
+    }
+
+    /* Sections & Titres */
+    section {
+      margin-bottom: 32px;
+    }
+
+    h2.sec-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.35rem;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      color: #ffffff;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #ffffff;
+      font-weight: bold;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .s1 { background: var(--sec1); }
+    .s1 .badge { color: var(--sec1); }
+    .s2 { background: var(--sec2); }
+    .s2 .badge { color: var(--sec2); }
+    .s3 { background: var(--sec3); }
+    .s3 .badge { color: var(--sec3); }
+    .s4 { background: var(--sec4); }
+    .s4 .badge { color: var(--sec4); }
+    .s5 { background: var(--sec5); }
+    .s5 .badge { color: var(--sec5); }
+    .s6 { background: var(--sec6); }
+    .s6 .badge { color: var(--sec6); }
+    .s7 { background: var(--sec7); }
+    .s7 .badge { color: var(--sec7); }
+    .s8 { background: var(--sec8); }
+    .s8 .badge { color: var(--sec8); }
+
+    h3 {
+      font-size: 1.1rem;
+      margin: 18px 0 10px;
+      padding-right: 12px;
+      border-right: 4px solid var(--primary);
+      color: #0f172a;
+    }
+
+    .h3-s1 { border-right-color: var(--sec1); }
+    .h3-s2 { border-right-color: var(--sec2); }
+    .h3-s3 { border-right-color: var(--sec3); }
+    .h3-s4 { border-right-color: var(--sec4); }
+    .h3-s5 { border-right-color: var(--sec5); }
+    .h3-s6 { border-right-color: var(--sec6); }
+    .h3-s7 { border-right-color: var(--sec7); }
+
+    p {
+      margin-bottom: 10px;
+    }
+
+    ul, ol {
+      margin: 8px 0 12px;
+      padding-right: 22px;
+    }
+
+    li {
+      margin-bottom: 5px;
+    }
+
+    /* LTR pour code, maths, binaire */
+    .ltr, code.ltr {
+      direction: ltr;
+      unicode-bidi: embed;
+      display: inline-block;
+      font-family: "Consolas", "Courier New", monospace;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.92em;
+      font-weight: 600;
+    }
+
+    pre {
+      direction: ltr;
+      unicode-bidi: embed;
+      text-align: left;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px 18px;
+      border-radius: 8px;
+      border-right: 5px solid #38bdf8;
+      overflow-x: auto;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      margin: 12px 0;
+    }
+
+    /* Tableaux */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .th-s1 th { background: var(--sec1); }
+    .th-s2 th { background: var(--sec2); }
+    .th-s3 th { background: var(--sec3); }
+    .th-s4 th { background: var(--sec4); }
+    .th-s5 th { background: var(--sec5); }
+    .th-s6 th { background: var(--sec6); }
+    .th-s7 th { background: var(--sec7); }
+    .th-s8 th { background: var(--sec8); }
+
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    /* Boîtes d'information */
+    .box, .warn, .ok {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 12px 0;
+      border-right: 5px solid;
+    }
+
+    .box {
+      background: #eff6ff;
+      border-right-color: #2563eb;
+      color: #1e3a8a;
+    }
+
+    .warn {
+      background: #fef9c3;
+      border-right-color: #ca8a04;
+      color: #713f12;
+    }
+
+    .ok {
+      background: #dcfce7;
+      border-right-color: #16a34a;
+      color: #14532d;
+    }
+
+    /* Schémas SVG intégrés */
+    .diagram-wrap {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      margin: 14px 0;
+      text-align: center;
+    }
+
+    .diagram-wrap svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* Grille de cartes pour les composants */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin: 12px 0;
+    }
+
+    /* Exercices */
+    .exo-card {
+      border: 2px solid #2563eb;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      background: #ffffff;
+    }
+
+    .exo-card h4 {
+      color: #1e40af;
+      margin-bottom: 8px;
+      font-size: 1.02rem;
+    }
+
+    .sol {
+      margin-top: 10px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-right: 4px solid #16a34a;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 0.94rem;
+    }
+
+    .sol strong {
+      color: #15803d;
+    }
+
+    /* Pied de page */
+    footer {
+      text-align: center;
+      padding: 18px;
+      border-top: 1px solid #e2e8f0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 20px;
+    }
+
+    /* Responsive Mobile */
+    @media (max-width: 640px) {
+      body {
+        padding: 10px;
+        font-size: 14px;
+      }
+      .hero {
+        padding: 28px 16px;
+      }
+      .hero h1 {
+        font-size: 1.45rem;
+      }
+      .content {
+        padding: 18px 16px;
+      }
+      .print-btn {
+        top: 10px;
+        left: 10px;
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+      table {
+        font-size: 0.85rem;
+      }
+      th, td {
+        padding: 6px 8px;
+      }
+    }
+
+    /* Impression / PDF */
+    @page {
+      margin: 1.4cm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .container {
+        max-width: 100%;
+        box-shadow: none;
+        border-radius: 0;
+        padding-bottom: 0;
+      }
+
+      .print-btn {
+        display: none !important;
+      }
+
+      .hero {
+        padding: 22px 20px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .hero h1 {
+        font-size: 1.65rem;
+      }
+
+      h2.sec-title, .badge, th, .box, .warn, .ok, pre, .chip, .sol, .toc {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      table {
+        font-size: 11px;
+      }
+
+      pre {
+        font-size: 11px;
+      }
+
+      h2, h3 {
+        page-break-after: avoid;
+      }
+
+      table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram-wrap {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+  <div class="container">
+    <!-- En-tête Hero -->
+    <header class="hero">
+      <h1>دراسة مختلف مكونات الحاسوب</h1>
+      <p class="subtitle">Étudier les différents composants d'un ordinateur — دليل مبسط للمبتدئين</p>
+      <div class="chips">
+        <span class="chip">اللوحة الأم (Carte mère)</span>
+        <span class="chip">المعالج (Processeur)</span>
+        <span class="chip">الذاكرة الحية (RAM)</span>
+        <span class="chip">القرص الصلب (Disque dur)</span>
+        <span class="chip">قارئ الأقراص (CD/DVD)</span>
+        <span class="chip">بطاقة الشاشة والصوت</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Table des matières -->
+      <nav class="toc">
+        <h2 class="toc-title">📑 فهرس الدرس</h2>
+        <ol>
+          <li><a href="#sec1">تذكير بالقواعد الأساسية والتعريفات</a></li>
+          <li><a href="#sec2">المكونات الأساسية داخل الوحدة المركزية</a></li>
+          <li><a href="#sec3">الذاكرة الحية (RAM) والقرص الصلب وقارئ الأقراص</a></li>
+          <li><a href="#sec4">المكونات الاختيارية (بطاقة الشاشة والصوت)</a></li>
+          <li><a href="#sec5">الأخطاء الشائعة (3 فخاخ يجب تجنبها)</a></li>
+          <li><a href="#sec6">الجدول التلخيصي الشامل</a></li>
+          <li><a href="#sec7">تمارين تطبيقية محلولة</a></li>
+        </ol>
+      </nav>
+
+      <!-- Section 1 : Rappel -->
+      <section id="sec1">
+        <h2 class="sec-title s1"><span class="badge">1</span> تذكير بالقواعد الأساسية والتعريفات</h2>
+        <p>لكي نفهم مكونات الحاسوب بسهولة، يجب أن نعرف أولاً الفرق بين العتاد الصلب (القطع التي نلمسها باليد) ووحدات القياس الأساسية التي تحدد سرعة وسعة هذه المكونات.</p>
+
+        <table class="th-s1">
+          <thead>
+            <tr>
+              <th>المفهوم / الوحدة</th>
+              <th>الرمز</th>
+              <th>الشرح المبسط</th>
+              <th>مثال عملي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>البت (<span class="ltr">bit</span>)</td>
+              <td><code class="ltr">b</code></td>
+              <td>أصغر وحدة للمعلومات في الحاسوب (تأخذ القيمة 0 أو 1).</td>
+              <td><code class="ltr">1</code> (تيار كهربائي موجود)</td>
+            </tr>
+            <tr>
+              <td>البايت (<span class="ltr">Octet / Byte</span>)</td>
+              <td><code class="ltr">o / B</code></td>
+              <td>يتكون من 8 بت، ويمثل حرفاً واحداً أو رمزاً.</td>
+              <td><code class="ltr">1 Octet = 8 bits</code></td>
+            </tr>
+            <tr>
+              <td>الكيلوبايت (<span class="ltr">KB</span>)</td>
+              <td><code class="ltr">KB / Ko</code></td>
+              <td>وحدة قياس الملفات النصية الصغيرة.</td>
+              <td><code class="ltr">1 KB = 1024 B</code></td>
+            </tr>
+            <tr>
+              <td>الميغابايت (<span class="ltr">MB</span>)</td>
+              <td><code class="ltr">MB / Mo</code></td>
+              <td>وحدة قياس الصور وملفات الصوت القصيرة.</td>
+              <td><code class="ltr">1 MB = 1024 KB</code></td>
+            </tr>
+            <tr>
+              <td>الغيغابايت (<span class="ltr">GB</span>)</td>
+              <td><code class="ltr">GB / Go</code></td>
+              <td>وحدة قياس سعة الذاكرة الحية (<span class="ltr">RAM</span>) والأقراص.</td>
+              <td><code class="ltr">8 GB / 16 GB RAM</code></td>
+            </tr>
+            <tr>
+              <td>الهرتز (<span class="ltr">Hertz</span>)</td>
+              <td><code class="ltr">Hz / GHz</code></td>
+              <td>وحدة قياس سرعة المعالج (عدد العمليات في الثانية).</td>
+              <td><code class="ltr">1 GHz = 1000 MHz</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="box">
+          <strong>قاعدة ذهبية للذاكرة والتخزين:</strong> في نظام الحاسوب الثنائي، نستخدم أساس 2، لذا فإن كل وحدة أكبر تساوي تقريباً <code class="ltr">1024</code> من الوحدة التي تسبقها (<code class="ltr">2^10 = 1024</code>).
+        </div>
+
+        <!-- Diagramme SVG : Architecture générale -->
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 700 220" width="680" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="10" width="680" height="200" rx="12" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+            <text x="350" y="36" text-anchor="middle" font-family="Segoe UI, Arial" font-size="16" font-weight="bold" fill="#0f172a">اللوحة الأم (Carte mère) — تربط جميع المكونات</text>
+
+            <!-- CPU -->
+            <rect x="275" y="60" width="150" height="65" rx="8" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/>
+            <text x="350" y="88" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="bold" fill="#fff">المعالج (CPU)</text>
+            <text x="350" y="108" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#ffedd5">عقل الحاسوب</text>
+
+            <!-- RAM -->
+            <rect x="465" y="60" width="180" height="65" rx="8" fill="#6d28d9" stroke="#4c1d95" stroke-width="2"/>
+            <text x="555" y="88" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="bold" fill="#fff">الذاكرة الحية (RAM)</text>
+            <text x="555" y="108" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#ede9fe">تخزين مؤقت وسريع</text>
+
+            <!-- Storage -->
+            <rect x="55" y="60" width="180" height="65" rx="8" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
+            <text x="145" y="88" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="bold" fill="#fff">القرص الصلب (HDD/SSD)</text>
+            <text x="145" y="108" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#dbeafe">تخزين دائم للملفات</text>
+
+            <!-- Arrows -->
+            <line x1="235" y1="92" x2="275" y2="92" stroke="#0f172a" stroke-width="3"/>
+            <line x1="425" y1="92" x2="465" y2="92" stroke="#0f172a" stroke-width="3"/>
+
+            <!-- Optional cards -->
+            <rect x="90" y="148" width="170" height="45" rx="8" fill="#0f766e"/>
+            <text x="175" y="175" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#fff">قارئ الأقراص (CD/DVD)</text>
+
+            <rect x="275" y="148" width="150" height="45" rx="8" fill="#047857"/>
+            <text x="350" y="175" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#fff">بطاقة الشاشة (GPU)</text>
+
+            <rect x="440" y="148" width="170" height="45" rx="8" fill="#a16207"/>
+            <text x="525" y="175" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#fff">بطاقة الصوت (Son)</text>
+
+            <line x1="350" y1="125" x2="350" y2="148" stroke="#0f172a" stroke-width="2" stroke-dasharray="4,2"/>
+            <line x1="175" y1="125" x2="175" y2="148" stroke="#0f172a" stroke-width="2" stroke-dasharray="4,2"/>
+            <line x1="525" y1="125" x2="525" y2="148" stroke="#0f172a" stroke-width="2" stroke-dasharray="4,2"/>
+          </svg>
+          <div class="diagram-caption">شكل 1: مخطط مبسط يوضح ارتباط المكونات الأساسية والاختيارية باللوحة الأم</div>
+        </div>
+      </section>
+
+      <!-- Section 2 : Carte mère et Processeur -->
+      <section id="sec2">
+        <h2 class="sec-title s2"><span class="badge">2</span> اللوحة الأم والمعالج (المكونات الأساسية الأولى)</h2>
+
+        <h3 class="h3-s2">أولاً: اللوحة الأم (<span class="ltr">La carte mère / Motherboard</span>)</h3>
+        <p><strong>القاعدة المبسطة:</strong> هي لوحة إلكترونية كبيرة ومركزية داخل الوحدة المركزية، تحتوي على دوائر كهربائية ومنافذ تسمح بربط جميع مكونات الحاسوب ببعضها البعض وتغذيتها بالطاقة.</p>
+        <ul>
+          <li><strong>مقبس المعالج (<span class="ltr">Socket</span>):</strong> المكان المخصص لتركيب المعالج.</li>
+          <li><strong>فتحات الذاكرة (<span class="ltr">Slots RAM</span>):</strong> أماكن تركيب شرائح الذاكرة الحية.</li>
+          <li><strong>فتحات التوسعة (<span class="ltr">PCIe</span>):</strong> لتركيب البطاقات الإضافية مثل بطاقة الشاشة والصوت.</li>
+          <li><strong>منافذ التخزين (<span class="ltr">SATA / M.2</span>):</strong> لتوصيل القرص الصلب وقارئ الأقراص.</li>
+        </ul>
+
+        <h3 class="h3-s2">ثانياً: المعالج (<span class="ltr">Le processeur / CPU</span>)</h3>
+        <p><strong>القاعدة المبسطة:</strong> هو "عقل الحاسوب" المسؤول عن تنفيذ التعليمات وإجراء جميع العمليات الحسابية والمنطقية. تقاس سرعته بوحدة الغيغاهرتز (<span class="ltr">GHz</span>) وبعدد الأنوية (<span class="ltr">Cores</span>).</p>
+
+        <div class="ok">
+          <strong>مثال تطبيقي مع حساب خطوة بخطوة:</strong><br>
+          لنفترض أن لدينا معالجاً تردده <code class="ltr">3.2 GHz</code>. كم دورة (عملية بسيطة) ينفذها في الثانية الواحدة؟
+        </div>
+        <pre>
+التردد بالغيغاهرتز :  3.2 GHz
+القاعدة :             1 GHz = 1000 MHz = 1,000,000,000 Hz
+الحساب الموضعي :
+    3.2 × 1,000,000,000 = 3,200,000,000 Hz (دورة في الثانية)
+التحقق العشري :
+    3.2 GHz = 3200 MHz  (3.2 × 1000 = 3200)
+        </pre>
+        <p><strong>التشبيه البسيط:</strong> اللوحة الأم تشبه شبكة الطرق في المدينة، بينما المعالج يشبه المهندس الذكي الذي يوزع العمل وينفذه بسرعة هائلة.</p>
+      </section>
+
+      <!-- Section 3 : RAM, Disque dur, Lecteur CD/DVD -->
+      <section id="sec3">
+        <h2 class="sec-title s3"><span class="badge">3</span> الذاكرة الحية، القرص الصلب وقارئ الأقراص</h2>
+
+        <h3 class="h3-s3">أولاً: الذاكرة الحية (<span class="ltr">La mémoire vive / RAM</span>)</h3>
+        <p><strong>القاعدة المبسطة:</strong> ذاكرة سريعة جداً تُستخدم لتخزين البرامج والبيانات المفتوحة حالياً أثناء عمل الحاسوب. تُسمى <strong>ذاكرة متطايرة</strong> لأن محتواها يُمسح فوراً عند انقطاع الكهرباء.</p>
+
+        <h3 class="h3-s3">ثانياً: القرص الصلب (<span class="ltr">Le disque dur / HDD &amp; SSD</span>)</h3>
+        <p><strong>القاعدة المبسطة:</strong> هو وحدة التخزين الدائمة في الحاسوب؛ يحتفظ بنظام التشغيل (<span class="ltr">Windows/Linux</span>)، البرامج، والملفات حتى بعد إطفاء الجهاز.</p>
+
+        <table class="th-s3">
+          <thead>
+            <tr>
+              <th>المعيار</th>
+              <th>الذاكرة الحية (<span class="ltr">RAM</span>)</th>
+              <th>القرص الصلب (<span class="ltr">HDD / SSD</span>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>نوع التخزين</td>
+              <td>مؤقت (متطاير عند الإطفاء)</td>
+              <td>دائم (يبقى بعد الإطفاء)</td>
+            </tr>
+            <tr>
+              <td>السرعة</td>
+              <td>سريعة جداً</td>
+              <td>أبطأ من الرام (<span class="ltr">SSD</span> أسرع من <span class="ltr">HDD</span>)</td>
+            </tr>
+            <tr>
+              <td>السعة الشائعة</td>
+              <td>من <code class="ltr">4 GB</code> إلى <code class="ltr">32 GB</code></td>
+              <td>من <code class="ltr">256 GB</code> إلى <code class="ltr">2 TB</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="h3-s3">ثالثاً: قارئ و/أو ناسخ الأقراص (<span class="ltr">Lecteur / Graveur CD-ROM / DVD-ROM</span>)</h3>
+        <p><strong>القاعدة المبسطة:</strong> جهاز يستخدم شعاع الليزر لقراءة البيانات المخزنة على الأقراص المدمجة (<span class="ltr">CD</span>) أو أقراص الفيديو الرقمية (<span class="ltr">DVD</span>). أما <strong>الناسخ (<span class="ltr">Graveur</span>)</strong> فيتيح أيضاً كتابة وحفظ الملفات على هذه الأقراص.</p>
+
+        <div class="ok">
+          <strong>مثال عملي مع تحقق:</strong><br>
+          سعة قرص <code class="ltr">CD-ROM</code> عادي هي <code class="ltr">700 MB</code>، وسعة قرص <code class="ltr">DVD</code> قياسي هي <code class="ltr">4.7 GB</code>. كم قرص <span class="ltr">CD</span> نحتاج تقريباً لتعويض قرص <span class="ltr">DVD</span> واحد؟
+        </div>
+        <pre>
+الخطوة 1: تحويل سعة DVD إلى الميغابايت (باستخدام 1 GB ≈ 1000 MB للتبسيط التجاري)
+          4.7 × 1000 = 4700 MB
+الخطوة 2: القسمة على سعة CD واحد
+          4700 ÷ 700 ≈ 6.71
+النتيجة : نحتاج إلى حوالي 7 أقراص CD (لأن 6 × 700 = 4200 MB وهي غير كافية).
+التحقق :  7 × 700 = 4900 MB >= 4700 MB (صحيح ✓)
+        </pre>
+
+        <!-- Diagramme SVG : Comparaison de capacité -->
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 600 120" width="560" xmlns="http://www.w3.org/2000/svg">
+            <text x="580" y="30" text-anchor="end" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#1f2937">CD-ROM (700 MB)</text>
+            <rect x="60" y="16" width="60" height="20" rx="4" fill="#6d28d9"/>
+            <text x="580" y="65" text-anchor="end" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#1f2937">DVD-ROM (4.7 GB)</text>
+            <rect x="60" y="51" width="180" height="20" rx="4" fill="#2563eb"/>
+            <text x="580" y="100" text-anchor="end" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#1f2937">Disque Dur (500 GB+)</text>
+            <rect x="60" y="86" width="380" height="20" rx="4" fill="#047857"/>
+            <text x="50" y="30" text-anchor="end" font-family="Consolas" font-size="11" fill="#374151">0.7 GB</text>
+            <text x="50" y="65" text-anchor="end" font-family="Consolas" font-size="11" fill="#374151">4.7 GB</text>
+            <text x="50" y="100" text-anchor="end" font-family="Consolas" font-size="11" fill="#374151">500 GB</text>
+          </svg>
+          <div class="diagram-caption">شكل 2: مقارنة بيانية تقريبية لسعات التخزين (ليست بمقياس خطي)</div>
+        </div>
+      </section>
+
+      <!-- Section 4 : Composants optionnels -->
+      <section id="sec4">
+        <h2 class="sec-title s4"><span class="badge">4</span> المكونات الاختيارية (Composants optionnels)</h2>
+        <p>تُسمى اختيارية لأن معظم اللوحات الأم الحديثة تحتوي على شرائح مدمجة تقوم بالحد الأدنى من هذه الوظائف، ولكننا نضيفها كبطاقات منفصلة لتحسين الأداء.</p>
+
+        <div class="grid-2">
+          <div class="box">
+            <h3 class="h3-s4" style="margin-top:0;">بطاقة الشاشة (<span class="ltr">La carte graphique / GPU</span>)</h3>
+            <p>تقوم بمعالجة الصور، الفيديو، والرسومات ثلاثية الأبعاد وعرضها على الشاشة عبر منافذ مثل <code class="ltr">HDMI</code> أو <code class="ltr">DisplayPort</code>.</p>
+            <p><strong>متى نحتاجها؟</strong> عند تشغيل الألعاب الحديثة، برامج التصميم، أو مونتاج الفيديو.</p>
+          </div>
+          <div class="box">
+            <h3 class="h3-s4" style="margin-top:0;">بطاقة الصوت (<span class="ltr">La carte son / Sound Card</span>)</h3>
+            <p>تحوّل الإشارات الرقمية (<code class="ltr">0 / 1</code>) إلى موجات صوتية نسمعها عبر السماعات، والعكس عند التحدث عبر الميكروفون.</p>
+            <p><strong>متى نحتاجها؟</strong> للاستخدام الاحترافي في تسجيل الصوت أو الحصول على جودة صوت عالية.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5 : Erreurs fréquentes -->
+      <section id="sec5">
+        <h2 class="sec-title s5"><span class="badge">5</span> الأخطاء الشائعة (3 فخاخ يجب تجنبها)</h2>
+
+        <div class="warn">
+          <strong>⚠️ الخطأ الأول: الخلط بين الذاكرة الحية (<span class="ltr">RAM</span>) والقرص الصلب (<span class="ltr">Disque dur</span>)</strong><br>
+          يعتقد البعض أن زيادة الرام تعني مساحة أكبر لحفظ الصور والأفلام. الصواب: القرص الصلب لحفظ الملفات بشكل دائم، أما الرام فتساعد على فتح عدة برامج معاً دون بطء.
+        </div>
+
+        <div class="warn">
+          <strong>⚠️ الخطأ الثاني: الاعتقاد بأن المعالج يغني عن اللوحة الأم</strong><br>
+          المعالج وحده لا يستطيع العمل أو الاتصال بباقي القطع؛ بل يجب تركيبه في المقبس (<span class="ltr">Socket</span>) المتوافق معه على اللوحة الأم.
+        </div>
+
+        <div class="warn">
+          <strong>⚠️ الخطأ الثالث: اعتبار بطاقة الشاشة وبطاقة الصوت ضروريتين لكل حاسوب</strong><br>
+          في الحواسيب المكتبية العادية، تكون هذه الوظائف مدمجة غالباً في اللوحة الأم أو المعالج، لذلك فهي تُصنف كمكونات <strong>اختيارية</strong>.
+        </div>
+      </section>
+
+      <!-- Section 6 : Tableau récapitulatif -->
+      <section id="sec6">
+        <h2 class="sec-title s6"><span class="badge">6</span> الجدول التلخيصي الشامل</h2>
+        <table class="th-s6">
+          <thead>
+            <tr>
+              <th>المكوّن</th>
+              <th>الاسم بالفرنسية</th>
+              <th>النوع</th>
+              <th>الوظيفة الرئيسية</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>اللوحة الأم</td>
+              <td><span class="ltr">Carte mère</span></td>
+              <td>أساسي</td>
+              <td>ربط وتغذية جميع المكونات الداخلية</td>
+            </tr>
+            <tr>
+              <td>المعالج</td>
+              <td><span class="ltr">Processeur (CPU)</span></td>
+              <td>أساسي</td>
+              <td>تنفيذ التعليمات والعمليات الحسابية والمنطقية</td>
+            </tr>
+            <tr>
+              <td>الذاكرة الحية</td>
+              <td><span class="ltr">Mémoire vive (RAM)</span></td>
+              <td>أساسي</td>
+              <td>تخزين مؤقت وسريع للبرامج المفتوحة حالياً</td>
+            </tr>
+            <tr>
+              <td>القرص الصلب</td>
+              <td><span class="ltr">Disque dur</span></td>
+              <td>أساسي</td>
+              <td>تخزين دائم لنظام التشغيل والملفات</td>
+            </tr>
+            <tr>
+              <td>قارئ/ناسخ الأقراص</td>
+              <td><span class="ltr">Lecteur/Graveur CD/DVD</span></td>
+              <td>أساسي</td>
+              <td>قراءة وكتابة البيانات على الأقراص البصرية</td>
+            </tr>
+            <tr>
+              <td>بطاقة الشاشة</td>
+              <td><span class="ltr">Carte graphique</span></td>
+              <td>اختياري</td>
+              <td>معالجة وعرض الصور والرسومات على الشاشة</td>
+            </tr>
+            <tr>
+              <td>بطاقة الصوت</td>
+              <td><span class="ltr">Carte son</span></td>
+              <td>اختياري</td>
+              <td>إدخال وإخراج الصوت بجودة عالية</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Section 7 : Exercices corrigés -->
+      <section id="sec7">
+        <h2 class="sec-title s7"><span class="badge">7</span> تمارين تطبيقية محلولة</h2>
+
+        <div class="exo-card">
+          <h4>التمرين 1: تحديد الوظيفة</h4>
+          <p>اربط كل عبارة بالمكوّن المناسب لها: (أ) عقل الحاسوب — (ب) ذاكرة تُمسح عند انقطاع الكهرباء — (ج) يحفظ الملفات بشكل دائم.</p>
+          <div class="sol">
+            <strong>الحل النموذجي:</strong><br>
+            (أ) المعالج (<span class="ltr">Processeur / CPU</span>) &nbsp;|&nbsp;
+            (ب) الذاكرة الحية (<span class="ltr">RAM</span>) &nbsp;|&nbsp;
+            (ج) القرص الصلب (<span class="ltr">Disque dur</span>).
+          </div>
+        </div>
+
+        <div class="exo-card">
+          <h4>التمرين 2: تحويل وحدات التخزين</h4>
+          <p>لدينا ملفان في القرص الصلب: الأول حجمه <code class="ltr">2 GB</code> والثاني حجمه <code class="ltr">512 MB</code>. احسب الحجم الإجمالي بالميغابايت (<code class="ltr">MB</code>) باستخدام القاعدة <code class="ltr">1 GB = 1024 MB</code>.</p>
+          <div class="sol">
+            <strong>الحل النموذجي:</strong><br>
+            1. تحويل <code class="ltr">2 GB</code> إلى <code class="ltr">MB</code>: &nbsp; <code class="ltr">2 × 1024 = 2048 MB</code>.<br>
+            2. الجمع: &nbsp; <code class="ltr">2048 + 512 = 2560 MB</code>.<br>
+            3. التحقق العشري (بالغيغابايت): &nbsp; <code class="ltr">2560 ÷ 1024 = 2.5 GB</code>.
+          </div>
+        </div>
+
+        <div class="exo-card">
+          <h4>التمرين 3: التمييز بين المكونات</h4>
+          <p>صنّف المكونات التالية إلى <strong>أساسية</strong> و<strong>اختيارية</strong>: بطاقة الصوت، اللوحة الأم، بطاقة الشاشة، الذاكرة الحية، قارئ <span class="ltr">DVD</span>.</p>
+          <div class="sol">
+            <strong>الحل النموذجي:</strong><br>
+            • <strong>مكونات أساسية:</strong> اللوحة الأم، الذاكرة الحية، قارئ <span class="ltr">DVD</span>.<br>
+            • <strong>مكونات اختيارية:</strong> بطاقة الصوت، بطاقة الشاشة.
+          </div>
+        </div>
+
+        <div class="exo-card">
+          <h4>التمرين 4: حالة عملية (تشخيص)</h4>
+          <p>قام أحد المتدربين بفتح مستند نصي دون حفظه، ثم انقطع التيار الكهربائي فجأة. هل سيجد المستند عند إعادة التشغيل؟ ولماذا؟</p>
+          <div class="sol">
+            <strong>الحل النموذجي:</strong><br>
+            لا، لأن المستند غير المحفوظ كان مخزناً مؤقتاً في <strong>الذاكرة الحية (<span class="ltr">RAM</span>)</strong> وهي ذاكرة متطايرة تُفرّغ محتواها عند انقطاع الكهرباء. لكي يُحفظ، يجب تخزينه على <strong>القرص الصلب</strong>.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      تم إعداد هذا الدرس بعناية ليكون واضحاً للمبتدئين — هذه الصفحة <strong>جاهزة للطباعة أو الحفظ بصيغة PDF</strong> (اضغط على زر الطباعة في أعلى اليسار).
+    </footer>
+  </div>
+
+</body>
+</html>

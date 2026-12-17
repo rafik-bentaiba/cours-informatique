@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درس: دراسة الذواكر (Étudier les mémoires)</title>
+<style>
+  :root {
+    --primary: #1e40af;
+    --primary-light: #3b82f6;
+    --sec1: #047857;
+    --sec2: #d97706;
+    --sec3: #6d28d9;
+    --sec4: #0369a1;
+    --sec5: #b91c1c;
+    --sec6: #0f766e;
+    --sec7: #4338ca;
+    --sec8: #be123c;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 16px;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    padding-bottom: 30px;
+  }
+
+  /* Bouton d'impression fixe */
+  .print-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1e40af, #2563eb);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 30px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(30, 64, 175, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(30, 64, 175, 0.45);
+  }
+
+  /* En-tête Hero */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%);
+    color: #ffffff;
+    padding: 45px 30px;
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+    font-weight: 800;
+  }
+  .hero p.subtitle {
+    font-size: 1.15rem;
+    opacity: 0.92;
+    margin-bottom: 22px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  /* Contenu principal */
+  .content {
+    padding: 30px 35px;
+  }
+
+  /* Table des matières */
+  .toc {
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    border-right: 5px solid var(--primary);
+    border-radius: 10px;
+    padding: 18px 24px;
+    margin-bottom: 30px;
+  }
+  .toc h3 {
+    margin: 0 0 12px 0;
+    color: var(--primary);
+    border: none;
+    padding: 0;
+    font-size: 1.15rem;
+  }
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 8px 20px;
+  }
+  .toc a {
+    text-decoration: none;
+    color: #1e293b;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: color 0.2s;
+  }
+  .toc a:hover {
+    color: var(--primary-light);
+  }
+
+  /* Sections et Titres */
+  section {
+    margin-bottom: 36px;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.45rem;
+    padding-bottom: 8px;
+    margin-bottom: 18px;
+    border-bottom: 2px solid var(--border);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  .s1 h2 { color: var(--sec1); border-color: #a7f3d0; } .s1 .badge { background: var(--sec1); }
+  .s2 h2 { color: var(--sec2); border-color: #fde68a; } .s2 .badge { background: var(--sec2); }
+  .s3 h2 { color: var(--sec3); border-color: #ddd6fe; } .s3 .badge { background: var(--sec3); }
+  .s4 h2 { color: var(--sec4); border-color: #bae6fd; } .s4 .badge { background: var(--sec4); }
+  .s5 h2 { color: var(--sec5); border-color: #fecaca; } .s5 .badge { background: var(--sec5); }
+  .s6 h2 { color: var(--sec6); border-color: #99f6e4; } .s6 .badge { background: var(--sec6); }
+  .s7 h2 { color: var(--sec7); border-color: #c7d2fe; } .s7 .badge { background: var(--sec7); }
+  .s8 h2 { color: var(--sec8); border-color: #fecdd3; } .s8 .badge { background: var(--sec8); }
+
+  h3 {
+    font-size: 1.15rem;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--primary);
+    color: #0f172a;
+  }
+  .s1 h3 { border-right-color: var(--sec1); }
+  .s2 h3 { border-right-color: var(--sec2); }
+  .s3 h3 { border-right-color: var(--sec3); }
+  .s4 h3 { border-right-color: var(--sec4); }
+  .s5 h3 { border-right-color: var(--sec5); }
+  .s6 h3 { border-right-color: var(--sec6); }
+  .s7 h3 { border-right-color: var(--sec7); }
+  .s8 h3 { border-right-color: var(--sec8); }
+
+  p { margin-bottom: 12px; }
+  ul.list {
+    margin: 10px 22px 15px 0;
+  }
+  ul.list li {
+    margin-bottom: 6px;
+  }
+
+  /* Contenu LTR / Code */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.92em;
+    border: 1px solid #cbd5e1;
+  }
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 16px 20px;
+    border-radius: 8px;
+    border-right: 5px solid #38bdf8;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    margin: 14px 0;
+  }
+
+  /* Boîtes d'information */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin: 16px 0;
+    border: 1px solid transparent;
+  }
+  .box {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    border-right: 5px solid #2563eb;
+  }
+  .warn {
+    background: #fefce8;
+    border-color: #fde047;
+    border-right: 5px solid #ca8a04;
+  }
+  .ok {
+    background: #f0fdf4;
+    border-color: #86efac;
+    border-right: 5px solid #16a34a;
+  }
+
+  /* Tableaux */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 0.95rem;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+  }
+  th {
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 700;
+  }
+  .s1 th { background: var(--sec1); }
+  .s2 th { background: var(--sec2); }
+  .s3 th { background: var(--sec3); }
+  .s4 th { background: var(--sec4); }
+  .s5 th { background: var(--sec5); }
+  .s6 th { background: var(--sec6); }
+  .s7 th { background: var(--sec7); }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* Schémas SVG */
+  .diagram {
+    text-align: center;
+    margin: 20px 0;
+    padding: 16px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .diagram svg {
+    max-width: 100%;
+    height: auto;
+  }
+  .diagram-caption {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
+  /* Cartes d'exercices */
+  .exo-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-right: 5px solid var(--sec8);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+  }
+  .exo-card h4 {
+    color: var(--sec8);
+    margin-bottom: 8px;
+    font-size: 1.05rem;
+  }
+  .sol {
+    margin-top: 12px;
+    background: #f0fdf4;
+    border: 1px dashed #16a34a;
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+  }
+  .sol strong.sol-title {
+    color: #15803d;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Pied de page */
+  footer {
+    text-align: center;
+    padding: 18px 20px 0;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 20px;
+  }
+
+  /* Responsive Mobile */
+  @media (max-width: 640px) {
+    body { padding: 8px; font-size: 15px; }
+    .hero { padding: 35px 16px; }
+    .hero h1 { font-size: 1.65rem; }
+    .content { padding: 18px 16px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 12px; }
+    h2 { font-size: 1.25rem; }
+  }
+
+  /* Impression A4 / PDF */
+  @page {
+    size: A4;
+    margin: 1.4cm;
+  }
+  @media print {
+    body {
+      background: #fff;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .container {
+      box-shadow: none;
+      max-width: 100%;
+      border-radius: 0;
+      padding: 0;
+    }
+    .content {
+      padding: 15px 0;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    table {
+      font-size: 11px;
+    }
+    pre {
+      font-size: 11px;
+    }
+    .hero, .badge, th, .box, .warn, .ok, pre, .toc, .chip, .sol {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+  <header class="hero">
+    <h1>دراسة الذواكر في الحاسوب</h1>
+    <p class="subtitle">Étudier les mémoires — المبادئ الأساسية، الخصائص، الأنواع ودور الذاكرة المخبئية</p>
+    <div class="chips">
+      <span class="chip">التعريف (Définition)</span>
+      <span class="chip">الخصائص (Caractéristiques)</span>
+      <span class="chip">العنونة والسعة</span>
+      <span class="chip">ROM / PROM / EPROM / EEPROM / EAROM</span>
+      <span class="chip">الذاكرة المخبئية (Cache)</span>
+    </div>
+  </header>
+
+  <main class="content">
+    <nav class="toc">
+      <h3>فهرس الدرس (Table des matières)</h3>
+      <ul>
+        <li><a href="#sec1">1. تذكير بالوحدات الأساسية (Rappel)</a></li>
+        <li><a href="#sec2">2. تعريف الذاكرة (Définition)</a></li>
+        <li><a href="#sec3">3. خصائص الذواكر (Caractéristiques)</a></li>
+        <li><a href="#sec4">4. أنواع ذواكر القراءة فقط (ROM)</a></li>
+        <li><a href="#sec5">5. دور الذاكرة المخبئية (Mémoire Cache)</a></li>
+        <li><a href="#sec6">6. الأخطاء الشائعة (Erreurs fréquentes)</a></li>
+        <li><a href="#sec7">7. جدول ملخص شامل (Récapitulatif)</a></li>
+        <li><a href="#sec8">8. تمارين محلولة (Exercices corrigés)</a></li>
+      </ul>
+    </nav>
+
+    <!-- Section 1: Rappel -->
+    <section id="sec1" class="s1">
+      <h2><span class="badge">1</span> تذكير بالقواعد ووحدات القياس الأساسية</h2>
+      <p>قبل دراسة الذواكر، يجب أن نتذكر أن الحاسوب يخزن جميع المعلومات (نصوص، صور، برامج) على شكل إشارات كهربائية ثنائية تسمى <strong>البت</strong> (<code class="ltr">bit</code>)، وتأخذ القيمة <code class="ltr">0</code> أو <code class="ltr">1</code>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الوحدة (Unité)</th>
+              <th>الرمز (Symbole)</th>
+              <th>المعادل الثنائي (Équivalent)</th>
+              <th>القيمة بالبايت (Octet)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>البت (Bit)</td>
+              <td><code class="ltr">b</code></td>
+              <td><code class="ltr">0</code> أو <code class="ltr">1</code></td>
+              <td>أصغر وحدة معلومات</td>
+            </tr>
+            <tr>
+              <td>البايت / الأوكتيه (Octet / Byte)</td>
+              <td><code class="ltr">o / B</code></td>
+              <td><code class="ltr">8 bits</code></td>
+              <td><code class="ltr">1 o</code></td>
+            </tr>
+            <tr>
+              <td>كيلوبايت (Kilo-octet)</td>
+              <td><code class="ltr">Ko / KB</code></td>
+              <td><code class="ltr">2^10 o = 1024 o</code></td>
+              <td><code class="ltr">1 024 o</code></td>
+            </tr>
+            <tr>
+              <td>ميغابايت (Méga-octet)</td>
+              <td><code class="ltr">Mo / MB</code></td>
+              <td><code class="ltr">2^20 o = 1024 Ko</code></td>
+              <td><code class="ltr">1 048 576 o</code></td>
+            </tr>
+            <tr>
+              <td>غيغابايت (Giga-octet)</td>
+              <td><code class="ltr">Go / GB</code></td>
+              <td><code class="ltr">2^30 o = 1024 Mo</code></td>
+              <td><code class="ltr">1 073 741 824 o</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="box">
+        <strong>ملاحظة بيداغوجية:</strong> في علم الحاسوب (نظام ثنائي)، نستعمل القوة <code class="ltr">2^10 = 1024</code> لحساب السعات الدقيقة للذواكر، وليس <code class="ltr">1000</code>.
+      </div>
+    </section>
+
+    <!-- Section 2: Définition -->
+    <section id="sec2" class="s2">
+      <h2><span class="badge">2</span> تعريف الذاكرة (Définition d'une mémoire)</h2>
+      <p><strong>الذاكرة (Mémoire)</strong> هي مكون إلكتروني (أو جهاز) قادر على <strong>استقبال</strong> البيانات (الكتابة)، <strong>الاحتفاظ</strong> بها (التخزين)، و<strong>استرجاعها</strong> عند الحاجة (القراءة) من طرف المعالج (<code class="ltr">CPU</code>).</p>
+      <p>يمكن تشبيه الذاكرة بـ <strong>خزانة تحتوي على أدراج مرقمة</strong>: كل درج يسمى <strong>خلية أو كلمة ذاكرة (Mot mémoire)</strong>، ورقم الدرج يسمى <strong>العنوان (Adresse)</strong>، وما بداخل الدرج هو <strong>المعلومة (Donnée)</strong>.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 600 180" width="560" height="168" xmlns="http://www.w3.org/2000/svg">
+          <!-- CPU -->
+          <rect x="20" y="50" width="120" height="80" rx="10" fill="#1e40af" />
+          <text x="80" y="88" fill="#ffffff" font-size="16" font-weight="bold" text-anchor="middle">المعالج</text>
+          <text x="80" y="108" fill="#dbeafe" font-size="13" text-anchor="middle">CPU</text>
+          <!-- Bus -->
+          <line x1="140" y1="70" x2="290" y2="70" stroke="#d97706" stroke-width="4" />
+          <polygon points="290,70 280,64 280,76" fill="#d97706" />
+          <text x="215" y="60" fill="#b45309" font-size="12" font-weight="bold" text-anchor="middle">ناقل العناوين (Adresse)</text>
+
+          <line x1="140" y1="110" x2="290" y2="110" stroke="#047857" stroke-width="4" />
+          <polygon points="290,110 280,104 280,116" fill="#047857" />
+          <polygon points="140,110 150,104 150,116" fill="#047857" />
+          <text x="215" y="130" fill="#047857" font-size="12" font-weight="bold" text-anchor="middle">ناقل البيانات (Données)</text>
+
+          <!-- Memory Table -->
+          <rect x="300" y="18" width="270" height="145" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2" />
+          <rect x="300" y="18" width="90" height="30" fill="#fef3c7" stroke="#d97706" />
+          <rect x="390" y="18" width="180" height="30" fill="#fef3c7" stroke="#d97706" />
+          <text x="345" y="38" font-size="12" font-weight="bold" text-anchor="middle" fill="#92400e">العنوان</text>
+          <text x="480" y="38" font-size="12" font-weight="bold" text-anchor="middle" fill="#92400e">المحتوى (8 bits)</text>
+
+          <line x1="300" y1="77" x2="570" y2="77" stroke="#cbd5e1" />
+          <line x1="300" y1="106" x2="570" y2="106" stroke="#cbd5e1" />
+          <line x1="300" y1="135" x2="570" y2="135" stroke="#cbd5e1" />
+          <line x1="390" y1="48" x2="390" y2="163" stroke="#cbd5e1" />
+
+          <text x="345" y="67" font-size="12" font-family="Consolas, monospace" text-anchor="middle">000</text>
+          <text x="480" y="67" font-size="12" font-family="Consolas, monospace" text-anchor="middle">0100 0001 ('A')</text>
+          <text x="345" y="96" font-size="12" font-family="Consolas, monospace" text-anchor="middle">001</text>
+          <text x="480" y="96" font-size="12" font-family="Consolas, monospace" text-anchor="middle">0100 0010 ('B')</text>
+          <text x="345" y="125" font-size="12" font-family="Consolas, monospace" text-anchor="middle">010</text>
+          <text x="480" y="125" font-size="12" font-family="Consolas, monospace" text-anchor="middle">0011 0101 ('5')</text>
+          <text x="345" y="153" font-size="12" font-family="Consolas, monospace" text-anchor="middle">011</text>
+          <text x="480" y="153" font-size="12" font-family="Consolas, monospace" text-anchor="middle">1111 0000</text>
+        </svg>
+        <div class="diagram-caption">شكل 1: تبادل البيانات والعناوين بين المعالج والذاكرة</div>
+      </div>
+    </section>
+
+    <!-- Section 3: Caractéristiques -->
+    <section id="sec3" class="s3">
+      <h2><span class="badge">3</span> خصائص الذواكر (Caractéristiques des mémoires)</h2>
+
+      <h3>أ. التطاير (Volatilité)</h3>
+      <p>تحدد هذه الخاصية ما إذا كانت الذاكرة تحافظ على معلوماتها عند انقطاع التيار الكهربائي أم لا:</p>
+      <ul class="list">
+        <li><strong>ذاكرة متطايرة (Volatile):</strong> تفقد جميع محتوياتها بمجرد انقطاع الكهرباء (مثل: <code class="ltr">RAM</code>).</li>
+        <li><strong>ذاكرة غير متطايرة (Non volatile):</strong> تحافظ على محتوياتها حتى بعد إطفاء الحاسوب (مثل: <code class="ltr">ROM</code>، القرص الصلب <code class="ltr">HDD/SSD</code>).</li>
+      </ul>
+
+      <h3>ب. القراءة والكتابة (Lecture / Écriture)</h3>
+      <p>تُصنف الذواكر حسب العمليات المسموح بها:</p>
+      <ul class="list">
+        <li><strong>قراءة وكتابة (Lecture/Écriture):</strong> يمكن قراءة محتواها وتعديله بسهولة (مثل <code class="ltr">RAM</code>).</li>
+        <li><strong>قراءة فقط (Lecture seule):</strong> لا يمكن للمستخدم العادي تعديل محتواها، وتُستخدم لحفظ البرامج الأساسية (مثل <code class="ltr">ROM</code>).</li>
+      </ul>
+
+      <h3>ج. العنونة (Adressage)</h3>
+      <p>هي العملية التي تمكن المعالج من تحديد موقع كل خلية ذاكرة باستخدام رقم فريد بالنظام الثنائي يسمى <strong>العنوان (Adresse)</strong>. إذا كان ناقل العناوين يتكون من <code class="ltr">n</code> بت، فإن عدد العناوين الممكنة هو:</p>
+      <pre>N = 2^n   (عدد الخلايا القابلة للعنونة)</pre>
+      <p><strong>مثال تطبيقي (خطوة بخطوة):</strong> لدينا ذاكرة بناقل عناوين عرضه <code class="ltr">n = 4 bits</code>. كم خلية يمكن عنونتها؟</p>
+      <pre>N = 2^4 = 16 خلية (من العنوان 0000 إلى 1111 بالثنائي)
+التحقق بالعشري: 0 -> 15  ==>  المجموع = 16 خلية</pre>
+
+      <h3>د. الوصول وزمن الوصول (Accès et temps d'accès)</h3>
+      <ul class="list">
+        <li><strong>الوصول العشوائي (Accès aléatoire):</strong> يمكن الوصول مباشرة إلى أي خلية في نفس الوقت الزمني (مثل <code class="ltr">RAM</code>).</li>
+        <li><strong>الوصول التسلسلي (Accès séquentiel):</strong> للوصول إلى معلومة، يجب المرور بجميع المعلومات التي تسبقها (مثل الأشرطة المغناطيسية القديمة).</li>
+        <li><strong>زمن الوصول (Temps d'accès):</strong> هو المدة الزمنية الفاصلة بين طلب القراءة أو الكتابة من المعالج ولحظة توفر المعلومة. يُقاس بالنانو ثانية (<code class="ltr">ns</code>) للذواكر السريعة أو الميلي ثانية (<code class="ltr">ms</code>) للأقراص الصلبة.</li>
+      </ul>
+
+      <h3>هـ. السعة (Capacité)</h3>
+      <p>هي الكمية الإجمالية للمعلومات التي يمكن للذاكرة تخزينها، وتُحسب بالبايت (<code class="ltr">Octet</code>) أو البت (<code class="ltr">bit</code>) بالعلاقة:</p>
+      <pre>Capacité = N × M = (2^n) × M
+حيث:
+  n = عدد خطوط (بتات) العناوين
+  N = عدد الخلايا (كلمات الذاكرة)
+  M = حجم كل خلية (بالبت أو البايت)</pre>
+      <div class="ok">
+        <strong>مثال محلول مع التحقق:</strong> ذاكرة لها <code class="ltr">n = 10</code> خطوط عناوين، وحجم كل خلية <code class="ltr">M = 8 bits (1 Octet)</code>.
+        <br>الحساب: <code class="ltr">N = 2^10 = 1024</code> خلية. إذن السعة = <code class="ltr">1024 × 1 Octet = 1024 Octets = 1 Ko</code>.
+        <br>التحقق بالبت: <code class="ltr">1024 × 8 bits = 8192 bits</code>، وبقسمتها على 8 نحصل على <code class="ltr">1024 o = 1 Ko</code>. ✓
+      </div>
+    </section>
+
+    <!-- Section 4: Types de ROM -->
+    <section id="sec4" class="s4">
+      <h2><span class="badge">4</span> أنواع ذواكر القراءة فقط (ROM)</h2>
+      <p>تُستخدم ذواكر <strong>ROM (Read-Only Memory)</strong> لتخزين البرامج الثابتة مثل <code class="ltr">BIOS / UEFI</code> الضرورية لإقلاع الحاسوب. وقد تطورت هذه الذواكر عبر عدة أجيال:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>النوع</th>
+              <th>الاسم الكامل</th>
+              <th>طريقة البرمجة</th>
+              <th>إمكانية المسح وإعادة البرمجة</th>
+              <th>مثال للاستعمال</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="ltr">ROM</code></td>
+              <td>Read-Only Memory</td>
+              <td>في المصنع (أثناء التصنيع)</td>
+              <td>لا يمكن مسحها أو تعديلها نهائياً</td>
+              <td>أجهزة قديمة، برامج ثابتة بسيطة</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">PROM</code></td>
+              <td>Programmable ROM</td>
+              <td>مرة واحدة بواسطة مبرمج خاص</td>
+              <td>لا يمكن مسحها (تُحرق فيوزات داخلية)</td>
+              <td>شرائح مخصصة لإنتاج محدود</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">EPROM</code></td>
+              <td>Erasable PROM</td>
+              <td>كهربائياً عبر مبرمج خاص</td>
+              <td>نعم، كلياً عبر الأشعة فوق البنفسجية (<code class="ltr">UV</code>)</td>
+              <td>بطاقات إلكترونية قديمة (لها نافذة زجاجية)</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">EEPROM</code></td>
+              <td>Electrically EPROM</td>
+              <td>كهربائياً داخل الدارة</td>
+              <td>نعم، كهربائياً (بايت ببايت) دون نزعها</td>
+              <td>تخزين إعدادات <code class="ltr">BIOS</code> البسيطة</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">EAROM</code></td>
+              <td>Electrically Alterable ROM</td>
+              <td>كهربائياً</td>
+              <td>نعم، كهربائياً مع إمكانية تغيير جزء صغير فقط</td>
+              <td>بعض أنظمة التحكم والعتاد الصناعي</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="box">
+        <strong>قاعدة سهلة للتذكر:</strong> كل حرف إضافي في بداية <code class="ltr">ROM</code> يضيف ميزة جديدة:
+        <code class="ltr">P</code> = قابلة للبرمجة (Programmable)،
+        <code class="ltr">E</code> الأولى = قابلة للمسح (Erasable)،
+        <code class="ltr">E</code> الثانية = كهربائياً (Electrically).
+      </div>
+    </section>
+
+    <!-- Section 5: Mémoire Cache -->
+    <section id="sec5" class="s5">
+      <h2><span class="badge">5</span> دور الذاكرة المخبئية (Mémoire Cache)</h2>
+      <p>يعمل المعالج (<code class="ltr">CPU</code>) بسرعة هائلة تفوق بكثير سرعة الذاكرة الحية (<code class="ltr">RAM</code>). إذا انتظر المعالج البيانات مباشرة من <code class="ltr">RAM</code> في كل مرة، سيتباطأ أداء الحاسوب بشكل كبير.</p>
+      <p><strong>الحل:</strong> وضع ذاكرة صغيرة جداً ولكنها <strong>فائقة السرعة</strong> بين المعالج و<code class="ltr">RAM</code> تسمى <strong>الذاكرة المخبئية (Cache Memory)</strong>. تقوم هذه الذاكرة بتخزين البيانات والتعليمات الأكثر تكراراً واستعمالاً من طرف المعالج لتسريع الوصول إليها.</p>
+
+      <div class="diagram">
+        <svg viewBox="0 0 600 175" width="540" height="158" xmlns="http://www.w3.org/2000/svg">
+          <!-- Pyramid / Hierarchy -->
+          <polygon points="300,10 215,50 385,50" fill="#b91c1c" />
+          <text x="300" y="38" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">السجلات (Registres)</text>
+
+          <polygon points="210,55 390,55 430,90 170,90" fill="#d97706" />
+          <text x="300" y="77" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">الذاكرة المخبئية (Cache L1 / L2 / L3)</text>
+
+          <polygon points="165,95 435,95 480,130 120,130" fill="#0369a1" />
+          <text x="300" y="117" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">الذاكرة الحية (RAM)</text>
+
+          <polygon points="115,135 485,135 530,168 70,168" fill="#047857" />
+          <text x="300" y="156" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">التخزين الثانوي (SSD / HDD)</text>
+
+          <!-- Arrows labels -->
+          <text x="540" y="35" fill="#b91c1c" font-size="11" font-weight="bold" text-anchor="middle">الأسرع ▲</text>
+          <text x="540" y="52" fill="#64748b" font-size="10" text-anchor="middle">(سعة أصغر)</text>
+          <text x="540" y="145" fill="#047857" font-size="11" font-weight="bold" text-anchor="middle">الأكبر سعة ▼</text>
+          <text x="540" y="160" fill="#64748b" font-size="10" text-anchor="middle">(أبطأ سرعة)</text>
+        </svg>
+        <div class="diagram-caption">شكل 2: هرمية الذواكر (السرعة مقابل السعة)</div>
+      </div>
+
+      <p>تنقسم الذاكرة المخبئية عادة إلى 3 مستويات مدمجة داخل المعالج: <code class="ltr">L1</code> (الأصغر والأسرع)، ثم <code class="ltr">L2</code>، ثم <code class="ltr">L3</code> (الأكبر سعة والأقل سرعة نسبياً).</p>
+    </section>
+
+    <!-- Section 6: Erreurs fréquentes -->
+    <section id="sec6" class="s6">
+      <h2><span class="badge">6</span> الأخطاء الشائعة (Erreurs fréquentes)</h2>
+      <div class="warn">
+        <strong>خطأ 1: الخلط بين <code class="ltr">bit</code> و <code class="ltr">Octet</code> عند حساب السعة</strong><br>
+        إذا كان حجم الكلمة <code class="ltr">8 bits</code>، لا تضرب في 8 إذا كان المطلوب بالبايت (<code class="ltr">Octet</code>)! تذكر أن <code class="ltr">1 Octet = 8 bits</code>.
+      </div>
+      <div class="warn">
+        <strong>خطأ 2: الاعتقاد بأن كل ذواكر <code class="ltr">ROM</code> لا يمكن تعديلها أبداً</strong><br>
+        هذا صحيح فقط لـ <code class="ltr">ROM</code> العادية و<code class="ltr">PROM</code>. أما <code class="ltr">EPROM</code> و<code class="ltr">EEPROM</code> و<code class="ltr">EAROM</code> فيمكن مسحها وإعادة برمجتها بطرق مختلفة.
+      </div>
+      <div class="warn">
+        <strong>خطأ 3: نسيان الفرق بين زمن الوصول والسرعة</strong><br>
+        كلما كان <strong>زمن الوصول أصغر</strong> (مثلاً <code class="ltr">2 ns</code> بدلاً من <code class="ltr">20 ns</code>)، كانت الذاكرة <strong>أسرع</strong> وليست أبطأ!
+      </div>
+    </section>
+
+    <!-- Section 7: Récapitulatif -->
+    <section id="sec7" class="s7">
+      <h2><span class="badge">7</span> جدول ملخص شامل (Récapitulatif)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الذاكرة</th>
+              <th>التطاير (Volatilité)</th>
+              <th>القراءة / الكتابة</th>
+              <th>السرعة</th>
+              <th>السعة التقريبية</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="ltr">Cache (L1/L2/L3)</code></td>
+              <td>متطايرة (Volatile)</td>
+              <td>قراءة وكتابة</td>
+              <td>فائقة السرعة</td>
+              <td>كيلوبايت إلى ميغابايت</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">RAM</code></td>
+              <td>متطايرة (Volatile)</td>
+              <td>قراءة وكتابة</td>
+              <td>سريعة جداً</td>
+              <td><code class="ltr">4 Go</code> إلى <code class="ltr">64+ Go</code></td>
+            </tr>
+            <tr>
+              <td><code class="ltr">ROM / PROM</code></td>
+              <td>غير متطايرة</td>
+              <td>قراءة فقط (بعد البرمجة)</td>
+              <td>متوسطة</td>
+              <td>بضعة كيلوبايت إلى ميغابايت</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">EPROM / EEPROM</code></td>
+              <td>غير متطايرة</td>
+              <td>قراءة (تعديل خاص)</td>
+              <td>متوسطة</td>
+              <td>بضعة كيلوبايت إلى ميغابايت</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">SSD / HDD</code></td>
+              <td>غير متطايرة</td>
+              <td>قراءة وكتابة</td>
+              <td>أبطأ من RAM</td>
+              <td><code class="ltr">256 Go</code> إلى عدة <code class="ltr">To</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 8: Exercices -->
+    <section id="sec8" class="s8">
+      <h2><span class="badge">8</span> تمارين تطبيقية محلولة (Exercices corrigés)</h2>
+
+      <div class="exo-card">
+        <h4>التمرين 1: حساب عدد العناوين</h4>
+        <p>ذاكرة لها ناقل عناوين يتكون من <code class="ltr">n = 8 bits</code>. ما هو عدد الخلايا (العناوين) الممكنة في هذه الذاكرة؟</p>
+        <div class="sol">
+          <strong class="sol-title">الحل:</strong>
+          نطبق القانون: <code class="ltr">N = 2^n = 2^8 = 256</code> خلية (من العنوان <code class="ltr">0</code> إلى العنوان <code class="ltr">255</code>).
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <h4>التمرين 2: حساب سعة الذاكرة</h4>
+        <p>احسب سعة ذاكرة بالأوكتيه (<code class="ltr">Ko</code>) علماً أن عدد خطوط العناوين هو <code class="ltr">n = 12</code>، وحجم كل كلمة ذاكرة هو <code class="ltr">M = 8 bits</code>.</p>
+        <div class="sol">
+          <strong class="sol-title">الحل:</strong>
+          1) عدد الخلايا: <code class="ltr">N = 2^12 = 4096</code> خلية.<br>
+          2) بما أن <code class="ltr">8 bits = 1 Octet</code>، فإن السعة = <code class="ltr">4096 × 1 = 4096 Octets</code>.<br>
+          3) التحويل إلى كيلوبايت: <code class="ltr">4096 / 1024 = 4 Ko</code>.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <h4>التمرين 3: اختيار نوع الذاكرة المناسب</h4>
+        <p>أراد تقني تحديث برنامج <code class="ltr">BIOS</code> على اللوحة الأم دون نزع الشريحة من مكانها وبواسطة تيار كهربائي فقط. ما هو نوع ذاكرة <code class="ltr">ROM</code> المستخدمة في هذه الحالة؟</p>
+        <div class="sol">
+          <strong class="sol-title">الحل:</strong>
+          نوع الذاكرة هو <code class="ltr">EEPROM</code> (أو الذاكرة الوميضية الحديثة المشتقة منها <code class="ltr">Flash</code>)، لأنها تُمسح وتُبرمج كهربائياً داخل الدارة دون الحاجة لنزعها.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <h4>التمرين 4: مقارنة زمن الوصول</h4>
+        <p>لدينا ذاكرتان: الأولى زمن وصولها <code class="ltr">15 ns</code> والثانية <code class="ltr">5 ns</code>. أيهما أسرع؟ ولماذا توجد ذاكرة مخبئية (<code class="ltr">Cache</code>) في المعالج؟</p>
+        <div class="sol">
+          <strong class="sol-title">الحل:</strong>
+          الذاكرة الثانية (<code class="ltr">5 ns</code>) هي الأسرع لأنها تستغرق وقتاً أقل لتسليم المعلومة للمعالج.<br>
+          وتوجد الذاكرة المخبئية (<code class="ltr">Cache</code>) لتقليل الفجوة في السرعة بين المعالج السريع والذاكرة الحية (<code class="ltr">RAM</code>) الأبطأ منه، بتخزين البيانات الأكثر استخداماً.
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      وثيقة بيداغوجية في الإعلام الآلي — درس: دراسة الذواكر (Étudier les mémoires) • <strong>صفحة جاهزة للطباعة أو الحفظ بصيغة PDF</strong>
+    </footer>
+  </main>
+</div>
+
+</body>
+</html>

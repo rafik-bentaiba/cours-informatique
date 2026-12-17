@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تقديم البنية العامة للحاسوب — Présentation générale d'un ordinateur</title>
+  <style>
+    /* =====================================================================
+       VARIABLES & BASE STYLES (RTL ARABIC + LTR TECHNICAL BLOCKS)
+    ====================================================================== */
+    :root {
+      --font-main: "Segoe UI", "Tahoma", "Arial", sans-serif;
+      --bg-page: #f4f7fb;
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --border-light: #e2e8f0;
+
+      /* Section accent palette */
+      --c-blue: #1d4ed8;
+      --c-blue-dark: #1e3a8a;
+      --c-blue-bg: #eff6ff;
+
+      --c-green: #0f766e;
+      --c-green-bg: #f0fdfa;
+
+      --c-orange: #c2410c;
+      --c-orange-bg: #fff7ed;
+
+      --c-purple: #6d28d9;
+      --c-purple-bg: #f5f3ff;
+
+      --c-indigo: #3730a3;
+      --c-indigo-bg: #eef2ff;
+
+      --c-teal: #0369a1;
+      --c-teal-bg: #f0f9ff;
+
+      --c-amber: #b45309;
+      --c-amber-bg: #fffbeb;
+
+      --c-rose: #be123c;
+      --c-rose-bg: #fff1f2;
+
+      --c-slate: #334155;
+      --c-slate-bg: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-main);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.75;
+      direction: rtl;
+      text-align: right;
+    }
+
+    /* Fixed print button at top-left */
+    .print-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 999;
+      background: linear-gradient(135deg, #0f172a, #1d4ed8);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-family: var(--font-main);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(29, 78, 216, 0.32);
+      background: linear-gradient(135deg, #1e293b, #2563eb);
+    }
+
+    .print-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Main container */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* =====================================================================
+       HERO HEADER
+    ====================================================================== */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #2563eb 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 36px 32px;
+      box-shadow: 0 14px 32px rgba(29, 78, 216, 0.22);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: -60px;
+      left: -60px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      pointer-events: none;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 2.1rem;
+      line-height: 1.3;
+      font-weight: 800;
+    }
+
+    .hero-sub {
+      margin: 0 0 20px;
+      font-size: 1.05rem;
+      color: #e0e7ff;
+      max-width: 820px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      color: #ffffff;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       TABLE OF CONTENTS (.toc)
+    ====================================================================== */
+    .toc {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-right: 5px solid var(--c-blue);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .toc-title {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--c-blue-dark);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px 16px;
+    }
+
+    .toc-list a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.94rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toc-list a:hover {
+      background: var(--c-blue-bg);
+      color: var(--c-blue);
+      border-color: #93c5fd;
+    }
+
+    .toc-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--c-blue);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       SECTIONS & HEADINGS
+    ====================================================================== */
+    section.lesson-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 26px 26px 28px;
+      margin-bottom: 26px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --accent: var(--c-blue);
+      --accent-bg: var(--c-blue-bg);
+    }
+
+    section.sec-rules   { --accent: var(--c-teal);   --accent-bg: var(--c-teal-bg); }
+    section.sec-intro   { --accent: var(--c-blue);   --accent-bg: var(--c-blue-bg); }
+    section.sec-proc    { --accent: var(--c-green);  --accent-bg: var(--c-green-bg); }
+    section.sec-micro   { --accent: var(--c-orange); --accent-bg: var(--c-orange-bg); }
+    section.sec-uc      { --accent: var(--c-purple); --accent-bg: var(--c-purple-bg); }
+    section.sec-ual     { --accent: var(--c-rose);   --accent-bg: var(--c-rose-bg); }
+    section.sec-mem     { --accent: var(--c-indigo); --accent-bg: var(--c-indigo-bg); }
+    section.sec-bus     { --accent: var(--c-amber);  --accent-bg: var(--c-amber-bg); }
+    section.sec-io      { --accent: var(--c-green);  --accent-bg: var(--c-green-bg); }
+    section.sec-cpu     { --accent: var(--c-purple); --accent-bg: var(--c-purple-bg); }
+    section.sec-errors  { --accent: var(--c-rose);   --accent-bg: var(--c-rose-bg); }
+    section.sec-summary { --accent: var(--c-blue);   --accent-bg: var(--c-blue-bg); }
+    section.sec-exo     { --accent: var(--c-green);  --accent-bg: var(--c-green-bg); }
+
+    h2.sec-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 18px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    h3.sub-title {
+      margin: 22px 0 10px;
+      padding-right: 12px;
+      border-right: 4px solid var(--accent);
+      color: var(--accent);
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    ul.clean-list, ol.clean-list {
+      margin: 8px 0 16px;
+      padding-right: 22px;
+    }
+
+    ul.clean-list li, ol.clean-list li {
+      margin-bottom: 6px;
+    }
+
+    /* =====================================================================
+       LTR TECHNICAL CONTENT (<code class="ltr"> & <pre>)
+    ====================================================================== */
+    code.ltr {
+      direction: ltr;
+      unicode-bidi: embed;
+      display: inline-block;
+      font-family: "Consolas", "Courier New", monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.9em;
+      font-weight: 600;
+    }
+
+    pre {
+      direction: ltr;
+      unicode-bidi: embed;
+      text-align: left;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      border-right: 5px solid var(--accent, var(--c-blue));
+      padding: 14px 16px;
+      margin: 12px 0 16px;
+      overflow-x: auto;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    /* =====================================================================
+       TABLES
+    ====================================================================== */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 18px;
+    }
+
+    table {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+    }
+
+    thead th {
+      background: var(--accent, var(--c-blue));
+      color: #ffffff;
+      font-weight: 700;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      text-align: center;
+    }
+
+    tbody td {
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    tbody tr:hover {
+      background-color: #f1f5f9;
+    }
+
+    /* =====================================================================
+       INFO / WARNING / OK BOXES & SVG DIAGRAMS
+    ====================================================================== */
+    .box, .warn, .ok {
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 14px 0 16px;
+      border: 1px solid transparent;
+    }
+
+    .box {
+      background: var(--c-blue-bg);
+      border-color: #bfdbfe;
+      border-right: 5px solid var(--c-blue);
+    }
+
+    .box-title {
+      font-weight: 800;
+      color: var(--c-blue-dark);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .warn {
+      background: #fef9c3;
+      border-color: #fde047;
+      border-right: 5px solid #ca8a04;
+      color: #422006;
+    }
+
+    .warn-title {
+      font-weight: 800;
+      color: #854d0e;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .ok {
+      background: #dcfce7;
+      border-color: #86efac;
+      border-right: 5px solid #15803d;
+      color: #14532d;
+    }
+
+    .ok-title {
+      font-weight: 800;
+      color: #166534;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .diagram-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0 18px;
+      text-align: center;
+    }
+
+    .diagram-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       EXERCISES (.exo-card & .sol)
+    ====================================================================== */
+    .exo-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-right: 5px solid var(--c-green);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .exo-header {
+      font-weight: 800;
+      color: var(--c-green);
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .sol {
+      margin-top: 12px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-right: 4px solid #16a34a;
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #14532d;
+    }
+
+    .sol-title {
+      font-weight: 800;
+      color: #15803d;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* =====================================================================
+       FOOTER
+    ====================================================================== */
+    footer.page-footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      padding: 18px 12px 28px;
+      border-top: 1px solid var(--border-light);
+      margin-top: 12px;
+    }
+
+    /* =====================================================================
+       RESPONSIVE MOBILE ADJUSTMENTS
+    ====================================================================== */
+    @media (max-width: 680px) {
+      .print-btn {
+        top: 10px;
+        left: 10px;
+        padding: 8px 12px;
+        font-size: 0.84rem;
+      }
+
+      .hero {
+        padding: 54px 18px 24px;
+        border-radius: 14px;
+      }
+
+      .hero h1 {
+        font-size: 1.55rem;
+      }
+
+      section.lesson-section {
+        padding: 18px 16px;
+        border-radius: 12px;
+      }
+
+      h2.sec-title {
+        font-size: 1.14rem;
+      }
+
+      table {
+        font-size: 0.85rem;
+      }
+    }
+
+    /* =====================================================================
+       PRINT / PDF STYLES (@page & @media print)
+    ====================================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 1.4cm;
+    }
+
+    @media print {
+      .print-btn {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 12px !important;
+        line-height: 1.55 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .hero {
+        padding: 20px 22px !important;
+        margin-bottom: 14px !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .hero h1 {
+        font-size: 1.5rem !important;
+      }
+
+      .hero-sub {
+        font-size: 0.92rem !important;
+        margin-bottom: 12px !important;
+      }
+
+      section.lesson-section {
+        padding: 14px 16px !important;
+        margin-bottom: 14px !important;
+        box-shadow: none !important;
+        border-radius: 10px !important;
+      }
+
+      h2.sec-title {
+        font-size: 1.08rem !important;
+        padding: 8px 12px !important;
+        margin-bottom: 10px !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      h3.sub-title {
+        font-size: 0.98rem !important;
+        margin: 12px 0 6px !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      table {
+        font-size: 11px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      thead th {
+        padding: 6px 8px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      tbody td {
+        padding: 6px 8px !important;
+      }
+
+      pre {
+        font-size: 11px !important;
+        padding: 10px 12px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      code.ltr {
+        font-size: 10.5px !important;
+      }
+
+      .box, .warn, .ok, .exo-card, .toc, .diagram-box, .sol {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Print / Save PDF Button -->
+  <button type="button" class="print-btn" onclick="window.print();" aria-label="طباعة أو حفظ بصيغة PDF">
+    <span>🖨️</span>
+    <span>طباعة / حفظ PDF</span>
+  </button>
+
+  <div class="container">
+
+    <!-- ===================================================================
+         HERO HEADER
+    ==================================================================== -->
+    <header class="hero">
+      <div class="hero-kicker">دروس المعلوماتية — المستوى التمهيدي (Niveau débutant)</div>
+      <h1>تقديم البنية العامة للحاسوب</h1>
+      <p class="hero-sub">
+        شرح مبسّط ومنهجي لمكوّنات الحاسوب الصغير، كيفية عمل وحدة المعالجة المركزية، الذاكرة، النواقل (Bus)، ووحدات الإدخال والإخراج مع أمثلة وتطبيقات عملية.
+      </p>
+      <div class="chips">
+        <span class="chip">الحاسوب (Ordinateur)</span>
+        <span class="chip">وحدة المعالجة (Unité de traitement)</span>
+        <span class="chip">الحاسوب الصغير (Micro-ordinateur)</span>
+        <span class="chip">المعالج الدقيق (Microprocesseur)</span>
+        <span class="chip">وحدة التحكم والمنطق (UC &amp; UAL)</span>
+        <span class="chip">الذاكرة المركزية (Mémoire centrale)</span>
+        <span class="chip">النواقل والإدخال/الإخراج (Bus &amp; E/S)</span>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         TABLE OF CONTENTS
+    ==================================================================== -->
+    <nav class="toc" aria-label="فهرس الدرس">
+      <h2 class="toc-title">📑 فهرس محتويات الدرس</h2>
+      <ul class="toc-list">
+        <li><a href="#sec-rules"><span class="toc-num">0</span> تذكير بالقواعد والمفاهيم الأساسية</a></li>
+        <li><a href="#sec-intro"><span class="toc-num">1</span> تقديم عام للحاسوب (Présentation générale)</a></li>
+        <li><a href="#sec-proc"><span class="toc-num">2</span> وحدة المعالجة (Unité de traitement)</a></li>
+        <li><a href="#sec-micro"><span class="toc-num">3</span> بنية الحاسوب الصغير (Architecture d'un micro-ordinateur)</a></li>
+        <li><a href="#sec-uc"><span class="toc-num">4</span> وحدة التحكم (Unité de commande - UC)</a></li>
+        <li><a href="#sec-ual"><span class="toc-num">5</span> الوحدة الحسابية والمنطقية (UAL)</a></li>
+        <li><a href="#sec-mem"><span class="toc-num">6</span> الذاكرة المركزية (Mémoire centrale)</a></li>
+        <li><a href="#sec-bus"><span class="toc-num">7</span> واجهات الإدخال/الإخراج وناقل الإدخال/الإخراج</a></li>
+        <li><a href="#sec-io"><span class="toc-num">8</span> وحدات الإدخال والإخراج (Unités d'E/S)</a></li>
+        <li><a href="#sec-cpu"><span class="toc-num">9</span> المعالج الدقيق (Microprocesseur)</a></li>
+        <li><a href="#sec-errors"><span class="toc-num">10</span> الأخطاء الشائعة (Erreurs fréquentes)</a></li>
+        <li><a href="#sec-summary"><span class="toc-num">11</span> جدول ملخّص شامل للدرس</a></li>
+        <li><a href="#sec-exo"><span class="toc-num">12</span> تمارين تطبيقية محلولة</a></li>
+      </ul>
+    </nav>
+
+    <!-- ===================================================================
+         SECTION 0: RAPPEL DES RÈGLES DE BASE
+    ==================================================================== -->
+    <section id="sec-rules" class="lesson-section sec-rules">
+      <h2 class="sec-title"><span class="badge">0</span> تذكير بالقواعد والمفاهيم الأساسية (Rappel de base)</h2>
+      <p>
+        لفهم بنية الحاسوب بوضوح منذ البداية، نستعرض في الجدول الآتي أهم المفاهيم ووحدات القياس الأساسية التي سترافقنا في كل فقرة:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المفهوم / الوحدة</th>
+              <th>الرمز / المصطلح الأجنبي</th>
+              <th>التعريف البسيط</th>
+              <th>مثال عملي سريع</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>البت (Bit)</strong></td>
+              <td><code class="ltr">bit</code> (Binary digit)</td>
+              <td>أصغر وحدة معلومة في الحاسوب، تأخذ القيمة <code class="ltr">0</code> أو <code class="ltr">1</code> فقط.</td>
+              <td>مفتاح كهربائي مطفأ (<code class="ltr">0</code>) أو مشتعل (<code class="ltr">1</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>البايت / الثُمانية (Octet)</strong></td>
+              <td><code class="ltr">Octet</code> / <code class="ltr">Byte</code></td>
+              <td>مجموعة مكوّنة من <code class="ltr">8</code> بتات متجاورة، تكفي لترميز حرف واحد.</td>
+              <td>الحرف <code class="ltr">'A'</code> في <code class="ltr">ASCII</code> هو <code class="ltr">01000001</code> (1 بايت).</td>
+            </tr>
+            <tr>
+              <td><strong>المعلومة (Information)</strong></td>
+              <td><code class="ltr">Information</code></td>
+              <td>بيانات معالجة ذات معنى واضح ومفيد للمستخدم أو للنظام.</td>
+              <td>معدل الطالب <code class="ltr">15.50 / 20</code> بعد حساب النقاط.</td>
+            </tr>
+            <tr>
+              <td><strong>البيانات (Données)</strong></td>
+              <td><code class="ltr">Données</code></td>
+              <td>مواد خام (أرقام، نصوص، صور، أصوات) تُدخل للحاسوب لمعالجتها.</td>
+              <td>نقاط المواد الدراسية قبل جمعها وقسمتها.</td>
+            </tr>
+            <tr>
+              <td><strong>البرنامج (Programme)</strong></td>
+              <td><code class="ltr">Programme</code></td>
+              <td>سلسلة مرتبة من التعليمات (<code class="ltr">Instructions</code>) تنفّذ مهمة محددة.</td>
+              <td>برنامج آلة حاسبة أو معالج نصوص.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <span class="box-title">💡 قاعدة ذهبية للمبتدئ</span>
+        الحاسوب لا «يفهم» اللغة البشرية مباشرة؛ بل يحوّل كل شيء (نصوصاً، صوراً، أوامر) إلى سلاسل من الأصفار والواحدات (<code class="ltr">0</code> و <code class="ltr">1</code>) ويعالجها وفق تعليمات دقيقة.
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 1: PRÉSENTATION GÉNÉRALE D'UN ORDINATEUR
+    ==================================================================== -->
+    <section id="sec-intro" class="lesson-section sec-intro">
+      <h2 class="sec-title"><span class="badge">1</span> تقديم عام للحاسوب (Présentation générale d'un ordinateur)</h2>
+
+      <h3 class="sub-title">القاعدة العامة</h3>
+      <p>
+        <strong>الحاسوب (<code class="ltr">Ordinateur</code>)</strong> هو آلة إلكترونية قابلة للبرمجة تستقبل <strong>البيانات (<code class="ltr">Données</code>)</strong> عبر وحدات الإدخال، وتعالجها آلياً وفق برنامج مخزّن في الذاكرة، ثم تُخرج <strong>النتائج / المعلومات (<code class="ltr">Résultats</code>)</strong> عبر وحدات الإخراج.
+      </p>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 760 175" width="760" height="175" role="img" aria-label="مخطط عام لعمل الحاسوب: إدخال، معالجة، إخراج">
+          <!-- Input Box -->
+          <rect x="20" y="35" width="190" height="95" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>
+          <text x="115" y="72" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="16" font-weight="bold" fill="#1e3a8a">1. وحدات الإدخال</text>
+          <text x="115" y="96" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="13" fill="#334155">(Entrées: clavier, souris)</text>
+          <text x="115" y="116" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#1d4ed8">Données brutes</text>
+
+          <!-- Arrow 1 -->
+          <line x1="210" y1="82" x2="275" y2="82" stroke="#1d4ed8" stroke-width="3"/>
+          <polygon points="275,75 290,82 275,89" fill="#1d4ed8"/>
+
+          <!-- Processing Box -->
+          <rect x="290" y="25" width="200" height="115" rx="12" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2.5"/>
+          <text x="390" y="65" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="17" font-weight="bold" fill="#ffffff">2. وحدة المعالجة والذاكرة</text>
+          <text x="390" y="90" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="13" fill="#dbeafe">(Traitement &amp; Mémoire)</text>
+          <text x="390" y="114" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#bfdbfe">CPU + RAM + Bus</text>
+
+          <!-- Arrow 2 -->
+          <line x1="490" y1="82" x2="555" y2="82" stroke="#0f766e" stroke-width="3"/>
+          <polygon points="555,75 570,82 555,89" fill="#0f766e"/>
+
+          <!-- Output Box -->
+          <rect x="570" y="35" width="170" height="95" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2.5"/>
+          <text x="655" y="72" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="16" font-weight="bold" fill="#0f766e">3. وحدات الإخراج</text>
+          <text x="655" y="96" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="13" fill="#334155">(Sorties: écran, imprimante)</text>
+          <text x="655" y="116" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#0f766e">Informations / Résultats</text>
+        </svg>
+        <div class="diagram-caption">الشكل 1: الدورة الأساسية لعمل الحاسوب (إدخال ← معالجة ← إخراج).</div>
+      </div>
+
+      <h3 class="sub-title">مثال تطبيقي خطوة بخطوة</h3>
+      <p>لنفترض أن تلميذاً يريد حساب مجموع سعر سلعتين على الحاسوب: <code class="ltr">120</code> ديناراً و <code class="ltr">80</code> ديناراً.</p>
+      <ol class="clean-list">
+        <li><strong>الخطوة 1 (الإدخال):</strong> يُدخل المستخدم العدد <code class="ltr">120</code>، ثم علامة الجمع <code class="ltr">+</code>، ثم العدد <code class="ltr">80</code> عبر لوحة المفاتيح (<code class="ltr">Clavier</code>).</li>
+        <li><strong>الخطوة 2 (المعالجة):</strong> تستقبل الوحدة المركزية القيمتين، تجلب تعليمة الجمع من الذاكرة، وتُجري العملية الحسابية <code class="ltr">120 + 80</code>.</li>
+        <li><strong>الخطوة 3 (الإخراج):</strong> تُعرض النتيجة <code class="ltr">200</code> على الشاشة (<code class="ltr">Écran</code>).</li>
+      </ol>
+
+      <div class="ok">
+        <span class="ok-title">✅ التحقق (Vérification)</span>
+        الحساب العشري المباشر: <code class="ltr">120 + 80 = 200</code>. والنتيجة المعروضة على الشاشة هي <code class="ltr">200</code>، أي أن دورة الإدخال والمعالجة والإخراج تمت بدقة.
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 2: UNITÉ DE TRAITEMENT
+    ==================================================================== -->
+    <section id="sec-proc" class="lesson-section sec-proc">
+      <h2 class="sec-title"><span class="badge">2</span> وحدة المعالجة (Unité de traitement)</h2>
+
+      <h3 class="sub-title">القاعدة</h3>
+      <p>
+        <strong>وحدة المعالجة (<code class="ltr">Unité de traitement</code>)</strong> هي القلب النابض للحاسوب؛ حيث تُنفَّذ التعليمات وتُجرى العمليات الحسابية والمنطقية وتُنسَّق حركة البيانات بين مختلف الأجزاء.
+      </p>
+
+      <h3 class="sub-title">مثال خطوة بخطوة: تنفيذ تعليمة مقارنة</h3>
+      <p>تريد وحدة المعالجة التحقق هل رصيد حساب يساوي <code class="ltr">500</code> أم لا، علماً أن الرصيد الحالي هو <code class="ltr">500</code>:</p>
+      <ol class="clean-list">
+        <li><strong>الخطوة 1:</strong> قراءة قيمة الرصيد (<code class="ltr">500</code>) وقيمة المقارنة (<code class="ltr">500</code>).</li>
+        <li><strong>الخطوة 2:</strong> تنفيذ عملية الطرح المنطقي/الحسابي: <code class="ltr">500 - 500</code>.</li>
+        <li><strong>الخطوة 3:</strong> إذا كان الناتج <code class="ltr">0</code>، فإن القيمتين متساويتان (<code class="ltr">VRAI / 1</code>).</li>
+      </ol>
+
+      <pre>Entrée A = 500
+Entrée B = 500
+Opération: A - B = 500 - 500 = 0  -->  Égalité vérifiée (TRUE)</pre>
+
+      <div class="ok">
+        <span class="ok-title">✅ التحقق</span>
+        في النظام العشري: <code class="ltr">500 - 500 = 0</code>، وبما أن الفرق يساوي صفراً فهذا يؤكد تطابق القيمتين <code class="ltr">500 = 500</code>.
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 3: ARCHITECTURE D'UN MICRO-ORDINATEUR
+    ==================================================================== -->
+    <section id="sec-micro" class="lesson-section sec-micro">
+      <h2 class="sec-title"><span class="badge">3</span> بنية الحاسوب الصغير (Architecture d'un micro-ordinateur)</h2>
+
+      <h3 class="sub-title">القاعدة</h3>
+      <p>
+        يعتمد <strong>الحاسوب الصغير (<code class="ltr">Micro-ordinateur</code>)</strong> — مثل الحاسوب المكتبي (<code class="ltr">PC de bureau</code>) أو المحمول (<code class="ltr">Portable</code>) — على بنية فون نيومان (<code class="ltr">Architecture de Von Neumann</code>)، وتتكوّن أساساً من:
+      </p>
+      <ul class="clean-list">
+        <li><strong>الوحدة المركزية (<code class="ltr">Unité centrale</code>):</strong> تضم المعالج الدقيق والذاكرة المركزية وواجهات ونواقل الربط.</li>
+        <li><strong>وحدات الإدخال والإخراج (<code class="ltr">Unités d'Entrée / Sortie</code>):</strong> تربط الحاسوب بالعالم الخارجي والمستخدم.</li>
+      </ul>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 780 265" width="780" height="265" role="img" aria-label="بنية الحاسوب الصغير: وحدة مركزية، نواقل، ذاكرة، ووحدات إدخال وإخراج">
+          <!-- Outer Unité Centrale -->
+          <rect x="190" y="15" width="400" height="235" rx="14" fill="#fff7ed" stroke="#c2410c" stroke-width="2.5"/>
+          <text x="390" y="40" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="16" font-weight="bold" fill="#c2410c">الوحدة المركزية (Unité Centrale)</text>
+
+          <!-- Microprocesseur -->
+          <rect x="215" y="55" width="165" height="95" rx="10" fill="#fed7aa" stroke="#c2410c" stroke-width="2"/>
+          <text x="297" y="85" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="14" font-weight="bold" fill="#7c2d12">المعالج الدقيق (CPU)</text>
+          <text x="297" y="108" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="12" fill="#431407">• وحدة التحكم (UC)</text>
+          <text x="297" y="128" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="12" fill="#431407">• الوحدة الحسابية والمنطقية (UAL)</text>
+
+          <!-- Mémoire Centrale -->
+          <rect x="405" y="55" width="165" height="95" rx="10" fill="#eef2ff" stroke="#3730a3" stroke-width="2"/>
+          <text x="487" y="85" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="14" font-weight="bold" fill="#3730a3">الذاكرة المركزية</text>
+          <text x="487" y="108" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#1e1b4b">RAM (Volatile)</text>
+          <text x="487" y="128" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#1e1b4b">ROM (Non volatile)</text>
+
+          <!-- Bus Bar -->
+          <rect x="215" y="175" width="355" height="44" rx="8" fill="#0f172a"/>
+          <text x="392" y="202" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#f8fafc">Bus Système (Données / Adresses / Contrôle)</text>
+
+          <!-- Vertical bus links -->
+          <line x1="297" y1="150" x2="297" y2="175" stroke="#0f172a" stroke-width="2.5"/>
+          <line x1="487" y1="150" x2="487" y2="175" stroke="#0f172a" stroke-width="2.5"/>
+
+          <!-- Input Units -->
+          <rect x="20" y="65" width="135" height="75" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="87" y="96" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="14" font-weight="bold" fill="#1d4ed8">وحدات الإدخال</text>
+          <text x="87" y="118" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="12" fill="#334155">لوحة مفاتيح، فأرة</text>
+
+          <!-- Output Units -->
+          <rect x="625" y="65" width="135" height="75" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+          <text x="692" y="96" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="14" font-weight="bold" fill="#0f766e">وحدات الإخراج</text>
+          <text x="692" y="118" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="12" fill="#334155">شاشة، طابعة</text>
+
+          <!-- Arrows to/from bus -->
+          <line x1="155" y1="102" x2="190" y2="102" stroke="#1d4ed8" stroke-width="2.5"/>
+          <polygon points="182,97 192,102 182,107" fill="#1d4ed8"/>
+
+          <line x1="590" y1="102" x2="625" y2="102" stroke="#0f766e" stroke-width="2.5"/>
+          <polygon points="617,97 627,102 617,107" fill="#0f766e"/>
+        </svg>
+        <div class="diagram-caption">الشكل 2: المخطط الكتلي لبنية الحاسوب الصغير (Micro-ordinateur).</div>
+      </div>
+
+      <h3 class="sub-title">مثال خطوة بخطوة: فتح ملف نصي</h3>
+      <ol class="clean-list">
+        <li><strong>الخطوة 1:</strong> ينقر المستخدم على أيقونة الملف بالفأرة (إدخال).</li>
+        <li><strong>الخطوة 2:</strong> تُحمَّل محتويات الملف من الذاكرة الثانوية/المركزية عبر النواقل إلى حيز العمل.</li>
+        <li><strong>الخطوة 3:</strong> يُعالج المعالج البيانات ويعرض النص على الشاشة (إخراج).</li>
+      </ol>
+
+      <div class="ok">
+        <span class="ok-title">✅ التحقق</span>
+        إذا كان حجم الملف <code class="ltr">10 Ko</code> وكانت سرعة القراءة في الخطوة التجريبية <code class="ltr">10 Ko/s</code>، فإن زمن القراءة النظري يساوي <code class="ltr">10 / 10 = 1</code> ثانية، ويظهر النص كاملاً دون نقص.
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 4: UNITÉ DE COMMANDE (UC)
+    ==================================================================== -->
+    <section id="sec-uc" class="lesson-section sec-uc">
+      <h2 class="sec-title"><span class="badge">4</span> وحدة التحكم (Unité de commande - UC)</h2>
+
+      <h3 class="sub-title">القاعدة</h3>
+      <p>
+        <strong>وحدة التحكم (<code class="ltr">Unité de commande</code>)</strong> هي المكوّن المسؤول عن <strong>جلب (<code class="ltr">Fetch</code>)</strong> التعليمات من الذاكرة، و<strong>فك شفرتها (<code class="ltr">Decode</code>)</strong>، وإرسال <strong>إشارات التحكم (<code class="ltr">Signaux de contrôle</code>)</strong> لتنسيق عمل باقي الوحدات وفق نبضات الساعة (<code class="ltr">Horloge</code>).
+      </p>
+
+      <h3 class="sub-title">مثال خطوة بخطوة: دورة جلب وتنفيذ تعليمة</h3>
+      <p>لنفترض تعليمة في الذاكرة عند العنوان <code class="ltr">0x01</code> معناها: «اجمع العددين المخزّنين في العنوانين <code class="ltr">0x10</code> و <code class="ltr">0x11</code>»:</p>
+      <ol class="clean-list">
+        <li><strong>الجلب (<code class="ltr">Fetch</code>):</strong> تطلب وحدة التحكم التعليمة الموجودة في العنوان <code class="ltr">0x01</code> من الذاكرة.</li>
+        <li><strong>فك التشفير (<code class="ltr">Decode</code>):</strong> تحلل وحدة التحكم التعليمة وتفهم أن المطلوب هو عملية جمع (<code class="ltr">ADD</code>) لمعاملَين.</li>
+        <li><strong>التحكم والتنفيذ (<code class="ltr">Control &amp; Execute</code>):</strong> تأمر الذاكرة بإرسال قيمتي <code class="ltr">0x10</code> و <code class="ltr">0x11</code> إلى الوحدة الحسابية والمنطقية وتطلب منها الجمع.</li>
+      </ol>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المرحلة</th>
+              <th>المصطلح التقني</th>
+              <th>دور وحدة التحكم (<code class="ltr">UC</code>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>الخطوة 1</td>
+              <td><code class="ltr">Fetch</code> (جلب)</td>
+              <td>تحديد عنوان التعليمة التالية وجلبها من الذاكرة.</td>
+            </tr>
+            <tr>
+              <td>الخطوة 2</td>
+              <td><code class="ltr">Decode</code> (فك تشفير)</td>
+              <td>تفسير رمز العملية ومعرفة نوعها ومعاملاتها.</td>
+            </tr>
+            <tr>
+              <td>الخطوة 3</td>
+              <td><code class="ltr">Execute / Control</code> (تنفيذ وتحكم)</td>
+              <td>إصدار أوامر التنسيق للذاكرة والوحدة الحسابية والمنطقية.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ok">
+        <span class="ok-title">✅ التحقق</span>
+        إذا كانت العنوان <code class="ltr">0x10</code> يحتوي على <code class="ltr">25</code> والعنوان <code class="ltr">0x11</code> يحتوي على <code class="ltr">15</code>، فإن وحدة التحكم توجه العملية لتنتج <code class="ltr">25 + 15 = 40</code> في العشري.
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 5: UNITÉ ARITHMÉTIQUE ET LOGIQUE (UAL)
+    ==================================================================== -->
+    <section id="sec-ual" class="lesson-section sec-ual">
+      <h2 class="sec-title"><span class="badge">5</span> الوحدة الحسابية والمنطقية (UAL)</h2>
+
+      <h3 class="sub-title">القاعدة</h3>
+      <p>
+        <strong>الوحدة الحسابية والمنطقية (<code class="ltr">Unité Arithmétique et Logique - UAL</code> / <code class="ltr">ALU</code>)</strong> هي الجزء المسؤول عن تنفيذ:
+      </p>
+      <ul class="clean-list">
+        <li><strong>العمليات الحسابية (<code class="ltr">Arithmétiques</code>):</strong> الجمع (<code class="ltr">+</code>)، الطرح (<code class="ltr">-</code>)، الضرب، المقارنة العددية.</li>
+        <li><strong>العمليات المنطقية (<code class="ltr">Logiques</code>):</strong> العطف المنطقي <code class="ltr">AND</code> (و)، الفصل المنطقي <code class="ltr">OR</code> (أو)، النفي <code class="ltr">NOT</code> (لا)، و <code class="ltr">XOR</code>.</li>
+      </ul>
+
+      <h3 class="sub-title">مثال خطوة بخطوة: جمع عددين ثنائيين وطرح عشري</h3>
+      <p>لنحسب جمع العددين الثنائيين <code class="ltr">0101</code> و <code class="ltr">0011</code> داخل الوحدة الحسابية والمنطقية:</p>
+
+      <pre>  Calcul posé (Binaire sur 4 bits):
+    Retenue :  0 1 1 0
+               0 1 0 1   (5 en décimal)
+             + 0 0 1 1   (3 en décimal)
+             -----------
+               1 0 0 0   (8 en décimal)</pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>العمود (من اليمين لليسار)</th>
+              <th>البت الأول</th>
+              <th>البت الثاني</th>
+              <th>الباقي/الترحيل السابق</th>
+              <th>المجموع الثنائي</th>
+              <th>النتيجة والترحيل الجديد</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>الخانة 0 (الأولى)</td>
+              <td><code class="ltr">1</code></td>
+              <td><code class="ltr">1</code></td>
+              <td><code class="ltr">0</code></td>
+              <td><code class="ltr">1 + 1 = 10</code> (ثنائي)</td>
+              <td>الناتج <code class="ltr">0</code>، ترحيل <code class="ltr">1</code></td>
+            </tr>
+            <tr>
+              <td>الخانة 1 (الثانية)</td>
+              <td><code class="ltr">0</code></td>
+              <td><code class="ltr">1</code></td>
+              <td><code class="ltr">1</code></td>
+              <td><code class="ltr">0 + 1 + 1 = 10</code> (ثنائي)</td>
+              <td>الناتج <code class="ltr">0</code>، ترحيل <code class="ltr">1</code></td>
+            </tr>
+            <tr>
+              <td>الخانة 2 (الثالثة)</td>
+              <td><code class="ltr">1</code></td>
+              <td><code class="ltr">0</code></td>
+              <td><code class="ltr">1</code></td>
+              <td><code class="ltr">1 + 0 + 1 = 10</code> (ثنائي)</td>
+              <td>الناتج <code class="ltr">0</code>، ترحيل <code class="ltr">1</code></td>
+            </tr>
+            <tr>
+              <td>الخانة 3 (الرابعة)</td>
+              <td><code class="ltr">0</code></td>
+              <td><code class="ltr">0</code></td>
+              <td><code class="ltr">1</code></td>
+              <td><code class="ltr">0 + 0 + 1 = 01</code> (ثنائي)</td>
+              <td>الناتج <code class="ltr">1</code>، ترحيل <code class="ltr">0</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ok">
+        <span class="ok-title">✅ التحقق بالعشري (Vérification décimale)</span>
+        نحوّل المعاملات إلى النظام العشري: <code class="ltr">0101₂ = 5₁₀</code> و <code class="ltr">0011₂ = 3₁₀</code>. نجمع في العشري: <code class="ltr">5 + 3 = 8₁₀</code>. والنتيجة الثنائية <code class="ltr">1000₂ = 1×2³ + 0×2² + 0×2¹ + 0×2⁰ = 8₁₀</code>. إذن الحساب صحيح تماماً.
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 6: MÉMOIRE CENTRALE
+    ==================================================================== -->
+    <section id="sec-mem" class="lesson-section sec-mem">
+      <h2 class="sec-title"><span class="badge">6</span> الذاكرة المركزية (Mémoire centrale)</h2>
+
+      <h3 class="sub-title">القاعدة</h3>
+      <p>
+        <strong>الذاكرة المركزية (<code class="ltr">Mémoire centrale</code>)</strong> هي فضاء التخزين السريع الذي تحتفظ فيه الحاسبة بالبرامج والبيانات قيد الاستخدام المباشر. وتنقسم أساساً إلى نوعين:
+      </p>
+      <ul class="clean-list">
+        <li><strong>ذاكرة الوصول العشوائي (<code class="ltr">RAM - Random Access Memory</code>):</strong> ذاكرة قراءة وكتابة سريعة جداً، لكنها <strong>متطايرة (<code class="ltr">Volatile</code>)</strong>؛ أي تفقد محتواها عند انقطاع التيار الكهربائي.</li>
+        <li><strong>ذاكرة القراءة فقط (<code class="ltr">ROM - Read Only Memory</code>):</strong> ذاكرة <strong>غير متطايرة (<code class="ltr">Non volatile</code>)</strong> تحتفظ ببياناتها حتى بعد إطفاء الجهاز، وتُستخدم لحفظ برامج الإقلاع الأساسية (<code class="ltr">BIOS / Firmware</code>).</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>وجه المقارنة</th>
+              <th>الذاكرة <code class="ltr">RAM</code></th>
+              <th>الذاكرة <code class="ltr">ROM</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>الكتابة والقراءة</strong></td>
+              <td>قراءة وكتابة (<code class="ltr">Lecture / Écriture</code>)</td>
+              <td>قراءة فقط في الاستخدام العادي (<code class="ltr">Lecture seule</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>الاحتفاظ بالبيانات عند انقطاع الكهرباء</strong></td>
+              <td>لا تحتفظ (متطايرة <code class="ltr">Volatile</code>)</td>
+              <td>تحتفظ دائماً (غير متطايرة <code class="ltr">Non volatile</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>الدور الأساسي</strong></td>
+              <td>تخزين البرامج والملفات المفتوحة حالياً</td>
+              <td>تخزين تعليمات بدء التشغيل الأولية</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub-title">مثال خطوة بخطوة: حساب حجم الذاكرة بالبايتات</h3>
+      <p>لنحسب عدد البايتات في شريحة ذاكرة سعتها <code class="ltr">4 Ko</code> (باعتبار التقريب التعليمي <code class="ltr">1 Ko = 1000 octets</code> أو الثنائي <code class="ltr">1024 octets</code>):</p>
+      <ol class="clean-list">
+        <li><strong>بالنظام العشري التعليمي (<code class="ltr">1 Ko = 1000 octets</code>):</strong> نضرب <code class="ltr">4 × 1000 = 4000 octets</code>.</li>
+        <li><strong>بالنظام الثنائي الحاسوبي (<code class="ltr">1 Kio = 1024 octets</code>):</strong> نضرب <code class="ltr">4 × 1024 = 4096 octets</code>.</li>
+      </ol>
+
+      <pre>  Calcul posé (Binaire / Kio):
+      1024
+    x    4
+    ------
+      4096 octets</pre>
+
+      <div class="ok">
+        <span class="ok-title">✅ التحقق</span>
+        في العشري: <code class="ltr">4 × 1000 = 4000</code> بايت، وفي الثنائي: <code class="ltr">4 × 1024 = 4096</code> بايت (<code class="ltr">4 × 1024 = 4 × (1000 + 24) = 4000 + 96 = 4096</code>).
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 7: INTERFACES D'E/S ET BUS D'E/S
+    ==================================================================== -->
+    <section id="sec-bus" class="lesson-section sec-bus">
+      <h2 class="sec-title"><span class="badge">7</span> واجهات الإدخال/الإخراج وناقل الإدخال/الإخراج (Interfaces &amp; Bus d'E/S)</h2>
+
+      <h3 class="sub-title">القاعدة</h3>
+      <p>
+        لكي تتواصل الوحدة المركزية مع الطرفيات المختلفة دون تعارض في السرعات أو الإشارات الكهربائية، نستخدم:
+      </p>
+      <ul class="clean-list">
+        <li><strong>واجهات الإدخال/الإخراج (<code class="ltr">Interfaces d'Entrée / Sortie</code>):</strong> دوائر ومنافذ تربط وتوائم بين الحاسوب والطرفيات (مثل منافذ <code class="ltr">USB</code> و <code class="ltr">HDMI</code> وبطاقات الشبكة).</li>
+        <li><strong>ناقل الإدخال/الإخراج (<code class="ltr">Bus d'Entrée / Sortie</code>):</strong> مجموعة خطوط موصلة تنقل الإشارات بين المعالج والذاكرة وواجهات الطرفيات، وتُصنَّف عموماً إلى: <strong>ناقل البيانات (<code class="ltr">Bus de données</code>)</strong>، <strong>ناقل العناوين (<code class="ltr">Bus d'adresses</code>)</strong>، و<strong>ناقل التحكم (<code class="ltr">Bus de contrôle</code>)</strong>.</li>
+      </ul>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 740 160" width="740" height="160" role="img" aria-label="العلاقة بين المعالج وناقل الإدخال والإخراج والواجهات والطرفيات">
+          <rect x="20" y="35" width="165" height="85" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+          <text x="102" y="72" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="14" font-weight="bold" fill="#92400e">المعالج والذاكرة</text>
+          <text x="102" y="95" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#451a03">CPU &amp; Mémoire</text>
+
+          <rect x="245" y="35" width="210" height="85" rx="10" fill="#0f172a" stroke="#b45309" stroke-width="2"/>
+          <text x="350" y="72" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="14" font-weight="bold" fill="#ffffff">ناقل الإدخال / الإخراج</text>
+          <text x="350" y="95" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#fde68a">Données | Adresses | Contrôle</text>
+
+          <rect x="515" y="35" width="205" height="85" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+          <text x="617" y="70" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="14" font-weight="bold" fill="#b45309">واجهة E/S ← الطرفية</text>
+          <text x="617" y="95" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="12" fill="#334155">مواءمة الإشارة والسرعة</text>
+
+          <line x1="185" y1="77" x2="245" y2="77" stroke="#b45309" stroke-width="2.5"/>
+          <line x1="455" y1="77" x2="515" y2="77" stroke="#b45309" stroke-width="2.5"/>
+        </svg>
+        <div class="diagram-caption">الشكل 3: مرور البيانات والتحكم عبر ناقل الإدخال/الإخراج والواجهة وصولاً للطرفية.</div>
+      </div>
+
+      <h3 class="sub-title">مثال خطوة بخطوة: حساب عدد العناوين الممكنة على ناقل عناوين</h3>
+      <p>إذا كان ناقل عناوين بعرض <code class="ltr">3</code> خطوط (بتات)، فكم عنواناً مختلفاً يمكن تمييزه؟</p>
+      <ol class="clean-list">
+        <li><strong>الخطوة 1:</strong> كل خط عنوان يأخذ قيمتين (<code class="ltr">0</code> أو <code class="ltr">1</code>).</li>
+        <li><strong>الخطوة 2:</strong> عدد الاحتمالات لـ <code class="ltr">3</code> بتات هو <code class="ltr">2³</code>.</li>
+        <li><strong>الخطوة 3:</strong> نحسب <code class="ltr">2 × 2 × 2 = 8</code> عناوين مختلفة (من <code class="ltr">000</code> إلى <code class="ltr">111</code>).</li>
+      </ol>
+
+      <div class="ok">
+        <span class="ok-title">✅ التحقق</span>
+        <code class="ltr">2³ = 8</code> عناوين ثنائية: <code class="ltr">000 (0)، 001 (1)، 010 (2)، 011 (3)، 100 (4)، 101 (5)، 110 (6)، 111 (7)</code> — المجموع <code class="ltr">8</code> عناوين بالضبط.
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 8: UNITÉS D'E/S
+    ==================================================================== -->
+    <section id="sec-io" class="lesson-section sec-io">
+      <h2 class="sec-title"><span class="badge">8</span> وحدات الإدخال والإخراج (Unités d'E/S)</h2>
+
+      <h3 class="sub-title">القاعدة</h3>
+      <p>
+        <strong>وحدات الإدخال والإخراج (<code class="ltr">Unités d'Entrée / Sortie</code>)</strong> هي الأجهزة الطرفية (<code class="ltr">Périphériques</code>) التي تتيح تبادل المعلومات بين الإنسان أو البيئة الخارجية وبين الحاسوب:
+      </p>
+      <ul class="clean-list">
+        <li><strong>وحدات الإدخال (<code class="ltr">Entrée</code>):</strong> تنقل البيانات من الخارج نحو الحاسوب (لوحة المفاتيح <code class="ltr">Clavier</code>، الفأرة <code class="ltr">Souris</code>، الماسح الضوئي <code class="ltr">Scanner</code>، الميكروفون <code class="ltr">Microphone</code>).</li>
+        <li><strong>وحدات الإخراج (<code class="ltr">Sortie</code>):</strong> تنقل النتائج من الحاسوب نحو المستخدم (الشاشة <code class="ltr">Écran</code>، الطابعة <code class="ltr">Imprimante</code>، مكبرات الصوت <code class="ltr">Haut-parleurs</code>).</li>
+        <li><strong>وحدات مزدوجة (<code class="ltr">Entrée / Sortie</code>):</strong> تقوم بالدورين معاً (شاشة لمسية <code class="ltr">Écran tactile</code>، قرص تخزين خارجي، بطاقة شبكة).</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الجهاز الطرفي</th>
+              <th>النوع</th>
+              <th>اتجاه تدفق المعلومة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>لوحة المفاتيح (<code class="ltr">Clavier</code>)</td>
+              <td>إدخال (<code class="ltr">Entrée</code>)</td>
+              <td>من المستخدم ← إلى الحاسوب</td>
+            </tr>
+            <tr>
+              <td>الشاشة (<code class="ltr">Écran</code>)</td>
+              <td>إخراج (<code class="ltr">Sortie</code>)</td>
+              <td>من الحاسوب ← إلى المستخدم</td>
+            </tr>
+            <tr>
+              <td>الشاشة اللمسية (<code class="ltr">Écran tactile</code>)</td>
+              <td>إدخال وإخراج (<code class="ltr">E/S</code>)</td>
+              <td>في الاتجاهين (لمس ← وعرض →)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub-title">مثال خطوة بخطوة: طباعة وثيقة من 12 صفحة</h3>
+      <ol class="clean-list">
+        <li><strong>الخطوة 1:</strong> يرسل الحاسوب بيانات الصفحات الـ <code class="ltr">12</code> إلى الطابعة (وحدة إخراج).</li>
+        <li><strong>الخطوة 2:</strong> تطبع الطابعة الصفحة تلو الأخرى.</li>
+        <li><strong>الخطوة 3:</strong> إذا طُبعت <code class="ltr">7</code> صفحات حتى الآن، يتبقى <code class="ltr">12 - 7 = 5</code> صفحات.</li>
+      </ol>
+
+      <div class="ok">
+        <span class="ok-title">✅ التحقق</span>
+        نجمع المطبوع والمتبقي: <code class="ltr">7 + 5 = 12</code> صفحة، وهو العدد الإجمالي للوثيقة.
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 9: MICROPROCESSEUR
+    ==================================================================== -->
+    <section id="sec-cpu" class="lesson-section sec-cpu">
+      <h2 class="sec-title"><span class="badge">9</span> المعالج الدقيق (Microprocesseur)</h2>
+
+      <h3 class="sub-title">القاعدة</h3>
+      <p>
+        <strong>المعالج الدقيق (<code class="ltr">Microprocesseur</code> / <code class="ltr">CPU</code>)</strong> هو دارة إلكترونية متكاملة دقيقة جداً (<code class="ltr">Circuit intégré</code>) تجمع داخل شريحة واحدة — أو عدة أنوية — <strong>وحدة التحكم (<code class="ltr">UC</code>)</strong>، <strong>الوحدة الحسابية والمنطقية (<code class="ltr">UAL</code>)</strong>، و<strong>السجلات (<code class="ltr">Registres</code>)</strong> السريعة جداً. وتُقاس سرعته الأساسية بتردد الساعة مثل الهرتز (<code class="ltr">Hz</code>) أو الميغاهرتز (<code class="ltr">MHz</code>) أو الجيغاهرتز (<code class="ltr">GHz</code>).
+      </p>
+
+      <h3 class="sub-title">مثال خطوة بخطوة: حساب عدد نبضات الساعة خلال ثانية</h3>
+      <p>لنفترض معالجاً يعمل بتردد <code class="ltr">2 GHz</code> (أي <code class="ltr">2 × 10⁹</code> نبضة في الثانية، وللتبسيط الحسابي المباشر نستخدم <code class="ltr">2 GHz</code>):</p>
+      <ol class="clean-list">
+        <li><strong>الخطوة 1:</strong> نعلم أن <code class="ltr">1 GHz = 1 000 000 000 Hz</code> (مليار نبضة/ثانية).</li>
+        <li><strong>الخطوة 2:</strong> نضرب التردد في الزمن: <code class="ltr">2 × 1 000 000 000 = 2 000 000 000</code> نبضة في الثانية الواحدة.</li>
+      </ol>
+
+      <pre>  Calcul posé (Fréquence x 1 seconde):
+      1 000 000 000
+    x               2
+    ---------------
+      2 000 000 000 cycles / seconde</pre>
+
+      <div class="ok">
+        <span class="ok-title">✅ التحقق</span>
+        بقسمة الناتج على عدد الثواني (<code class="ltr">1 s</code>): <code class="ltr">2 000 000 000 / 1 = 2 000 000 000 Hz = 2 GHz</code>، مما يطابق التردد المعطى.
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 10: ERREURS FRÉQUENTES (الأخطاء الشائعة)
+    ==================================================================== -->
+    <section id="sec-errors" class="lesson-section sec-errors">
+      <h2 class="sec-title"><span class="badge">10</span> الأخطاء الشائعة (Erreurs fréquentes)</h2>
+      <p>احذر من هذه الأخطاء الثلاثة المتكررة لدى المبتدئين عند دراسة بنية الحاسوب:</p>
+
+      <div class="warn">
+        <span class="warn-title">⚠️ الخطأ الشائع 1: الخلط بين الذاكرة <code class="ltr">RAM</code> والذاكرة <code class="ltr">ROM</code></span>
+        يظن بعض المبتدئين أن <code class="ltr">RAM</code> تحتفظ بالملفات بعد إطفاء الحاسوب مثل القرص الصلب. <strong>الصحيح:</strong> <code class="ltr">RAM</code> تفقد بياناتها عند انقطاع الكهرباء، بينما <code class="ltr">ROM</code> غير متطايرة وتحتفظ بتعليمات التشغيل الأساسية.
+      </div>
+
+      <div class="warn">
+        <span class="warn-title">⚠️ الخطأ الشائع 2: اعتبار المعالج الدقيق وحده هو «الحاسوب كاملاً»</span>
+        يظن البعض أن <code class="ltr">Microprocesseur</code> يعمل بمفرده دون ذاكرة أو وحدات إدخال وإخراج. <strong>الصحيح:</strong> المعالج ينفّذ التعليمات، لكنه يحتاج إلى الذاكرة المركزية لحفظ التعليمات والبيانات وإلى وحدات الإدخال/الإخراج للتفاعل مع العالم الخارجي.
+      </div>
+
+      <div class="warn">
+        <span class="warn-title">⚠️ الخطأ الشائع 3: الخلط بين وحدة التحكم (<code class="ltr">UC</code>) والوحدة الحسابية والمنطقية (<code class="ltr">UAL</code>)</span>
+        يخلط المبتدئ بين من يُنسّق وينظّم التنفيذ وبين من يحسب ويقارن. <strong>الصحيح:</strong> <code class="ltr">UC</code> تجلب وتفك التشفير وتوجّه التنسيق، بينما <code class="ltr">UAL</code> تنفّذ العمليات الحسابية (<code class="ltr">+، -</code>) والمنطقية (<code class="ltr">AND، OR، NOT</code>).
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 11: TABLEAU RÉCAPITULATIF FINAL
+    ==================================================================== -->
+    <section id="sec-summary" class="lesson-section sec-summary">
+      <h2 class="sec-title"><span class="badge">11</span> جدول ملخّص شامل للدرس (Tableau récapitulatif)</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>العنصر</th>
+              <th>الوظيفة الرئيسية</th>
+              <th>مثال / ملاحظة مهمة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>الحاسوب (<code class="ltr">Ordinateur</code>)</strong></td>
+              <td>استقبال البيانات ومعالجتها وإخراج النتائج وفق برنامج.</td>
+              <td>دورة: إدخال ← معالجة ← إخراج.</td>
+            </tr>
+            <tr>
+              <td><strong>وحدة المعالجة (<code class="ltr">Unité de traitement</code>)</strong></td>
+              <td>تنفيذ التعليمات وإجراء العمليات الحسابية والمنطقية.</td>
+              <td>القلب التنفيذي للعمليات.</td>
+            </tr>
+            <tr>
+              <td><strong>الحاسوب الصغير (<code class="ltr">Micro-ordinateur</code>)</strong></td>
+              <td>نظام حاسوبي متكامل مبني حول معالج دقيق وذاكرة وطرفيات.</td>
+              <td>حاسوب مكتبي أو محمول.</td>
+            </tr>
+            <tr>
+              <td><strong>وحدة التحكم (<code class="ltr">UC</code>)</strong></td>
+              <td>جلب التعليمات، فك شفرتها، وتنسيق عمل المكونات.</td>
+              <td>تعمل وفق إشارات الساعة والتحكم.</td>
+            </tr>
+            <tr>
+              <td><strong>الوحدة الحسابية والمنطقية (<code class="ltr">UAL</code>)</strong></td>
+              <td>تنفيذ الجمع، الطرح، المقارنة، والعمليات المنطقية (<code class="ltr">AND/OR/NOT</code>).</td>
+              <td>تتعامل مع القيم الثنائية <code class="ltr">0</code> و <code class="ltr">1</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>الذاكرة المركزية (<code class="ltr">Mémoire centrale</code>)</strong></td>
+              <td>حفظ البرامج والبيانات قيد المعالجة (<code class="ltr">RAM</code>) وتعليمات الإقلاع (<code class="ltr">ROM</code>).</td>
+              <td><code class="ltr">RAM</code> متطايرة، <code class="ltr">ROM</code> غير متطايرة.</td>
+            </tr>
+            <tr>
+              <td><strong>واجهات وناقل الإدخال/الإخراج</strong></td>
+              <td>نقل البيانات والعناوين والتحكم ومواءمة الاتصال مع الطرفيات.</td>
+              <td>منافذ التوصيل وخطوط النقل (<code class="ltr">Bus</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>وحدات الإدخال/الإخراج (<code class="ltr">Unités d'E/S</code>)</strong></td>
+              <td>إدخال البيانات وإخراج النتائج بين المستخدم والحاسوب.</td>
+              <td>لوحة مفاتيح، فأرة، شاشة، طابعة.</td>
+            </tr>
+            <tr>
+              <td><strong>المعالج الدقيق (<code class="ltr">Microprocesseur</code>)</strong></td>
+              <td>دارة متكاملة تجمع <code class="ltr">UC</code> و <code class="ltr">UAL</code> وسجلات داخل شريحة واحدة.</td>
+              <td>تُقاس سرعته بالهرتز ومضاعفاته (<code class="ltr">GHz</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 12: EXERCICES CORRIGÉS
+    ==================================================================== -->
+    <section id="sec-exo" class="lesson-section sec-exo">
+      <h2 class="sec-title"><span class="badge">12</span> تمارين تطبيقية محلولة (Exercices corrigés)</h2>
+
+      <!-- Exercice 1 -->
+      <article class="exo-card">
+        <div class="exo-header">التمرين 1: تصنيف المكونات والعمليات</div>
+        <p>
+          صنّف العناصر الآتية إلى: <strong>وحدة إدخال</strong>، <strong>وحدة إخراج</strong>، أو <strong>مكوّن داخل الوحدة المركزية</strong>:
+          (1) الفأرة (<code class="ltr">Souris</code>) — (2) الشاشة (<code class="ltr">Écran</code>) — (3) الوحدة الحسابية والمنطقية (<code class="ltr">UAL</code>) — (4) الذاكرة المركزية (<code class="ltr">RAM</code>).
+        </p>
+        <div class="sol">
+          <span class="sol-title">✔️ الحل التفصيلي والتحقق</span>
+          <ol class="clean-list">
+            <li>الفأرة (<code class="ltr">Souris</code>): <strong>وحدة إدخال</strong> لأنها تُدخل أوامر وحركة المؤشر إلى الحاسوب.</li>
+            <li>الشاشة (<code class="ltr">Écran</code>): <strong>وحدة إخراج</strong> لأنها تعرض المعلومات والنتائج للمستخدم.</li>
+            <li>الوحدة الحسابية والمنطقية (<code class="ltr">UAL</code>): <strong>مكوّن داخل الوحدة المركزية</strong> (ضمن المعالج).</li>
+            <li>الذاكرة المركزية (<code class="ltr">RAM</code>): <strong>مكوّن داخل الوحدة المركزية</strong> لتخزين البيانات والبرامج قيد التشغيل.</li>
+          </ol>
+          <strong>التحقق:</strong> عدد العناصر في السؤال <code class="ltr">4</code> وعدد العناصر المصنّفة في الحل <code class="ltr">4</code> دون تكرار أو نقص.
+        </div>
+      </article>
+
+      <!-- Exercice 2 -->
+      <article class="exo-card">
+        <div class="exo-header">التمرين 2: دور وحدة التحكم (<code class="ltr">UC</code>) مقابل الوحدة الحسابية والمنطقية (<code class="ltr">UAL</code>)</div>
+        <p>
+          في عملية حسابية داخل المعالج: ما دور <code class="ltr">UC</code> وما دور <code class="ltr">UAL</code> عند تنفيذ تعليمة طرح <code class="ltr">18 - 6</code>؟
+        </p>
+        <div class="sol">
+          <span class="sol-title">✔️ الحل التفصيلي والتحقق</span>
+          <ul class="clean-list">
+            <li><strong>وحدة التحكم (<code class="ltr">UC</code>):</strong> تجلب تعليمة الطرح من الذاكرة، تفك شفرتها، وتوجّه المعاملَين (<code class="ltr">18</code> و <code class="ltr">6</code>) إلى <code class="ltr">UAL</code> مع أمر الطرح.</li>
+            <li><strong>الوحدة الحسابية والمنطقية (<code class="ltr">UAL</code>):</strong> تُنفّذ عملية الطرح الفعلية: <code class="ltr">18 - 6 = 12</code>.</li>
+          </ul>
+          <strong>التحقق:</strong> نجمع الناتج مع المطروح: <code class="ltr">12 + 6 = 18</code>، وهو العدد الأصلي.
+        </div>
+      </article>
+
+      <!-- Exercice 3 -->
+      <article class="exo-card">
+        <div class="exo-header">التمرين 3: مقارنة بين <code class="ltr">RAM</code> و <code class="ltr">ROM</code> في سيناريو انقطاع الكهرباء</div>
+        <p>
+          انقطع التيار الكهربائي فجأة عن حاسوب صغير أثناء كتابة نص في برنامج تحرير. أين كان النص محفوظاً مؤقتاً، وما الذاكرة التي تحافظ على برامج بدء التشغيل الأساسية؟
+        </p>
+        <div class="sol">
+          <span class="sol-title">✔️ الحل التفصيلي والتحقق</span>
+          <ul class="clean-list">
+            <li>النص قيد الكتابة كان موجوداً في الذاكرة <code class="ltr">RAM</code> (المتطايرة)، ولذلك قد يُفقد إذا لم يُحفظ على وسائط التخزين الدائمة.</li>
+            <li>برامج بدء التشغيل الأساسية محفوظة في الذاكرة <code class="ltr">ROM</code> (غير المتطايرة) التي لا تفقد محتواها بانقطاع الكهرباء.</li>
+          </ul>
+          <strong>التحقق:</strong> إعادة تشغيل الحاسوب بنجاح بعد عودة التيار الكهربائي يعتمد على بقاء محتوى <code class="ltr">ROM</code> سليماً.
+        </div>
+      </article>
+
+      <!-- Exercice 4 -->
+      <article class="exo-card">
+        <div class="exo-header">التمرين 4: حساب ثنائي بسيط وتحقق عشري</div>
+        <p>
+          احسب مجموع العددين الثنائيين الآتيين في <code class="ltr">UAL</code>: <code class="ltr">0110</code> و <code class="ltr">0010</code>، ثم تحقق بالعشري.
+        </p>
+        <div class="sol">
+          <span class="sol-title">✔️ الحل التفصيلي والتحقق</span>
+          <pre>    Retenue :  0 1 0 0
+               0 1 1 0   (6 en décimal)
+             + 0 0 1 0   (2 en décimal)
+             -----------
+               1 0 0 0   (8 en décimal)</pre>
+          <strong>التحقق بالعشري:</strong> <code class="ltr">0110₂ = 6₁₀</code> و <code class="ltr">0010₂ = 2₁₀</code>. وبما أن <code class="ltr">6 + 2 = 8₁₀</code>، والنتيجة الثنائية <code class="ltr">1000₂ = 8₁₀</code>، فإن النتيجة صحيحة.
+        </div>
+      </article>
+
+      <!-- Exercice 5 -->
+      <article class="exo-card">
+        <div class="exo-header">التمرين 5: سعة ناقل العناوين وعدد المواقع</div>
+        <p>
+          إذا كان ناقل عناوين يتكوّن من <code class="ltr">4</code> خطوط (<code class="ltr">4 bits</code>)، فما عدد العناوين الفريدة التي يمكن تحديدها؟
+        </p>
+        <div class="sol">
+          <span class="sol-title">✔️ الحل التفصيلي والتحقق</span>
+          <p>
+            نطبق قاعدة <code class="ltr">2ⁿ</code> حيث <code class="ltr">n = 4</code>:
+          </p>
+          <pre>2^4 = 2 x 2 x 2 x 2 = 16 adresses</pre>
+          <strong>التحقق:</strong> <code class="ltr">2² × 2² = 4 × 4 = 16</code> عنواناً مختلفاً (من <code class="ltr">0000</code> إلى <code class="ltr">1111</code>).
+        </div>
+      </article>
+    </section>
+
+    <footer class="page-footer">
+      صفحة تعليمية جاهزة للطباعة والحفظ بصيغة PDF — تقديم البنية العامة للحاسوب (Présentation générale d'un ordinateur)
+    </footer>
+
+  </div>
+</body>
+</html>
