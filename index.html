@@ -39,9 +39,12 @@ header{display:flex;align-items:center;gap:20px;padding:30px 0 26px;flex-wrap:wr
 .who h1{font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(1.5rem,3.6vw,2.1rem);letter-spacing:-.035em;line-height:1.15}
 .who h1 em{font-style:normal;background:var(--neon);-webkit-background-clip:text;background-clip:text;color:transparent;animation:spin 6s linear infinite}
 .who p{color:var(--dim);font-size:.92rem;margin-top:4px;max-width:600px}
+.who p strong{color:var(--text);font-weight:600}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
 .badge{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
   color:var(--cyan);padding:8px 14px;border-radius:999px;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.07)}
 .badge svg{width:14px;height:14px}
+.badge--dev{color:var(--violet);border-color:rgba(139,92,246,.35);background:rgba(139,92,246,.08)}
 
 /* ===== BARRE TITRE + FILTRES ===== */
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 0;border-top:1px solid var(--line)}
@@ -83,7 +86,7 @@ header{display:flex;align-items:center;gap:20px;padding:30px 0 26px;flex-wrap:wr
 .error{grid-column:1/-1;text-align:center;color:#fb7185;padding:36px;border:1px dashed rgba(251,113,133,.4);border-radius:22px}
 footer{text-align:center;color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.08em;padding:0 0 34px}
 
-@media(max-width:560px){header{gap:14px}.avatar{width:68px;height:68px;border-radius:21px}.avatar .in{border-radius:18px}.badge{display:none}.courses{grid-template-columns:1fr}}
+@media(max-width:560px){header{gap:14px}.avatar{width:68px;height:68px;border-radius:21px}.avatar .in{border-radius:18px}.badge{padding:6px 10px;font-size:.62rem}.badges{gap:6px}.courses{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.course{opacity:1}}
 </style>
 </head>
@@ -95,13 +98,16 @@ footer{text-align:center;color:var(--dim);font-family:'JetBrains Mono',monospace
     <div class="avatar"><div class="in"><span>RB</span><img src="9.png" alt="Rafik Bentaiba" onerror="this.style.display='none'"></div></div>
     <div class="who">
       <h1>Rafik <em>Bentaiba</em></h1>
-      <p>Développeur logiciel & spécialiste IoT · Fondateur de BentaibaTech, Sidi Ali (Mostaganem). Ponts entre logiciel et matériel, bases de données et interfaces sur-mesure.</p>
+      <p><strong>Formateur en informatique</strong> et <strong>développeur logiciel / IoT</strong>, fondateur de BentaibaTech à Sidi Ali (Mostaganem). J’enseigne la programmation, les bases de données et les réseaux — et je construis les mêmes systèmes en entreprise, du capteur à l’interface.</p>
     </div>
-    <span class="badge"><i data-lucide="graduation-cap"></i> Formateur</span>
+    <div class="badges">
+      <span class="badge"><i data-lucide="graduation-cap"></i> Formateur</span>
+      <span class="badge badge--dev"><i data-lucide="code-2"></i> Développeur</span>
+    </div>
   </header>
 
   <div class="bar">
-    <h2>Mes cours <small id="count"></small></h2>
+    <h2>Mes cours <small>— informatique & développement</small> <small id="count"></small></h2>
     <div class="filters" id="filters"></div>
   </div>
 
