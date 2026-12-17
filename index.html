@@ -1,221 +1,206 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cursus Web | Bentaiba Rafik</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        :root {
-            --bg: #0f172a;
-            --card-bg: #1e293b;
-            --primary: #2563eb;
-            --success: #22c55e;
-            --warning: #facc15;
-            --locked: #64748b;
-            --text-main: #f8fafc;
-            --text-dim: #94a3b8;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cours d'informatique | Rafik Bentaiba</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{--bg:#04040b;--glass:rgba(255,255,255,.035);--line:rgba(255,255,255,.08);--text:#f5f7ff;--dim:#8a90b2;
+  --cyan:#22d3ee;--violet:#8b5cf6;--pink:#f472b6;--green:#34d399;--amber:#fbbf24;
+  --neon:conic-gradient(from var(--a),#22d3ee,#8b5cf6,#f472b6,#22d3ee)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased;min-height:100vh}
+@keyframes spin{to{--a:360deg}}
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg);
-            color: var(--text-main);
-            margin: 0; padding: 0;
-            line-height: 1.6;
-        }
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.aurora{position:absolute;inset:-30%;background:
+  radial-gradient(40% 35% at 20% 20%,rgba(139,92,246,.4),transparent 70%),
+  radial-gradient(35% 30% at 85% 15%,rgba(34,211,238,.28),transparent 70%),
+  radial-gradient(40% 35% at 60% 90%,rgba(244,114,182,.22),transparent 70%);
+  filter:blur(40px);animation:drift 20s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,6%) rotate(8deg) scale(1.1)}}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1.2px);background-size:30px 30px;
+  mask-image:radial-gradient(ellipse 80% 50% at 50% 10%,#000,transparent);-webkit-mask-image:radial-gradient(ellipse 80% 50% at 50% 10%,#000,transparent)}
 
-        header {
-            background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
-            padding: 50px 20px;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            margin-bottom: 40px;
-        }
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px}
 
-        .instructor-card {
-            display: inline-flex;
-            align-items: center;
-            background: rgba(255, 255, 255, 0.1);
-            padding: 12px 24px;
-            border-radius: 16px;
-            margin-bottom: 25px;
-            border: 1px solid rgba(255,255,255,0.2);
-            backdrop-filter: blur(10px);
-        }
+/* ===== EN-TÊTE COMPACT ===== */
+header{display:flex;align-items:center;gap:20px;padding:30px 0 26px;flex-wrap:wrap}
+.avatar{width:84px;height:84px;border-radius:26px;padding:3px;background:var(--neon);animation:spin 5s linear infinite;flex-shrink:0;position:relative}
+.avatar .in{width:100%;height:100%;border-radius:23px;overflow:hidden;background:#0a0b1a;display:grid;place-items:center;position:relative}
+.avatar .in span{position:absolute;font-family:'Sora',sans-serif;font-weight:800;font-size:1.7rem;color:rgba(255,255,255,.2)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block;position:relative}
+.who{flex:1;min-width:230px}
+.who h1{font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(1.5rem,3.6vw,2.1rem);letter-spacing:-.035em;line-height:1.15}
+.who h1 em{font-style:normal;background:var(--neon);-webkit-background-clip:text;background-clip:text;color:transparent;animation:spin 6s linear infinite}
+.who p{color:var(--dim);font-size:.92rem;margin-top:4px;max-width:600px}
+.badge{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--cyan);padding:8px 14px;border-radius:999px;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.07)}
+.badge svg{width:14px;height:14px}
 
-        .instructor-img {
-            width: 50px; height: 50px;
-            border-radius: 12px; margin-right: 15px;
-            border: 2px solid white; object-fit: cover;
-        }
+/* ===== BARRE TITRE + FILTRES ===== */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 0;border-top:1px solid var(--line)}
+.bar h2{font-family:'Sora',sans-serif;font-size:1.5rem;letter-spacing:-.03em}
+.bar h2 small{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--dim);letter-spacing:.1em;margin-left:10px;font-weight:500}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.fbtn{font:500 .82rem 'Inter',sans-serif;color:var(--dim);background:var(--glass);border:1px solid var(--line);padding:8px 16px;border-radius:999px;cursor:pointer;transition:.25s}
+.fbtn:hover{color:var(--text)}
+.fbtn.on{color:#fff;background:linear-gradient(120deg,#6366f1,#8b5cf6);border-color:transparent}
 
-        header h1 { margin: 15px 0; font-size: 2.5rem; font-weight: 800; }
+/* ===== MODULES ===== */
+.courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:6px 0 80px;perspective:1200px}
+.course{--mx:50%;--my:50%;--c:var(--violet);position:relative;border-radius:24px;padding:24px;min-height:210px;display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid var(--line);cursor:pointer;overflow:hidden;text-decoration:none;color:inherit;
+  transition:transform .15s ease-out,border-color .3s,box-shadow .3s;opacity:0;animation:rise .6s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.course::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(300px circle at var(--mx) var(--my),color-mix(in srgb,var(--c) 26%,transparent),transparent 65%)}
+.course:hover::after{opacity:1}
+.course:hover{border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 24px 60px -22px color-mix(in srgb,var(--c) 65%,transparent)}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 38%,transparent)}
+.ic svg{width:24px;height:24px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.bot{margin-top:30px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.bot h3{font-family:'Sora',sans-serif;font-weight:600;font-size:1.15rem;letter-spacing:-.02em;line-height:1.25}
+.bot small{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:.82rem;margin-top:6px}
+.bot small svg{width:13px;height:13px}
+.go{flex-shrink:0;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line);transition:.3s}
+.go svg{width:19px;height:19px}
+.course:hover .go{background:var(--c);border-color:var(--c);color:#04040b;transform:rotate(-45deg)}
+.done{--c:var(--green)}.current{--c:var(--amber)}
+.locked{--c:#6b7390;cursor:not-allowed;opacity:.5}
+.locked:hover{box-shadow:none;border-color:var(--line)}
+.locked:hover .go{background:var(--glass);border-color:var(--line);color:inherit;transform:none}
+.locked::after{display:none}
 
-        .global-progress { max-width: 450px; margin: 25px auto 0 auto; background: rgba(0,0,0,0.15); padding: 15px; border-radius: 12px; }
-        .progress-track { background: rgba(255,255,255,0.2); height: 10px; border-radius: 10px; overflow: hidden; margin-top: 10px; }
-        .progress-fill { background: var(--warning); height: 100%; width: 0%; transition: width 1.2s ease; }
+.skel{height:210px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(100deg,var(--glass) 30%,rgba(255,255,255,.08) 50%,var(--glass) 70%);background-size:200% 100%;animation:sk 1.4s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.error{grid-column:1/-1;text-align:center;color:#fb7185;padding:36px;border:1px dashed rgba(251,113,133,.4);border-radius:22px}
+footer{text-align:center;color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.08em;padding:0 0 34px}
 
-        .container { max-width: 900px; margin: auto; padding: 0 20px 100px 20px; }
-        
-        /* TIMELINE STYLE */
-        .timeline { display: flex; flex-direction: column; gap: 16px; margin-bottom: 60px; }
-        .step {
-            background: var(--card-bg); padding: 22px; border-radius: 18px;
-            display: flex; align-items: center; gap: 20px;
-            transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.05);
-            text-decoration: none; color: inherit;
-            cursor: pointer;
-        }
-        .step:hover {
-            transform: translateX(8px);
-            background: #2d3a4f;
-            border-color: var(--primary);
-        }
-
-        .status-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .content { flex-grow: 1; }
-        .content b { font-size: 1.15rem; display: block; }
-        
-        .done { border-left: 6px solid var(--success); }
-        .current { border-left: 6px solid var(--warning); }
-        .locked { border-left: 6px solid var(--locked); opacity: 0.6; pointer-events: none; }
-
-        .schedule-card {
-            background: var(--card-bg); border-radius: 20px;
-            padding: 25px; border: 1px solid rgba(255,255,255,0.05);
-        }
-        .schedule-card h2 { display: flex; align-items: center; gap: 10px; margin-top: 0; }
-
-        table { width: 100%; border-collapse: collapse; }
-
-        /* --- CONFIGURATION DESKTOP --- */
-        @media (min-width: 768px) {
-            th, td { border: 1px solid rgba(148, 163, 184, 0.2); padding: 12px; text-align: center; }
-            th { background: rgba(255,255,255,0.03); color: var(--text-dim); font-size: 0.75rem; text-transform: uppercase; }
-            .month-cell { font-weight: bold; background: rgba(37, 99, 235, 0.05); }
-            
-            .mobile-header, .mobile-only { display: none !important; }
-            
-            .vacation { background: rgba(250, 204, 21, 0.1) !important; color: var(--warning); }
-            .comp-cell { font-weight: 600; color: #60a5fa; }
-        }
-
-        /* --- CONFIGURATION MOBILE --- */
-        @media (max-width: 767px) {
-            table, thead, tbody, th, td, tr { display: block; }
-            thead { display: none; }
-            tr { 
-                margin-bottom: 25px; padding: 15px; 
-                border-radius: 15px; background: rgba(255,255,255,0.03);
-                border: 1px solid rgba(255,255,255,0.1);
-            }
-            td { 
-                display: flex; justify-content: space-between; align-items: center;
-                padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.95rem;
-            }
-            td:last-child { border-bottom: none; }
-            
-            .pc-fusion { display: none !important; }
-
-            td::before { 
-                content: attr(data-label); font-weight: 700; 
-                color: var(--text-dim); font-size: 0.75rem; text-transform: uppercase;
-            }
-
-            .mobile-header { 
-                display: flex !important; justify-content: center; background: var(--primary); 
-                color: white; border-radius: 8px; margin-bottom: 15px; font-weight: bold;
-                padding: 10px; border: none;
-            }
-            .mobile-header::before { content: ""; }
-
-            .vacation { border: 1px solid var(--warning); background: rgba(250, 204, 21, 0.05); }
-        }
-    </style>
+@media(max-width:560px){header{gap:14px}.avatar{width:68px;height:68px;border-radius:21px}.avatar .in{border-radius:18px}.badge{display:none}.courses{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.course{opacity:1}}
+</style>
 </head>
 <body>
+<div class="bg"><div class="aurora"></div><div class="dots"></div></div>
 
-<header>
-    <div class="instructor-card">
-        <img src="9.png" alt="Bentaiba Rafik" class="instructor-img">
-        <div class="instructor-info">
-            <span class="instructor-name">Bentaiba Rafik</span>
-            <span class="instructor-label">Expert Formateur</span>
-        </div>
+<div class="wrap">
+  <header>
+    <div class="avatar"><div class="in"><span>RB</span><img src="9.png" alt="Rafik Bentaiba" onerror="this.style.display='none'"></div></div>
+    <div class="who">
+      <h1>Rafik <em>Bentaiba</em></h1>
+      <p>Développeur logiciel & spécialiste IoT · Fondateur de BentaibaTech, Sidi Ali (Mostaganem). Ponts entre logiciel et matériel, bases de données et interfaces sur-mesure.</p>
     </div>
-    <h1>🎓 Cursus Frontend</h1>
-    <div class="global-progress">
-        <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
-            <span>PROGRESSION</span>
-            <span id="stat-percent">0%</span>
-        </div>
-        <div class="progress-track"><div class="progress-fill" id="progress-bar"></div></div>
-    </div>
-</header>
+    <span class="badge"><i data-lucide="graduation-cap"></i> Formateur</span>
+  </header>
 
-<div class="container">
-    <div id="timeline" class="timeline"></div>
+  <div class="bar">
+    <h2>Mes cours <small id="count"></small></h2>
+    <div class="filters" id="filters"></div>
+  </div>
 
-    
+  <div class="courses" id="courses">
+    <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+  </div>
 </div>
+
+<footer>BentaibaTech · Sidi Ali · Mostaganem</footer>
 
 <script>
 const API = "https://script.google.com/macros/s/AKfycbxSoWJFnf8-6bX8ht7AX93MneYvce1kn0X-he6kjCYVtYO0ZQURbhzoa7S_cpJM7BVb/exec?action=cursus";
 
+function iconFor(t = "") {
+  t = t.toLowerCase();
+  if (/c\+\+|c#|java|python|algo|programm/.test(t)) return "code-2";
+  if (/base|donn|sql|hfsql|mysql/.test(t)) return "database";
+  if (/machine|archi|mat[ée]riel|syst[èe]me|processeur/.test(t)) return "cpu";
+  if (/r[ée]seau|network|iot/.test(t)) return "network";
+  if (/web|html|css|javascript|front|site/.test(t)) return "globe";
+  return "book-open";
+}
+const goTo = m => `module.html?name=${encodeURIComponent(m.feuille_module)}&titre=${encodeURIComponent(m.titre)}`;
+const labels = { done: "Terminé", current: "En cours", locked: "Bientôt" };
+
 fetch(API)
-    .then(r => r.json())
-    .then(data => {
-        const timeline = document.getElementById("timeline");
-        
-        // Calcul de la progression
-        const total = data.length;
-        const finished = data.filter(m => m.statut === 'done').length;
-        const progressPercent = Math.round((finished / total) * 100);
-        
-        document.getElementById("progress-bar").style.width = progressPercent + "%";
-        document.getElementById("stat-percent").innerText = progressPercent + "%";
+  .then(r => r.json())
+  .then(data => {
+    const box = document.getElementById("courses");
+    const filters = document.getElementById("filters");
+    const count = document.getElementById("count");
+    const catOf = m => m.categorie || m.matiere || m.cursus || "";
+    const cats = [...new Set(data.map(catOf).filter(Boolean))];
 
-        // Génération des cartes
-        data.forEach(m => {
-            // On crée un div (pas un <a> pour garder le contrôle sur le clic)
-            const card = document.createElement("div");
-            card.className = `step ${m.statut}`;
-            
-            // Icônes dynamiques selon statut
-            let icon = 'lock';
-            if(m.statut === 'done') icon = 'check-circle';
-            if(m.statut === 'current') icon = 'play-circle';
+    function render(cat) {
+      box.innerHTML = "";
+      const list = data.filter(m => !cat || catOf(m) === cat);
+      count.textContent = `// ${list.length} module${list.length > 1 ? "s" : ""}`;
+      list.forEach((m, i) => {
+        const s = labels[m.statut] ? m.statut : "locked";
+        const el = document.createElement(s === "locked" ? "div" : "a");
+        el.className = `course ${s}`;
+        el.style.animationDelay = `${i * 60}ms`;
+        if (s !== "locked") el.href = goTo(m);
 
-            card.innerHTML = `
-                <div class="status-icon"><i data-lucide="${icon}"></i></div>
-                <div class="content">
-                    <b>${m.titre}</b>
-                    <small style="color:var(--text-dim)">${m.duree || ''}</small>
-                </div>
-                ${m.statut !== 'locked' ? '<i data-lucide="arrow-right" style="opacity:0.5"></i>' : ''}
-            `;
+        const top = document.createElement("div");
+        top.className = "top";
+        top.innerHTML = `<div class="ic"><i data-lucide="${iconFor(m.titre)}"></i></div><span class="chip">${labels[s]}</span>`;
 
-            // Logique de clic : On ne clique que si ce n'est pas verrouillé
-            if (m.statut !== "locked") {
-                card.style.cursor = "pointer";
-                card.onclick = () => {
-                    // Redirection vers la page module avec les bons paramètres
-                    window.location.href = `module.html?name=${encodeURIComponent(m.feuille_module)}&titre=${encodeURIComponent(m.titre)}`;
-                };
-            }
+        const bot = document.createElement("div");
+        bot.className = "bot";
+        const info = document.createElement("div");
+        const h = document.createElement("h3"); h.textContent = m.titre; info.appendChild(h);
+        if (m.duree) {
+          const sm = document.createElement("small");
+          sm.innerHTML = '<i data-lucide="clock"></i>';
+          sm.appendChild(document.createTextNode(m.duree));
+          info.appendChild(sm);
+        }
+        const go = document.createElement("div");
+        go.className = "go";
+        go.innerHTML = `<i data-lucide="${s === "locked" ? "lock" : "arrow-right"}"></i>`;
+        bot.append(info, go);
+        el.append(top, bot);
 
-            timeline.appendChild(card);
-        });
-        
-        // Initialisation des icônes Lucide
-        lucide.createIcons();
-    })
-    .catch(err => {
-        console.error("Erreur API:", err);
-        document.getElementById("timeline").innerHTML = "<p style='text-align:center; color:red;'>Erreur de chargement des données.</p>";
-    });
+        if (s !== "locked") {
+          el.addEventListener("mousemove", e => {
+            const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+            el.style.setProperty("--mx", x + "px"); el.style.setProperty("--my", y + "px");
+            el.style.transform = `rotateX(${((y / r.height) - .5) * -6}deg) rotateY(${((x / r.width) - .5) * 6}deg)`;
+          });
+          el.addEventListener("mouseleave", () => (el.style.transform = ""));
+        }
+        box.appendChild(el);
+      });
+      lucide.createIcons();
+    }
+
+    if (cats.length) {
+      ["Tous", ...cats].forEach((c, i) => {
+        const b = document.createElement("button");
+        b.className = "fbtn" + (i === 0 ? " on" : "");
+        b.textContent = c;
+        b.onclick = () => {
+          filters.querySelectorAll(".fbtn").forEach(x => x.classList.remove("on"));
+          b.classList.add("on");
+          render(i === 0 ? "" : c);
+        };
+        filters.appendChild(b);
+      });
+    }
+    render("");
+  })
+  .catch(err => {
+    console.error("Erreur API:", err);
+    document.getElementById("courses").innerHTML = "<div class='error'>Impossible de charger les cours pour le moment.</div>";
+  });
+
+lucide.createIcons();
 </script>
 </body>
 </html>
