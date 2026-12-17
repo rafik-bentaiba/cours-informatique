@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استخدام هياكل التحكم - Utiliser les structures de contrôle</title>
+<style>
+  :root {
+    --font-main: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    --bg-page: #f4f7fb;
+    --bg-card: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #475569;
+    --border-light: #e2e8f0;
+
+    /* Couleurs distinctes par section */
+    --c-sec1: #0284c7; /* Bleu - Rappel & Bases */
+    --c-sec2: #16a34a; /* Vert - Alternative (Si / Sinon) */
+    --c-sec3: #ea580c; /* Orange - Choix multiple (Selon / Switch) */
+    --c-sec4: #7c3aed; /* Violet - Répétition à l'infini */
+    --c-sec5: #2563eb; /* Bleu roi - Répétition contrôlée par conditions */
+    --c-sec6: #0d9488; /* Sarcelle - Répétitions avec indice */
+    --c-sec7: #dc2626; /* Rouge - الأخطاء الشائعة */
+    --c-sec8: #4f46e5; /* Indigo - Récapitulatif */
+    --c-sec9: #059669; /* Émeraude - Exercices corrigés */
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: var(--font-main);
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    line-height: 1.75;
+    padding: 24px 16px 60px;
+  }
+
+  /* Bouton fixe d'impression en haut à gauche (LTR / écran) */
+  .print-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 9999;
+    background: linear-gradient(135deg, #0f172a, #1e40af);
+    color: #ffffff;
+    border: 2px solid #93c5fd;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-family: var(--font-main);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+  }
+
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.35);
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+  }
+
+  .print-btn:active {
+    transform: translateY(0);
+  }
+
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+    background: var(--bg-card);
+    border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+    border: 1px solid var(--border-light);
+  }
+
+  /* En-tête Hero */
+  .hero {
+    background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 50%, #2563eb 100%);
+    color: #ffffff;
+    padding: 42px 32px 36px;
+    border-bottom: 5px solid #38bdf8;
+  }
+
+  .hero-badge-top {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    margin-bottom: 14px;
+  }
+
+  .hero h1 {
+    font-size: 2.35rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    letter-spacing: -0.3px;
+  }
+
+  .hero .subtitle {
+    font-size: 1.12rem;
+    color: #e0f2fe;
+    margin-bottom: 22px;
+    max-width: 820px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .chip {
+    background: rgba(15, 23, 42, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  /* Corps principal */
+  .content {
+    padding: 32px;
+  }
+
+  /* Table des matières */
+  .toc {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-right: 5px solid #0284c7;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 34px;
+  }
+
+  .toc-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 12px;
+  }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 18px;
+    list-style: none;
+  }
+
+  .toc-grid a {
+    display: block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: #0369a1;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.96rem;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .toc-grid a:hover {
+    background: #e0f2fe;
+    color: #0c4a6e;
+  }
+
+  /* Sections */
+  section.lesson-section {
+    margin-top: 38px;
+    padding-top: 12px;
+    --sec-color: #0284c7;
+    --sec-soft: #f0f9ff;
+  }
+
+  section.sec-1 { --sec-color: var(--c-sec1); --sec-soft: #f0f9ff; }
+  section.sec-2 { --sec-color: var(--c-sec2); --sec-soft: #f0fdf4; }
+  section.sec-3 { --sec-color: var(--c-sec3); --sec-soft: #fff7ed; }
+  section.sec-4 { --sec-color: var(--c-sec4); --sec-soft: #f5f3ff; }
+  section.sec-5 { --sec-color: var(--c-sec5); --sec-soft: #eff6ff; }
+  section.sec-6 { --sec-color: var(--c-sec6); --sec-soft: #f0fdfa; }
+  section.sec-7 { --sec-color: var(--c-sec7); --sec-soft: #fef2f2; }
+  section.sec-8 { --sec-color: var(--c-sec8); --sec-soft: #eef2ff; }
+  section.sec-9 { --sec-color: var(--c-sec9); --sec-soft: #ecfdf5; }
+
+  h2.sec-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--sec-color);
+    background: var(--sec-soft);
+    border: 1px solid color-mix(in srgb, var(--sec-color) 28%, transparent);
+    border-right: 6px solid var(--sec-color);
+    padding: 12px 18px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+  }
+
+  .sec-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--sec-color);
+    color: #ffffff;
+    font-size: 1.05rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  h3.sub-heading {
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: #0f172a;
+    border-right: 4px solid var(--sec-color);
+    padding-right: 12px;
+    margin: 22px 0 12px;
+  }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul, ol {
+    padding-right: 24px;
+    margin-bottom: 14px;
+  }
+
+  li {
+    margin-bottom: 6px;
+  }
+
+  /* Contenus LTR : code, maths, binaire */
+  code.ltr, .ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    font-family: "Consolas", "Courier New", monospace;
+  }
+
+  code.ltr {
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 7px;
+    border-radius: 5px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.92em;
+    font-weight: 600;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border-right: 5px solid var(--sec-color, #38bdf8);
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    margin: 14px 0 18px;
+  }
+
+  .kw { color: #7dd3fc; font-weight: 700; }
+  .fn { color: #86efac; }
+  .num { color: #fde047; }
+  .str { color: #fca5a5; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Boîtes d'information */
+  .box, .warn, .ok {
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 16px 0;
+    border: 1px solid transparent;
+  }
+
+  .box {
+    background: #f0f9ff;
+    border-color: #bae6fd;
+    border-right: 5px solid #0284c7;
+    color: #0c4a6e;
+  }
+
+  .warn {
+    background: #fef9c3;
+    border-color: #fde047;
+    border-right: 5px solid #ca8a04;
+    color: #713f12;
+  }
+
+  .ok {
+    background: #dcfce7;
+    border-color: #86efac;
+    border-right: 5px solid #16a34a;
+    color: #14532d;
+  }
+
+  .box-title {
+    font-weight: 800;
+    margin-bottom: 6px;
+    display: block;
+    font-size: 1.02rem;
+  }
+
+  /* Tableaux */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 16px 0 20px;
+  }
+
+  table {
+    width: 100%;
+    max-width: 940px;
+    margin: 0 auto;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 0.95rem;
+    background: #ffffff;
+  }
+
+  thead th {
+    background: var(--sec-color, #0284c7);
+    color: #ffffff;
+    font-weight: 700;
+    padding: 11px 12px;
+    border: 1px solid rgba(15, 23, 42, 0.15);
+  }
+
+  tbody td {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    vertical-align: middle;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  tbody tr:hover {
+    background: #f1f5f9;
+  }
+
+  /* Graphiques / Schémas SVG intégrés */
+  .diagram-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 14px;
+    margin: 16px 0 20px;
+    text-align: center;
+  }
+
+  .diagram-caption {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
+  svg.flow-svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* Calcul posé */
+  .calc-posed {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    text-align: right;
+    background: #f8fafc;
+    border: 1px dashed #64748b;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin: 8px 0 12px;
+  }
+
+  /* Exercices corrigés */
+  .exo-card {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-right: 6px solid var(--c-sec9);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin: 18px 0;
+  }
+
+  .exo-header {
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: #065f46;
+    margin-bottom: 8px;
+  }
+
+  .sol {
+    margin-top: 12px;
+    padding: 14px 16px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 8px;
+    color: #064e3b;
+  }
+
+  .sol-title {
+    font-weight: 800;
+    color: #047857;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* Pied de page */
+  footer {
+    margin-top: 40px;
+    padding: 18px 28px;
+    background: #f1f5f9;
+    border-top: 1px solid #cbd5e1;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #475569;
+  }
+
+  /* Responsive mobile */
+  @media (max-width: 680px) {
+    body {
+      padding: 12px 8px 50px;
+    }
+
+    .print-btn {
+      top: 10px;
+      left: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    .hero {
+      padding: 54px 18px 24px;
+    }
+
+    .hero h1 {
+      font-size: 1.65rem;
+    }
+
+    .content {
+      padding: 18px 14px;
+    }
+
+    h2.sec-heading {
+      font-size: 1.25rem;
+      padding: 10px 12px;
+    }
+  }
+
+  /* Impression / PDF */
+  @page {
+    margin: 1.4cm;
+  }
+
+  @media print {
+    .print-btn {
+      display: none !important;
+    }
+
+    body {
+      background: #ffffff !important;
+      padding: 0 !important;
+      font-size: 12px !important;
+      line-height: 1.55 !important;
+      color: #000000 !important;
+    }
+
+    .container {
+      max-width: 100% !important;
+      box-shadow: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+    }
+
+    .hero {
+      padding: 20px 18px !important;
+      border-radius: 0 !important;
+    }
+
+    .hero h1 {
+      font-size: 1.65rem !important;
+    }
+
+    .content {
+      padding: 14px 4px !important;
+    }
+
+    h2.sec-heading,
+    h3.sub-heading,
+    thead th,
+    .box,
+    .warn,
+    .ok,
+    .sol,
+    .toc,
+    .exo-card,
+    .diagram-card,
+    pre {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    table {
+      font-size: 11px !important;
+    }
+
+    thead th,
+    tbody td {
+      padding: 6px 8px !important;
+    }
+
+    pre {
+      font-size: 11px !important;
+      padding: 10px 12px !important;
+    }
+
+    h2, h3 {
+      page-break-after: avoid !important;
+      break-after: avoid !important;
+    }
+
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram-card {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+
+    section.lesson-section {
+      margin-top: 20px !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button type="button" class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+  <!-- EN-TÊTE HERO -->
+  <header class="hero">
+    <div class="hero-badge-top">درس تطبيقي للمبتدئين — الخوارزميات والبرمجة (Structures de contrôle)</div>
+    <h1>استخدام هياكل التحكم</h1>
+    <p class="subtitle">
+      دليل شامل ومبسّط لاتخاذ القرارات (الاختيار — Le choix) وتنفيذ المهام المتكررة (التكرار — La répétition) في الخوارزميات والبرمجة، مع أمثلة مرحلية، مخططات توضيحية، وتمارين محلولة.
+    </p>
+    <div class="chips">
+      <span class="chip">🔀 الاختيار البديل (Alternative)</span>
+      <span class="chip">🧭 الاختيار المتعدد (Choix multiple)</span>
+      <span class="chip">♾️ التكرار اللانهائي (Répétition infinie)</span>
+      <span class="chip">🔁 التكرار بشرط (Conditionnelle)</span>
+      <span class="chip">🔢 التكرار بمؤشر (Avec indice)</span>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- TABLE DES MATIÈRES -->
+    <nav class="toc" aria-label="جدول المحتويات">
+      <div class="toc-title">📑 جدول المحتويات — Table des matières</div>
+      <ul class="toc-grid">
+        <li><a href="#sec1">1. تذكير بالقواعد والتعاريف الأساسية</a></li>
+        <li><a href="#sec2">2. الاختيار البديل (Alternative)</a></li>
+        <li><a href="#sec3">3. الاختيار المتعدد (Choix multiple)</a></li>
+        <li><a href="#sec4">4. التكرار اللانهائي (Répétition à l'infini)</a></li>
+        <li><a href="#sec5">5. التكرار المتحكَّم فيه بشروط</a></li>
+        <li><a href="#sec6">6. التكرارات بمؤشر / عدّاد (Avec indice)</a></li>
+        <li><a href="#sec7">7. الأخطاء الشائعة (Erreurs fréquentes)</a></li>
+        <li><a href="#sec8">8. جدول ملخص شامل لهياكل التحكم</a></li>
+        <li><a href="#sec9">9. تمارين تطبيقية محلولة</a></li>
+      </ul>
+    </nav>
+
+    <!-- SECTION 1 : RAPPEL DES RÈGLES DE BASE -->
+    <section id="sec1" class="lesson-section sec-1">
+      <h2 class="sec-heading">
+        <span class="sec-num">1</span>
+        <span>تذكير بالقواعد والتعاريف الأساسية (Rappels et définitions)</span>
+      </h2>
+      <p>
+        في الخوارزمية (Algorithme) أو البرنامج، ينفِّذ الحاسوب التعليمات عادةً بالترتيب من الأعلى إلى الأسفل (التسلسل — Séquence). لكن الواقع يتطلب أن «يفكّر» البرنامج ويختار مساراً أو يكرر عملاً عدة مرات؛ وهنا يأتي دور <strong>هياكل التحكم (Structures de contrôle)</strong>.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المفهوم / الرمز</th>
+              <th>الاسم الفرنسي / الإنجليزي</th>
+              <th>التعريف البسيط</th>
+              <th>مثال عملي سريع</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>الشرط المنطقي</strong><br>(Condition)</td>
+              <td><code class="ltr">Condition / Boolean</code></td>
+              <td>عبارة نتيجتها إما <strong>صحيح (Vrai / True)</strong> أو <strong>خطأ (Faux / False)</strong>.</td>
+              <td><code class="ltr">note &gt;= 10</code> (هل العلامة أكبر أو تساوي 10؟)</td>
+            </tr>
+            <tr>
+              <td><strong>عوامل المقارنة</strong></td>
+              <td><code class="ltr">Opérateurs relationnels</code></td>
+              <td>رموز لمقارنة قيمتين: أكبر، أصغر، يساوي، يختلف.</td>
+              <td><code class="ltr">&gt;, &lt;, &gt;=, &lt;=, ==, !=</code></td>
+            </tr>
+            <tr>
+              <td><strong>العوامل المنطقية</strong></td>
+              <td><code class="ltr">ET (AND), OU (OR), NON (NOT)</code></td>
+              <td>الربط بين عدة شروط أو عكس قيمة شرط.</td>
+              <td><code class="ltr">(age &gt;= 18) AND (permis == Vrai)</code></td>
+            </tr>
+            <tr>
+              <td><strong>المتغير والعدّاد</strong></td>
+              <td><code class="ltr">Variable / Compteur (Indice)</code></td>
+              <td>خانة في الذاكرة تحفظ قيمة تتغير أثناء التنفيذ، مثل عدّاد الدورات <code class="ltr">i</code>.</td>
+              <td><code class="ltr">i = 1</code> ثم <code class="ltr">i = i + 1</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الشرط <code class="ltr">A</code></th>
+              <th>الشرط <code class="ltr">B</code></th>
+              <th><code class="ltr">A ET B</code> (صحيح فقط إذا كلاهما صحيح)</th>
+              <th><code class="ltr">A OU B</code> (صحيح إذا أحدهما على الأقل صحيح)</th>
+              <th><code class="ltr">NON A</code> (يعكس قيمة <code class="ltr">A</code>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="ltr">Vrai (1)</code></td>
+              <td><code class="ltr">Vrai (1)</code></td>
+              <td><code class="ltr">Vrai (1)</code></td>
+              <td><code class="ltr">Vrai (1)</code></td>
+              <td><code class="ltr">Faux (0)</code></td>
+            </tr>
+            <tr>
+              <td><code class="ltr">Vrai (1)</code></td>
+              <td><code class="ltr">Faux (0)</code></td>
+              <td><code class="ltr">Faux (0)</code></td>
+              <td><code class="ltr">Vrai (1)</code></td>
+              <td><code class="ltr">Faux (0)</code></td>
+            </tr>
+            <tr>
+              <td><code class="ltr">Faux (0)</code></td>
+              <td><code class="ltr">Vrai (1)</code></td>
+              <td><code class="ltr">Faux (0)</code></td>
+              <td><code class="ltr">Vrai (1)</code></td>
+              <td><code class="ltr">Vrai (1)</code></td>
+            </tr>
+            <tr>
+              <td><code class="ltr">Faux (0)</code></td>
+              <td><code class="ltr">Faux (0)</code></td>
+              <td><code class="ltr">Faux (0)</code></td>
+              <td><code class="ltr">Faux (0)</code></td>
+              <td><code class="ltr">Vrai (1)</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <span class="box-title">💡 قاعدة ذهبية للمبتدئ</span>
+        في هياكل التحكم، لا يُنفَّذ الفرع البديل أبداً مع الفرع الأساسي في نفس الدورة؛ البرنامج يختار طريقاً واحداً فقط حسب نتيجة الاختبار المنطقي.
+      </div>
+    </section>
+
+    <!-- SECTION 2 : ALTERNATIVE -->
+    <section id="sec2" class="lesson-section sec-2">
+      <h2 class="sec-heading">
+        <span class="sec-num">2</span>
+        <span>الاختيار البديل — Alternative (إذا / وإلا — Si / Sinon)</span>
+      </h2>
+
+      <h3 class="sub-heading">القاعدة المبسّطة</h3>
+      <p>
+        يُستخدم <strong>الاختيار البديل (Structure alternative)</strong> عندما يواجه البرنامج قراراً ذا مسارين متقابلين: إذا تحقق <strong>الشرط (Condition)</strong> يُنفَّذ «الكتلة الأولى»، وإذا لم يتحقق يُنفَّذ «الكتلة الثانية (البديل — Sinon)».
+      </p>
+
+      <div class="diagram-card">
+        <svg class="flow-svg" width="520" height="220" viewBox="0 0 520 220" role="img" aria-label="مخطط الاختيار البديل">
+          <rect x="195" y="10" width="130" height="36" rx="8" fill="#16a34a"/>
+          <text x="260" y="33" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">بداية / إدخال</text>
+
+          <line x1="260" y1="46" x2="260" y2="70" stroke="#334155" stroke-width="2"/>
+          <polygon points="260,55 190,95 260,135 330,95" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+          <text x="260" y="99" fill="#14532d" font-size="12.5" font-weight="bold" text-anchor="middle">الشرط صحيح؟</text>
+
+          <!-- Branche Vrai -->
+          <line x1="190" y1="95" x2="110" y2="95" stroke="#16a34a" stroke-width="2"/>
+          <line x1="110" y1="95" x2="110" y2="145" stroke="#16a34a" stroke-width="2"/>
+          <text x="148" y="88" fill="#15803d" font-size="12" font-weight="bold">نعم (Vrai)</text>
+          <rect x="35" y="145" width="150" height="44" rx="8" fill="#16a34a"/>
+          <text x="110" y="172" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">تعليمات الفرع 1</text>
+
+          <!-- Branche Faux -->
+          <line x1="330" y1="95" x2="410" y2="95" stroke="#dc2626" stroke-width="2"/>
+          <line x1="410" y1="95" x2="410" y2="145" stroke="#dc2626" stroke-width="2"/>
+          <text x="352" y="88" fill="#b91c1c" font-size="12" font-weight="bold">لا (Faux)</text>
+          <rect x="335" y="145" width="150" height="44" rx="8" fill="#64748b"/>
+          <text x="410" y="172" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">تعليمات البديل (Sinon)</text>
+
+          <line x1="110" y1="189" x2="110" y2="208" stroke="#334155" stroke-width="2"/>
+          <line x1="410" y1="189" x2="410" y2="208" stroke="#334155" stroke-width="2"/>
+          <line x1="110" y1="208" x2="410" y2="208" stroke="#334155" stroke-width="2"/>
+        </svg>
+        <div class="diagram-caption">شكل (1): مخطط انسيابي يوضح تفرع الاختيار البديل إلى مسارين متنافيين.</div>
+      </div>
+
+      <pre><span class="cmt">// مثال : التحقق من النجاح أو الاستدراك حسب المعدل</span>
+<span class="kw">Variable</span> moyenne : <span class="fn">Reel</span>
+<span class="fn">Lire</span>(moyenne)
+
+<span class="kw">Si</span> moyenne &gt;= <span class="num">10</span> <span class="kw">Alors</span>
+    <span class="fn">Ecrire</span>(<span class="str">"Admis (ناجح)"</span>)
+<span class="kw">Sinon</span>
+    <span class="fn">Ecrire</span>(<span class="str">"Ajourné / Rattrapage (غير ناجح)"</span>)
+<span class="kw">FinSi</span></pre>
+
+      <h3 class="sub-heading">مثال تطبيقي مفصّل خطوة بخطوة</h3>
+      <p>
+        لنفترض أن متجر إلكترونيات يمنح شحناً مجانياً إذا كان مبلغ الطلب <code class="ltr">montant &gt;= 5000</code> دج، وإلا يضيف <code class="ltr">600</code> دج أجرة توصيل. نريد حساب المبلغ النهائي <code class="ltr">total</code> عندما يكون <code class="ltr">montant = 4200</code> دج.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الخطوة</th>
+              <th>التعليمة المنفّذة</th>
+              <th>تقييم الشرط / الحساب</th>
+              <th>حالة المتغيرات</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><code class="ltr">montant = 4200</code></td>
+              <td>إسناد قيمة الطلب الأولية</td>
+              <td><code class="ltr">montant = 4200</code></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><code class="ltr">Si montant &gt;= 5000</code></td>
+              <td><code class="ltr">4200 &gt;= 5000</code> → <strong>Faux (خطأ)</strong></td>
+              <td>نتوجه مباشرة إلى <code class="ltr">Sinon</code></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><code class="ltr">total = montant + 600</code></td>
+              <td>إضافة أجرة التوصيل <code class="ltr">600</code></td>
+              <td><code class="ltr">total = 4800</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="calc-posed">
+  4200<br>
++  600<br>
+------<br>
+  4800
+      </div>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق (Vérification)</span>
+        بما أن <code class="ltr">4200 &lt; 5000</code>، لم يُستوفَ شرط الشحن المجاني، لذا أُضيفت <code class="ltr">600</code> دج: <code class="ltr">4200 + 600 = 4800</code> دج. ولو كان المبلغ <code class="ltr">5500</code> دج لكان الشرط <code class="ltr">Vrai</code> ولأصبح المجموع <code class="ltr">5500</code> دج دون زيادة.
+      </div>
+    </section>
+
+    <!-- SECTION 3 : CHOIX MULTIPLE -->
+    <section id="sec3" class="lesson-section sec-3">
+      <h2 class="sec-heading">
+        <span class="sec-num">3</span>
+        <span>الاختيار المتعدد — Choix multiple (حسب الحالة — Selon / Switch)</span>
+      </h2>
+
+      <h3 class="sub-heading">القاعدة المبسّطة</h3>
+      <p>
+        يُستخدم <strong>الاختيار المتعدد (Choix multiple)</strong> عندما نختبر قيمة متغير واحد مقابل عدة حالات محددة (أرقام أو رموز أو نصوص)، لتجنب كتابة سلسلة طويلة من <code class="ltr">Sinon Si</code> المتداخلة. وإذا لم تطابق القيمة أي حالة، يُنفَّذ فرع <strong>الافتراضي (Par défaut / Autrement)</strong>.
+      </p>
+
+      <div class="diagram-card">
+        <svg class="flow-svg" width="540" height="190" viewBox="0 0 540 190" role="img" aria-label="مخطط الاختيار المتعدد">
+          <rect x="195" y="12" width="150" height="38" rx="8" fill="#ea580c"/>
+          <text x="270" y="36" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">اختبار المتغير (Choix)</text>
+
+          <line x1="270" y1="50" x2="270" y2="85" stroke="#334155" stroke-width="2"/>
+          <line x1="80" y1="85" x2="460" y2="85" stroke="#334155" stroke-width="2"/>
+
+          <!-- Cas 1 -->
+          <line x1="80" y1="85" x2="80" y2="115" stroke="#ea580c" stroke-width="2"/>
+          <rect x="20" y="115" width="120" height="48" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+          <text x="80" y="136" fill="#9a3412" font-size="11.5" font-weight="bold" text-anchor="middle">الحالة 1</text>
+          <text x="80" y="153" fill="#7c2d12" font-size="11" text-anchor="middle">إجراء أ</text>
+
+          <!-- Cas 2 -->
+          <line x1="210" y1="85" x2="210" y2="115" stroke="#ea580c" stroke-width="2"/>
+          <rect x="150" y="115" width="120" height="48" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+          <text x="210" y="136" fill="#9a3412" font-size="11.5" font-weight="bold" text-anchor="middle">الحالة 2</text>
+          <text x="210" y="153" fill="#7c2d12" font-size="11" text-anchor="middle">إجراء ب</text>
+
+          <!-- Cas 3 -->
+          <line x1="340" y1="85" x2="340" y2="115" stroke="#ea580c" stroke-width="2"/>
+          <rect x="280" y="115" width="120" height="48" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+          <text x="340" y="136" fill="#9a3412" font-size="11.5" font-weight="bold" text-anchor="middle">الحالة 3</text>
+          <text x="340" y="153" fill="#7c2d12" font-size="11" text-anchor="middle">إجراء ج</text>
+
+          <!-- Défaut -->
+          <line x1="460" y1="85" x2="460" y2="115" stroke="#475569" stroke-width="2"/>
+          <rect x="408" y="115" width="104" height="48" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+          <text x="460" y="136" fill="#1e293b" font-size="11.5" font-weight="bold" text-anchor="middle">افتراضي</text>
+          <text x="460" y="153" fill="#334155" font-size="11" text-anchor="middle">إجراء افتراضي</text>
+        </svg>
+        <div class="diagram-caption">شكل (2): توجيه التنفيذ نحو الحالة المطابقة أو الفرع الافتراضي (Par défaut).</div>
+      </div>
+
+      <pre><span class="cmt">// مثال : آلة حاسبة بسيطة باختيار العملية (1: جمع، 2: طرح، 3: ضرب)</span>
+<span class="kw">Variable</span> choix : <span class="fn">Entier</span>
+<span class="kw">Variable</span> a, b, resultat : <span class="fn">Entier</span>
+
+<span class="kw">Selon</span> choix <span class="fn">Faire</span>
+    <span class="kw">Cas</span> <span class="num">1</span> : resultat = a + b
+    <span class="kw">Cas</span> <span class="num">2</span> : resultat = a - b
+    <span class="kw">Cas</span> <span class="num">3</span> : resultat = a * b
+    <span class="kw">Autrement</span> : <span class="fn">Ecrire</span>(<span class="str">"Erreur de choix (اختيار غير صالح)"</span>)
+<span class="kw">FinSelon</span></pre>
+
+      <h3 class="sub-heading">مثال تطبيقي مفصّل خطوة بخطوة</h3>
+      <p>
+        لنفترض أن المستخدم أدخل <code class="ltr">a = 24</code> و <code class="ltr">b = 9</code> واختار العملية رقم <code class="ltr">2</code> (طرح). نريد تتبع تنفيذ الخوارزمية.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الخطوة</th>
+              <th>اختبار الحالة</th>
+              <th>النتيجة المنطقية</th>
+              <th>العمل المنفّذ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>هل <code class="ltr">choix == 1</code>؟ (<code class="ltr">2 == 1</code>)</td>
+              <td><code class="ltr">Faux</code></td>
+              <td>تجاوز حالة الجمع</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>هل <code class="ltr">choix == 2</code>؟ (<code class="ltr">2 == 2</code>)</td>
+              <td><code class="ltr">Vrai</code></td>
+              <td>تنفيذ <code class="ltr">resultat = 24 - 9</code></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>الخروج من <code class="ltr">Selon</code></td>
+              <td>—</td>
+              <td>حفظ القيمة <code class="ltr">resultat = 15</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="calc-posed">
+  24<br>
+-  9<br>
+----<br>
+  15
+      </div>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق (Vérification)</span>
+        التحقق العكسي للطرح: <code class="ltr">15 + 9 = 24</code>. النتيجة <code class="ltr">15</code> صحيحة تماماً، ولم تُنفَّذ الحالتان <code class="ltr">1</code> و <code class="ltr">3</code> ولا فرع <code class="ltr">Autrement</code>.
+      </div>
+    </section>
+
+    <!-- SECTION 4 : RÉPÉTITION À L'INFINI -->
+    <section id="sec4" class="lesson-section sec-4">
+      <h2 class="sec-heading">
+        <span class="sec-num">4</span>
+        <span>التكرار اللانهائي — Répétition à l'infini (Boucle infinie)</span>
+      </h2>
+
+      <h3 class="sub-heading">القاعدة المبسّطة</h3>
+      <p>
+        <strong>التكرار اللانهائي (Répétition à l'infini)</strong> هو حلقة لا تملك شرط توقف يبطل دورها (أو يكون شرط الاستمرار دائماً <code class="ltr">Vrai</code>). في الأنظمة المستمرة (مثل شاشة انتظار أو مراقب حساس مستمر) يُستخدم قصداً مع آلية خروج خارجية أو إيقاف النظام، أما في البرامج العادية فيؤدي إلى تعليق البرنامج.
+      </p>
+
+      <div class="diagram-card">
+        <svg class="flow-svg" width="460" height="175" viewBox="0 0 460 175" role="img" aria-label="مخطط التكرار اللانهائي">
+          <rect x="145" y="16" width="170" height="44" rx="8" fill="#7c3aed"/>
+          <text x="230" y="43" fill="#ffffff" font-size="12.5" font-weight="bold" text-anchor="middle">تنفيذ التعليمات (Actions)</text>
+
+          <path d="M 315 38 L 385 38 L 385 135 L 230 135 L 230 64" fill="none" stroke="#7c3aed" stroke-width="2.5"/>
+          <polygon points="230,60 224,72 236,72" fill="#7c3aed"/>
+          <text x="395" y="90" fill="#5b21b6" font-size="11.5" font-weight="bold">تكرار دائم</text>
+          <text x="155" y="155" fill="#6d28d9" font-size="11.5" font-weight="bold">لا يوجد شرط إيقاف يُنهي الحلقة</text>
+        </svg>
+        <div class="diagram-caption">شكل (3): مسار حلقة تكرار لا نهائية تعود باستمرار إلى نقطة البداية.</div>
+      </div>
+
+      <pre><span class="cmt">// مثال : شاشة عرض حالة انتظار مستمرة (حتى إيقاف الخدمة أو كسر الحلقة)</span>
+<span class="kw">TantQue</span> <span class="kw">Vrai</span> <span class="fn">Faire</span>
+    <span class="fn">Ecrire</span>(<span class="str">"En attente d'une requête... (في انتظار طلب)"</span>)
+<span class="kw">FinTantQue</span></pre>
+
+      <h3 class="sub-heading">مثال تطبيقي مفصّل خطوة بخطوة</h3>
+      <p>
+        لنفترض أن عدّاداً <code class="ltr">tour = 0</code> يزداد بـ <code class="ltr">1</code> داخل حلقة مكتوبة خطأً بحيث يبقى الشرط دائماً <code class="ltr">tour &gt;= 0</code> (وهو صحيح دوماً لأن <code class="ltr">tour</code> يبدأ من <code class="ltr">0</code> ويزيد). نراقب أول 4 دورات نظرياً.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الدورة</th>
+              <th>قيمة <code class="ltr">tour</code> قبل الزيادة</th>
+              <th>العملية <code class="ltr">tour = tour + 1</code></th>
+              <th>اختبار <code class="ltr">tour &gt;= 0</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>الدورة 1</td>
+              <td><code class="ltr">0</code></td>
+              <td><code class="ltr">0 + 1 = 1</code></td>
+              <td><code class="ltr">1 &gt;= 0</code> → <code class="ltr">Vrai</code> (يستمر)</td>
+            </tr>
+            <tr>
+              <td>الدورة 2</td>
+              <td><code class="ltr">1</code></td>
+              <td><code class="ltr">1 + 1 = 2</code></td>
+              <td><code class="ltr">2 &gt;= 0</code> → <code class="ltr">Vrai</code> (يستمر)</td>
+            </tr>
+            <tr>
+              <td>الدورة 3</td>
+              <td><code class="ltr">2</code></td>
+              <td><code class="ltr">2 + 1 = 3</code></td>
+              <td><code class="ltr">3 &gt;= 0</code> → <code class="ltr">Vrai</code> (يستمر)</td>
+            </tr>
+            <tr>
+              <td>الدورة 4</td>
+              <td><code class="ltr">3</code></td>
+              <td><code class="ltr">3 + 1 = 4</code></td>
+              <td><code class="ltr">4 &gt;= 0</code> → <code class="ltr">Vrai</code> (يستمر للأبد)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="calc-posed">
+  tour_0 = 0<br>
+  tour_1 = 0 + 1 = 1<br>
+  tour_2 = 1 + 1 = 2<br>
+  tour_3 = 2 + 1 = 3<br>
+  ... (لا ينتهي أبداً)
+      </div>
+
+      <div class="warn">
+        <span class="box-title">⚠️ تنبيه مهم (Piège)</span>
+        إذا لم يكن التكرار اللانهائي مقصوداً في برنامج تفاعلي أو حسابي، فإنه يستهلك المعالج (CPU) وقد يجمّد الواجهة. تأكد دائماً من وجود شرط يتغير داخل الحلقة ليصبح <code class="ltr">Faux</code> في وقت مناسب.
+      </div>
+    </section>
+
+    <!-- SECTION 5 : RÉPÉTITION CONTRÔLÉE PAR DES CONDITIONS -->
+    <section id="sec5" class="lesson-section sec-5">
+      <h2 class="sec-heading">
+        <span class="sec-num">5</span>
+        <span>التكرار المتحكَّم فيه بشروط — Répétition contrôlée par des conditions</span>
+      </h2>
+
+      <h3 class="sub-heading">القاعدة المبسّطة</h3>
+      <p>
+        في <strong>التكرار المتحكَّم فيه بشروط (Boucle conditionnelle)</strong>، لا نعرف مسبقاً عدد الدورات؛ بل يستمر التكرار طالما تحقق <strong>شرط الاستمرار</strong> (كما في <code class="ltr">TantQue / While</code>) أو حتى يتحقق <strong>شرط التوقف</strong> (كما في <code class="ltr">Répéter ... Jusqu'à / Do-While</code>).
+      </p>
+
+      <div class="diagram-card">
+        <svg class="flow-svg" width="520" height="205" viewBox="0 0 520 205" role="img" aria-label="مخطط التكرار بشرط">
+          <polygon points="260,12 175,52 260,92 345,52" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+          <text x="260" y="56" fill="#1e3a8a" font-size="12" font-weight="bold" text-anchor="middle">الشرط صحيح؟</text>
+
+          <!-- Vrai -->
+          <line x1="260" y1="92" x2="260" y2="122" stroke="#2563eb" stroke-width="2"/>
+          <text x="272" y="111" fill="#1d4ed8" font-size="11.5" font-weight="bold">نعم (Vrai)</text>
+          <rect x="175" y="122" width="170" height="40" rx="8" fill="#2563eb"/>
+          <text x="260" y="147" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">تنفيذ الجسم وتحديث المتغير</text>
+
+          <path d="M 175 142 L 95 142 L 95 52 L 175 52" fill="none" stroke="#2563eb" stroke-width="2"/>
+          <polygon points="175,52 163,46 163,58" fill="#2563eb"/>
+
+          <!-- Faux -->
+          <line x1="345" y1="52" x2="425" y2="52" stroke="#0f172a" stroke-width="2"/>
+          <line x1="425" y1="52" x2="425" y2="142" stroke="#0f172a" stroke-width="2"/>
+          <text x="360" y="45" fill="#0f172a" font-size="11.5" font-weight="bold">لا (Faux)</text>
+          <rect x="370" y="142" width="110" height="36" rx="8" fill="#0f172a"/>
+          <text x="425" y="165" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">خروج من الحلقة</text>
+        </svg>
+        <div class="diagram-caption">شكل (4): حلقة شرطية تختبر الشرط قبل كل دورة وتخرج عندما يصبح خطأً.</div>
+      </div>
+
+      <pre><span class="cmt">// مثال : سحب مبالغ (200 دج في كل مرة) من رصيد 700 دج طالما الرصيد يكفي</span>
+<span class="kw">Variable</span> solde : <span class="fn">Entier</span> = <span class="num">700</span>
+
+<span class="kw">TantQue</span> solde &gt;= <span class="num">200</span> <span class="fn">Faire</span>
+    solde = solde - <span class="num">200</span>
+    <span class="fn">Ecrire</span>(solde)
+<span class="kw">FinTantQue</span></pre>
+
+      <h3 class="sub-heading">مثال تطبيقي مفصّل خطوة بخطوة</h3>
+      <p>
+        نبدأ برصيد <code class="ltr">solde = 700</code>، وفي كل دورة نخصم <code class="ltr">200</code> طالما <code class="ltr">solde &gt;= 200</code>.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الدورة</th>
+              <th>الشرط قبل التنفيذ (<code class="ltr">solde &gt;= 200</code>)</th>
+              <th>العملية الحسابية</th>
+              <th>قيمة <code class="ltr">solde</code> بعد الدورة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>الدورة 1</td>
+              <td><code class="ltr">700 &gt;= 200</code> → <code class="ltr">Vrai</code></td>
+              <td><code class="ltr">700 - 200</code></td>
+              <td><code class="ltr">500</code></td>
+            </tr>
+            <tr>
+              <td>الدورة 2</td>
+              <td><code class="ltr">500 &gt;= 200</code> → <code class="ltr">Vrai</code></td>
+              <td><code class="ltr">500 - 200</code></td>
+              <td><code class="ltr">300</code></td>
+            </tr>
+            <tr>
+              <td>الدورة 3</td>
+              <td><code class="ltr">300 &gt;= 200</code> → <code class="ltr">Vrai</code></td>
+              <td><code class="ltr">300 - 200</code></td>
+              <td><code class="ltr">100</code></td>
+            </tr>
+            <tr>
+              <td>الدورة 4</td>
+              <td><code class="ltr">100 &gt;= 200</code> → <code class="ltr">Faux</code></td>
+              <td>توقف الحلقة فوراً</td>
+              <td><code class="ltr">100</code> (النهائي)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="calc-posed">
+  700 - 200 = 500<br>
+  500 - 200 = 300<br>
+  300 - 200 = 100  (توقف لأن 100 &lt; 200)
+      </div>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق (Vérification)</span>
+        تمت 3 عمليات سحب بقيمة <code class="ltr">3 × 200 = 600</code>. نطرح المجموع المسحوب من الرصيد الأصلي: <code class="ltr">700 - 600 = 100</code>. الرصيد المتبقي <code class="ltr">100</code> مطابق تماماً للجدول.
+      </div>
+    </section>
+
+    <!-- SECTION 6 : RÉPÉTITIONS AVEC INDICE -->
+    <section id="sec6" class="lesson-section sec-6">
+      <h2 class="sec-heading">
+        <span class="sec-num">6</span>
+        <span>التكرارات بمؤشر / عدّاد — Répétitions avec indice (Pour / For)</span>
+      </h2>
+
+      <h3 class="sub-heading">القاعدة المبسّطة</h3>
+      <p>
+        يُستخدم <strong>التكرار بمؤشر (Boucle avec indice / Pour)</strong> عندما نعرف عدد مرات التكرار مسبقاً. يتولى <strong>المؤشر / العدّاد (Indice / Compteur)</strong>، مثل <code class="ltr">i</code>، الانطلاق من قيمة ابتدائية والزيادة (أو النقصان) بخطوة منتظمة حتى الوصول إلى القيمة النهائية.
+      </p>
+
+      <div class="diagram-card">
+        <svg class="flow-svg" width="520" height="195" viewBox="0 0 520 195" role="img" aria-label="مخطط التكرار بمؤشر">
+          <rect x="165" y="12" width="190" height="36" rx="8" fill="#0d9488"/>
+          <text x="260" y="35" fill="#ffffff" font-size="12.5" font-weight="bold" text-anchor="middle">تهيئة المؤشر (ex: i = 1)</text>
+
+          <line x1="260" y1="48" x2="260" y2="70" stroke="#334155" stroke-width="2"/>
+          <polygon points="260,70 175,102 260,134 345,102" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.5"/>
+          <text x="260" y="106" fill="#134e4a" font-size="12" font-weight="bold" text-anchor="middle">i ضمن المجال؟</text>
+
+          <!-- Oui -->
+          <line x1="260" y1="134" x2="260" y2="156" stroke="#0d9488" stroke-width="2"/>
+          <text x="272" y="150" fill="#0f766e" font-size="11.5" font-weight="bold">نعم</text>
+          <rect x="150" y="156" width="220" height="30" rx="6" fill="#0d9488"/>
+          <text x="260" y="176" fill="#ffffff" font-size="11.5" font-weight="bold" text-anchor="middle">تنفيذ الكتلة ثم i = i + pas</text>
+
+          <path d="M 150 171 L 85 171 L 85 102 L 175 102" fill="none" stroke="#0d9488" stroke-width="2"/>
+          <polygon points="175,102 163,96 163,108" fill="#0d9488"/>
+
+          <!-- Non -->
+          <line x1="345" y1="102" x2="455" y2="102" stroke="#334155" stroke-width="2"/>
+          <text x="360" y="95" fill="#0f172a" font-size="11.5" font-weight="bold">لا (انتهاء)</text>
+        </svg>
+        <div class="diagram-caption">شكل (5): تطور المؤشر <code class="ltr">i</code> وتكرار التنفيذ حتى نهاية النطاق المحدد.</div>
+      </div>
+
+      <pre><span class="cmt">// مثال : حساب مجموع الأعداد الصحيحة من 1 إلى 4</span>
+<span class="kw">Variable</span> i, somme : <span class="fn">Entier</span>
+somme = <span class="num">0</span>
+
+<span class="kw">Pour</span> i = <span class="num">1</span> <span class="kw">Jusqu'à</span> <span class="num">4</span> <span class="fn">Faire</span>
+    somme = somme + i
+<span class="kw">FinPour</span></pre>
+
+      <h3 class="sub-heading">مثال تطبيقي مفصّل خطوة بخطوة</h3>
+      <p>
+        نتتبع المؤشر <code class="ltr">i</code> من <code class="ltr">1</code> إلى <code class="ltr">4</code> لحساب <code class="ltr">somme</code>.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الدورة</th>
+              <th>قيمة المؤشر <code class="ltr">i</code></th>
+              <th>قيمة <code class="ltr">somme</code> قبل الجمع</th>
+              <th>العملية <code class="ltr">somme + i</code></th>
+              <th>قيمة <code class="ltr">somme</code> الجديدة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><code class="ltr">1</code></td>
+              <td><code class="ltr">0</code></td>
+              <td><code class="ltr">0 + 1</code></td>
+              <td><code class="ltr">1</code></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><code class="ltr">2</code></td>
+              <td><code class="ltr">1</code></td>
+              <td><code class="ltr">1 + 2</code></td>
+              <td><code class="ltr">3</code></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><code class="ltr">3</code></td>
+              <td><code class="ltr">3</code></td>
+              <td><code class="ltr">3 + 3</code></td>
+              <td><code class="ltr">6</code></td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><code class="ltr">4</code></td>
+              <td><code class="ltr">6</code></td>
+              <td><code class="ltr">6 + 4</code></td>
+              <td><code class="ltr">10</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="calc-posed">
+    1<br>
+  + 2 = 3<br>
+  + 3 = 6<br>
+  + 4 = 10
+      </div>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق (Vérification)</span>
+        باستخدام صيغة مجموع أول <code class="ltr">n</code> أعداد طبيعية: <code class="ltr">n × (n + 1) / 2</code>. عندما <code class="ltr">n = 4</code>: <code class="ltr">4 × 5 / 2 = 20 / 2 = 10</code>. النتيجة متطابقة تماماً.
+      </div>
+    </section>
+
+    <!-- SECTION 7 : ERREURS FRÉQUENTES -->
+    <section id="sec7" class="lesson-section sec-7">
+      <h2 class="sec-heading">
+        <span class="sec-num">7</span>
+        <span>الأخطاء الشائعة (Erreurs fréquentes)</span>
+      </h2>
+      <p>
+        فيما يلي 3 من أكثر الأخطاء تكراراً لدى المبتدئين عند استخدام هياكل التحكم وكيفية تفاديها:
+      </p>
+
+      <div class="warn">
+        <span class="box-title">1. نسيان تحديث المتغير داخل حلقة <code class="ltr">TantQue</code> (حلقة لا نهائية غير مقصودة)</span>
+        إذا كان الشرط <code class="ltr">x &lt; 5</code> وبدأ <code class="ltr">x = 1</code> دون كتابة <code class="ltr">x = x + 1</code> داخل الحلقة، سيبقى <code class="ltr">x</code> مساوياً لـ <code class="ltr">1</code> إلى الأبد. <strong>الحل:</strong> تأكد دائماً أن المتغير الموجود في الشرط يتغير نحو حالة التوقف.
+      </div>
+
+      <div class="warn">
+        <span class="box-title">2. الخلط بين الإسناد (<code class="ltr">=</code>) والمقارنة (<code class="ltr">==</code>) في الشروط</span>
+        كتابة تعبير شرطي يهدف للمقارنة قد تُخلط مع إسناد قيمة في بعض اللغات إذا لم يُنتبه للرموز. <strong>الحل:</strong> استخدم بوضوح رموز المقارنة (<code class="ltr">==</code>، <code class="ltr">!=</code>، <code class="ltr">&gt;=</code>، <code class="ltr">&lt;=</code>) داخل الشروط.
+      </div>
+
+      <div class="warn">
+        <span class="box-title">3. إهمال حالة <code class="ltr">Autrement / Par défaut</code> في الاختيار المتعدد</span>
+        عندما يُدخل المستخدم قيمة خارج القائمة المتوقعة (مثلاً رقم <code class="ltr">9</code> في قائمة من <code class="ltr">1</code> إلى <code class="ltr">3</code>) ولا يوجد فرع <code class="ltr">Autrement</code>، يتجاهل البرنامج الإدخال بصمت دون تنبيه. <strong>الحل:</strong> أضف دائماً فرع <code class="ltr">Autrement</code> لعرض رسالة واضحة.
+      </div>
+    </section>
+
+    <!-- SECTION 8 : TABLEAU RÉCAPITULATIF -->
+    <section id="sec8" class="lesson-section sec-8">
+      <h2 class="sec-heading">
+        <span class="sec-num">8</span>
+        <span>جدول ملخص شامل لهياكل التحكم (Récapitulatif)</span>
+      </h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>هيكل التحكم</th>
+              <th>متى نستخدمه؟</th>
+              <th>عدد المسارات / الدورات</th>
+              <th>كلمات مفتاحية شائعة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>الاختيار البديل</strong><br>(Alternative)</td>
+              <td>قرار بين مسارين: تحقق الشرط أو عدم تحققه.</td>
+              <td>مسار واحد يُنفَّذ من بين اثنين.</td>
+              <td><code class="ltr">Si / Alors / Sinon / FinSi</code></td>
+            </tr>
+            <tr>
+              <td><strong>الاختيار المتعدد</strong><br>(Choix multiple)</td>
+              <td>اختيار من بين عدة حالات قائمة على متغير واحد.</td>
+              <td>حالة واحدة مطابقة (أو الافتراضي).</td>
+              <td><code class="ltr">Selon / Cas / Autrement / FinSelon</code></td>
+            </tr>
+            <tr>
+              <td><strong>التكرار اللانهائي</strong><br>(Répétition infinie)</td>
+              <td>مراقبة أو انتظار مستمر دون توقف ذاتي بالشرط.</td>
+              <td>عدد غير منتهٍ من الدورات.</td>
+              <td><code class="ltr">TantQue Vrai Faire ... FinTantQue</code></td>
+            </tr>
+            <tr>
+              <td><strong>التكرار بشرط</strong><br>(Contrôlée par condition)</td>
+              <td>تكرار حتى يتحقق شرط توقف أو ينتهي شرط استمرار.</td>
+              <td>0 أو أكثر حسب تغير الشرط.</td>
+              <td><code class="ltr">TantQue ... Faire</code> / <code class="ltr">Répéter ... Jusqu'à

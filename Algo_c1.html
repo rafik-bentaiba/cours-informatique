@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تفكيك العملية الخوارزمية - Décomposer une action algorithmique</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      
+      /* Section colors */
+      --c-blue: #1d4ed8;
+      --c-blue-light: #eff6ff;
+      --c-green: #047857;
+      --c-green-light: #ecfdf5;
+      --c-orange: #c2410c;
+      --c-orange-light: #fff7ed;
+      --c-purple: #6d28d9;
+      --c-purple-light: #f5f3ff;
+      --c-red: #b91c1c;
+      --c-red-light: #fef2f2;
+      --c-teal: #0f766e;
+      --c-teal-light: #f0fdfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 15px;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    /* Fixed Print Button */
+    .print-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 9999;
+      background: linear-gradient(135deg, #1d4ed8, #0f766e);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 50px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(29, 78, 216, 0.45);
+    }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%);
+      color: #fff;
+      padding: 40px 32px;
+      text-align: center;
+      position: relative;
+    }
+    .hero h1 {
+      font-size: 2.1rem;
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+    .hero .subtitle {
+      font-size: 1.1rem;
+      opacity: 0.92;
+      margin-bottom: 22px;
+      font-weight: 400;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .chip {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 5px 14px;
+      border-radius: 30px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Content Area */
+    .content {
+      padding: 30px 34px;
+    }
+
+    /* Table of Contents */
+    .toc {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-right: 5px solid var(--c-blue);
+      border-radius: 10px;
+      padding: 18px 24px;
+      margin-bottom: 30px;
+    }
+    .toc-title {
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: var(--c-blue);
+      margin-bottom: 12px;
+    }
+    .toc ul {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 8px 18px;
+    }
+    .toc a {
+      text-decoration: none;
+      color: #334155;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.15s;
+    }
+    .toc a:hover {
+      color: var(--c-blue);
+    }
+    .toc a span.dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--c-blue);
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 36px;
+    }
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.45rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      color: #fff;
+    }
+    h2 .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      border: 2px solid #fff;
+      font-size: 1.05rem;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+    .sec-blue h2 { background: linear-gradient(90deg, #2563eb, #1e40af); }
+    .sec-green h2 { background: linear-gradient(90deg, #059669, #065f46); }
+    .sec-orange h2 { background: linear-gradient(90deg, #ea580c, #9a3412); }
+    .sec-purple h2 { background: linear-gradient(90deg, #7c3aed, #5b21b6); }
+    .sec-red h2 { background: linear-gradient(90deg, #dc2626, #991b1b); }
+    .sec-teal h2 { background: linear-gradient(90deg, #0d9488, #115e59); }
+
+    h3 {
+      font-size: 1.15rem;
+      margin: 18px 0 10px;
+      padding-right: 12px;
+      border-right: 4px solid var(--c-blue);
+      color: #1e293b;
+    }
+    .sec-green h3 { border-right-color: var(--c-green); }
+    .sec-orange h3 { border-right-color: var(--c-orange); }
+    .sec-purple h3 { border-right-color: var(--c-purple); }
+    .sec-red h3 { border-right-color: var(--c-red); }
+    .sec-teal h3 { border-right-color: var(--c-teal); }
+
+    p {
+      margin-bottom: 12px;
+      text-align: justify;
+    }
+    ul.styled-list, ol.styled-list {
+      margin: 10px 24px 14px 0;
+    }
+    ul.styled-list li, ol.styled-list li {
+      margin-bottom: 6px;
+    }
+
+    /* LTR Helpers */
+    .ltr, code.ltr {
+      direction: ltr;
+      unicode-bidi: embed;
+      font-family: "Consolas", "Courier New", monospace;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.92em;
+      font-weight: 600;
+    }
+
+    /* Code Blocks */
+    pre {
+      direction: ltr;
+      unicode-bidi: embed;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px 20px;
+      border-radius: 10px;
+      border-right: 5px solid #38bdf8;
+      overflow-x: auto;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin: 14px 0;
+      text-align: left;
+    }
+    .kw { color: #f472b6; font-weight: bold; }
+    .type { color: #38bdf8; }
+    .str { color: #4ade80; }
+    .cmt { color: #94a3b8; font-style: italic; }
+    .num { color: #fbbf24; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 0.95rem;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      vertical-align: middle;
+    }
+    thead th {
+      background: #1e40af;
+      color: #fff;
+      font-weight: bold;
+    }
+    .sec-green thead th { background: var(--c-green); }
+    .sec-orange thead th { background: var(--c-orange); }
+    .sec-purple thead th { background: var(--c-purple); }
+    .sec-teal thead th { background: var(--c-teal); }
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    tbody tr:hover {
+      background: #eff6ff;
+    }
+
+    /* Info Boxes */
+    .box, .warn, .ok {
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin: 14px 0;
+      border-right: 5px solid;
+    }
+    .box {
+      background: #eff6ff;
+      border-right-color: #2563eb;
+      color: #1e3a8a;
+    }
+    .warn {
+      background: #fefce8;
+      border-right-color: #ca8a04;
+      color: #713f12;
+    }
+    .ok {
+      background: #ecfdf5;
+      border-right-color: #059669;
+      color: #064e3b;
+    }
+    .box strong, .warn strong, .ok strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1.02rem;
+    }
+
+    /* Diagrams / SVG Container */
+    .diagram-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 18px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    .diagram-box svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .diagram-caption {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* Exercises */
+    .exo-card {
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      border-right: 6px solid var(--c-teal);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .exo-header {
+      font-size: 1.08rem;
+      font-weight: bold;
+      color: var(--c-teal);
+      margin-bottom: 8px;
+    }
+    .sol {
+      margin-top: 12px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+    .sol-title {
+      font-weight: bold;
+      color: #0f766e;
+      margin-bottom: 6px;
+    }
+
+    /* Footer */
+    footer {
+      background: #f1f5f9;
+      color: #475569;
+      text-align: center;
+      padding: 18px;
+      font-size: 0.9rem;
+      border-top: 1px solid #cbd5e1;
+    }
+
+    /* Responsive Mobile */
+    @media (max-width: 680px) {
+      body { padding: 8px; font-size: 14px; }
+      .content { padding: 18px 14px; }
+      .hero { padding: 28px 16px; }
+      .hero h1 { font-size: 1.55rem; }
+      .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 12px; }
+      h2 { font-size: 1.2rem; }
+      pre { font-size: 0.84rem; padding: 12px; }
+    }
+
+    /* Print Styles */
+    @page {
+      margin: 1.4cm;
+    }
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+      .container {
+        box-shadow: none;
+        max-width: 100%;
+        border-radius: 0;
+      }
+      .print-btn {
+        display: none !important;
+      }
+      .content {
+        padding: 12px 4px;
+      }
+      .hero {
+        padding: 22px 16px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      h2, h3 {
+        page-break-after: avoid;
+        break-after: avoid;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram-box {
+        page-break-inside: avoid;
+        break-inside: avoid;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      table {
+        font-size: 11px;
+      }
+      pre {
+        font-size: 11px;
+      }
+      thead th, .chip, .exo-header, .sol {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+  <div class="container">
+    <!-- Hero Section -->
+    <header class="hero">
+      <h1>تفكيك العملية الخوارزمية</h1>
+      <p class="subtitle">Décomposer une action algorithmique — الدرس التمهيدي في الخوارزميات</p>
+      <div class="chips">
+        <span class="chip">تعريف الخوارزمية (Algorithme)</span>
+        <span class="chip">وصف حل المشكلة</span>
+        <span class="chip">التمثيلات البيانية والنصية</span>
+        <span class="chip">البنية الأساسية للخوارزمية</span>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- Table of Contents -->
+      <nav class="toc">
+        <div class="toc-title">📑 فهرس المحتويات</div>
+        <ul>
+          <li><a href="#sec-intro"><span class="dot"></span> 1. تذكير بالقواعد والمصطلحات الأساسية</a></li>
+          <li><a href="#sec-def"><span class="dot"></span> 2. تعريف الخوارزمية (Algorithme)</a></li>
+          <li><a href="#sec-steps"><span class="dot"></span> 3. وصف حل المشكلة (المدخلات / المعالجة / المخرجات)</a></li>
+          <li><a href="#sec-repr"><span class="dot"></span> 4. مختلف تمثيلات الخوارزمية</a></li>
+          <li><a href="#sec-struct"><span class="dot"></span> 5. البنية الأساسية للشكل الخوارزمي</a></li>
+          <li><a href="#sec-errors"><span class="dot"></span> 6. الأخطاء الشائعة (3 فخاخ يجب تجنبها)</a></li>
+          <li><a href="#sec-recap"><span class="dot"></span> 7. جدول الملخص الشامل</a></li>
+          <li><a href="#sec-exo"><span class="dot"></span> 8. تمارين محلولة للتدريب</a></li>
+        </ul>
+      </nav>
+
+      <!-- Section 1: Basic Rules -->
+      <section id="sec-intro" class="sec-blue">
+        <h2><span class="badge">1</span> تذكير بالقواعد والمصطلحات الأساسية</h2>
+        <p>قبل البدء في كتابة الخوارزميات، يجب التعرّف على المصطلحات الأساسية التي تشكّل لغة التواصل مع الحاسوب عند حل أي مسألة برمجية.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المصطلح بالعربية</th>
+                <th>المصطلح بالفرنسية / الإنجليزية</th>
+                <th>التعريف المبسط</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>المشكلة / المسألة</strong></td>
+                <td><code class="ltr">Problème</code></td>
+                <td>موقف أو سؤال يحتاج إلى حل منطقي باستخدام الحاسوب.</td>
+              </tr>
+              <tr>
+                <td><strong>البيانات / المدخلات</strong></td>
+                <td><code class="ltr">Données (Entrées)</code></td>
+                <td>المعلومات الأولية التي نحتاجها للبدء في الحل (مثل الأرقام).</td>
+              </tr>
+              <tr>
+                <td><strong>المعالجة</strong></td>
+                <td><code class="ltr">Traitement</code></td>
+                <td>سلسلة العمليات الحسابية أو المنطقية التي تُطبّق على المدخلات.</td>
+              </tr>
+              <tr>
+                <td><strong>النتائج / المخرجات</strong></td>
+                <td><code class="ltr">Résultats (Sorties)</code></td>
+                <td>القيم النهائية التي نحصل عليها بعد انتهاء المعالجة.</td>
+              </tr>
+              <tr>
+                <td><strong>المتغير</strong></td>
+                <td><code class="ltr">Variable</code></td>
+                <td>حافظة في الذاكرة تحمل قيمة قابلة للتغيير أثناء التنفيذ.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 2: Definition -->
+      <section id="sec-def" class="sec-green">
+        <h2><span class="badge">2</span> تعريف الخوارزمية (Définition de l’algorithme)</h2>
+        <div class="box">
+          <strong>📘 التعريف البسيط:</strong>
+          الخوارزمية (<code class="ltr">Algorithme</code>) هي سلسلة <strong>متسلسلة</strong>، <strong>منطقية</strong>، و<strong>محدودة</strong> من الخطوات والتعليمات الواضحة التي تهدف إلى حل مشكلة معينة أو إنجاز مهمة محددة.
+        </div>
+        <p>سُمّيت الخوارزمية بهذا الاسم نسبة إلى العالم المسلم <strong>محمد بن موسى الخوارزمي</strong>. ويمكن تشبيهها بـ <strong>وصفة طبخ</strong>: تحتاج إلى مقادير (مدخلات)، ثم خطوات تحضير مرتبة (معالجة)، للحصول في النهاية على طبق جاهز (مخرجات).</p>
+
+        <h3>خصائص الخوارزمية الصحيحة</h3>
+        <ul class="styled-list">
+          <li><strong>الوضوح (Clarté):</strong> كل خطوة يجب أن تكون مفهومة وغير غامضة.</li>
+          <li><strong>الترتيب (Ordre):</strong> تنفيذ الخطوات بترتيب منطقي صحيح (لا يمكن تقديم خطوة على أخرى تعتمد عليها).</li>
+          <li><strong>النهاية (Finitude):</strong> يجب أن تتوقف الخوارزمية بعد عدد محدود من الخطوات وتُعطي نتيجة.</li>
+        </ul>
+
+        <h3>مثال واقعي: تحضير كوب شاي</h3>
+        <ol class="styled-list">
+          <li><strong>البداية:</strong> إحضار الماء، إبريق، شاي، وسكر.</li>
+          <li>وضع الماء في الإبريق وتسخينه حتى الغليان.</li>
+          <li>إضافة الشاي والسكر.</li>
+          <li>سكب الشاي في الكوب.</li>
+          <li><strong>النهاية:</strong> كوب شاي جاهز للشرب.</li>
+        </ol>
+      </section>
+
+      <!-- Section 3: Problem Solving Description -->
+      <section id="sec-steps" class="sec-orange">
+        <h2><span class="badge">3</span> وصف حل المشكلة (Description de résolution)</h2>
+        <p>لحل أي مسألة برمجية بطريقة منهجية، نعتمد على تقسيم الحل إلى ثلاث مراحل رئيسية (نموذج <code class="ltr">IPO</code>: Input - Process - Output):</p>
+
+        <!-- SVG Diagram IPO -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 120" xmlns="http://www.w3.org/2000/svg">
+            <!-- Box 1: Entrees -->
+            <rect x="460" y="20" width="190" height="75" rx="12" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+            <text x="555" y="52" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e3a8a">1. المدخلات (Entrées)</text>
+            <text x="555" y="76" text-anchor="middle" font-size="13" fill="#334155">البيانات الأولية</text>
+
+            <!-- Arrow 1 -->
+            <line x1="455" y1="57" x2="415" y2="57" stroke="#475569" stroke-width="3"/>
+            <polygon points="415,50 400,57 415,64" fill="#475569"/>
+
+            <!-- Box 2: Traitement -->
+            <rect x="205" y="20" width="190" height="75" rx="12" fill="#ffedd5" stroke="#c2410c" stroke-width="2.5"/>
+            <text x="300" y="52" text-anchor="middle" font-size="16" font-weight="bold" fill="#9a3412">2. المعالجة (Traitement)</text>
+            <text x="300" y="76" text-anchor="middle" font-size="13" fill="#334155">العمليات والحسابات</text>
+
+            <!-- Arrow 2 -->
+            <line x1="200" y1="57" x2="160" y2="57" stroke="#475569" stroke-width="3"/>
+            <polygon points="160,50 145,57 160,64" fill="#475569"/>
+
+            <!-- Box 3: Sorties -->
+            <rect x="10" y="20" width="130" height="75" rx="12" fill="#dcfce7" stroke="#047857" stroke-width="2.5"/>
+            <text x="75" y="52" text-anchor="middle" font-size="16" font-weight="bold" fill="#065f46">3. المخرجات</text>
+            <text x="75" y="76" text-anchor="middle" font-size="13" fill="#334155">النتيجة النهائية</text>
+          </svg>
+          <div class="diagram-caption">الشكل 1: دورة حل المشكلة (المدخلات ← المعالجة ← المخرجات)</div>
+        </div>
+
+        <h3>مثال تطبيقي: حساب مساحة مستطيل</h3>
+        <p><strong>المطلوب:</strong> كتابة خوارزمية تحسب مساحة مستطيل انطلاقاً من طوله <code class="ltr">L</code> وعرضه <code class="ltr">l</code>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المرحلة</th>
+                <th>التحليل</th>
+                <th>القيم التجريبية (التحقق)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. المدخلات (Entrées)</strong></td>
+                <td>الطول <code class="ltr">L</code> والعرض <code class="ltr">l</code></td>
+                <td><code class="ltr">L = 5</code> ، <code class="ltr">l = 3</code></td>
+              </tr>
+              <tr>
+                <td><strong>2. المعالجة (Traitement)</strong></td>
+                <td>تطبيق قانون المساحة: <code class="ltr">S ← L * l</code></td>
+                <td><code class="ltr">S = 5 * 3 = 15</code></td>
+              </tr>
+              <tr>
+                <td><strong>3. المخرجات (Sorties)</strong></td>
+                <td>إظهار قيمة المساحة <code class="ltr">S</code></td>
+                <td><code class="ltr">Afficher(15)</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ok">
+          <strong>✅ التحقق الرياضي:</strong>
+          بما أن طول المستطيل 5 سم وعرضه 3 سم، فإن المساحة تساوي <code class="ltr">5 × 3 = 15</code> سم². النتيجة صحيحة!
+        </div>
+      </section>
+
+      <!-- Section 4: Representations -->
+      <section id="sec-repr" class="sec-purple">
+        <h2><span class="badge">4</span> مختلف تمثيلات الخوارزمية (Les représentations)</h2>
+        <p>يمكننا التعبير عن نفس الخوارزمية بطريقتين أساسيتين حسب الحاجة:</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>نوع التمثيل</th>
+                <th>الشرح</th>
+                <th>الميزة الرئيسية</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. المخطط الانسيابي</strong><br>(<code class="ltr">Organigramme</code>)</td>
+                <td>تمثيل <strong>بياني</strong> يستخدم أشكالاً هندسية قياسية مربوطة بأسهم.</td>
+                <td>سهل الفهم بصرياً للمبتدئين.</td>
+              </tr>
+              <tr>
+                <td><strong>2. الكود الوهمي</strong><br>(<code class="ltr">Pseudo-code</code>)</td>
+                <td>تمثيل <strong>نصي</strong> منظّم قريب من لغات البرمجة البشرية.</td>
+                <td>سهل التحويل إلى كود حقيقي (مثل C++ أو Python).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>الرموز القياسية للمخطط الانسيابي (Organigramme)</h3>
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 180" xmlns="http://www.w3.org/2000/svg">
+            <!-- Oval: Start/End -->
+            <rect x="520" y="20" width="130" height="45" rx="22" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/>
+            <text x="585" y="47" text-anchor="middle" font-size="13" font-weight="bold" fill="#312e81">بداية / نهاية</text>
+            <text x="585" y="85" text-anchor="middle" font-size="11" fill="#475569">شكل بيضوي (Début/Fin)</text>
+
+            <!-- Parallelogram: Input/Output -->
+            <polygon points="370,20 480,20 460,65 350,65" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="415" y="47" text-anchor="middle" font-size="13" font-weight="bold" fill="#14532d">إدخال / إخراج</text>
+            <text x="415" y="85" text-anchor="middle" font-size="11" fill="#475569">متوازي أضلاع (Lire/Ecrire)</text>
+
+            <!-- Rectangle: Process -->
+            <rect x="190" y="20" width="130" height="45" rx="4" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+            <text x="255" y="47" text-anchor="middle" font-size="13" font-weight="bold" fill="#7c2d12">معالجة / حساب</text>
+            <text x="255" y="85" text-anchor="middle" font-size="11" fill="#475569">مستطيل (Affectation)</text>
+
+            <!-- Diamond: Condition -->
+            <polygon points="90,10 155,42 90,74 25,42" fill="#fce7f3" stroke="#be185d" stroke-width="2"/>
+            <text x="90" y="47" text-anchor="middle" font-size="13" font-weight="bold" fill="#831843">شرط ؟</text>
+            <text x="90" y="95" text-anchor="middle" font-size="11" fill="#475569">معيّن (Condition Si)</text>
+
+            <!-- Simple Flowchart Example below -->
+            <line x1="20" y1="115" x2="660" y2="115" stroke="#cbd5e1" stroke-dasharray="5,5"/>
+            <text x="340" y="138" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">مثال مخطط: جمع عددين (A + B)</text>
+            <text x="340" y="162" text-anchor="middle" font-size="13" fill="#475569">
+              ( بداية ) ──▶ [ اقرأ A, B ] ──▶ [ S ← A + B ] ──▶ [ اكتب S ] ──▶ ( نهاية )
+            </text>
+          </svg>
+          <div class="diagram-caption">الشكل 2: الأشكال الأساسية للمخطط الانسيابي</div>
+        </div>
+      </section>
+
+      <!-- Section 5: Basic Structure -->
+      <section id="sec-struct" class="sec-blue">
+        <h2><span class="badge">5</span> البنية الأساسية للشكل الخوارزمي</h2>
+        <p>تتكون كل خوارزمية مكتوبة بـ <strong>الكود الوهمي (Pseudo-code)</strong> من ثلاثة أجزاء رئيسية منظمة بدقة:</p>
+
+        <pre><code><span class="cmt">// 1. الترويسة (En-tête): تحديد اسم الخوارزمية</span>
+<span class="kw">Algorithme</span> <span class="type">Nom_De_Lalgorithme</span>
+
+<span class="cmt">// 2. جزء التصريح بالمتغيرات (Déclarations)</span>
+<span class="kw">Variables</span>
+    x, y, s : <span class="type">Réel</span>   <span class="cmt">// أعداد حقيقية</span>
+
+<span class="cmt">// 3. جسم الخوارزمية (Corps de l'algorithme)</span>
+<span class="kw">Début</span>
+    <span class="kw">Ecrire</span>(<span class="str">"أدخل العدد الأول:"</span>)
+    <span class="kw">Lire</span>(x)
+    <span class="kw">Ecrire</span>(<span class="str">"أدخل العدد الثاني:"</span>)
+    <span class="kw">Lire</span>(y)
+    s <span class="kw">&lt;--</span> x + y        <span class="cmt">// الإسناد (Affectation)</span>
+    <span class="kw">Ecrire</span>(<span class="str">"المجموع هو: "</span>, s)
+<span class="kw">Fin</span></code></pre>
+
+        <h3>تتبع التنفيذ خطوة بخطوة (Trace d'exécution)</h3>
+        <p>لنفترض أن المستخدم أدخل <code class="ltr">x = 12</code> و <code class="ltr">y = 8</code>:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم الخطوة</th>
+                <th>التعليمة</th>
+                <th>قيمة <code class="ltr">x</code></th>
+                <th>قيمة <code class="ltr">y</code></th>
+                <th>قيمة <code class="ltr">s</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td><code class="ltr">Lire(x)</code></td>
+                <td>12</td>
+                <td>?</td>
+                <td>?</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td><code class="ltr">Lire(y)</code></td>
+                <td>12</td>
+                <td>8</td>
+                <td>?</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td><code class="ltr">s &lt;-- x + y</code></td>
+                <td>12</td>
+                <td>8</td>
+                <td><strong>20</strong></td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td><code class="ltr">Ecrire(s)</code></td>
+                <td>12</td>
+                <td>8</td>
+                <td>20 (تظهر على الشاشة)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 6: Common Mistakes -->
+      <section id="sec-errors" class="sec-red">
+        <h2><span class="badge">6</span> الأخطاء الشائعة (3 فخاخ يجب تجنبها)</h2>
+
+        <div class="warn">
+          <strong>⚠️ الخطأ الأول: نسيان التصريح بالمتغيرات</strong>
+          استخدام متغير مثل <code class="ltr">S</code> داخل الجسم (<code class="ltr">Début ... Fin</code>) دون التصريح بنوعه في قسم <code class="ltr">Variables</code>.
+        </div>
+
+        <div class="warn">
+          <strong>⚠️ الخطأ الثاني: الخلط بين الإسناد والمساواة</strong>
+          في الخوارزميات نكتب <code class="ltr">s &lt;-- a + b</code> (أي ضع النتيجة في <code class="ltr">s</code>) وليس <code class="ltr">a + b &lt;-- s</code>، لأن المتغير الذي يستقبل القيمة يكون دائماً على اليسار.
+        </div>
+
+        <div class="warn">
+          <strong>⚠️ الخطأ الثالث: ترتيب غير منطقي للتعليمات</strong>
+          محاولة حساب <code class="ltr">s &lt;-- a + b</code> قبل قراءة قيم <code class="ltr">a</code> و <code class="ltr">b</code> بواسطة <code class="ltr">Lire</code>. الحاسوب ينفذ السطور من الأعلى إلى الأسفل بالترتيب.
+        </div>
+      </section>
+
+      <!-- Section 7: Summary Table -->
+      <section id="sec-recap" class="sec-teal">
+        <h2><span class="badge">7</span> جدول الملخص الشامل</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>العنصر</th>
+                <th>الدور</th>
+                <th>مثال بالكود الوهمي</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>الترويسة</strong></td>
+                <td>إعطاء اسم واضح للخوارزمية</td>
+                <td><code class="ltr">Algorithme Calcul_Age</code></td>
+              </tr>
+              <tr>
+                <td><strong>المتغيرات</strong></td>
+                <td>حجز أماكن في الذاكرة وتحديد نوعها</td>
+                <td><code class="ltr">age : Entier</code></td>
+              </tr>
+              <tr>
+                <td><strong>القراءة (إدخال)</strong></td>
+                <td>أخذ قيمة من المستخدم</td>
+                <td><code class="ltr">Lire(age)</code></td>
+              </tr>
+              <tr>
+                <td><strong>الإسناد (معالجة)</strong></td>
+                <td>تخزين قيمة أو نتيجة حساب في متغير</td>
+                <td><code class="ltr">s &lt;-- a * 2</code></td>
+              </tr>
+              <tr>
+                <td><strong>الكتابة (إخراج)</strong></td>
+                <td>عرض رسالة أو نتيجة على الشاشة</td>
+                <td><code class="ltr">Ecrire("النتيجة هي: ", s)</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 8: Exercises -->
+      <section id="sec-exo" class="sec-teal">
+        <h2><span class="badge">8</span> تمارين محلولة للتدريب</h2>
+
+        <!-- Exo 1 -->
+        <div class="exo-card">
+          <div class="exo-header">تمرين 1: حساب محيط مربع</div>
+          <p>اكتب خوارزمية تطلب من المستخدم إدخال طول ضلع مربع <code class="ltr">C</code>، ثم تحسب وتعرض محيطه <code class="ltr">P = 4 * C</code>.</p>
+          <div class="sol">
+            <div class="sol-title">الحل النموذجي:</div>
+            <pre><code><span class="kw">Algorithme</span> <span class="type">Perimetre_Carre</span>
+<span class="kw">Variables</span>
+    C, P : <span class="type">Réel</span>
+<span class="kw">Début</span>
+    <span class="kw">Ecrire</span>(<span class="str">"أدخل طول الضلع:"</span>)
+    <span class="kw">Lire</span>(C)
+    P <span class="kw">&lt;--</span> <span class="num">4</span> * C
+    <span class="kw">Ecrire</span>(<span class="str">"محيط المربع هو: "</span>, P)
+<span class="kw">Fin</span></code></pre>
+            <p><strong>التحقق:</strong> إذا كان <code class="ltr">C = 6</code> ← <code class="ltr">P = 4 * 6 = 24</code>.</p>
+          </div>
+        </div>
+
+        <!-- Exo 2 -->
+        <div class="exo-card">
+          <div class="exo-header">تمرين 2: حساب المعدل من علامتين</div>
+          <p>اكتب خوارزمية تقرأ علامتين <code class="ltr">N1</code> و <code class="ltr">N2</code> ثم تحسب وتعرض المعدل <code class="ltr">Moy</code>.</p>
+          <div class="sol">
+            <div class="sol-title">الحل النموذجي:</div>
+            <pre><code><span class="kw">Algorithme</span> <span class="type">Moyenne_Deux_Notes</span>
+<span class="kw">Variables</span>
+    N1, N2, Moy : <span class="type">Réel</span>
+<span class="kw">Début</span>
+    <span class="kw">Ecrire</span>(<span class="str">"أدخل العلامة الأولى ثم الثانية:"</span>)
+    <span class="kw">Lire</span>(N1, N2)
+    Moy <span class="kw">&lt;--</span> (N1 + N2) / <span class="num">2</span>
+    <span class="kw">Ecrire</span>(<span class="str">"المعدل هو: "</span>, Moy)
+<span class="kw">Fin</span></code></pre>
+            <p><strong>التحقق:</strong> إذا كان <code class="ltr">N1 = 14</code> و <code class="ltr">N2 = 16</code> ← <code class="ltr">Moy = (14 + 16) / 2 = 15</code>.</p>
+          </div>
+        </div>
+
+        <!-- Exo 3 -->
+        <div class="exo-card">
+          <div class="exo-header">تمرين 3: التحويل من الكيلومتر إلى المتر</div>
+          <p>اكتب خوارزمية تحول مسافة <code class="ltr">KM</code> من الكيلومتر إلى المتر <code class="ltr">M</code> (علماً أن <code class="ltr">1 km = 1000 m</code>).</p>
+          <div class="sol">
+            <div class="sol-title">الحل النموذجي:</div>
+            <pre><code><span class="kw">Algorithme</span> <span class="type">Conversion_KM_M</span>
+<span class="kw">Variables</span>
+    KM, M : <span class="type">Réel</span>
+<span class="kw">Début</span>
+    <span class="kw">Ecrire</span>(<span class="str">"أدخل المسافة بالكيلومتر:"</span>)
+    <span class="kw">Lire</span>(KM)
+    M <span class="kw">&lt;--</span> KM * <span class="num">1000</span>
+    <span class="kw">Ecrire</span>(<span class="str">"المسافة بالمتر هي: "</span>, M)
+<span class="kw">Fin</span></code></pre>
+            <p><strong>التحقق:</strong> إذا كان <code class="ltr">KM = 2.5</code> ← <code class="ltr">M = 2.5 * 1000 = 2500</code> متر.</p>
+          </div>
+        </div>
+
+        <!-- Exo 4 -->
+        <div class="exo-card">
+          <div class="exo-header">تمرين 4: اكتشف الخطأ وصحّحه</div>
+          <p>في الخوارزمية التالية يوجد خطآن، اكتشفهما:</p>
+          <pre><code><span class="kw">Algorithme</span> <span class="type">Erreur_Test</span>
+<span class="kw">Variables</span>
+    A, B : <span class="type">Entier</span>
+<span class="kw">Début</span>
+    <span class="kw">Lire</span>(A)
+    C <span class="kw">&lt;--</span> A + B
+    <span class="kw">Lire</span>(B)
+    <span class="kw">Ecrire</span>(C)
+<span class="kw">Fin</span></code></pre>
+          <div class="sol">
+            <div class="sol-title">الحل النموذجي:</div>
+            <ul class="styled-list">
+              <li><strong>الخطأ 1:</strong> المتغير <code class="ltr">C</code> غير مُصرّح به في قسم <code class="ltr">Variables</code>.</li>
+              <li><strong>الخطأ 2:</strong> التعليمة <code class="ltr">C &lt;-- A + B</code> موضوعة قبل <code class="ltr">Lire(B)</code>.</li>
+              <li><strong>التصحيح:</strong> نضيف <code class="ltr">C</code> في <code class="ltr">Variables</code> ونضع <code class="ltr">Lire(B)</code> قبل عملية الجمع.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      📄 هذه الصفحة مُصممة خصيصاً لتكون <strong>جاهزة للطباعة والحفظ كملف PDF</strong> (اضغط على زر الطباعة في أعلى اليسار).
+    </footer>
+  </div>
+
+</body>
+</html>

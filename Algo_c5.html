@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استخدام البرامج الفرعية (Utiliser les sous-programmes)</title>
+  <style>
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --border-light: #e2e8f0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+
+      /* Section Accent Colors */
+      --c-green: #059669;
+      --c-green-bg: #ecfdf5;
+      --c-orange: #ea580c;
+      --c-orange-bg: #fff7ed;
+      --c-purple: #7c3aed;
+      --c-purple-bg: #f5f3ff;
+      --c-blue: #2563eb;
+      --c-blue-bg: #eff6ff;
+      --c-teal: #0d9488;
+      --c-teal-bg: #f0fdfa;
+      --c-indigo: #4f46e5;
+      --c-indigo-bg: #eef2ff;
+      --c-rose: #e11d48;
+      --c-rose-bg: #fff1f2;
+      --c-amber: #d97706;
+      --c-amber-bg: #fffbeb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+      font-size: 16px;
+      line-height: 1.75;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+    }
+
+    /* Fixed Print Button Top-Left */
+    .print-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 1000;
+      background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 20px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.32);
+      background: linear-gradient(135deg, #1e293b 0%, #2563eb 100%);
+    }
+
+    .print-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 38px 32px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset-inline-start: -60px;
+      bottom: -60px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      line-height: 1.3;
+      font-weight: 800;
+    }
+
+    .hero-sub {
+      margin: 0 0 22px;
+      font-size: 17px;
+      color: #e0f2fe;
+      max-width: 780px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Table of Contents */
+    .toc {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toc-title {
+      margin: 0 0 14px;
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .toc-grid a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-weight: 600;
+      font-size: 14.5px;
+      transition: all 0.18s ease;
+    }
+
+    .toc-grid a:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+      transform: translateX(-3px);
+    }
+
+    .toc-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Section Card */
+    .section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 28px 28px 32px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow-sm);
+      --accent: var(--c-blue);
+      --accent-soft: var(--c-blue-bg);
+    }
+
+    .sec-green { --accent: var(--c-green); --accent-soft: var(--c-green-bg); }
+    .sec-orange { --accent: var(--c-orange); --accent-soft: var(--c-orange-bg); }
+    .sec-purple { --accent: var(--c-purple); --accent-soft: var(--c-purple-bg); }
+    .sec-blue { --accent: var(--c-blue); --accent-soft: var(--c-blue-bg); }
+    .sec-teal { --accent: var(--c-teal); --accent-soft: var(--c-teal-bg); }
+    .sec-indigo { --accent: var(--c-indigo); --accent-soft: var(--c-indigo-bg); }
+    .sec-rose { --accent: var(--c-rose); --accent-soft: var(--c-rose-bg); }
+    .sec-amber { --accent: var(--c-amber); --accent-soft: var(--c-amber-bg); }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--accent-soft);
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.35;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      padding-right: 12px;
+      border-right: 4px solid var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.4;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    ul, ol {
+      margin: 8px 0 16px;
+      padding-right: 22px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    /* LTR Inline Code & Code Blocks */
+    code.ltr {
+      direction: ltr;
+      unicode-bidi: embed;
+      display: inline-block;
+      font-family: "Consolas", "Courier New", monospace;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.9em;
+      font-weight: 600;
+    }
+
+    pre {
+      direction: ltr;
+      unicode-bidi: embed;
+      text-align: left;
+      background-color: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin: 14px 0 18px;
+      overflow-x: auto;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      border-right: 5px solid var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .kw { color: #7dd3fc; font-weight: 700; }
+    .fn { color: #fde047; }
+    .ty { color: #86efac; }
+    .cm { color: #94a3b8; font-style: italic; }
+    .num { color: #fca5a5; }
+    .str { color: #f9a8d4; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0 20px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 auto;
+      font-size: 14.5px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    thead th {
+      background-color: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 11px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      text-align: center;
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    /* Info Boxes */
+    .box, .warn, .ok {
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      margin: 16px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .box {
+      background-color: var(--accent-soft);
+      border-right: 5px solid var(--accent);
+      border-top: 1px solid #e2e8f0;
+      border-left: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .warn {
+      background-color: #fef9c3;
+      border-right: 5px solid #ca8a04;
+      border-top: 1px solid #fde047;
+      border-left: 1px solid #fde047;
+      border-bottom: 1px solid #fde047;
+      color: #422006;
+    }
+
+    .ok {
+      background-color: #dcfce7;
+      border-right: 5px solid #16a34a;
+      border-top: 1px solid #86efac;
+      border-left: 1px solid #86efac;
+      border-bottom: 1px solid #86efac;
+      color: #052e16;
+    }
+
+    .box-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: block;
+      font-size: 15.5px;
+    }
+
+    /* SVG Diagrams */
+    .diagram-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin: 16px 0 20px;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .diagram-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* Step-by-step trace box */
+    .trace-calc {
+      direction: ltr;
+      unicode-bidi: embed;
+      text-align: left;
+      background: #f8fafc;
+      border: 1px dashed #64748b;
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin: 12px 0;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #0f172a;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    /* Exercises */
+    .exo-card {
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin: 18px 0;
+      background: #ffffff;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .exo-header {
+      font-weight: 800;
+      font-size: 16.5px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .sol {
+      margin-top: 12px;
+      padding: 14px 16px;
+      background-color: #f0fdf4;
+      border-right: 4px solid #16a34a;
+      border-radius: var(--radius-sm);
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .sol-title {
+      font-weight: 800;
+      color: #15803d;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      padding: 18px 12px 8px;
+      border-top: 1px solid var(--border-light);
+      margin-top: 28px;
+    }
+
+    /* Responsive Mobile */
+    @media (max-width: 720px) {
+      body {
+        font-size: 15px;
+      }
+
+      .container {
+        padding: 16px 12px 40px;
+      }
+
+      .hero {
+        padding: 26px 18px;
+        padding-top: 56px;
+      }
+
+      .hero h1 {
+        font-size: 24px;
+      }
+
+      .toc-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        padding: 20px 16px;
+      }
+
+      h2 {
+        font-size: 19px;
+      }
+
+      .print-btn {
+        top: 10px;
+        left: 10px;
+        padding: 8px 14px;
+        font-size: 12.5px;
+      }
+    }
+
+    /* Print / PDF Styles */
+    @page {
+      size: A4;
+      margin: 1.4cm;
+    }
+
+    @media print {
+      .print-btn {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        font-size: 12px !important;
+        line-height: 1.5 !important;
+        color: #0f172a !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .hero {
+        padding: 18px 20px !important;
+        margin-bottom: 14px !important;
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .hero h1 {
+        font-size: 22px !important;
+      }
+
+      .hero-sub {
+        font-size: 13px !important;
+        margin-bottom: 12px !important;
+      }
+
+      .chip {
+        font-size: 10.5px !important;
+        padding: 3px 9px !important;
+      }
+
+      .toc {
+        padding: 12px 16px !important;
+        margin-bottom: 14px !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .toc-title {
+        font-size: 14px !important;
+        margin-bottom: 8px !important;
+      }
+
+      .toc-grid a {
+        font-size: 11px !important;
+        padding: 4px 8px !important;
+      }
+
+      .section {
+        padding: 14px 16px !important;
+        margin-bottom: 14px !important;
+        box-shadow: none !important;
+      }
+
+      .section-header, h2, h3 {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+
+      h2 {
+        font-size: 16px !important;
+      }
+
+      .badge {
+        width: 26px !important;
+        height: 26px !important;
+        font-size: 13px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      h3 {
+        font-size: 13.5px !important;
+        margin: 12px 0 6px !important;
+      }
+
+      table {
+        font-size: 11px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      thead th, tbody td {
+        padding: 5px 7px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      pre, .trace-calc {
+        font-size: 11px !important;
+        padding: 10px 12px !important;
+        margin: 8px 0 10px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .box, .warn, .ok, .exo-card, .sol, .diagram-box {
+        padding: 10px 12px !important;
+        margin: 10px 0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .diagram-box svg {
+        max-height: 165px !important;
+        width: auto !important;
+      }
+
+      .footer {
+        font-size: 10.5px !important;
+        margin-top: 12px !important;
+        padding-top: 8px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button type="button" class="print-btn" onclick="window.print()" aria-label="طباعة أو حفظ بصيغة PDF">
+    <span>🖨️</span>
+    <span>طباعة / حفظ PDF</span>
+  </button>
+
+  <div class="container">
+
+    <!-- HERO HEADER -->
+    <header class="hero">
+      <div class="hero-kicker">درس في الخوارزميات والبرمجة — المستوى التمهيدي</div>
+      <h1>استخدام البرامج الفرعية (Utiliser les sous-programmes)</h1>
+      <p class="hero-sub">
+        تعلّم كيف تقسّم برنامجك الكبير إلى وحدات صغيرة واضحة ومنظمة، وكيف تتبادل البيانات بينها، وتتحكم في نطاق المتغيرات، وتكتب دوالاً وخوارزميات عودية بثقة.
+      </p>
+      <div class="chips">
+        <span class="chip">الإجراء (Procédure)</span>
+        <span class="chip">المعاملات (Paramètres)</span>
+        <span class="chip">تمرير المعطيات</span>
+        <span class="chip">مجال الصلاحية (Portée)</span>
+        <span class="chip">الدالة (Fonction)</span>
+        <span class="chip">الدوال القياسية</span>
+        <span class="chip">العودية (Récursivité)</span>
+      </div>
+    </header>
+
+    <!-- TABLE OF CONTENTS -->
+    <nav class="toc" aria-label="جدول المحتويات">
+      <h2 class="toc-title">📑 فهرس محتويات الدرس</h2>
+      <ul class="toc-grid">
+        <li><a href="#sec-rappel"><span class="toc-num">0</span> تذكير بالقواعد والمفاهيم الأساسية</a></li>
+        <li><a href="#sec-procedure"><span class="toc-num">1</span> البرنامج الفرعي — الإجراء (Sous-programme / Procédure)</a></li>
+        <li><a href="#sec-parametres"><span class="toc-num">2</span> المعاملات: الصوري، الفعلي، بالقيمة، وبالمتغير</a></li>
+        <li><a href="#sec-communication"><span class="toc-num">3</span> التواصل بين الوحدات (Passage des paramètres)</a></li>
+        <li><a href="#sec-portee"><span class="toc-num">4</span> مجال صلاحية المتغيرات (Domaine de validité)</a></li>
+        <li><a href="#sec-fonction"><span class="toc-num">5</span> الدالة (Fonction) والفرق بينها وبين الإجراء</a></li>
+        <li><a href="#sec-standards"><span class="toc-num">6</span> الدوال القياسية (Fonctions standards)</a></li>
+        <li><a href="#sec-recursivite"><span class="toc-num">7</span> عموميات حول الخوارزميات العودية (Récursives)</a></li>
+        <li><a href="#sec-erreurs"><span class="toc-num">8</span> الأخطاء الشائعة (Erreurs fréquentes)</a></li>
+        <li><a href="#sec-recap"><span class="toc-num">9</span> جدول ملخص شامل وتمارين محلولة</a></li>
+      </ul>
+    </nav>
+
+    <!-- SECTION 0: RAPPEL -->
+    <section id="sec-rappel" class="section sec-teal">
+      <div class="section-header">
+        <span class="badge">0</span>
+        <h2>تذكير بالقواعد والمفاهيم الأساسية (Rappel des bases)</h2>
+      </div>
+      <p>
+        قبل الغوص في البرامج الفرعية، نراجع سريعاً اللبنات الأساسية التي نبني عليها الخوارزميات والبرامج: المتغيرات، أنواع البيانات، التعليمات، والعمليات الحسابية والمنطقية.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المفهوم بالعربية</th>
+              <th>المصطلح التقني</th>
+              <th>القاعدة / التعريف المختصر</th>
+              <th>مثال توضيحي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>المتغير</strong></td>
+              <td><code class="ltr">Variable</code></td>
+              <td>خانة في الذاكرة لها اسم ونوع وقيمة يمكن أن تتغير أثناء التنفيذ.</td>
+              <td><code class="ltr">score &lt;- 10</code> ثم <code class="ltr">score &lt;- 15</code></td>
+            </tr>
+            <tr>
+              <td><strong>الثابت</strong></td>
+              <td><code class="ltr">Constante</code></td>
+              <td>قيمة ثابتة لا تتغير طوال تنفيذ البرنامج.</td>
+              <td><code class="ltr">PI = 3.14</code> أو <code class="ltr">TVA = 0.19</code></td>
+            </tr>
+            <tr>
+              <td><strong>النوع العددي الصحيح</strong></td>
+              <td><code class="ltr">Entier (Integer)</code></td>
+              <td>أعداد صحيحة موجبة أو سالبة أو صفر بدون فاصلة عشرية.</td>
+              <td><code class="ltr">-4</code> ، <code class="ltr">0</code> ، <code class="ltr">25</code></td>
+            </tr>
+            <tr>
+              <td><strong>النوع الحقيقي (عشري)</strong></td>
+              <td><code class="ltr">Réel (Float)</code></td>
+              <td>أعداد تحتوي على جزء عشري (فاصلة أو نقطة عشرية).</td>
+              <td><code class="ltr">12.5</code> ، <code class="ltr">-0.75</code></td>
+            </tr>
+            <tr>
+              <td><strong>النوع المنطقي</strong></td>
+              <td><code class="ltr">Booléen (Boolean)</code></td>
+              <td>يأخذ إحدى قيمتين فقط: صحيح (<code class="ltr">Vrai</code>) أو خطأ (<code class="ltr">Faux</code>).</td>
+              <td><code class="ltr">estMajeur &lt;- (age &gt;= 18)</code></td>
+            </tr>
+            <tr>
+              <td><strong>السلسلة النصية</strong></td>
+              <td><code class="ltr">Chaîne (String)</code></td>
+              <td>تتابع من الحروف أو الرموز محصور بين علامتي تنصيص.</td>
+              <td><code class="ltr">"Bonjour"</code> ، <code class="ltr">"Ali"</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <span class="box-title">💡 قاعدة «فرّق تسُد» (Diviser pour régner)</span>
+        عندما يكبر البرنامج يصبح قراءته وتصحيحه صعباً. نقسم المشكلة الكبيرة إلى مهام صغيرة مستقلة؛ كل مهمة ينفّذها <strong>برنامج فرعي (Sous-programme)</strong> واضح ومختص.
+      </div>
+    </section>
+
+    <!-- SECTION 1: SOUS-PROGRAMME (PROCÉDURE) -->
+    <section id="sec-procedure" class="section sec-green">
+      <div class="section-header">
+        <span class="badge">1</span>
+        <h2>البرنامج الفرعي — الإجراء (Sous-programme / Procédure)</h2>
+      </div>
+
+      <h3>القاعدة الأساسية</h3>
+      <p>
+        <strong>البرنامج الفرعي (Sous-programme)</strong> هو جزء مستقل من البرنامج يُكتب مرة واحدة لتنفيذ مهمة محددة، ويمكن استدعاؤه عدة مرات من البرنامج الرئيسي أو من برامج فرعية أخرى.
+      </p>
+      <p>
+        <strong>الإجراء (Procédure)</strong> هو نوع من البرامج الفرعية ينفّذ سلسلة من التعليمات (مثل الطباعة على الشاشة، تعديل قيم، أو رسم شكل) <strong>ولا يُرجع قيمة مباشرة</strong> عبر تعليمة إرجاع (<code class="ltr">Retourner</code>).
+      </p>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 760 210" width="760" height="210" role="img" aria-label="مخطط استدعاء الإجراء من البرنامج الرئيسي">
+          <rect x="25" y="25" width="230" height="160" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+          <text x="140" y="52" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="15" font-weight="bold" fill="#1e3a8a">البرنامج الرئيسي (Principal)</text>
+          <rect x="45" y="70" width="190" height="28" rx="5" fill="#ffffff" stroke="#93c5fd"/>
+          <text x="140" y="89" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#0f172a">lire(nom)</text>
+          <rect x="45" y="108" width="190" height="32" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="140" y="129" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#1d4ed8">Appeler AfficherLigne(3)</text>
+          <rect x="45" y="150" width="190" height="26" rx="5" fill="#ffffff" stroke="#93c5fd"/>
+          <text x="140" y="168" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#0f172a">afficher("انتهى")</text>
+
+          <!-- Arrow to Procedure -->
+          <line x1="255" y1="124" x2="435" y2="124" stroke="#059669" stroke-width="2.5" stroke-dasharray="6,4"/>
+          <polygon points="435,118 448,124 435,130" fill="#059669"/>
+          <text x="345" y="114" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="13" font-weight="bold" fill="#047857">استدعاء (Appel)</text>
+
+          <!-- Arrow back -->
+          <line x1="448" y1="152" x2="268" y2="152" stroke="#64748b" stroke-width="2"/>
+          <polygon points="268,147 255,152 268,157" fill="#64748b"/>
+          <text x="352" y="170" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="12" fill="#475569">عودة التنفيذ (بدون قيمة مُرجعة)</text>
+
+          <!-- Procedure Box -->
+          <rect x="450" y="25" width="285" height="160" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+          <text x="592" y="52" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="15" font-weight="bold" fill="#065f46">الإجراء (Procédure AfficherLigne)</text>
+          <rect x="470" y="72" width="245" height="92" rx="6" fill="#ffffff" stroke="#6ee7b7"/>
+          <text x="484" y="96" font-family="Consolas, monospace" font-size="12.5" fill="#0f172a">Pour i de 1 à n Faire</text>
+          <text x="502" y="118" font-family="Consolas, monospace" font-size="12.5" fill="#0f172a">afficher("----------")</text>
+          <text x="484" y="140" font-family="Consolas, monospace" font-size="12.5" fill="#0f172a">FinPour</text>
+        </svg>
+        <div class="diagram-caption">الشكل 1: ينتقل التحكم من البرنامج الرئيسي إلى الإجراء لتنفيذ مهمة محددة ثم يعود لإكمال السطر التالي.</div>
+      </div>
+
+      <h3>مثال تطبيقي مفصل خطوة بخطوة</h3>
+      <p>
+        نريد كتابة إجراء باسم <code class="ltr">AfficherEtoiles(nb : Entier)</code> يطبع صفاً من النجوم <code class="ltr">*</code> عدده <code class="ltr">nb</code>، ثم نستدعيه في البرنامج الرئيسي بالقيمة <code class="ltr">4</code>.
+      </p>
+
+      <pre><span class="kw">Procedure</span> <span class="fn">AfficherEtoiles</span>(nb : <span class="ty">Entier</span>)
+<span class="kw">Variable</span> i : <span class="ty">Entier</span>
+<span class="kw">Debut</span>
+    <span class="kw">Pour</span> i <span class="kw">de</span> <span class="num">1</span> <span class="kw">a</span> nb <span class="kw">Faire</span>
+        <span class="fn">Afficher</span>(<span class="str">"*"</span>)
+    <span class="kw">FinPour</span>
+    <span class="fn">Afficher</span>(<span class="str">"\n"</span>)
+<span class="kw">FinProcedure</span>
+
+<span class="kw">Algorithme</span> <span class="fn">DemoProcedure</span>
+<span class="kw">Debut</span>
+    <span class="fn">Afficher</span>(<span class="str">"العنوان:"</span>)
+    <span class="fn">AfficherEtoiles</span>(<span class="num">4</span>)
+<span class="kw">Fin</span></pre>
+
+      <div class="trace-calc">Trace d'exécution (استدعاء AfficherEtoiles(4)) :
+- Appel principal : nb &lt;- 4
+- i = 1 (1 &lt;= 4) -&gt; affiche "*"   | total étoiles : 1
+- i = 2 (2 &lt;= 4) -&gt; affiche "**"  | total étoiles : 2
+- i = 3 (3 &lt;= 4) -&gt; affiche "***" | total étoiles : 3
+- i = 4 (4 &lt;= 4) -&gt; affiche "****"| total étoiles : 4
+- i = 5 (5 &gt; 4)  -&gt; FinPour, saut de ligne, retour au programme principal.</div>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق من النتيجة</span>
+        عدد دورات الحلقة هو <code class="ltr">4 - 1 + 1 = 4</code> دورات، وفي كل دورة تُطبع نجمة واحدة؛ إذن النتيجة النهائية هي طباعة <code class="ltr">****</code> متبوعة بسطر جديد، وهو ما يطابق المطلوب بدقة.
+      </div>
+    </section>
+
+    <!-- SECTION 2: PARAMÈTRES -->
+    <section id="sec-parametres" class="section sec-orange">
+      <div class="section-header">
+        <span class="badge">2</span>
+        <h2>المعاملات: الصوري، الفعلي، بالقيمة، وبالمتغير</h2>
+      </div>
+
+      <h3>أولاً: المعامل الصوري (Paramètre formel) مقابل المعامل الفعلي (Paramètre réel)</h3>
+      <ul>
+        <li><strong>المعامل الصوري (Paramètre formel):</strong> المتغير الرمزي المكتوب داخل تعريف البرنامج الفرعي (مثل <code class="ltr">x</code> و<code class="ltr">y</code> في تعريف <code class="ltr">Somme(x, y)</code>).</li>
+        <li><strong>المعامل الفعلي (Paramètre réel / effectif):</strong> القيمة أو المتغير أو التعبير الحقيقي الممرّر عند <strong>استدعاء</strong> البرنامج الفرعي (مثل <code class="ltr">a</code> و<code class="ltr">5</code> في <code class="ltr">Somme(a, 5)</code>).</li>
+      </ul>
+
+      <h3>ثانياً: التمرير بالقيمة (Passage par valeur) مقابل التمرير بالمتغير / بالمرجع (Passage par variable / référence)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>نوع التمرير</th>
+              <th>المصطلح الفرنسي</th>
+              <th>كيف يعمل في الذاكرة؟</th>
+              <th>هل يتغير المتغير الأصلي في المستدعي؟</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>التمرير بالقيمة</strong></td>
+              <td><code class="ltr">Passage par valeur</code></td>
+              <td>يُنسخ محتوى المعامل الفعلي إلى صندوق جديد خاص بالمعامل الصوري.</td>
+              <td><strong>لا يتغير</strong> أبداً؛ أي تعديل داخل الوحدة يصيب النسخة فقط.</td>
+            </tr>
+            <tr>
+              <td><strong>التمرير بالمتغير</strong></td>
+              <td><code class="ltr">Passage par variable</code></td>
+              <td>يشير المعامل الصوري مباشرة إلى عنوان المتغير الأصلي في الذاكرة.</td>
+              <td><strong>نعم يتغير</strong>؛ أي تعديل داخل الوحدة يغيّر المتغير الأصلي.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>مثال تفصيلي للمقارنة بين التمرير بالقيمة والتمرير بالمتغير</h3>
+      <pre><span class="kw">Procedure</span> <span class="fn">TesterPassage</span>(<span class="kw">Val</span> pVal : <span class="ty">Entier</span>, <span class="kw">Var</span> pRef : <span class="ty">Entier</span>)
+<span class="kw">Debut</span>
+    pVal &lt;- pVal + <span class="num">10</span>
+    pRef &lt;- pRef + <span class="num">10</span>
+<span class="kw">FinProcedure</span>
+
+<span class="kw">Algorithme</span> <span class="fn">ExempleParametres</span>
+<span class="kw">Variable</span> a, b : <span class="ty">Entier</span>
+<span class="kw">Debut</span>
+    a &lt;- <span class="num">5</span>
+    b &lt;- <span class="num">5</span>
+    <span class="fn">TesterPassage</span>(a, b)   <span class="cm">// a و b هنا معاملان فعليان (réels)</span>
+    <span class="fn">Afficher</span>(a, b)
+<span class="kw">Fin</span></pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الخطوة</th>
+              <th>العملية المنفذة</th>
+              <th>قيمة <code class="ltr">a</code> (الأصلي)</th>
+              <th>نسخة <code class="ltr">pVal</code></th>
+              <th>قيمة <code class="ltr">b</code> / <code class="ltr">pRef</code> (نفس العنوان)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>التهيئة في الرئيسي</td>
+              <td><code class="ltr">5</code></td>
+              <td>—</td>
+              <td><code class="ltr">5</code></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>الدخول إلى <code class="ltr">TesterPassage</code></td>
+              <td><code class="ltr">5</code></td>
+              <td><code class="ltr">5</code> (نسخة)</td>
+              <td><code class="ltr">5</code> (مرجع)</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><code class="ltr">pVal &lt;- pVal + 10</code></td>
+              <td><code class="ltr">5</code></td>
+              <td><code class="ltr">15</code></td>
+              <td><code class="ltr">5</code></td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><code class="ltr">pRef &lt;- pRef + 10</code></td>
+              <td><code class="ltr">5</code></td>
+              <td><code class="ltr">15</code></td>
+              <td><code class="ltr">15</code></td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>الخروج والطباعة في الرئيسي</td>
+              <td><strong><code class="ltr">5</code></strong></td>
+              <td>(تُحذف النسخة)</td>
+              <td><strong><code class="ltr">15</code></strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق الحسابي</span>
+        في التمرير بالقيمة: <code class="ltr">5</code> بقيت <code class="ltr">5</code> لأن الإضافة تمت على نسخة مؤقتة. وفي التمرير بالمتغير: <code class="ltr">5 + 10 = 15</code> انعكس مباشرة على المتغير <code class="ltr">b</code> في البرنامج الرئيسي.
+      </div>
+    </section>
+
+    <!-- SECTION 3: COMMUNICATION ENTRE MODULES -->
+    <section id="sec-communication" class="section sec-purple">
+      <div class="section-header">
+        <span class="badge">3</span>
+        <h2>التواصل بين الوحدات (Passage des paramètres)</h2>
+      </div>
+
+      <h3>القاعدة الأساسية</h3>
+      <p>
+        لكي تتواصل الوحدات البرمجية (البرنامج الرئيسي والإجراءات والدوال) بشكل آمن ومنظم، يجب أن يتطابق الاستدعاء مع التعريف في ثلاث نقاط رئيسية:
+      </p>
+      <ol>
+        <li><strong>العدد:</strong> أن يكون عدد المعاملات الفعلية مساوياً لعدد المعاملات الصورية.</li>
+        <li><strong>الترتيب:</strong> يُربط المعامل الفعلي الأول بالصوري الأول، والثاني بالثاني، وهكذا.</li>
+        <li><strong>النوع:</strong> أن يكون نوع المعامل الفعلي متوافقاً مع نوع المعامل الصوري (مثلاً: تمرير عدد صحيح إلى معامل <code class="ltr">Entier</code>).</li>
+      </ol>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 760 175" width="760" height="175" role="img" aria-label="ربط المعاملات الفعلية بالصورية حسب الترتيب والنوع">
+          <rect x="30" y="20" width="310" height="135" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+          <text x="185" y="46" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="14" font-weight="bold" fill="#5b21b6">الاستدعاء (معاملات فعلية)</text>
+          <text x="185" y="86" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#0f172a">CalculerPrix(prixHT, 0.19)</text>
+          <text x="105" y="114" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="12" fill="#6d28d9">1- متغير (Réel)</text>
+          <text x="245" y="114" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="12" fill="#6d28d9">2- قيمة ثابتة (Réel)</text>
+
+          <rect x="420" y="20" width="310" height="135" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+          <text x="575" y="46" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="14" font-weight="bold" fill="#1e40af">التعريف (معاملات صورية)</text>
+          <text x="575" y="86" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#0f172a">CalculerPrix(ht : Réel, taux : Réel)</text>
+          <text x="505" y="114" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="12" fill="#1d4ed8">يستقبل قيمة prixHT</text>
+          <text x="645" y="114" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="12" fill="#1d4ed8">يستقبل قيمة 0.19</text>
+
+          <line x1="255" y1="81" x2="495" y2="81" stroke="#7c3aed" stroke-width="2"/>
+          <polygon points="495,76 506,81 495,86" fill="#7c3aed"/>
+        </svg>
+        <div class="diagram-caption">الشكل 2: تطابق الترتيب والنوع يضمن وصول كل معطى إلى مكانه الصحيح دون لبس.</div>
+      </div>
+
+      <h3>مثال تطبيقي: تبديل قيمتين بين متغيرين (<code class="ltr">Permuter</code>)</h3>
+      <p>
+        لإجراء عملية تبديل حقيقية بين متغيرين <code class="ltr">x</code> و<code class="ltr">y</code> في البرنامج الرئيسي، نحتاج إلى التمرير بالمتغير (<code class="ltr">Var</code>) لأن المهمة تهدف إلى تعديل المتغيرات الأصلية.
+      </p>
+
+      <pre><span class="kw">Procedure</span> <span class="fn">Permuter</span>(<span class="kw">Var</span> a : <span class="ty">Entier</span>, <span class="kw">Var</span> b : <span class="ty">Entier</span>)
+<span class="kw">Variable</span> temp : <span class="ty">Entier</span>
+<span class="kw">Debut</span>
+    temp &lt;- a
+    a &lt;- b
+    b &lt;- temp
+<span class="kw">FinProcedure</span>
+
+<span class="kw">Algorithme</span> <span class="fn">TestPermuter</span>
+<span class="kw">Variable</span> x, y : <span class="ty">Entier</span>
+<span class="kw">Debut</span>
+    x &lt;- <span class="num">12</span>
+    y &lt;- <span class="num">30</span>
+    <span class="fn">Permuter</span>(x, y)
+    <span class="fn">Afficher</span>(x, y)
+<span class="kw">Fin</span></pre>
+
+      <div class="trace-calc">Calcul posé de l'échange (x = 12, y = 30) :
+1. temp &lt;- a      =&gt; temp = 12,  a = 12, b = 30
+2. a &lt;- b         =&gt; temp = 12,  a = 30, b = 30
+3. b &lt;- temp      =&gt; temp = 12,  a = 30, b = 12
+Résultat final : x = 30 et y = 12.</div>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق من النتيجة</span>
+        قبل الاستدعاء كان <code class="ltr">x = 12</code> و<code class="ltr">y = 30</code>؛ وبعد استدعاء <code class="ltr">Permuter(x, y)</code> أصبح <code class="ltr">x = 30</code> و<code class="ltr">y = 12</code>. استخدام المتغير الوسيط <code class="ltr">temp</code> منع ضياع القيمة الأولى عند الكتابة فوق <code class="ltr">a</code>.
+      </div>
+    </section>
+
+    <!-- SECTION 4: DOMAINE DE VALIDITÉ DES VARIABLES -->
+    <section id="sec-portee" class="section sec-blue">
+      <div class="section-header">
+        <span class="badge">4</span>
+        <h2>مجال صلاحية المتغيرات (Domaine de validité / Portée)</h2>
+      </div>
+
+      <h3>القاعدة الأساسية</h3>
+      <p>
+        <strong>مجال صلاحية المتغير (Portée)</strong> هو الجزء من البرنامج الذي يمكن فيه رؤية هذا المتغير واستخدامه. نقسم المتغيرات إلى نوعين:
+      </p>
+      <ul>
+        <li><strong>المتغير المحلي (Variable locale):</strong> يُعرَّف داخل برنامج فرعي (إجراء أو دالة)، ويُنشأ عند استدعائه ويُحذف عند انتهائه؛ ولا يمكن الوصول إليه مباشرة من خارج هذا البرنامج الفرعي.</li>
+        <li><strong>المتغير العام (Variable globale):</strong> يُعرَّف في مستوى البرنامج الرئيسي، ويمكن رؤيته في سائر أجزاء البرنامج، لكن الإفراط في استخدامه يقلل من استقلالية الوحدات ويزيد من صعوبة تتبع الأخطاء.</li>
+      </ul>
+
+      <h3>مثال تطبيقي على مجال الصلاحية</h3>
+      <pre><span class="kw">Algorithme</span> <span class="fn">PorteeDemo</span>
+<span class="kw">Variable</span> compteurGlobal : <span class="ty">Entier</span>
+
+<span class="kw">Procedure</span> <span class="fn">CalculerCarre</span>(n : <span class="ty">Entier</span>)
+<span class="kw">Variable</span> carreLocal : <span class="ty">Entier</span>
+<span class="kw">Debut</span>
+    carreLocal &lt;- n * n
+    compteurGlobal &lt;- compteurGlobal + <span class="num">1</span>
+    <span class="fn">Afficher</span>(carreLocal)
+<span class="kw">FinProcedure</span>
+
+<span class="kw">Debut</span>
+    compteurGlobal &lt;- <span class="num">0</span>
+    <span class="fn">CalculerCarre</span>(<span class="num">6</span>)
+    <span class="fn">Afficher</span>(compteurGlobal)
+    <span class="cm">// خطأ: carreLocal غير معروف هنا لأنه متغير محلي داخل CalculerCarre</span>
+<span class="kw">Fin</span></pre>
+
+      <div class="trace-calc">Étapes de validité :
+- compteurGlobal : créé au début de PorteeDemo (valeur 0), visible partout.
+- Appel CalculerCarre(6) : carreLocal est créé en mémoire, calcul 6 * 6 = 36, affiché.
+- compteurGlobal passe de 0 à 0 + 1 = 1.
+- Fin de CalculerCarre : carreLocal est détruit; compteurGlobal vaut 1 dans le programme principal.</div>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق من النتيجة</span>
+        مربع العدد <code class="ltr">6</code> يساوي <code class="ltr">6 × 6 = 36</code>، و<code class="ltr">compteurGlobal</code> يصبح <code class="ltr">1</code> بعد تنفيذ الإجراء مرة واحدة، بينما <code class="ltr">carreLocal</code> لا وجود له خارج نطاق <code class="ltr">CalculerCarre</code>.
+      </div>
+    </section>
+
+    <!-- SECTION 5: FONCTION -->
+    <section id="sec-fonction" class="section sec-indigo">
+      <div class="section-header">
+        <span class="badge">5</span>
+        <h2>الدالة (Fonction) والفرق بينها وبين الإجراء</h2>
+      </div>
+
+      <h3>القاعدة الأساسية</h3>
+      <p>
+        <strong>الدالة (Fonction)</strong> هي برنامج فرعي يُعنى بحساب قيمة واحدة وإرجاعها إلى نقطة الاستدعاء عبر تعليمة <code class="ltr">Retourner</code>، مع تحديد <strong>نوع القيمة المُرجعة</strong> في رأس الدالة.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>وجه المقارنة</th>
+              <th>الإجراء (<code class="ltr">Procédure</code>)</th>
+              <th>الدالة (<code class="ltr">Fonction</code>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>الهدف الأساسي</strong></td>
+              <td>تنفيذ مهمة أو سلسلة أوامر (عرض، تعديل، إدخال).</td>
+              <td>حساب وإرجاع نتيجة محددة.</td>
+            </tr>
+            <tr>
+              <td><strong>إرجاع قيمة عبر <code class="ltr">Retourner</code></strong></td>
+              <td>لا يوجد إرجاع مباشر لقيمة.</td>
+              <td><strong>إجباري</strong> إرجاع قيمة واحدة من نوع محدد.</td>
+            </tr>
+            <tr>
+              <td><strong>طريقة الاستدعاء</strong></td>
+              <td>تُستدعى كتعليمة مستقلة: <code class="ltr">AfficherMenu()</code></td>
+              <td>تُستدعى غالباً داخل تعبير أو إسناد: <code class="ltr">m &lt;- Moyenne(14, 16)</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>مثال تطبيقي: دالة حساب المعدل (<code class="ltr">Moyenne</code>)</h3>
+      <pre><span class="kw">Fonction</span> <span class="fn">Moyenne</span>(note1 : <span class="ty">Reel</span>, note2 : <span class="ty">Reel</span>) : <span class="ty">Reel</span>
+<span class="kw">Variable</span> somme : <span class="ty">Reel</span>
+<span class="kw">Debut</span>
+    somme &lt;- note1 + note2
+    <span class="kw">Retourner</span> somme / <span class="num">2</span>
+<span class="kw">FinFonction</span>
+
+<span class="kw">Algorithme</span> <span class="fn">CalculNote</span>
+<span class="kw">Variable</span> moy : <span class="ty">Reel</span>
+<span class="kw">Debut</span>
+    moy &lt;- <span class="fn">Moyenne</span>(<span class="num">13.5</span>, <span class="num">16.5</span>)
+    <span class="fn">Afficher</span>(moy)
+<span class="kw">Fin</span></pre>
+
+      <div class="trace-calc">Calcul posé de Moyenne(13.5, 16.5) :
+  13.5
++ 16.5
+------
+  30.0  (somme = 30)
+
+30.0 / 2 = 15.0  =&gt; Retourne 15.0 vers moy.</div>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق الحسابي</span>
+        مجموع العلامتين <code class="ltr">13.5 + 16.5 = 30.0</code>، وبقسمة المجموع على عدد العلامات (<code class="ltr">2</code>) نحصل على <code class="ltr">15.0</code>، وهي القيمة التي استقبلها المتغير <code class="ltr">moy</code>.
+      </div>
+    </section>
+
+    <!-- SECTION 6: FONCTIONS STANDARDS -->
+    <section id="sec-standards" class="section sec-teal">
+      <div class="section-header">
+        <span class="badge">6</span>
+        <h2>الدوال القياسية (Fonctions standards)</h2>
+      </div>
+
+      <h3>القاعدة الأساسية</h3>
+      <p>
+        <strong>الدوال القياسية (Fonctions standards / prédéfinies)</strong> هي دوال جاهزة توفرها لغة البرمجة أو بيئة الخوارزميات مسبقاً حتى لا نضطر لإعادة برمجة العمليات الشائعة مثل الجذور، القيمة المطلقة، التقريب، أو التعامل مع النصوص.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الدالة القياسية</th>
+              <th>الوظيفة</th>
+              <th>مثال الاستدعاء</th>
+              <th>النتيجة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="ltr">Abs(x)</code></td>
+              <td>القيمة المطلقة للعدد <code class="ltr">x</code></td>
+              <td><code class="ltr">Abs(-18)</code></td>
+              <td><code class="ltr">18</code></td>
+            </tr>
+            <tr>
+              <td><code class="ltr">Racine(x)</code> / <code class="ltr">Sqrt(x)</code></td>
+              <td>الجذر التربيعي لعدد غير سالب</td>
+              <td><code class="ltr">Racine(81)</code></td>
+              <td><code class="ltr">9</code></td>
+            </tr>
+            <tr>
+              <td><code class="ltr">Puissance(a, b)</code> / <code class="ltr">Pow(a, b)</code></td>
+              <td>رفع العدد <code class="ltr">a</code> إلى الأس <code class="ltr">b</code> (<code class="ltr">a^b</code>)</td>
+              <td><code class="ltr">Puissance(2, 5)</code></td>
+              <td><code class="ltr">32</code></td>
+            </tr>
+            <tr>
+              <td><code class="ltr">Arrondi(x)</code></td>
+              <td>تقريب عدد حقيقي إلى أقرب عدد صحيح</td>
+              <td><code class="ltr">Arrondi(7.6)</code></td>
+              <td><code class="ltr">8</code></td>
+            </tr>
+            <tr>
+              <td><code class="ltr">Longueur(ch)</code></td>
+              <td>عدد محارف السلسلة النصية <code class="ltr">ch</code></td>
+              <td><code class="ltr">Longueur("Info")</code></td>
+              <td><code class="ltr">4</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>مثال تطبيقي: حساب طول وتر مثلث قائم (مبرهنة فيثاغورس)</h3>
+      <p>
+        في مثلث قائم الزاوية ضلعاه القائمان <code class="ltr">a = 6</code> و<code class="ltr">b = 8</code>، طول الوتر هو <code class="ltr">c = √(a² + b²)</code>.
+      </p>
+
+      <pre><span class="kw">Algorithme</span> <span class="fn">Hypotenuse</span>
+<span class="kw">Variable</span> a, b, c : <span class="ty">Reel</span>
+<span class="kw">Debut</span>
+    a &lt;- <span class="num">6</span>
+    b &lt;- <span class="num">8</span>
+    c &lt;- <span class="fn">Racine</span>(<span class="fn">Puissance</span>(a, <span class="num">2</span>) + <span class="fn">Puissance</span>(b, <span class="num">2</span>))
+    <span class="fn">Afficher</span>(c)
+<span class="kw">Fin</span></pre>
+
+      <div class="trace-calc">Calcul posé :
+1. Puissance(6, 2) = 6 * 6 = 36
+2. Puissance(8, 2) = 8 * 8 = 64
+3. Somme = 36 + 64 = 100
+4. Racine(100) = 10  (car 10 * 10 = 100)</div>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق الحسابي</span>
+        بما أن <code class="ltr">6² = 36</code> و<code class="ltr">8² = 64</code> ومجموعهما <code class="ltr">100</code>، فإن <code class="ltr">√100 = 10</code>. استخدمنا الدوال القياسية لكتابة التعبير بوضوح ودقة.
+      </div>
+    </section>
+
+    <!-- SECTION 7: ALGORITHMES RÉCURSIFS -->
+    <section id="sec-recursivite" class="section sec-rose">
+      <div class="section-header">
+        <span class="badge">7</span>
+        <h2>عموميات حول الخوارزميات العودية (Algorithmes récursifs)</h2>
+      </div>
+
+      <h3>القاعدة الأساسية</h3>
+      <p>
+        <strong>الخوارزمية العودية (Récursive)</strong> هي دالة أو إجراء <strong>يستدعي نفسه مباشرة</strong> لحل مسألة عبر تقسيمها إلى نسخة أصغر من نفس المسألة. ولكي لا يدخل البرنامج في حلقة لا نهائية، يجب أن يتضمن دائماً:
+      </p>
+      <ol>
+        <li><strong>شرط التوقف / الحالة الأساسية (Cas de base):</strong> حالة بسيطة تُحل مباشرة دون استدعاء ذاتي.</li>
+        <li><strong>النداء العودي (Appel récursif):</strong> استدعاء الدالة نفسها بمعامل يتجه نحو حالة التوقف.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 760 190" width="760" height="190" role="img" aria-label="سلسلة الاستدعاءات العودية والعودة في حساب العاملي">
+          <!-- Descent -->
+          <rect x="30" y="25" width="150" height="44" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+          <text x="105" y="52" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#9f1239">Fact(4) = 4 * Fact(3)</text>
+
+          <polygon points="180,47 215,47 215,42 227,49 215,56 215,51 180,51" fill="#e11d48"/>
+
+          <rect x="230" y="25" width="150" height="44" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+          <text x="305" y="52" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#9f1239">Fact(3) = 3 * Fact(2)</text>
+
+          <polygon points="380,47 415,47 415,42 427,49 415,56 415,51 380,51" fill="#e11d48"/>
+
+          <rect x="430" y="25" width="140" height="44" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+          <text x="500" y="52" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#9f1239">Fact(2) = 2 * Fact(1)</text>
+
+          <polygon points="570,47 598,47 598,42 610,49 598,56 598,51 570,51" fill="#e11d48"/>
+
+          <rect x="612" y="25" width="118" height="44" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+          <text x="671" y="45" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="bold" fill="#166534">Fact(1) = 1</text>
+          <text x="671" y="61" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="11" fill="#15803d">(حالة التوقف)</text>
+
+          <!-- Return flow -->
+          <rect x="130" y="115" width="500" height="46" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+          <text x="380" y="135" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#14532d">Retour : Fact(1)=1 -&gt; Fact(2)=2*1=2 -&gt; Fact(3)=3*2=6 -&gt; Fact(4)=4*6=24</text>
+          <text x="380" y="153" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="12" fill="#166534">تتراكم النتائج عند العودة من كل استدعاء</text>
+        </svg>
+        <div class="diagram-caption">الشكل 3: النزول نحو حالة التوقف <code class="ltr">Fact(1) = 1</code> ثم الصعود وإرجاع النتائج الحسابية.</div>
+      </div>
+
+      <h3>مثال تطبيقي: حساب عاملي عدد صحيح موجب (<code class="ltr">Factorielle(n)</code>)</h3>
+      <p>
+        يُعرَّف عاملي العدد <code class="ltr">n</code> (حيث <code class="ltr">n &gt;= 1</code>) عودياً بـ: <code class="ltr">Fact(1) = 1</code> و<code class="ltr">Fact(n) = n * Fact(n - 1)</code>.
+      </p>
+
+      <pre><span class="kw">Fonction</span> <span class="fn">Factorielle</span>(n : <span class="ty">Entier</span>) : <span class="ty">Entier</span>
+<span class="kw">Debut</span>
+    <span class="kw">Si</span> n &lt;= <span class="num">1</span> <span class="kw">Alors</span>
+        <span class="kw">Retourner</span> <span class="num">1</span>
+    <span class="kw">Sinon</span>
+        <span class="kw">Retourner</span> n * <span class="fn">Factorielle</span>(n - <span class="num">1</span>)
+    <span class="kw">FinSi</span>
+<span class="kw">FinFonction</span></pre>
+
+      <div class="trace-calc">Déroulement pour Factorielle(4) :
+Descente :
+  Factorielle(4) -&gt; attend 4 * Factorielle(3)
+  Factorielle(3) -&gt; attend 3 * Factorielle(2)
+  Factorielle(2) -&gt; attend 2 * Factorielle(1)
+  Factorielle(1) -&gt; cas de base atteint : retourne 1
+
+Remontée (calcul posé) :
+  Factorielle(1) = 1
+  Factorielle(2) = 2 * 1 = 2
+  Factorielle(3) = 3 * 2 = 6
+  Factorielle(4) = 4 * 6 = 24</div>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق الحسابي</span>
+        حسب التعريف الرياضي لعاملي العدد <code class="ltr">4</code>: <code class="ltr">4! = 4 × 3 × 2 × 1 = 24</code>، وهو مطابق تماماً للنتيجة العودية.
+      </div>
+    </section>
+
+    <!-- SECTION 8: ERREURS FRÉQUENTES -->
+    <section id="sec-erreurs" class="section sec-amber">
+      <div class="section-header">
+        <span class="badge">8</span>
+        <h2>الأخطاء الشائعة (Erreurs fréquentes)</h2>
+      </div>
+
+      <div class="warn">
+        <span class="box-title">⚠️ الفخ الأول: نسيان التمرير بالمتغير (<code class="ltr">Var</code>) عند الحاجة لتعديل المتغير الأصلي</span>
+        يظن المبتدئ أن تغيير قيمة معامل صوري مُمرّر <strong>بالقيمة</strong> يغيّر المتغير الأصلي في البرنامج الرئيسي. الحل: استخدم <code class="ltr">Var</code> عندما تكون مهمة الوحدة تعديل متغير المستدعي.
+      </div>
+
+      <div class="warn">
+        <span class="box-title">⚠️ الفخ الثاني: دالة (<code class="ltr">Fonction</code>) لا تُرجع قيمة أو تُستدعى دون الاستفادة من نتيجتها</span>
+        كتابة دالة دون تعليمة <code class="ltr">Retourner</code> أو استدعاؤها مثل <code class="ltr">Moyenne(10, 12)</code> دون تخزين نتيجتها أو طباعتها يضيّع القيمة المحسوبة.
+      </div>
+
+      <div class="warn">
+        <span class="box-title">⚠️ الفخ الثالث: خوارزمية عودية بلا شرط توقف أو يتجه معاملها بعيداً عنه</span>
+        إذا لم يكن هناك <code class="ltr">Si n &lt;= 1</code> (أو إذا استدعينا <code class="ltr">Factorielle(n + 1)</code> بدلاً من <code class="ltr">n - 1</code>)، تتكرر الاستدعاءات إلى ما لا نهاية وتؤدي إلى طفح المكدس (<code class="ltr">Stack Overflow</code>).
+      </div>
+    </section>
+
+    <!-- SECTION 9: RÉCAPITULATIF & EXERCICES CORRIGÉS -->
+    <section id="sec-recap" class="section sec-green">
+      <div class="section-header">
+        <span class="badge">9</span>
+        <h2>جدول ملخص شامل وتمارين محلولة</h2>
+      </div>
+
+      <h3>جدول ملخص مفاهيم الدرس</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>العنصر</th>
+              <th>الخلاصة في سطر</th>
+              <th>مثال سريع</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>الإجراء (<code class="ltr">Procédure</code>)</strong></td>
+              <td>ينفّذ مهمة محددة ولا يُرجع قيمة مباشرة.</td>
+              <td><code class="ltr">AfficherLigne(5)</code></td>
+            </tr>
+            <tr>
+              <td><strong>الصوري / الفعلي</strong></td>
+              <td>الصوري في التعريف؛ الفعلي في الاستدعاء.</td>
+              <td>تعريف <code class="ltr">(x)</code> / استدعاء <code class="ltr">(7)</code></td>
+            </tr>
+            <tr>
+              <td><strong>بالقيمة / بالمتغير</strong></td>
+              <td>القيمة تحمي الأصل؛ المتغير يغيّر الأصل.</td>
+              <td><code class="ltr">Val x</code> مقابل <code class="ltr">Var x</code></td>
+            </tr>
+            <tr>
+              <td><strong>التواصل بين الوحدات</strong></td>
+              <td>تطابق عدد المعاملات وترتيبها ونوعها.</td>
+              <td><code class="ltr">Somme(a, b)</code> مع <code class="ltr">(x : Entier, y : Entier)</code></td>
+            </tr>
+            <tr>
+              <td><strong>مجال الصلاحية</strong></td>
+              <td>المحلي خاص بالوحدة؛ العام مرئي أوسع.</td>
+              <td>متغير داخل دالة مقابل متغير رئيسي</td>
+            </tr>
+            <tr>
+              <td><strong>الدالة (<code class="ltr">Fonction</code>)</strong></td>
+              <td>تحسب وتُرجع قيمة واحدة عبر <code class="ltr">Retourner</code>.</td>
+              <td><code class="ltr">Double(4)</code> يُرجع <code class="ltr">8</code></td>
+            </tr>
+            <tr>
+              <td><strong>الدوال القياسية</strong></td>
+              <td>دوال جاهزة توفر الوقت وتمنع التكرار.</td>
+              <td><code class="ltr">Racine(25)</code> = <code class="ltr">5</code></td>
+            </tr>
+            <tr>
+              <td><strong>العودية (<code class="ltr">Récursivité</code>)</strong></td>
+              <td>استدعاء ذاتي + شرط توقف واضح.</td>
+              <td><code class="ltr">Fact(3) = 6</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>تمارين تطبيقية مع الحل المفصل</h3>
+
+      <!-- Exercice 1 -->
+      <div class="exo-card">
+        <div class="exo-header">التمرين 1: تحديد نوع الوحدة وتمرير المعاملات</div>
+        <p>
+          لدينا متغيران في البرنامج الرئيسي: <code class="ltr">solde &lt;- 200</code> و<code class="ltr">retrait &lt;- 50</code>. نريد إجراءً <code class="ltr">Retirer(Var s : Entier, m : Entier)</code> يطرح <code class="ltr">m</code> من <code class="ltr">s</code>. ما قيمة <code class="ltr">solde</code> بعد الاستدعاء؟ ولماذا وُضع <code class="ltr">Var</code> أمام <code class="ltr">s</code> دون <code class="ltr">m</code>؟
+        </p>
+        <div class="sol">
+          <span class="sol-title">الحل المفصل:</span>
+          <div class="trace-calc">s &lt;- s - m  =&gt;  200 - 50 = 150</div>
+          <p>
+            تصبح قيمة <code class="ltr">solde</code> تساوي <strong><code class="ltr">150</code></strong>. وُضع <code class="ltr">Var</code> أمام <code class="ltr">s</code> لأن رصيد الحساب يجب أن يتعدل فعلياً في البرنامج الرئيسي، بينما وُضع <code class="ltr">m</code> بالقيمة لأننا نحتاج قيمته (<code class="ltr">50</code>) فقط دون تعديلها.
+          </p>
+        </div>
+      </div>
+
+      <!-- Exercice 2 -->
+      <div class="exo-card">
+        <div class="exo-header">التمرين 2: كتابة دالة (<code class="ltr">Fonction</code>)</div>
+        <p>
+          اكتب خوارزمية دالة باسم <code class="ltr">AireRectangle(longueur : Reel, largeur : Reel) : Reel</code> تحسب مساحة المستطيل، ثم احسب مساحة مستطيل طوله <code class="ltr">12</code> وعرضه <code class="ltr">4.5</code>.
+        </p>
+        <div class="sol">
+          <span class="sol-title">الحل المفصل:</span>
+          <pre><span class="kw">Fonction</span> <span class="fn">AireRectangle</span>(longueur : <span class="ty">Reel</span>, largeur : <span class="ty">Reel</span>) : <span class="ty">Reel</span>
+<span class="kw">Debut</span>
+    <span class="kw">Retourner</span> longueur * largeur
+<span class="kw">FinFonction</span></pre>
+          <div class="trace-calc">Calcul posé : 12 * 4.5 = (12 * 4) + (12 * 0.5) = 48 + 6 = 54.0</div>
+          <p>المساحة الناتجة هي <strong><code class="ltr">54.0</code></strong>.</p>
+        </div>
+      </div>
+
+      <!-- Exercice 3 -->
+      <div class="exo-card">
+        <div class="exo-header">التمرين 3: استخدام الدوال القياسية</div>
+        <p>
+          احسب قيمة التعبير التالي باستخدام الدوال القياسية: <code class="ltr">res &lt;- Racine(Puissance(3, 2) + Puissance(4, 2)) + Abs(-5)</code>.
+        </p>
+        <div class="sol">
+          <span class="sol-title">الحل المفصل:</span>
+          <div class="trace-calc">Puissance(3, 2) = 9
+Puissance(4, 2) = 16
+Racine(9 + 16) = Racine(25) = 5
+Abs(-5) = 5
+res = 5 + 5 = 10</div>
+          <p>قيمة <code class="ltr">res</code> هي <strong><code class="ltr">10</code></strong>.</p>
+        </div>
+      </div>
+
+      <!-- Exercice 4 -->
+      <div class="exo-card">
+        <div class="exo-header">التمرين 4: تتبع خوارزمية عودية (مجموع الأعداد من 1 إلى n)</div>
+        <p>
+          تأمل الدالة العودية التالية:
+        </p>
+        <pre><span class="kw">Fonction</span> <span class="fn">SommeN</span>(n : <span class="ty">Entier</span>) : <span class="ty">Entier</span>
+<span class="kw">Debut</span>
+    <span class="kw">Si</span> n &lt;= <span class="num">0</span> <span class="kw">Alors</span>
+        <span class="kw">Retourner</span> <span class="num">0</span>
+    <span class="kw">Sinon</span>
+        <span class="kw">Retourner</span> n + <span class="fn">SommeN</span>(n - <span class="num">1</span>)
+    <span class="kw">FinSi</span>
+<span class="kw">FinFonction</span></pre>
+        <p>ما قيمة <code class="ltr">SommeN(4)</code>؟ حدد شرط التوقف في هذه الدالة.</p>
+        <div class="sol">
+          <span class="sol-title">الحل المفصل:</span>
+          <p><strong>شرط التوقف:</strong> <code class="ltr">n &lt;= 0</code> حيث تُرجع الدالة <code class="ltr">0</code>.</p>
+          <div class="trace-calc">SommeN(4) = 4 + SommeN(3)
+SommeN(3) = 3 + SommeN(2)
+SommeN(2) = 2 + SommeN(1)
+SommeN(1) = 1 + SommeN(0)
+SommeN(0) = 0
+
+Retour : 1 + 0 = 1 -&gt; 2 + 1 = 3 -&gt; 3 + 3 = 6 -&gt; 4 + 6 = 10.</div>
+          <p>النتيجة النهائية هي <strong><code class="ltr">10</code></strong> (ويطابق الصيغة الحسابية <code class="ltr">4 × 5 / 2 = 10</code>).</p>
+        </div>
+      </div>
+
+      <!-- Exercice 5 -->
+      <div class="exo-card">
+        <div class="exo-header">التمرين 5: مجال الصلاحية واكتشاف الخطأ</div>
+        <p>
+          إذا عرّفنا متغيراً محلياً <code class="ltr">x</code> داخل الدالة <code class="ltr">F1()</code>، هل تستطيع الدالة <code class="ltr">F2()</code> قراءة <code class="ltr">x</code> مباشرة دون تمريره؟ ولماذا؟
+        </p>
+        <div class="sol">
+          <span class="sol-title">الحل المفصل:</span>
+          <p>
+            <strong>لا، لا تستطيع</strong>. لأن <code class="ltr">x</code> متغير محلي يقتصر مجال صلاحيته على حدود <code class="ltr">F1()</code> فقط، ويُزال من الذاكرة بانتهاء تنفيذها. لتبادل القيمة بين <code class="ltr">F1()</code> و<code class="ltr">F2()</code> نستخدم المعاملات أو القيمة المُرجعة.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      صفحة تعليمية مستقلة متوافقة مع الشاشات والأجهزة المحمولة — جاهزة للطباعة وحفظ PDF مباشرة (<code class="ltr">A4</code>).
+    </footer>
+
+  </div>
+</body>
+</html>

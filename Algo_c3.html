@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>استخدام التعليمات الأساسية (Les instructions de base)</title>
+  <style>
+    :root {
+      --blue: #1e40af;
+      --blue-light: #eff6ff;
+      --green: #047857;
+      --green-light: #ecfdf5;
+      --orange: #c2410c;
+      --orange-light: #fff7ed;
+      --purple: #6d28d9;
+      --purple-light: #f5f3ff;
+      --teal: #0f766e;
+      --teal-light: #f0fdfa;
+      --red: #b91c1c;
+      --red-light: #fef2f2;
+      --slate: #1e293b;
+      --gray-border: #cbd5e1;
+      --bg: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+      background: var(--bg);
+      color: var(--slate);
+      line-height: 1.75;
+      font-size: 16px;
+      padding: 20px 14px 50px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    /* Bouton fixe d'impression */
+    .print-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 999;
+      background: linear-gradient(135deg, #0f172a, #1e40af);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(30, 64, 175, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(30, 64, 175, 0.45);
+    }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0ea5e9 100%);
+      color: #ffffff;
+      padding: 44px 32px 36px;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .hero h1 {
+      font-size: 2.1rem;
+      line-height: 1.35;
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+
+    .hero .subtitle {
+      font-size: 1.05rem;
+      opacity: 0.94;
+      max-width: 720px;
+      margin: 0 auto 22px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .content {
+      padding: 28px 30px 40px;
+    }
+
+    /* Table des matières */
+    .toc {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-right: 5px solid var(--blue);
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 30px;
+    }
+
+    .toc-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--blue);
+      margin-bottom: 12px;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 8px 18px;
+      list-style: none;
+    }
+
+    .toc a {
+      text-decoration: none;
+      color: #1e293b;
+      font-weight: 600;
+      font-size: 14.5px;
+      display: block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .toc a:hover {
+      background: #dbeafe;
+      color: var(--blue);
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 34px;
+    }
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      color: #ffffff;
+    }
+
+    h2 .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.24);
+      font-size: 1rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .sec-blue h2 { background: linear-gradient(135deg, #1e3a8a, #2563eb); }
+    .sec-green h2 { background: linear-gradient(135deg, #065f46, #10b981); }
+    .sec-orange h2 { background: linear-gradient(135deg, #9a3412, #ea580c); }
+    .sec-purple h2 { background: linear-gradient(135deg, #5b21b6, #7c3aed); }
+    .sec-teal h2 { background: linear-gradient(135deg, #115e59, #0d9488); }
+    .sec-red h2 { background: linear-gradient(135deg, #991b1b, #dc2626); }
+
+    h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin: 18px 0 10px;
+      padding-right: 12px;
+      border-right: 4px solid var(--blue);
+      color: #0f172a;
+    }
+
+    .sec-green h3 { border-right-color: var(--green); }
+    .sec-orange h3 { border-right-color: var(--orange); }
+    .sec-purple h3 { border-right-color: var(--purple); }
+    .sec-teal h3 { border-right-color: var(--teal); }
+    .sec-red h3 { border-right-color: var(--red); }
+
+    p {
+      margin-bottom: 10px;
+    }
+
+    ul, ol {
+      margin: 8px 22px 14px 0;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    /* LTR inline code */
+    code.ltr {
+      direction: ltr;
+      unicode-bidi: embed;
+      display: inline-block;
+      font-family: Consolas, "Courier New", monospace;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.92em;
+      font-weight: 700;
+    }
+
+    /* Code blocks */
+    pre {
+      direction: ltr;
+      unicode-bidi: embed;
+      text-align: left;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.65;
+      padding: 14px 18px;
+      border-radius: 10px;
+      border-right: 5px solid #38bdf8;
+      overflow-x: auto;
+      margin: 12px 0 16px;
+    }
+
+    pre .kw { color: #38bdf8; font-weight: bold; }
+    pre .str { color: #86efac; }
+    pre .cm { color: #94a3b8; font-style: italic; }
+    pre .num { color: #fcd34d; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      text-align: center;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      vertical-align: middle;
+    }
+
+    thead th {
+      background: var(--blue);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .sec-green thead th { background: var(--green); }
+    .sec-orange thead th { background: var(--orange); }
+    .sec-purple thead th { background: var(--purple); }
+    .sec-teal thead th { background: var(--teal); }
+    .sec-red thead th { background: var(--red); }
+
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    /* Boxes */
+    .box, .warn, .ok {
+      padding: 13px 16px;
+      border-radius: 10px;
+      margin: 12px 0 16px;
+      font-size: 14.8px;
+    }
+
+    .box {
+      background: var(--blue-light);
+      border: 1px solid #bfdbfe;
+      border-right: 5px solid var(--blue);
+    }
+
+    .warn {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-right: 5px solid #ca8a04;
+    }
+
+    .ok {
+      background: var(--green-light);
+      border: 1px solid #a7f3d0;
+      border-right: 5px solid var(--green);
+    }
+
+    .box strong, .warn strong, .ok strong {
+      display: inline-block;
+      margin-bottom: 3px;
+    }
+
+    /* Schémas SVG */
+    .diagram-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0 18px;
+      text-align: center;
+    }
+
+    .diagram-card svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      font-size: 13px;
+      color: #475569;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* Exercises */
+    .exo-card {
+      border: 2px solid #cbd5e1;
+      border-right: 6px solid var(--purple);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      background: #ffffff;
+    }
+
+    .exo-title {
+      font-weight: 800;
+      color: var(--purple);
+      font-size: 1.06rem;
+      margin-bottom: 8px;
+    }
+
+    .sol {
+      margin-top: 12px;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      border-right: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+    }
+
+    .sol-label {
+      color: var(--green);
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 18px 20px;
+      background: #f1f5f9;
+      border-top: 1px solid #cbd5e1;
+      color: #475569;
+      font-size: 13.5px;
+    }
+
+    /* Responsive Mobile */
+    @media (max-width: 680px) {
+      body {
+        padding: 10px 6px 36px;
+        font-size: 15px;
+      }
+
+      .hero {
+        padding: 58px 16px 26px;
+      }
+
+      .hero h1 {
+        font-size: 1.55rem;
+      }
+
+      .content {
+        padding: 20px 14px 28px;
+      }
+
+      h2 {
+        font-size: 1.2rem;
+        padding: 9px 12px;
+      }
+
+      .print-btn {
+        top: 10px;
+        left: 10px;
+        padding: 8px 14px;
+        font-size: 13px;
+      }
+    }
+
+    /* Print / PDF Rules */
+    @page {
+      margin: 1.4cm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .print-btn {
+        display: none !important;
+      }
+
+      .container {
+        box-shadow: none;
+        border-radius: 0;
+        max-width: 100%;
+      }
+
+      .hero {
+        padding: 22px 18px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .hero h1 {
+        font-size: 20px;
+      }
+
+      .content {
+        padding: 14px 8px;
+      }
+
+      table {
+        font-size: 11px;
+      }
+
+      pre {
+        font-size: 11px;
+        padding: 10px 12px;
+      }
+
+      h2, h3 {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram-card {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      h2, .badge, thead th, .box, .warn, .ok, pre, .exo-card, .sol, .toc, .chip, .hero {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+  <div class="container">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-tag">مادة الخوارزميات والبرمجة — المستوى المبتدئ</div>
+      <h1>استخدام التعليمات الأساسية<br><span style="font-size:0.7em; font-weight:600; direction:ltr; unicode-bidi:embed; display:inline-block;">(Utiliser les instructions de base)</span></h1>
+      <p class="subtitle">دليل مبسّط وعملي لفهم كيفية كتابة خوارزمية (Algorithme) صحيحة خطوة بخطوة: تسلسل التعليمات، الإسناد، القراءة والكتابة، والتعليقات.</p>
+      <div class="chips">
+        <span class="chip">1. تسلسل الأفعال</span>
+        <span class="chip">2. الإسناد (<code class="ltr" style="background:rgba(255,255,255,0.22); color:#fff;">&lt;-</code>)</span>
+        <span class="chip">3. القراءة والكتابة</span>
+        <span class="chip">4. التعليقات</span>
+        <span class="chip">تمارين محلولة</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Table des matières -->
+      <nav class="toc">
+        <div class="toc-title">📑 فهرس الدرس (Table des matières)</div>
+        <ul class="toc-grid">
+          <li><a href="#rappel">1. تذكير بالقواعد الأساسية</a></li>
+          <li><a href="#sequence">2. تسلسل الأفعال (Enchaînement d'actions)</a></li>
+          <li><a href="#affectation">3. الإسناد (Affectation)</a></li>
+          <li><a href="#io">4. القراءة والكتابة (Lecture et écriture)</a></li>
+          <li><a href="#commentaires">5. التعليقات (Commentaires)</a></li>
+          <li><a href="#erreurs">6. الأخطاء الشائعة</a></li>
+          <li><a href="#recap">7. الجدول التلخيصي</a></li>
+          <li><a href="#exercices">8. تمارين تطبيقية مع الحل</a></li>
+        </ul>
+      </nav>
+
+      <!-- Section 1: Rappel -->
+      <section id="rappel" class="sec-blue">
+        <h2><span class="badge">1</span> تذكير بالقواعد الأساسية</h2>
+        <p>قبل كتابة أي خوارزمية، يجب أن نعرف الأدوات الأساسية التي يفهمها الحاسوب. الخوارزمية (Algorithme) هي مجموعة من التعليمات المرتّبة التي تحلّ مشكلة معيّنة.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المفهوم (العربية)</th>
+                <th>المصطلح (Français)</th>
+                <th>الرمز أو الصيغة</th>
+                <th>الدور باختصار</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>المتغيّر</strong></td>
+                <td>Variable</td>
+                <td><code class="ltr">a</code>, <code class="ltr">note</code>, <code class="ltr">somme</code></td>
+                <td>خانة في الذاكرة (RAM) تحفظ قيمة قابلة للتغيير.</td>
+              </tr>
+              <tr>
+                <td><strong>الإسناد</strong></td>
+                <td>Affectation</td>
+                <td><code class="ltr">x &lt;- 5</code></td>
+                <td>وضع قيمة داخل متغيّر.</td>
+              </tr>
+              <tr>
+                <td><strong>القراءة (الإدخال)</strong></td>
+                <td>Lecture</td>
+                <td><code class="ltr">Lire(x)</code></td>
+                <td>إدخال قيمة من المستخدم عبر لوحة المفاتيح.</td>
+              </tr>
+              <tr>
+                <td><strong>الكتابة (الإخراج)</strong></td>
+                <td>Écriture</td>
+                <td><code class="ltr">Ecrire(x)</code></td>
+                <td>عرض رسالة أو نتيجة على الشاشة.</td>
+              </tr>
+              <tr>
+                <td><strong>التعليق</strong></td>
+                <td>Commentaire</td>
+                <td><code class="ltr">// نص توضيحي</code></td>
+                <td>ملاحظة للإنسان لا ينفّذها الحاسوب.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="box">
+          <strong>💡 تذكّر:</strong> الأنواع الأساسية للمتغيّرات هي: العدد الصحيح (<code class="ltr">Entier</code>)، العدد الحقيقي/العشري (<code class="ltr">Réel</code>)، النص (<code class="ltr">Chaîne</code>)، والحرف (<code class="ltr">Caractère</code>).
+        </div>
+      </section>
+
+      <!-- Section 2: Enchaînement d'actions -->
+      <section id="sequence" class="sec-green">
+        <h2><span class="badge">2</span> تسلسل الأفعال (Enchaînement d'actions)</h2>
+        <h3>القاعدة المبسّطة</h3>
+        <p>ينفّذ الحاسوب تعليمات الخوارزمية <strong>بالتتابع من الأعلى إلى الأسفل</strong>، تعليمةً تلو الأخرى، دون القفز أو عكس الترتيب. هذا الترتيب يُسمى <strong>التسلسل (Séquence)</strong>.</p>
+
+        <!-- Schéma SVG Séquence -->
+        <div class="diagram-card">
+          <svg viewBox="0 0 680 110" width="680" height="110" xmlns="http://www.w3.org/2000/svg">
+            <rect x="520" y="25" width="130" height="55" rx="10" fill="#ecfdf5" stroke="#047857" stroke-width="2.5"/>
+            <text x="585" y="50" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">التعليمة 1</text>
+            <text x="585" y="68" text-anchor="middle" font-size="11" fill="#047857">Lire(a)</text>
+
+            <line x1="520" y1="52" x2="472" y2="52" stroke="#047857" stroke-width="3"/>
+            <polygon points="472,52 482,45 482,59" fill="#047857"/>
+
+            <rect x="335" y="25" width="135" height="55" rx="10" fill="#ecfdf5" stroke="#047857" stroke-width="2.5"/>
+            <text x="402" y="50" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">التعليمة 2</text>
+            <text x="402" y="68" text-anchor="middle" font-size="11" fill="#047857">b &lt;- a * 2</text>
+
+            <line x1="335" y1="52" x2="287" y2="52" stroke="#047857" stroke-width="3"/>
+            <polygon points="287,52 297,45 297,59" fill="#047857"/>
+
+            <rect x="150" y="25" width="135" height="55" rx="10" fill="#ecfdf5" stroke="#047857" stroke-width="2.5"/>
+            <text x="217" y="50" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">التعليمة 3</text>
+            <text x="217" y="68" text-anchor="middle" font-size="11" fill="#047857">Ecrire(b)</text>
+
+            <line x1="150" y1="52" x2="102" y2="52" stroke="#047857" stroke-width="3"/>
+            <polygon points="102,52 112,45 112,59" fill="#047857"/>
+
+            <rect x="20" y="33" width="80" height="39" rx="19" fill="#047857"/>
+            <text x="60" y="57" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">النهاية</text>
+          </svg>
+          <div class="diagram-caption">شكل 1: الحاسوب ينفّذ التعليمات بالتتابع واحدة تلو الأخرى حسب الترتيب المكتوب.</div>
+        </div>
+
+        <h3>مثال تطبيقي: حساب ضعف عدد</h3>
+        <pre><span class="kw">Algorithme</span> DoubleNombre
+<span class="kw">Variables</span>
+  a, b : <span class="kw">Entier</span>
+<span class="kw">Début</span>
+  <span class="kw">Lire</span>(a)          <span class="cm">// 1. قراءة العدد</span>
+  b &lt;- a * <span class="num">2</span>       <span class="cm">// 2. حساب الضعف</span>
+  <span class="kw">Ecrire</span>(b)        <span class="cm">// 3. عرض النتيجة</span>
+<span class="kw">Fin</span></pre>
+
+        <div class="ok">
+          <strong>✅ تحقق بالعددي (التتبع):</strong> إذا أدخل المستخدم <code class="ltr">a = 7</code>، يحسب الحاسوب <code class="ltr">b = 7 * 2 = 14</code> ثم يعرض <code class="ltr">14</code> على الشاشة.
+        </div>
+      </section>
+
+      <!-- Section 3: Affectation -->
+      <section id="affectation" class="sec-orange">
+        <h2><span class="badge">3</span> الإسناد (Affectation)</h2>
+        <h3>القاعدة المبسّطة</h3>
+        <p>الإسناد يعني <strong>تخزين قيمة داخل متغيّر</strong> باستعمال السهم <code class="ltr">&lt;-</code>. نحسب أولاً ما يوجد على <strong>يمين السهم</strong>، ثم نضع النتيجة في المتغيّر الموجود على <strong>يسار السهم</strong>.</p>
+
+        <!-- Schéma SVG Boîte mémoire -->
+        <div class="diagram-card">
+          <svg viewBox="0 0 600 125" width="600" height="125" xmlns="http://www.w3.org/2000/svg">
+            <rect x="370" y="25" width="160" height="70" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2.5"/>
+            <text x="450" y="54" text-anchor="middle" font-size="18" font-weight="bold" fill="#9a3412" style="font-family:Consolas,monospace;">5 + 3</text>
+            <text x="450" y="78" text-anchor="middle" font-size="12" fill="#c2410c">القيمة تُحسب أولاً = 8</text>
+
+            <line x1="365" y1="60" x2="255" y2="60" stroke="#c2410c" stroke-width="3.5"/>
+            <polygon points="255,60 270,50 270,70" fill="#c2410c"/>
+            <text x="310" y="48" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">&lt;-</text>
+
+            <rect x="75" y="18" width="170" height="84" rx="10" fill="#ffedd5" stroke="#9a3412" stroke-width="3"/>
+            <text x="160" y="42" text-anchor="middle" font-size="13" font-weight="bold" fill="#7c2d12">خانة الذاكرة: x</text>
+            <rect x="110" y="52" width="100" height="36" rx="6" fill="#ffffff" stroke="#c2410c" stroke-width="1.5"/>
+            <text x="160" y="76" text-anchor="middle" font-size="20" font-weight="bold" fill="#9a3412">8</text>
+          </svg>
+          <div class="diagram-caption">شكل 2: في التعليمة <code class="ltr">x &lt;- 5 + 3</code> يتم حساب التعبير أولاً ثم تخزين 8 داخل المتغيّر <code class="ltr">x</code>.</div>
+        </div>
+
+        <h3>تتبع خطوة بخطوة (مثال مفصّل)</h3>
+        <pre><span class="kw">Algorithme</span> CalculSomme
+<span class="kw">Variables</span>
+  x, y, s : <span class="kw">Entier</span>
+<span class="kw">Début</span>
+  x &lt;- <span class="num">4</span>
+  y &lt;- <span class="num">6</span>
+  s &lt;- x + y
+  x &lt;- x + <span class="num">1</span>   <span class="cm">// القيمة الجديدة لـ x تعتمد على القديمة</span>
+<span class="kw">Fin</span></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الخطوة / التعليمة</th>
+                <th>قيمة <code class="ltr" style="background:rgba(255,255,255,0.2); color:#fff;">x</code></th>
+                <th>قيمة <code class="ltr" style="background:rgba(255,255,255,0.2); color:#fff;">y</code></th>
+                <th>قيمة <code class="ltr" style="background:rgba(255,255,255,0.2); color:#fff;">s</code></th>
+                <th>الشرح</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code class="ltr">x &lt;- 4</code></td>
+                <td>4</td>
+                <td>—</td>
+                <td>—</td>
+                <td>تخزين 4 في المتغيّر x</td>
+              </tr>
+              <tr>
+                <td><code class="ltr">y &lt;- 6</code></td>
+                <td>4</td>
+                <td>6</td>
+                <td>—</td>
+                <td>تخزين 6 في المتغيّر y</td>
+              </tr>
+              <tr>
+                <td><code class="ltr">s &lt;- x + y</code></td>
+                <td>4</td>
+                <td>6</td>
+                <td><strong>10</strong></td>
+                <td>جمع <code class="ltr">4 + 6 = 10</code> ثم وضع النتيجة في s</td>
+              </tr>
+              <tr>
+                <td><code class="ltr">x &lt;- x + 1</code></td>
+                <td><strong>5</strong></td>
+                <td>6</td>
+                <td>10</td>
+                <td>إضافة 1 إلى القيمة القديمة لـ x (<code class="ltr">4 + 1 = 5</code>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="warn">
+          <strong>⚠️ انتبه:</strong> عندما نسند قيمة جديدة لمتغيّر، فإن القيمة القديمة <strong>تُمسح وتُستبدل</strong> مباشرةً.
+        </div>
+      </section>
+
+      <!-- Section 4: Lecture et écriture -->
+      <section id="io" class="sec-purple">
+        <h2><span class="badge">4</span> القراءة والكتابة (Lecture et écriture)</h2>
+        <p>لجعل البرنامج تفاعلياً مع المستخدم، نحتاج إلى تعليمتين للتواصل معه:</p>
+        <ul>
+          <li><strong>القراءة <code class="ltr">Lire(variable)</code>:</strong> يتوقف البرنامج وينتظر أن يكتب المستخدم قيمة على لوحة المفاتيح، ثم يخزّنها داخل المتغيّر.</li>
+          <li><strong>الكتابة <code class="ltr">Ecrire(...)</code>:</strong> يعرض البرنامج نصّاً أو قيمة متغيّر على الشاشة. نضع النصوص دائماً بين علامتي تنصيص <code class="ltr">" "</code>.</li>
+        </ul>
+
+        <!-- Schéma SVG I/O -->
+        <div class="diagram-card">
+          <svg viewBox="0 0 650 115" width="650" height="115" xmlns="http://www.w3.org/2000/svg">
+            <rect x="470" y="25" width="150" height="62" rx="10" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2.5"/>
+            <text x="545" y="52" text-anchor="middle" font-size="14" font-weight="bold" fill="#5b21b6">⌨️ لوحة المفاتيح</text>
+            <text x="545" y="72" text-anchor="middle" font-size="12" fill="#6d28d9">المستخدم يُدخل قيمة</text>
+
+            <line x1="470" y1="56" x2="405" y2="56" stroke="#6d28d9" stroke-width="3"/>
+            <polygon points="405,56 418,48 418,64" fill="#6d28d9"/>
+            <text x="438" y="45" text-anchor="middle" font-size="11" font-weight="bold" fill="#5b21b6">Lire</text>
+
+            <rect x="245" y="20" width="155" height="72" rx="12" fill="#6d28d9"/>
+            <text x="322" y="52" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">البرنامج</text>
+            <text x="322" y="72" text-anchor="middle" font-size="12" fill="#ddd6fe">المعالجة والحساب</text>
+
+            <line x1="245" y1="56" x2="180" y2="56" stroke="#6d28d9" stroke-width="3"/>
+            <polygon points="180,56 193,48 193,64" fill="#6d28d9"/>
+            <text x="212" y="45" text-anchor="middle" font-size="11" font-weight="bold" fill="#5b21b6">Ecrire</text>
+
+            <rect x="25" y="25" width="150" height="62" rx="10" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2.5"/>
+            <text x="100" y="52" text-anchor="middle" font-size="14" font-weight="bold" fill="#5b21b6">🖥️ الشاشة</text>
+            <text x="100" y="72" text-anchor="middle" font-size="12" fill="#6d28d9">عرض الرسالة/النتيجة</text>
+          </svg>
+          <div class="diagram-caption">شكل 3: تدفّق البيانات بين المستخدم والحاسوب عبر <code class="ltr">Lire</code> و <code class="ltr">Ecrire</code>.</div>
+        </div>
+
+        <h3>مثال تطبيقي: حساب مساحة مستطيل</h3>
+        <pre><span class="kw">Algorithme</span> SurfaceRectangle
+<span class="kw">Variables</span>
+  L, l, S : <span class="kw">Réel</span>
+<span class="kw">Début</span>
+  <span class="kw">Ecrire</span>(<span class="str">"أدخل الطول : "</span>)
+  <span class="kw">Lire</span>(L)
+  <span class="kw">Ecrire</span>(<span class="str">"أدخل العرض : "</span>)
+  <span class="kw">Lire</span>(l)
+  S &lt;- L * l
+  <span class="kw">Ecrire</span>(<span class="str">"المساحة هي : "</span>, S)
+<span class="kw">Fin</span></pre>
+
+        <div class="ok">
+          <strong>✅ تحقق بالعددي:</strong> إذا أدخلنا الطول <code class="ltr">L = 5</code> والعرض <code class="ltr">l = 3.5</code>، فالمساحة المحسوبة هي <code class="ltr">5 * 3.5 = 17.5</code>، ويعرض البرنامج: <em>المساحة هي : 17.5</em>.
+        </div>
+      </section>
+
+      <!-- Section 5: Commentaires -->
+      <section id="commentaires" class="sec-teal">
+        <h2><span class="badge">5</span> التعليقات (Commentaires)</h2>
+        <h3>القاعدة المبسّطة</h3>
+        <p>التعليق هو نص توضيحي نكتبه داخل الخوارزمية ليشرح الفكرة للقارئ أو للمبرمج نفسه مستقبلاً. <strong>الحاسوب يتجاهل التعليقات تماماً</strong> أثناء التنفيذ.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>النوع</th>
+                <th>الرمز في الخوارزمية</th>
+                <th>مثال</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>تعليق من سطر واحد</td>
+                <td><code class="ltr">//</code></td>
+                <td><code class="ltr">// هذا السطر يحسب المعدل</code></td>
+              </tr>
+              <tr>
+                <td>تعليق متعدد الأسطر</td>
+                <td><code class="ltr">/* ... */</code></td>
+                <td><code class="ltr">/* برنامج لحساب مجموع عددين */</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <pre><span class="cm">/* برنامج ترحيب وحساب العمر التقريبي */</span>
+<span class="kw">Algorithme</span> CalculAge
+<span class="kw">Variables</span>
+  annee, age : <span class="kw">Entier</span>
+<span class="kw">Début</span>
+  <span class="kw">Ecrire</span>(<span class="str">"أدخل سنة ميلادك : "</span>)
+  <span class="kw">Lire</span>(annee)
+  age &lt;- <span class="num">2026</span> - annee   <span class="cm">// طرح سنة الميلاد من السنة الحالية</span>
+  <span class="kw">Ecrire</span>(<span class="str">"عمرك هو : "</span>, age)
+<span class="kw">Fin</span></pre>
+      </section>
+
+      <!-- Section 6: Erreurs fréquentes -->
+      <section id="erreurs" class="sec-red">
+        <h2><span class="badge">6</span> الأخطاء الشائعة (Les erreurs fréquentes)</h2>
+        <div class="warn">
+          <strong>⚠️ الخطأ 1: عكس اتجاه سهم الإسناد</strong><br>
+          كتابة <code class="ltr">5 &lt;- x</code> خطأ! لا يمكن وضع متغيّر داخل عدد ثابت. الصحيح هو: <code class="ltr">x &lt;- 5</code>.
+        </div>
+        <div class="warn">
+          <strong>⚠️ الخطأ 2: نسيان علامتي التنصيص في الكتابة</strong><br>
+          كتابة <code class="ltr">Ecrire(مرحبا)</code> تجعل الحاسوب يبحث عن متغيّر اسمه "مرحبا"! الصحيح هو وضع النص بين علامتي تنصيص: <code class="ltr">Ecrire("مرحبا")</code>.
+        </div>
+        <div class="warn">
+          <strong>⚠️ الخطأ 3: استعمال متغيّر قبل إعطائه قيمة</strong><br>
+          إذا كتبنا <code class="ltr">y &lt;- x + 1</code> قبل أن نقوم بـ <code class="ltr">Lire(x)</code> أو <code class="ltr">x &lt;- ...</code>، فلن يجد الحاسوب قيمة لـ <code class="ltr">x</code> لحسابها.
+        </div>
+      </section>
+
+      <!-- Section 7: Tableau récapitulatif -->
+      <section id="recap" class="sec-blue">
+        <h2><span class="badge">7</span> الجدول التلخيصي</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التعليمة</th>
+                <th>الهدف</th>
+                <th>مثال صحيح</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>تسلسل الأفعال</strong></td>
+                <td>تنفيذ التعليمات بترتيب منطقي</td>
+                <td>قراءة ← حساب ← عرض النتيجة</td>
+              </tr>
+              <tr>
+                <td><strong>الإسناد</strong></td>
+                <td>تخزين قيمة داخل متغيّر</td>
+                <td><code class="ltr">note &lt;- 15</code></td>
+              </tr>
+              <tr>
+                <td><strong>القراءة</strong></td>
+                <td>إدخال قيمة من المستخدم</td>
+                <td><code class="ltr">Lire(note)</code></td>
+              </tr>
+              <tr>
+                <td><strong>الكتابة</strong></td>
+                <td>عرض نص أو قيمة على الشاشة</td>
+                <td><code class="ltr">Ecrire("النقطة: ", note)</code></td>
+              </tr>
+              <tr>
+                <td><strong>التعليق</strong></td>
+                <td>توضيح الكود للإنسان</td>
+                <td><code class="ltr">// حساب المتوسط</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 8: Exercices -->
+      <section id="exercices" class="sec-purple">
+        <h2><span class="badge">8</span> تمارين تطبيقية مع الحل</h2>
+
+        <div class="exo-card">
+          <div class="exo-title">تمرين 1: تتبع قيم المتغيّرات</div>
+          <p>ما هي القيم النهائية للمتغيّرين <code class="ltr">a</code> و <code class="ltr">b</code> بعد تنفيذ التعليمات التالية؟</p>
+          <pre>a &lt;- <span class="num">3</span>
+b &lt;- <span class="num">8</span>
+a &lt;- b - a
+b &lt;- a * <span class="num">2</span></pre>
+          <div class="sol">
+            <span class="sol-label">✅ الحل المفصّل:</span>
+            <ul>
+              <li>بعد <code class="ltr">a &lt;- 3</code> تصبح <code class="ltr">a = 3</code>.</li>
+              <li>بعد <code class="ltr">b &lt;- 8</code> تصبح <code class="ltr">b = 8</code>.</li>
+              <li>بعد <code class="ltr">a &lt;- b - a</code> نحسب <code class="ltr">8 - 3 = 5</code> فتصبح <code class="ltr">a = 5</code>.</li>
+              <li>بعد <code class="ltr">b &lt;- a * 2</code> نحسب <code class="ltr">5 * 2 = 10</code> فتصبح <code class="ltr">b = 10</code>.</li>
+            </ul>
+            <strong>النتيجة النهائية:</strong> <code class="ltr">a = 5</code> و <code class="ltr">b = 10</code>.
+          </div>
+        </div>
+
+        <div class="exo-card">
+          <div class="exo-title">تمرين 2: تبديل قيمتي متغيّرين (Permutation)</div>
+          <p>اكتب تسلسل التعليمات الذي يبدّل قيمتي متغيّرين <code class="ltr">A</code> و <code class="ltr">B</code> باستعمال متغيّر مساعد <code class="ltr">temp</code>.</p>
+          <div class="sol">
+            <span class="sol-label">✅ الحل المفصّل:</span>
+            <pre>temp &lt;- A    <span class="cm">// نحفظ قيمة A مؤقتاً</span>
+A &lt;- B       <span class="cm">// نضع قيمة B داخل A</span>
+B &lt;- temp    <span class="cm">// نضع القيمة المحفوظة داخل B</span></pre>
+          </div>
+        </div>
+
+        <div class="exo-card">
+          <div class="exo-title">تمرين 3: حساب معدل علامتين</div>
+          <p>اكتب خوارزمية تطلب من التلميذ علامتين <code class="ltr">n1</code> و <code class="ltr">n2</code> ثم تحسب وتعرض المعدل <code class="ltr">moy</code>.</p>
+          <div class="sol">
+            <span class="sol-label">✅ الحل المفصّل:</span>
+            <pre><span class="kw">Algorithme</span> MoyenneDeuxNotes
+<span class="kw">Variables</span>
+  n1, n2, moy : <span class="kw">Réel</span>
+<span class="kw">Début</span>
+  <span class="kw">Ecrire</span>(<span class="str">"أدخل العلامة الأولى : "</span>)
+  <span class="kw">Lire</span>(n1)
+  <span class="kw">Ecrire</span>(<span class="str">"أدخل العلامة الثانية : "</span>)
+  <span class="kw">Lire</span>(n2)
+  moy &lt;- (n1 + n2) / <span class="num">2</span>   <span class="cm">// الأقواس ضرورية لجمع العلامتين قبل القسمة</span>
+  <span class="kw">Ecrire</span>(<span class="str">"المعدل هو : "</span>, moy)
+<span class="kw">Fin</span></pre>
+          </div>
+        </div>
+
+        <div class="exo-card">
+          <div class="exo-title">تمرين 4: تصحيح الأخطاء</div>
+          <p>صحّح الأخطاء الموجودة في المقطع التالي:</p>
+          <pre><span class="num">10</span> &lt;- x
+<span class="kw">Ecrire</span>(مرحبا بك)
+<span class="kw">Lire</span>(<span class="num">5</span>)</pre>
+          <div class="sol">
+            <span class="sol-label">✅ الحل المفصّل:</span>
+            <pre>x &lt;- <span class="num">10</span>              <span class="cm">// المتغيّر يكون على يسار السهم</span>
+<span class="kw">Ecrire</span>(<span class="str">"مرحبا بك"</span>)   <span class="cm">// النص يُكتب بين علامتي تنصيص</span>
+<span class="kw">Lire</span>(x)              <span class="cm">// نقرأ داخل متغيّر وليس داخل عدد ثابت</span></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      هذه الصفحة مصمّمة لتكون جاهزة للطباعة أو الحفظ بصيغة PDF (استعمل زر <strong>طباعة / حفظ PDF</strong> أعلى اليسار).
+    </footer>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استخدام هياكل البيانات — درس مبسّط</title>
+<style>
+  :root{
+    --c-green:#16a34a;
+    --c-orange:#ea580c;
+    --c-violet:#7c3aed;
+    --c-blue:#2563eb;
+    --c-red:#dc2626;
+    --c-teal:#0891b2;
+    --c-pink:#db2777;
+    --c-slate:#475569;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{ margin:0; padding:0; }
+
+  body{
+    font-family:"Segoe UI","Tahoma","Arial",sans-serif;
+    direction:rtl;
+    background:#f4f6fb;
+    color:#1f2937;
+    line-height:1.9;
+    font-size:16px;
+    padding-bottom:40px;
+  }
+
+  .wrap{ max-width:1000px; margin:0 auto; padding:0 14px; }
+
+  /* ====== Bouton d'impression ====== */
+  .print-btn{
+    position:fixed;
+    top:14px;
+    left:14px;
+    z-index:999;
+    background:#0f172a;
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    padding:10px 16px;
+    font-size:15px;
+    font-family:inherit;
+    cursor:pointer;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);
+    transition:background .15s;
+  }
+  .print-btn:hover{ background:#1e293b; }
+
+  /* ====== Hero ====== */
+  .hero{
+    background:linear-gradient(135deg,#0b3b8c 0%,#1e5fd0 45%,#2b8ae0 100%);
+    color:#fff;
+    padding:34px 18px 30px;
+    border-radius:0 0 26px 26px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(11,59,140,.25);
+  }
+  .hero h1{
+    margin:0 0 8px;
+    font-size:clamp(24px,4.6vw,38px);
+    letter-spacing:.3px;
+  }
+  .hero .sub{
+    margin:0 0 18px;
+    font-size:clamp(14px,2.4vw,18px);
+    opacity:.93;
+  }
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+  }
+  .chip{
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.35);
+    padding:6px 13px;
+    border-radius:999px;
+    font-size:13px;
+    white-space:nowrap;
+  }
+
+  /* ====== Table des matières ====== */
+  .toc{
+    background:#fff;
+    border-radius:16px;
+    padding:16px 20px;
+    margin:22px 0;
+    box-shadow:0 4px 16px rgba(15,23,42,.07);
+  }
+  .toc h2{
+    margin:0 0 12px;
+    font-size:19px;
+    color:#0b3b8c;
+  }
+  .toc ol{
+    list-style:none;
+    padding:0;
+    margin:0;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:7px;
+  }
+  .toc a{
+    display:block;
+    padding:7px 12px;
+    border-radius:8px;
+    text-decoration:none;
+    color:#1f2937;
+    border-right:4px solid #cbd5e1;
+    background:#f8fafc;
+    font-size:14.5px;
+    transition:all .15s;
+  }
+  .toc a:hover{
+    background:#eef2ff;
+    border-right-color:#2563eb;
+    transform:translateX(-3px);
+  }
+
+  /* ====== Sections ====== */
+  section{
+    background:#fff;
+    border-radius:16px;
+    padding:20px 22px;
+    margin:22px 0;
+    box-shadow:0 4px 16px rgba(15,23,42,.07);
+    --sc:#2563eb;
+  }
+  .sec-green{ --sc:var(--c-green); }
+  .sec-orange{ --sc:var(--c-orange); }
+  .sec-violet{ --sc:var(--c-violet); }
+  .sec-blue{ --sc:var(--c-blue); }
+  .sec-red{ --sc:var(--c-red); }
+  .sec-teal{ --sc:var(--c-teal); }
+  .sec-pink{ --sc:var(--c-pink); }
+  .sec-slate{ --sc:var(--c-slate); }
+
+  h2.sec-title{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-size:clamp(18px,3vw,23px);
+    margin:0 0 8px;
+    color:var(--sc);
+    line-height:1.5;
+  }
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:38px;
+    height:38px;
+    flex:0 0 38px;
+    border-radius:50%;
+    background:var(--sc);
+    color:#fff;
+    font-size:17px;
+    font-weight:700;
+  }
+
+  h3{
+    font-size:clamp(15.5px,2.6vw,18px);
+    color:#0f172a;
+    margin:22px 0 8px;
+    padding-right:12px;
+    border-right:5px solid var(--sc);
+    line-height:1.6;
+  }
+
+  p{ margin:10px 0; }
+
+  ul,ol{ padding-right:22px; }
+  li{ margin:5px 0; }
+
+  /* ====== Tableaux ====== */
+  .table-wrap{ overflow-x:auto; margin:14px 0; }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin:0 auto;
+    font-size:14.5px;
+    background:#fff;
+  }
+  th{
+    background:var(--sc,#2563eb);
+    color:#fff;
+    padding:9px 10px;
+    border:1px solid #dbe2ee;
+    font-weight:600;
+    text-align:center;
+  }
+  td{
+    padding:8px 10px;
+    border:1px solid #dbe2ee;
+    text-align:center;
+    vertical-align:middle;
+  }
+  tbody tr:nth-child(even){ background:#f7f9fc; }
+  .t-right td{ text-align:right; }
+
+  /* ====== Boîtes ====== */
+  .box,.warn,.ok{
+    border-radius:12px;
+    padding:12px 16px;
+    margin:14px 0;
+    border-right:6px solid;
+    font-size:14.6px;
+  }
+  .box{ background:#eff6ff; border-right-color:#2563eb; }
+  .warn{ background:#fef9c3; border-right-color:#eab308; }
+  .ok{ background:#dcfce7; border-right-color:#16a34a; }
+  .box b:first-child,.warn b:first-child,.ok b:first-child{
+    display:block;
+    margin-bottom:3px;
+    font-size:15px;
+  }
+  .box b:first-child{ color:#1d4ed8; }
+  .warn b:first-child{ color:#a16207; }
+  .ok b:first-child{ color:#15803d; }
+
+  /* ====== Code ====== */
+  pre{
+    background:#0f172a;
+    color:#e2e8f0;
+    direction:ltr;
+    unicode-bidi:embed;
+    text-align:left;
+    padding:14px 16px;
+    border-radius:12px;
+    overflow-x:auto;
+    border-right:6px solid var(--sc,#2563eb);
+    font-size:13.5px;
+    line-height:1.7;
+    font-family:"Consolas","Courier New",monospace;
+    margin:14px 0;
+    white-space:pre;
+  }
+  pre code{ background:transparent; color:inherit; padding:0; }
+  code.ltr{
+    direction:ltr;
+    unicode-bidi:embed;
+    display:inline-block;
+    background:#eef2f7;
+    color:#0b3b8c;
+    padding:1px 6px;
+    border-radius:5px;
+    font-family:"Consolas","Courier New",monospace;
+    font-size:.93em;
+  }
+
+  /* ====== Diagrammes ====== */
+  .diagram{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    justify-content:center;
+    margin:16px 0;
+    direction:ltr;
+  }
+  .cell{
+    border:2px solid var(--sc,#2563eb);
+    border-radius:8px;
+    min-width:54px;
+    text-align:center;
+    overflow:hidden;
+    background:#fff;
+  }
+  .cell .idx{
+    background:var(--sc,#2563eb);
+    color:#fff;
+    font-size:11px;
+    padding:1px 0;
+    font-family:"Consolas",monospace;
+  }
+  .cell .val{
+    padding:6px 4px;
+    font-family:"Consolas",monospace;
+    font-size:14px;
+    color:#0f172a;
+  }
+  .matrix{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(52px,1fr));
+    gap:6px;
+    max-width:430px;
+    margin:16px auto;
+    direction:ltr;
+  }
+  .matrix .cell{ min-width:0; }
+
+  /* ====== Exercices ====== */
+  .exo-card{
+    border:2px solid #e2e8f0;
+    border-right:6px solid #7c3aed;
+    border-radius:12px;
+    padding:14px 16px;
+    margin:16px 0;
+    background:#fcfcff;
+  }
+  .exo-card .exo-title{
+    font-weight:700;
+    color:#7c3aed;
+    margin-bottom:6px;
+    font-size:15.5px;
+  }
+  .sol{
+    background:#f0fdf4;
+    border-right:5px solid #16a34a;
+    border-radius:10px;
+    padding:10px 14px;
+    margin-top:12px;
+    font-size:14.3px;
+  }
+  .sol b:first-child{ color:#15803d; }
+
+  /* ====== Pied de page ====== */
+  footer{
+    text-align:center;
+    color:#64748b;
+    font-size:13px;
+    margin:26px 0 10px;
+    padding:14px;
+    border-top:1px dashed #cbd5e1;
+  }
+
+  /* ====== Responsive ====== */
+  @media (max-width:640px){
+    body{ font-size:15px; }
+    .wrap{ padding:0 8px; }
+    section{ padding:14px 12px; margin:14px 0; border-radius:12px; }
+    .hero{ padding:24px 12px; border-radius:0 0 18px 18px; }
+    .toc{ padding:12px 12px; }
+    .toc ol{ grid-template-columns:1fr; }
+    table{ font-size:13px; }
+    th,td{ padding:6px 5px; }
+    pre{ font-size:12px; padding:10px 12px; }
+    h2.sec-title{ gap:8px; }
+    .badge{ width:32px; height:32px; flex:0 0 32px; font-size:15px; }
+    .print-btn{ top:8px; left:8px; padding:8px 12px; font-size:13px; }
+  }
+
+  /* ====== Impression ====== */
+  @page{ margin:1.4cm; }
+
+  @media print{
+    *{
+      -webkit-print-color-adjust:exact !important;
+      print-color-adjust:exact !important;
+    }
+    body{
+      background:#fff;
+      font-size:12px;
+      padding:0;
+      line-height:1.65;
+    }
+    .print-btn{ display:none !important; }
+    .wrap{ max-width:100%; padding:0; }
+    .hero{
+      border-radius:0;
+      padding:16px 10px 14px;
+      box-shadow:none;
+    }
+    .hero h1{ font-size:22px; }
+    .hero .sub{ font-size:13px; margin-bottom:10px; }
+    .chip{ font-size:10.5px; padding:3px 8px; }
+    section{
+      box-shadow:none;
+      border:1px solid #dbe2ee;
+      padding:12px 14px;
+      margin:12px 0;
+      border-radius:10px;
+      page-break-inside:auto;
+    }
+    h2.sec-title{ font-size:16px; }
+    h3{ font-size:13.5px; margin:14px 0 6px; }
+    h2,h3{ page-break-after:avoid; }
+    table{ font-size:11px; }
+    th,td{ padding:5px 6px; }
+    pre{ font-size:11px; padding:9px 11px; }
+    .box,.warn,.ok{ font-size:11.5px; padding:9px 12px; }
+    .exo-card{ font-size:11.5px; padding:10px 12px; }
+    .sol{ font-size:11px; }
+    .badge{ width:28px; height:28px; flex:0 0 28px; font-size:13px; }
+    table,pre,.box,.warn,.ok,.exo-card,.toc{ page-break-inside:avoid; }
+    .exo-card{ page-break-inside:auto; }
+    .table-wrap{ overflow:visible; }
+    footer{ font-size:11px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wrap">
+    <h1>استخدام هياكل البيانات</h1>
+    <p class="sub">Utiliser les structures de données — درس مبسّط للمبتدئين</p>
+    <div class="chips">
+      <span class="chip">المتجهات (Vecteurs)</span>
+      <span class="chip">المصفوفات (Matrices)</span>
+      <span class="chip">السلاسل النصية (Chaînes)</span>
+      <span class="chip">المجموعات (Ensembles)</span>
+      <span class="chip">الملفات (Fichiers)</span>
+      <span class="chip">السجلات (Articles)</span>
+      <span class="chip">المؤشرات (Pointeurs)</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ================= TOC ================= -->
+  <nav class="toc">
+    <h2>📑 فهرس الدرس</h2>
+    <ol>
+      <li><a href="#sec0">0. تمهيد: مفاهيم أساسية</a></li>
+      <li><a href="#sec1">1. المصفوفات (Tableaux)</a></li>
+      <li><a href="#sec2">2. السلاسل النصية (Chaînes de caractères)</a></li>
+      <li><a href="#sec3">3. المجموعات (Ensembles)</a></li>
+      <li><a href="#sec4">4. الملفات (Fichiers)</a></li>
+      <li><a href="#sec5">5. المقالات / السجلات (Articles)</a></li>
+      <li><a href="#sec6">6. المؤشرات (Pointeurs)</a></li>
+      <li><a href="#sec7">7. الأخطاء الشائعة</a></li>
+      <li><a href="#sec8">8. جدول التلخيص النهائي</a></li>
+      <li><a href="#sec9">9. تمارين محلولة</a></li>
+    </ol>
+  </nav>
+
+  <!-- ================= SECTION 0 ================= -->
+  <section id="sec0" class="sec-slate">
+    <h2 class="sec-title"><span class="badge">0</span> تمهيد: مفاهيم أساسية</h2>
+
+    <p>
+      قبل الحديث عن الهياكل، لا بدّ من تذكّر المصطلحات الأساسية التي سنستعملها في كل الدرس.
+      <strong>هيكل البيانات (structure de données)</strong> هو طريقة لتنظيم وتخزين مجموعة من القيم
+      داخل الذاكرة، مع قواعد واضحة للوصول إليها.
+    </p>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>المصطلح</th>
+            <th>التعريف المبسّط</th>
+            <th>مثال</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>المتغير (Variable)</strong></td>
+            <td>علبة في الذاكرة لها اسم ونوع وقيمة.</td>
+            <td><code class="ltr">X : Entier</code></td>
+          </tr>
+          <tr>
+            <td><strong>النوع (Type)</strong></td>
+            <td>يحدّد طبيعة القيمة والعمليات المسموحة عليها.</td>
+            <td><code class="ltr">Entier, Réel, Caractère, Booléen, Chaîne</code></td>
+          </tr>
+          <tr>
+            <td><strong>الفهرس (Indice)</strong></td>
+            <td>رقم يدلّ على موقع العنصر داخل الهيكل.</td>
+            <td><code class="ltr">T[3]</code></td>
+          </tr>
+          <tr>
+            <td><strong>الحجم (Taille)</strong></td>
+            <td>عدد العناصر التي يمكن للهيكل أن يحملها.</td>
+            <td>جدول من 5 عناصر: <code class="ltr">1..5</code></td>
+          </tr>
+          <tr>
+            <td><strong>البنية (Structure)</strong></td>
+            <td>هيكل مركّب يجمع عدة قيم تحت اسم واحد.</td>
+            <td><code class="ltr">Tableau, Enregistrement</code></td>
+          </tr>
+          <tr>
+            <td><strong>الاجتياز (Parcours)</strong></td>
+            <td>المرور على جميع عناصر الهيكل واحدًا واحدًا بحلقة.</td>
+            <td><code class="ltr">Pour i &lt;- 1 à N Faire</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box">
+      <b>📌 القاعدة الذهبية</b>
+      كل هيكل بيانات يُستعمل دائمًا بنفس الخطوات الأربع:
+      <strong>(1) التصريح</strong> ← <strong>(2) التهيئة</strong> ←
+      <strong>(3) المعالجة (قراءة/كتابة/بحث)</strong> ← <strong>(4) العرض أو الحفظ</strong>.
+    </div>
+
+    <div class="warn">
+      <b>⚠️ انتبه</b>
+      في هذا الدرس نستعمل <strong>الخوارزميات (Algorithmique)</strong> بلغة قريبة من
+      <strong>Pascal</strong>. بعض اللغات (C، Java، Python) تبدأ الفهارس من <code class="ltr">0</code>،
+      وأخرى من <code class="ltr">1</code> — المهم أن تعرف اصطلاح اللغة التي تعمل بها.
+    </div>
+  </section>
+
+  <!-- ================= SECTION 1 ================= -->
+  <section id="sec1" class="sec-green">
+    <h2 class="sec-title"><span class="badge">1</span> المصفوفات (Les tableaux)</h2>
+
+    <h3>1.1 التعريف</h3>
+    <p>
+      <strong>الجدول (Tableau)</strong> هو هيكل بيانات يحتوي على مجموعة من العناصر
+      <strong>من نفس النوع</strong>، مخزّنة في ذاكرة متجاورة، ويُشار إلى كل عنصر بواسطة
+      <strong>فهرسه (indice)</strong>. هناك نوعان:
+    </p>
+    <ul>
+      <li><strong>المتجه (Vecteur)</strong>: جدول <strong>أحادي البعد</strong> — سطر واحد من العناصر.</li>
+      <li><strong>المصفوفة (Matrice)</strong>: جدول <strong>ثنائي البعد</strong> — شبكة من الصفوف والأعمدة.</li>
+    </ul>
+
+    <h3>1.2 التصريح (Déclaration)</h3>
+
+    <p><strong>أ) المتجه (Vecteur)</strong> — جدول من 5 أعداد صحيحة:</p>
+
+<pre><code>Algorithme Vecteur_Demo
+Variables
+    T : Tableau[1..5] de Entier
+Début
+    T[1] &lt;- 12
+    T[2] &lt;- 8
+    T[3] &lt;- 15
+    T[4] &lt;- 5
+    T[5] &lt;- 10
+Fin</code></pre>
+
+    <p>ما يقابله في Pascal:</p>
+
+<pre><code>var T : array[1..5] of Integer;</code></pre>
+
+    <p>تمثيل المتجه في الذاكرة (الفهارس من 1 إلى 5):</p>
+
+    <div class="diagram">
+      <div class="cell"><div class="idx">1</div><div class="val">12</div></div>
+      <div class="cell"><div class="idx">2</div><div class="val">8</div></div>
+      <div class="cell"><div class="idx">3</div><div class="val">15</div></div>
+      <div class="cell"><div class="idx">4</div><div class="val">5</div></div>
+      <div class="cell"><div class="idx">5</div><div class="val">10</div></div>
+    </div>
+
+    <p><strong>ب) المصفوفة (Matrice)</strong> — جدول من 3 صفوف و4 أعمدة:</p>
+
+<pre><code>Algorithme Matrice_Demo
+Variables
+    M : Tableau[1..3, 1..4] de Réel
+Début
+    M[1,1] &lt;- 2.5
+    M[2,3] &lt;- 4.0
+    M[3,4] &lt;- 7.5
+Fin</code></pre>
+
+<pre><code>var M : array[1..3, 1..4] of Real;</code></pre>
+
+    <p>تمثيل المصفوفة (3 صفوف × 4 أعمدة):</p>
+
+    <div class="matrix">
+      <div class="cell"><div class="idx">1,1</div><div class="val">2.5</div></div>
+      <div class="cell"><div class="idx">1,2</div><div class="val">0.0</div></div>
+      <div class="cell"><div class="idx">1,3</div><div class="val">0.0</div></div>
+      <div class="cell"><div class="idx">1,4</div><div class="val">0.0</div></div>
+      <div class="cell"><div class="idx">2,1</div><div class="val">0.0</div></div>
+      <div class="cell"><div class="idx">2,2</div><div class="val">0.0</div></div>
+      <div class="cell"><div class="idx">2,3</div><div class="val">4.0</div></div>
+      <div class="cell"><div class="idx">2,4</div><div class="val">0.0</div></div>
+      <div class="cell"><div class="idx">3,1</div><div class="val">0.0</div></div>
+      <div class="cell"><div class="idx">3,2</div><div class="val">0.0</div></div>
+      <div class="cell"><div class="idx">3,3</div><div class="val">0.0</div></div>
+      <div class="cell"><div class="idx">3,4</div><div class="val">7.5</div></div>
+    </div>
+
+    <div class="warn">
+      <b>⚠️ انتبه</b>
+      في المصفوفة ثنائية البعد نكتب <code class="ltr">M[i, j]</code> حيث <code class="ltr">i</code>
+      هو رقم الصف و <code class="ltr">j</code> هو رقم العمود. لا تخلط بينهما!
+    </div>
+
+    <h3>1.3 العمليات على المصفوفات</h3>
+
+    <p>أهم العمليات: <strong>القراءة</strong>، <strong>الكتابة</strong>، <strong>الاجتياز</strong>،
+    <strong>المجموع والمعدل</strong>، <strong>البحث</strong>، <strong>القيمة العظمى/الصغرى</strong>،
+    <strong>الفرز</strong>.</p>
+
+    <p><strong>مثال كامل: حساب المجموع والمعدل</strong></p>
+
+<pre><code>Algorithme Somme_Moyenne
+Variables
+    T : Tableau[1..5] de Entier
+    i, S : Entier
+    M : Réel
+Début
+    // 1) القراءة
+    Pour i &lt;- 1 à 5 Faire
+        Ecrire("Donner T[", i, "] : ")
+        Lire(T[i])
+    FinPour
+
+    // 2) الحساب
+    S &lt;- 0
+    Pour i &lt;- 1 à 5 Faire
+        S &lt;- S + T[i]
+    FinPour
+
+    // 3) المعدل
+    M &lt;- S / 5
+    Ecrire("Somme = ", S, "   Moyenne = ", M)
+Fin</code></pre>
+
+    <p><strong>تتبّع التنفيذ (Trace)</strong> بالقيم: 12، 8، 15، 5، 10:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>i</th>
+            <th>T[i]</th>
+            <th>S قبل</th>
+            <th>S بعد</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>12</td><td>0</td><td>12</td></tr>
+          <tr><td>2</td><td>8</td><td>12</td><td>20</td></tr>
+          <tr><td>3</td><td>15</td><td>20</td><td>35</td></tr>
+          <tr><td>4</td><td>5</td><td>35</td><td>40</td></tr>
+          <tr><td>5</td><td>10</td><td>40</td><td>50</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      المجموع الحسابي المباشر: <code class="ltr">12 + 8 + 15 + 5 + 10 = 50</code> ✔️<br>
+      المعدل: <code class="ltr">50 / 5 = 10</code> ✔️
+    </div>
+
+    <p><strong>مثال 2: البحث الخطي (Recherche linéaire)</strong> عن قيمة <code class="ltr">X</code>:</p>
+
+<pre><code>Algorithme Recherche
+Variables
+    T : Tableau[1..5] de Entier
+    i, X : Entier
+    Trouve : Booléen
+Début
+    // ... القراءة ...
+    Ecrire("Valeur à chercher : ")
+    Lire(X)
+
+    i &lt;- 1
+    Trouve &lt;- Faux
+    TantQue (i &lt;= 5) ET (Trouve = Faux) Faire
+        Si T[i] = X Alors
+            Trouve &lt;- Vrai
+        Sinon
+            i &lt;- i + 1
+        FinSi
+    FinTantQue
+
+    Si Trouve = Vrai Alors
+        Ecrire("Trouvé à la position ", i)
+    Sinon
+        Ecrire("Non trouvé")
+    FinSi
+Fin</code></pre>
+
+    <p>البحث عن <code class="ltr">X = 15</code> في الجدول السابق:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الخطوة</th><th>i</th><th>T[i]</th><th>T[i] = 15 ؟</th><th>Trouve</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>1</td><td>12</td><td>لا</td><td>Faux</td></tr>
+          <tr><td>2</td><td>2</td><td>8</td><td>لا</td><td>Faux</td></tr>
+          <tr><td>3</td><td>3</td><td>15</td><td>نعم</td><td>Vrai</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <b>✅ النتيجة</b>
+      تم إيجاد القيمة <code class="ltr">15</code> في <strong>الموضع 3</strong> بعد 3 مقارنات فقط.
+    </div>
+
+    <p><strong>مثال 3: القيمة العظمى (Maximum)</strong></p>
+
+<pre><code>Max &lt;- T[1]
+Pos &lt;- 1
+Pour i &lt;- 2 à 5 Faire
+    Si T[i] &gt; Max Alors
+        Max &lt;- T[i]
+        Pos &lt;- i
+    FinSi
+FinPour
+Ecrire("Max = ", Max, " à la position ", Pos)</code></pre>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>i</th><th>T[i]</th><th>Max</th><th>Pos</th></tr></thead>
+        <tbody>
+          <tr><td>—</td><td>—</td><td>12</td><td>1</td></tr>
+          <tr><td>2</td><td>8</td><td>12</td><td>1</td></tr>
+          <tr><td>3</td><td>15</td><td>15</td><td>3</td></tr>
+          <tr><td>4</td><td>5</td><td>15</td><td>3</td></tr>
+          <tr><td>5</td><td>10</td><td>15</td><td>3</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      أكبر قيمة في الجدول هي <code class="ltr">15</code> وهي فعلًا في الموضع 3. ✔️
+    </div>
+
+    <p><strong>مثال 4: اجتياز مصفوفة ثنائية البعد</strong> — حساب مجموع كل صف:</p>
+
+<pre><code>Pour i &lt;- 1 à 3 Faire
+    S &lt;- 0
+    Pour j &lt;- 1 à 4 Faire
+        S &lt;- S + M[i, j]
+    FinPour
+    Ecrire("Somme ligne ", i, " = ", S)
+FinPour</code></pre>
+
+    <div class="box">
+      <b>💡 نصيحة</b>
+      الاجتياز الثنائي يحتاج دائمًا إلى <strong>حلقتين متداخلتين</strong>:
+      الحلقة الخارجية للصفوف <code class="ltr">i</code> والداخلية للأعمدة <code class="ltr">j</code>.
+    </div>
+
+    <p><strong>مثال 5: مجموع القطر الرئيسي (diagonale)</strong> لمصفوفة مربّعة:</p>
+
+<pre><code>S &lt;- 0
+Pour i &lt;- 1 à 3 Faire
+    S &lt;- S + M[i, i]
+FinPour
+Ecrire("Somme diagonale = ", S)</code></pre>
+  </section>
+
+  <!-- ================= SECTION 2 ================= -->
+  <section id="sec2" class="sec-orange">
+    <h2 class="sec-title"><span class="badge">2</span> السلاسل النصية (Chaînes de caractères)</h2>
+
+    <h3>2.1 التعريف</h3>
+    <p>
+      <strong>السلسلة النصية (Chaîne)</strong> هي جدول من <strong>الأحرف (Caractères)</strong>
+      ينتهي غالبًا بحرف خاص للنهاية. تُعتبر حالة خاصة من المتجه، لكن لها عمليات جاهزة
+      (طول، استخراج، بحث، ربط...).
+    </p>
+
+    <h3>2.2 التصريح (Déclaration)</h3>
+
+<pre><code>Algorithme Chaine_Demo
+Variables
+    S : Chaîne
+    C : Caractère
+Début
+    S &lt;- "BONJOUR"
+    C &lt;- S[1]          // الحرف الأول = 'B'
+    Ecrire(S, " longueur = ", Longueur(S))
+Fin</code></pre>
+
+<pre><code>var S : String[50];   // Pascal
+char C;</code></pre>
+
+    <p>تمثيل السلسلة <code class="ltr">"BONJOUR"</code>:</p>
+
+    <div class="diagram">
+      <div class="cell"><div class="idx">1</div><div class="val">B</div></div>
+      <div class="cell"><div class="idx">2</div><div class="val">O</div></div>
+      <div class="cell"><div class="idx">3</div><div class="val">N</div></div>
+      <div class="cell"><div class="idx">4</div><div class="val">J</div></div>
+      <div class="cell"><div class="idx">5</div><div class="val">O</div></div>
+      <div class="cell"><div class="idx">6</div><div class="val">U</div></div>
+      <div class="cell"><div class="idx">7</div><div class="val">R</div></div>
+    </div>
+
+    <h3>2.3 العمليات على السلاسل</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>العملية</th>
+            <th>الدالة</th>
+            <th>مثال</th>
+            <th>النتيجة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>الطول</td>
+            <td><code class="ltr">Longueur(S)</code></td>
+            <td><code class="ltr">Longueur("BONJOUR")</code></td>
+            <td><code class="ltr">7</code></td>
+          </tr>
+          <tr>
+            <td>استخراج جزء</td>
+            <td><code class="ltr">SousChaîne(S, i, n)</code></td>
+            <td><code class="ltr">SousChaîne("BONJOUR", 4, 3)</code></td>
+            <td><code class="ltr">"JOU"</code></td>
+          </tr>
+          <tr>
+            <td>موضع جزء</td>
+            <td><code class="ltr">Pos(S1, S2)</code></td>
+            <td><code class="ltr">Pos("JOUR", "BONJOUR")</code></td>
+            <td><code class="ltr">4</code></td>
+          </tr>
+          <tr>
+            <td>الربط</td>
+            <td><code class="ltr">Concat(S1, S2)</code></td>
+            <td><code class="ltr">Concat("BON", "JOUR")</code></td>
+            <td><code class="ltr">"BONJOUR"</code></td>
+          </tr>
+          <tr>
+            <td>المقارنة</td>
+            <td><code class="ltr">S1 = S2</code></td>
+            <td><code class="ltr">"ABC" = "ABC"</code></td>
+            <td><code class="ltr">Vrai</code></td>
+          </tr>
+          <tr>
+            <td>حرف واحد</td>
+            <td><code class="ltr">S[i]</code></td>
+            <td><code class="ltr">S[2]</code></td>
+            <td><code class="ltr">'O'</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>مثال كامل: عدّ حروف العلة (voyelles) في سلسلة</strong></p>
+
+<pre><code>Algorithme Compter_Voyelles
+Variables
+    S : Chaîne
+    i, N, Cpt : Entier
+    Car : Caractère
+Début
+    Ecrire("Donner une chaîne : ")
+    Lire(S)
+
+    N &lt;- Longueur(S)
+    Cpt &lt;- 0
+
+    Pour i &lt;- 1 à N Faire
+        Car &lt;- S[i]
+        Si (Car = 'a') OU (Car = 'e') OU (Car = 'i')
+           OU (Car = 'o') OU (Car = 'u') OU (Car = 'y') Alors
+            Cpt &lt;- Cpt + 1
+        FinSi
+    FinPour
+
+    Ecrire("Nombre de voyelles = ", Cpt)
+Fin</code></pre>
+
+    <p>تتبّع التنفيذ على <code class="ltr">S = "BONJOUR"</code> (بحروف كبيرة فقط):</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>i</th><th>S[i]</th><th>حرف علة؟</th><th>Cpt</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>B</td><td>لا</td><td>0</td></tr>
+          <tr><td>2</td><td>O</td><td>نعم</td><td>1</td></tr>
+          <tr><td>3</td><td>N</td><td>لا</td><td>1</td></tr>
+          <tr><td>4</td><td>J</td><td>لا</td><td>1</td></tr>
+          <tr><td>5</td><td>O</td><td>نعم</td><td>2</td></tr>
+          <tr><td>6</td><td>U</td><td>نعم</td><td>3</td></tr>
+          <tr><td>7</td><td>R</td><td>لا</td><td>3</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <b>✅ النتيجة</b>
+      عدد حروف العلة في <code class="ltr">"BONJOUR"</code> هو <strong>3</strong> (O, O, U). ✔️
+    </div>
+
+    <p><strong>مثال 2: هل السلسلة متناظرة (Palindrome)؟</strong></p>
+
+<pre><code>i &lt;- 1
+j &lt;- Longueur(S)
+Pal &lt;- Vrai
+TantQue (i &lt; j) ET (Pal = Vrai) Faire
+    Si S[i] &lt;&gt; S[j] Alors
+        Pal &lt;- Faux
+    Sinon
+        i &lt;- i + 1
+        j &lt;- j - 1
+    FinSi
+FinTantQue
+
+Si Pal = Vrai Alors
+    Ecrire("C'est un palindrome")
+Sinon
+    Ecrire("Ce n'est pas un palindrome")
+FinSi</code></pre>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      <code class="ltr">"RADAR"</code> ← <code class="ltr">R=R</code>، <code class="ltr">A=A</code>،
+      الباقي الحرف الوسط <code class="ltr">D</code> ← <strong>متناظرة</strong> ✔️<br>
+      <code class="ltr">"BONJOUR"</code> ← <code class="ltr">B ≠ R</code> ← <strong>غير متناظرة</strong> ✔️
+    </div>
+
+    <div class="warn">
+      <b>⚠️ انتبه</b>
+      في معظم اللغات <strong>السلاسل غير قابلة للتعديل</strong> مباشرة
+      (لا يمكنك كتابة <code class="ltr">S[3] &lt;- 'X'</code> في Python مثلًا).
+      استعمل الدوال المخصّصة أو ابنِ سلسلة جديدة.
+    </div>
+  </section>
+
+  <!-- ================= SECTION 3 ================= -->
+  <section id="sec3" class="sec-violet">
+    <h2 class="sec-title"><span class="badge">3</span> المجموعات (Les ensembles)</h2>
+
+    <h3>3.1 التعريف</h3>
+    <p>
+      <strong>المجموعة (Ensemble)</strong> هي هيكل يحتوي على عناصر
+      <strong>مختلفة (بدون تكرار)</strong> و<strong>غير مرتّبة</strong>،
+      وكلها من نفس النوع، ومحصورة بين حدّين (domaine).
+      وهي مطابقة لمفهوم المجموعة في الرياضيات.
+    </p>
+
+    <div class="warn">
+      <b>⚠️ انتبه</b>
+      المجموعة <strong>لا تقبل التكرار</strong>: إذا أضفت عنصرًا موجودًا مسبقًا،
+      فلا يتغيّر شيء. و<strong>لا يمكن الوصول إليها بالفهرس</strong> مثل الجدول.
+    </div>
+
+    <h3>3.2 التصريح (Déclaration)</h3>
+
+<pre><code>Algorithme Ensemble_Demo
+Variables
+    E1, E2 : Ensemble de Entier
+Début
+    E1 &lt;- {1, 2, 3, 4}
+    E2 &lt;- {3, 4, 5}
+Fin</code></pre>
+
+<pre><code>var E : set of 1..20;   // Pascal</code></pre>
+
+    <h3>3.3 العمليات على المجموعات</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>العملية</th>
+            <th>الرمز / الدالة</th>
+            <th>المعنى</th>
+            <th>مثال</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>الإضافة</td>
+            <td><code class="ltr">Ajouter(E, x)</code></td>
+            <td>إضافة عنصر</td>
+            <td><code class="ltr">{1,2} + 3 = {1,2,3}</code></td>
+          </tr>
+          <tr>
+            <td>الحذف</td>
+            <td><code class="ltr">Retirer(E, x)</code></td>
+            <td>حذف عنصر</td>
+            <td><code class="ltr">{1,2,3} − 2 = {1,3}</code></td>
+          </tr>
+          <tr>
+            <td>الانتماء</td>
+            <td><code class="ltr">x ∈ E</code></td>
+            <td>هل العنصر موجود؟</td>
+            <td><code class="ltr">3 ∈ {1,2,3} = Vrai</code></td>
+          </tr>
+          <tr>
+            <td>الاتحاد</td>
+            <td><code class="ltr">E1 ∪ E2</code></td>
+            <td>كل عناصر الاثنين</td>
+            <td><code class="ltr">{1,2,3,4,5}</code></td>
+          </tr>
+          <tr>
+            <td>التقاطع</td>
+            <td><code class="ltr">E1 ∩ E2</code></td>
+            <td>العناصر المشتركة</td>
+            <td><code class="ltr">{3,4}</code></td>
+          </tr>
+          <tr>
+            <td>الفرق</td>
+            <td><code class="ltr">E1 − E2</code></td>
+            <td>في E1 وليس في E2</td>
+            <td><code class="ltr">{1,2}</code></td>
+          </tr>
+          <tr>
+            <td>العدد</td>
+            <td><code class="ltr">Cardinal(E)</code></td>
+            <td>عدد العناصر</td>
+            <td><code class="ltr">Cardinal({1,2,3}) = 3</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>مثال كامل: الاتحاد والتقاطع والفرق</strong></p>
+
+<pre><code>Algorithme Operations_Ensembles
+Variables
+    E1, E2, U, I, D : Ensemble de Entier
+Début
+    E1 &lt;- {1, 2, 3, 4}
+    E2 &lt;- {3, 4, 5}
+
+    U &lt;- E1 ∪ E2        // الاتحاد
+    I &lt;- E1 ∩ E2        // التقاطع
+    D &lt;- E1 − E2        // الفرق
+
+    Ecrire("Union        = ", U)
+    Ecrire("Intersection = ", I)
+    Ecrire("Différence   = ", D)
+Fin</code></pre>
+
+    <p>النتائج:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>العملية</th><th>الحساب</th><th>النتيجة</th><th>العدد</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>الاتحاد</td>
+            <td><code class="ltr">{1,2,3,4} ∪ {3,4,5}</code></td>
+            <td><code class="ltr">{1,2,3,4,5}</code></td>
+            <td><code class="ltr">5</code></td>
+          </tr>
+          <tr>
+            <td>التقاطع</td>
+            <td><code class="ltr">{1,2,3,4} ∩ {3,4,5}</code></td>
+            <td><code class="ltr">{3,4}</code></td>
+            <td><code class="ltr">2</code></td>
+          </tr>
+          <tr>
+            <td>الفرق</td>
+            <td><code class="ltr">{1,2,3,4} − {3,4,5}</code></td>
+            <td><code class="ltr">{1,2}</code></td>
+            <td><code class="ltr">2</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      <code class="ltr">Cardinal(E1) + Cardinal(E2) − Cardinal(E1 ∩ E2) = 4 + 3 − 2 = 5 = Cardinal(Union)</code> ✔️
+    </div>
+
+    <p><strong>مثال 2: البحث عن عنصر في مجموعة</strong></p>
+
+<pre><code>Si x ∈ E Alors
+    Ecrire("L'élément existe")
+Sinon
+    Ajouter(E, x)
+    Ecrire("L'élément a été ajouté")
+FinSi</code></pre>
+
+    <div class="box">
+      <b>💡 متى نستعمل المجموعة؟</b>
+      عندما نريد التأكد من <strong>عدم التكرار</strong> (مثلًا: قائمة أرقام لوحات فريدة،
+      أو مجموعة أحرف ظهرت في نص) أو عند إجراء عمليات منطقية (اتحاد، تقاطع).
+    </div>
+  </section>
+
+  <!-- ================= SECTION 4 ================= -->
+  <section id="sec4" class="sec-blue">
+    <h2 class="sec-title"><span class="badge">4</span> الملفات (Les fichiers)</h2>
+
+    <h3>4.1 التعريف</h3>
+    <p>
+      <strong>الملف (Fichier)</strong> هو هيكل بيانات يُخزَّن على
+      <strong>القرص الصلب (disque)</strong> وليس في الذاكرة الحيّة،
+      وبالتالي تبقى بياناته محفوظة حتى بعد إغلاق البرنامج.
+      نستعمله لتخزين عدد كبير من العناصر (لا يتّسع له الجدول).
+    </p>
+    <ul>
+      <li><strong>ملف نصي (fichier texte)</strong>: يُقرأ ويُكتب بالسطور.</li>
+      <li><strong>ملف ثنائي (fichier binaire)</strong>: يُقرأ ويُكتب بالبنية (type).</li>
+    </ul>
+
+    <h3>4.2 التصريح (Déclaration)</h3>
+
+<pre><code>Algorithme Fichier_Demo
+Variables
+    F : Fichier de Entier
+    x : Entier
+Début
+    Affecter(F, "nombres.txt")
+    Ouvrir(F, Ecriture)
+    Ecrire_F(F, 10)
+    Ecrire_F(F, 20)
+    Fermer(F)
+Fin</code></pre>
+
+<pre><code>var F : File of Integer;   // Pascal</code></pre>
+
+    <h3>4.3 العمليات على الملفات</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>العملية</th><th>الصيغة</th><th>الدور</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>الربط بمسار</td>
+            <td><code class="ltr">Affecter(F, "nom.txt")</code></td>
+            <td>ربط المتغير F بملف على القرص</td>
+          </tr>
+          <tr>
+            <td>الفتح للكتابة</td>
+            <td><code class="ltr">Ouvrir(F, Ecriture)</code></td>
+            <td>يفتح الملف ويُفرغ محتواه القديم</td>
+          </tr>
+          <tr>
+            <td>الفتح للقراءة</td>
+            <td><code class="ltr">Ouvrir(F, Lecture)</code></td>
+            <td>يفتح الملف للقراءة من بدايته</td>
+          </tr>
+          <tr>
+            <td>الكتابة</td>
+            <td><code class="ltr">Ecrire_F(F, x)</code></td>
+            <td>يكتب القيمة x في نهاية الملف</td>
+          </tr>
+          <tr>
+            <td>القراءة</td>
+            <td><code class="ltr">Lire_F(F, x)</code></td>
+            <td>يقرأ القيمة التالية ويضعها في x</td>
+          </tr>
+          <tr>
+            <td>نهاية الملف</td>
+            <td><code class="ltr">FinFichier(F)</code></td>
+            <td>ترجع Vrai إذا وصلنا إلى النهاية</td>
+          </tr>
+          <tr>
+            <td>الإغلاق</td>
+            <td><code class="ltr">Fermer(F)</code></td>
+            <td>يغلق الملف ويحفظ التغييرات</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>مثال كامل: كتابة 5 أعداد ثم قراءتها وحساب مجموعها</strong></p>
+
+<pre><code>Algorithme Fichier_Nombres
+Variables
+    F : Fichier de Entier
+    i, x, S : Entier
+Début
+    // ===== 1) الكتابة =====
+    Affecter(F, "nombres.txt")
+    Ouvrir(F, Ecriture)
+    Pour i &lt;- 1 à 5 Faire
+        Ecrire("Donner un entier : ")
+        Lire(x)
+        Ecrire_F(F, x)
+    FinPour
+    Fermer(F)
+
+    // ===== 2) القراءة =====
+    Affecter(F, "nombres.txt")
+    Ouvrir(F, Lecture)
+    S &lt;- 0
+    TantQue NON FinFichier(F) Faire
+        Lire_F(F, x)
+        S &lt;- S + x
+    FinTantQue
+    Fermer(F)
+
+    Ecrire("Somme = ", S)
+Fin</code></pre>
+
+    <p>محتوى الملف <code class="ltr">nombres.txt</code> بعد الكتابة (الأعداد 4، 9، 7، 2، 8):</p>
+
+<pre><code>4
+9
+7
+2
+8</code></pre>
+
+    <p>تتبّع القراءة:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الخطوة</th><th>x المقروء</th><th>S قبل</th><th>S بعد</th><th>FinFichier؟</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>4</td><td>0</td><td>4</td><td>غير صحيح</td></tr>
+          <tr><td>2</td><td>9</td><td>4</td><td>13</td><td>غير صحيح</td></tr>
+          <tr><td>3</td><td>7</td><td>13</td><td>20</td><td>غير صحيح</td></tr>
+          <tr><td>4</td><td>2</td><td>20</td><td>22</td><td>غير صحيح</td></tr>
+          <tr><td>5</td><td>8</td><td>22</td><td>30</td><td>صحيح ← توقّف</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      <code class="ltr">4 + 9 + 7 + 2 + 8 = 30</code> ✔️
+    </div>
+
+    <div class="warn">
+      <b>⚠️ انتبه</b>
+      <ul>
+        <li>يجب <strong>إغلاق الملف دائمًا</strong> بعد الانتهاء، وإلا فقد تُفقد البيانات.</li>
+        <li>لا يمكن القراءة من ملف فُتح بوضع <code class="ltr">Ecriture</code>.</li>
+        <li>فتح ملف بوضع <code class="ltr">Ecriture</code> <strong>يمحو محتواه القديم</strong>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= SECTION 5 ================= -->
+  <section id="sec5" class="sec-red">
+    <h2 class="sec-title"><span class="badge">5</span> المقالات / السجلات (Les articles)</h2>
+
+    <h3>5.1 التعريف</h3>
+    <p>
+      <strong>المقال (Article)</strong> أو <strong>السجل (Enregistrement / Record)</strong>
+      هو هيكل بيانات يجمع عدة حقول <strong>من أنواع مختلفة</strong> تحت اسم واحد.
+      مثل بطاقة تعريف: رمز + اسم + ثمن + كمية.
+    </p>
+
+    <h3>5.2 التصريح (Déclaration)</h3>
+
+<pre><code>Algorithme Article_Demo
+Types
+    Article = Enregistrement
+        code     : Entier
+        nom      : Chaîne
+        prix     : Réel
+        quantite : Entier
+    FinEnregistrement
+
+Variables
+    A : Article
+Début
+    A.code     &lt;- 101
+    A.nom      &lt;- "Stylo"
+    A.prix     &lt;- 25.50
+    A.quantite &lt;- 10
+    Ecrire(A.nom, " coûte ", A.prix)
+Fin</code></pre>
+
+<pre><code>type
+  Article = record
+    code     : Integer;
+    nom      : String[30];
+    prix     : Real;
+    quantite : Integer;
+  end;
+var A : Article;</code></pre>
+
+    <p>تمثيل السجل في الذاكرة:</p>
+
+<pre><code>┌──────────────────────────────────┐
+│  Article  A                      │
+├──────────┬───────────────────────┤
+│  code    │  101                  │
+│  nom     │  "Stylo"              │
+│  prix    │  25.50                │
+│  quantite│  10                   │
+└──────────┴───────────────────────┘</code></pre>
+
+    <h3>5.3 العمليات على السجلات</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>العملية</th><th>الصيغة</th><th>المعنى</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>الوصول إلى حقل</td>
+            <td><code class="ltr">A.prix</code></td>
+            <td>قراءة أو كتابة الحقل المسمّى</td>
+          </tr>
+          <tr>
+            <td>الإسناد الكلّي</td>
+            <td><code class="ltr">B &lt;- A</code></td>
+            <td>نسخ جميع الحقول (نفس النوع)</td>
+          </tr>
+          <tr>
+            <td>المقارنة</td>
+            <td><code class="ltr">A.code = B.code</code></td>
+            <td>تُقارن الحقول حقلًا حقلًا</td>
+          </tr>
+          <tr>
+            <td>جدول من السجلات</td>
+            <td><code class="ltr">T : Tableau[1..100] de Article</code></td>
+            <td>تخزين عدة مقالات</td>
+          </tr>
+          <tr>
+            <td>الوصول داخل جدول</td>
+            <td><code class="ltr">T[i].nom</code></td>
+            <td>حقل من العنصر i</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>مثال كامل: جدول من 3 مقالات وحساب القيمة الإجمالية</strong></p>
+
+<pre><code>Algorithme Gestion_Articles
+Types
+    Article = Enregistrement
+        code     : Entier
+        nom      : Chaîne
+        prix     : Réel
+        quantite : Entier
+    FinEnregistrement
+
+Variables
+    T : Tableau[1..3] de Article
+    i : Entier
+    Total : Réel
+Début
+    Pour i &lt;- 1 à 3 Faire
+        Ecrire("Code : ")      Lire(T[i].code)
+        Ecrire("Nom  : ")      Lire(T[i].nom)
+        Ecrire("Prix : ")      Lire(T[i].prix)
+        Ecrire("Quantité : ")  Lire(T[i].quantite)
+    FinPour
+
+    Total &lt;- 0
+    Pour i &lt;- 1 à 3 Faire
+        Total &lt;- Total + (T[i].prix * T[i].quantite)
+    FinPour
+
+    Ecrire("Valeur totale du stock = ", Total)
+Fin</code></pre>
+
+    <p>بالقيم التالية:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>i</th><th>code</th><th>nom</th><th>prix</th><th>quantité</th><th>prix × qté</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>101</td><td>Stylo</td><td>25.50</td><td>10</td><td>255.00</td></tr>
+          <tr><td>2</td><td>102</td><td>Cahier</td><td>60.00</td><td>5</td><td>300.00</td></tr>
+          <tr><td>3</td><td>103</td><td>Gomme</td><td>15.00</td><td>20</td><td>300.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      <code class="ltr">255 + 300 + 300 = 855.00</code> ← القيمة الإجمالية للمخزون = <strong>855.00</strong> ✔️
+    </div>
+
+    <p><strong>مثال 2: البحث عن مقال برمزه</strong></p>
+
+<pre><code>Trouve &lt;- Faux
+i &lt;- 1
+TantQue (i &lt;= 3) ET (Trouve = Faux) Faire
+    Si T[i].code = 102 Alors
+        Trouve &lt;- Vrai
+    Sinon
+        i &lt;- i + 1
+    FinSi
+FinTantQue
+
+Si Trouve = Vrai Alors
+    Ecrire("Article : ", T[i].nom, "  Prix : ", T[i].prix)
+Sinon
+    Ecrire("Article introuvable")
+FinSi</code></pre>
+  </section>
+
+  <!-- ================= SECTION 6 ================= -->
+  <section id="sec6" class="sec-teal">
+    <h2 class="sec-title"><span class="badge">6</span> المؤشرات (Les pointeurs)</h2>
+
+    <h3>6.1 التعريف</h3>
+    <p>
+      <strong>المؤشر (Pointeur)</strong> هو متغيّر لا يحمل قيمة عادية،
+      بل يحمل <strong>عنوانًا (adresse)</strong> في الذاكرة، أي مكان وجود متغيّر آخر.
+      نستعمله لبناء هياكل ديناميكية (قوائم، أشجار) وتوفير الذاكرة.
+    </p>
+
+    <h3>6.2 التصريح (Déclaration)</h3>
+
+<pre><code>Algorithme Pointeur_Demo
+Variables
+    P : Pointeur de Entier
+    X : Entier
+Début
+    X &lt;- 10
+    P &lt;- Adresse(X)     // P يشير إلى X
+    Ecrire(P^)          // نقرأ القيمة المشار إليها = 10
+    P^ &lt;- 25            // نعدّل القيمة المشار إليها
+    Ecrire(X)           // X أصبحت 25
+Fin</code></pre>
+
+<pre><code>var P : ^Integer;   // Pascal
+int *p;             // C</code></pre>
+
+    <p>تمثيل المؤشر:</p>
+
+<pre><code>      P                        X
+ ┌─────────┐              ┌──────────┐
+ │  @X     │ ───────────▶ │    10    │
+ └─────────┘              └──────────┘
+   (adresse)               (valeur)</code></pre>
+
+    <h3>6.3 العمليات على المؤشرات</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>العملية</th><th>الصيغة</th><th>الدور</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>عنوان متغيّر</td>
+            <td><code class="ltr">P &lt;- Adresse(X)</code></td>
+            <td>P يشير إلى X</td>
+          </tr>
+          <tr>
+            <td>القراءة عبر المؤشر</td>
+            <td><code class="ltr">P^</code></td>
+            <td>القيمة الموجودة في العنوان</td>
+          </tr>
+          <tr>
+            <td>الكتابة عبر المؤشر</td>
+            <td><code class="ltr">P^ &lt;- v</code></td>
+            <td>تغيير القيمة المشار إليها</td>
+          </tr>
+          <tr>
+            <td>حجز ذاكرة</td>
+            <td><code class="ltr">Allouer(P)</code></td>
+            <td>إنشاء مكان جديد في الذاكرة</td>
+          </tr>
+          <tr>
+            <td>تحرير ذاكرة</td>
+            <td><code class="ltr">Désallouer(P)</code></td>
+            <td>إعادة المكان إلى النظام</td>
+          </tr>
+          <tr>
+            <td>مؤشر فارغ</td>
+            <td><code class="ltr">P &lt;- NIL</code></td>
+            <td>لا يشير إلى شيء</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>مثال كامل: تبديل قيمتي متغيّرين باستعمال المؤشرات</strong></p>
+
+<pre><code>Algorithme Echange_Pointeurs
+Variables
+    P, Q : Pointeur de Entier
+    A, B, Temp : Entier
+Début
+    A &lt;- 3
+    B &lt;- 7
+
+    P &lt;- Adresse(A)
+    Q &lt;- Adresse(B)
+
+    Temp &lt;- P^      // Temp = 3
+    P^    &lt;- Q^     // A = 7
+    Q^    &lt;- Temp   // B = 3
+
+    Ecrire("A = ", A, "  B = ", B)
+Fin</code></pre>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الخطوة</th><th>A</th><th>B</th><th>Temp</th></tr></thead>
+        <tbody>
+          <tr><td>البداية</td><td>3</td><td>7</td><td>—</td></tr>
+          <tr><td><code class="ltr">Temp &lt;- P^</code></td><td>3</td><td>7</td><td>3</td></tr>
+          <tr><td><code class="ltr">P^ &lt;- Q^</code></td><td>7</td><td>7</td><td>3</td></tr>
+          <tr><td><code class="ltr">Q^ &lt;- Temp</code></td><td>7</td><td>3</td><td>3</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      تمّ تبديل القيمتين: <code class="ltr">A = 7</code> و <code class="ltr">B = 3</code> ✔️
+    </div>
+
+    <p><strong>مثال 2: الحجز الديناميكي (Allocation)</strong></p>
+
+<pre><code>Allouer(P)
+P^ &lt;- 42
+Ecrire("Valeur = ", P^)      // 42
+Désallouer(P)
+P &lt;- NIL</code></pre>
+
+    <p>تمثيل قائمة مترابطة (liste chaînée) — تطبيق شهير للمؤشرات:</p>
+
+<pre><code>  Tete
+ ┌───────┐      ┌───────┐      ┌───────┐
+ │ 10  ●─┼─────▶│ 20  ●─┼─────▶│ 30  ∅ │
+ └───────┘      └───────┘      └───────┘
+   noeud 1        noeud 2        noeud 3</code></pre>
+
+    <div class="warn">
+      <b>⚠️ انتبه</b>
+      <ul>
+        <li>لا تقرأ <code class="ltr">P^</code> إذا كان <code class="ltr">P = NIL</code> — خطأ خطير.</li>
+        <li>كل <code class="ltr">Allouer</code> يجب أن يقابله <code class="ltr">Désallouer</code> وإلا حدث <strong>تسريب ذاكرة</strong>.</li>
+        <li>لا تنسَ <code class="ltr">Désallouer</code> بعد استعمال المؤشر.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= SECTION 7 ================= -->
+  <section id="sec7" class="sec-pink">
+    <h2 class="sec-title"><span class="badge">7</span> الأخطاء الشائعة</h2>
+
+    <h3>الخطأ 1: تجاوز حدود الجدول (Dépassement d'indice)</h3>
+    <p>
+      إذا صرّحنا بجدول من 5 عناصر <code class="ltr">T[1..5]</code> وكتبنا
+      <code class="ltr">T[6] &lt;- 10</code>، فإننا نكتب خارج المساحة المحجوزة،
+      وقد يُفسد البرنامج الذاكرة.
+    </p>
+
+<pre><code>// ❌ خطأ
+T : Tableau[1..5] de Entier
+T[6] &lt;- 10
+
+// ✅ صحيح
+Pour i &lt;- 1 à 5 Faire   // لا تتجاوز 5 أبدًا
+    T[i] &lt;- 0
+FinPour</code></pre>
+
+    <div class="warn">
+      <b>⚠️ القاعدة</b>
+      الفهرس يجب أن يكون دائمًا بين <strong>الحد الأدنى</strong> و<strong>الحد الأعلى</strong>
+      المصرَّح بهما.
+    </div>
+
+    <h3>الخطأ 2: نسيان تهيئة المجموع أو العدّاد</h3>
+    <p>
+      إذا لم نضع <code class="ltr">S &lt;- 0</code> قبل الحلقة، فإن S تحتفظ بقيمة قديمة
+      (قمامة) وتكون النتيجة خاطئة.
+    </p>
+
+<pre><code>// ❌ خطأ — S غير مهيّأ
+Pour i &lt;- 1 à 5 Faire
+    S &lt;- S + T[i]
+FinPour
+
+// ✅ صحيح
+S &lt;- 0
+Pour i &lt;- 1 à 5 Faire
+    S &lt;- S + T[i]
+FinPour</code></pre>
+
+    <div class="warn">
+      <b>⚠️ القاعدة</b>
+      المجموع ← <code class="ltr">0</code>، الجداء ← <code class="ltr">1</code>،
+      العدّاد ← <code class="ltr">0</code>، العلم المنطقي ← <code class="ltr">Faux</code>.
+    </div>
+
+    <h3>الخطأ 3: سوء استعمال المؤشرات أو الملفات</h3>
+    <p>
+      استعمال مؤشر غير محلَّى به (<code class="ltr">NIL</code>)،
+      أو نسيان <code class="ltr">Fermer(F)</code> بعد الكتابة في ملف،
+      أو القراءة من ملف فُتح بوضع <code class="ltr">Ecriture</code>.
+    </p>
+
+<pre><code>// ❌ خطأ — P لا يشير إلى أي مكان
+P^ &lt;- 5
+
+// ✅ صحيح
+Allouer(P)
+P^ &lt;- 5
+Désallouer(P)</code></pre>
+
+    <div class="warn">
+      <b>⚠️ القاعدة</b>
+      المؤشر يُحجَز قبل الاستعمال، ويُحرَّر بعده. والملف يُفتح بوضع صحيح ويُغلق دائمًا.
+    </div>
+  </section>
+
+  <!-- ================= SECTION 8 ================= -->
+  <section id="sec8" class="sec-green">
+    <h2 class="sec-title"><span class="badge">8</span> جدول التلخيص النهائي</h2>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>الهيكل</th>
+            <th>التعريف</th>
+            <th>التصريح</th>
+            <th>أهم العمليات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>المتجه<br>(Vecteur)</strong></td>
+            <td>جدول أحادي البعد، عناصر من نفس النوع، فهرسة.</td>
+            <td><code class="ltr">T : Tableau[1..N] de Entier</code></td>
+            <td>قراءة، كتابة، اجتياز، مجموع، بحث، max/min، فرز</td>
+          </tr>
+          <tr>
+            <td><strong>المصفوفة<br>(Matrice)</strong></td>
+            <td>جدول ثنائي البعد (صفوف × أعمدة).</td>
+            <td><code class="ltr">M : Tableau[1..L, 1..C] de Réel</code></td>
+            <td>اجتياز بحلقتين، مجموع الصفوف/الأعمدة، القطر</td>
+          </tr>
+          <tr>
+            <td><strong>السلسلة<br>(Chaîne)</strong></td>
+            <td>جدول من الأحرف + عمليات نصية جاهزة.</td>
+            <td><code class="ltr">S : Chaîne</code></td>
+            <td>Longueur، SousChaîne، Pos، Concat، مقارنة</td>
+          </tr>
+          <tr>
+            <td><strong>المجموعة<br>(Ensemble)</strong></td>
+            <td>عناصر مختلفة، غير مرتّبة، بدون فهرس.</td>
+            <td><code class="ltr">E : Ensemble de Entier</code></td>
+            <td>Ajouter، Retirer، ∈، ∪، ∩، −، Cardinal</td>
+          </tr>
+          <tr>
+            <td><strong>الملف<br>(Fichier)</strong></td>
+            <td>بيانات مخزّنة على القرص، تُقرأ بالتسلسل.</td>
+            <td><code class="ltr">F : Fichier de Entier</code></td>
+            <td>Affecter، Ouvrir، Ecrire_F، Lire_F، FinFichier، Fermer</td>
+          </tr>
+          <tr>
+            <td><strong>المقال / السجل<br>(Article)</strong></td>
+            <td>حقول مختلفة الأنواع تحت اسم واحد.</td>
+            <td><code class="ltr">Article = Enregistrement ... FinEnregistrement</code></td>
+            <td>الوصول بالنقطة <code class="ltr">A.champ</code>، نسخ، مقارنة، جدول سجلات</td>
+          </tr>
+          <tr>
+            <td><strong>المؤشر<br>(Pointeur)</strong></td>
+            <td>متغيّر يحمل عنوان متغيّر آخر.</td>
+            <td><code class="ltr">P : Pointeur de Entier</code></td>
+            <td>Adresse، <code class="ltr">P^</code>، Allouer، Désallouer، NIL</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= SECTION 9 ================= -->
+  <section id="sec9" class="sec-violet">
+    <h2 class="sec-title"><span class="badge">9</span> تمارين محلولة</h2>
+
+    <!-- EXO 1 -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين 1 — المتجه: القيمة العظمى وموضعها</div>
+      <p>
+        اكتب خوارزمية تقرأ جدولًا من 6 أعداد صحيحة، ثم تعرض أكبر قيمة وموضعها في الجدول.
+      </p>
+      <div class="sol">
+        <b>✅ الحل</b>
+<pre><code>Algorithme Max_Vecteur
+Variables
+    T : Tableau[1..6] de Entier
+    i, Max, Pos : Entier
+Début
+    Pour i &lt;- 1 à 6 Faire
+        Ecrire("T[", i, "] = ")
+        Lire(T[i])
+    FinPour
+
+    Max &lt;- T[1]
+    Pos &lt;- 1
+    Pour i &lt;- 2 à 6 Faire
+        Si T[i] &gt; Max Alors
+            Max &lt;- T[i]
+            Pos &lt;- i
+        FinSi
+    FinPour
+
+    Ecrire("Max = ", Max, " à la position ", Pos)
+Fin</code></pre>
+        <p>
+          <strong>مثال:</strong> T = [12, 8, 15, 5, 10, 7] ← Max = <strong>15</strong> في الموضع <strong>3</strong>.
+          <br>التحقّق: 15 هي أكبر قيمة فعلًا، وتظهر في الخانة الثالثة ✔️
+        </p>
+      </div>
+    </div>
+
+    <!-- EXO 2 -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين 2 — المصفوفة: مجموع الصفوف والقطر</div>
+      <p>
+        اكتب خوارزمية تقرأ مصفوفة مربّعة 3×3 من الأعداد الصحيحة، ثم تحسب:
+        (أ) مجموع كل صف، (ب) مجموع القطر الرئيسي.
+      </p>
+      <div class="sol">
+        <b>✅ الحل</b>
+<pre><code>Algorithme Matrice_Sommes
+Variables
+    M : Tableau[1..3, 1..3] de Entier
+    i, j, S, Diag : Entier
+Début
+    Pour i &lt;- 1 à 3 Faire
+        Pour j &lt;- 1 à 3 Faire
+            Ecrire("M[", i, ",", j, "] = ")
+            Lire(M[i, j])
+        FinPour
+    FinPour
+
+    Pour i &lt;- 1 à 3 Faire
+        S &lt;- 0
+        Pour j &lt;- 1 à 3 Faire
+            S &lt;- S + M[i, j]
+        FinPour
+        Ecrire("Somme ligne ", i, " = ", S)
+    FinPour
+
+    Diag &lt;- 0
+    Pour i &lt;- 1 à 3 Faire
+        Diag &lt;- Diag + M[i, i]
+    FinPour
+    Ecrire("Somme diagonale = ", Diag)
+Fin</code></pre>
+        <p>
+          <strong>مثال:</strong> المصفوفة
+          <code class="ltr">[[1,2,3],[4,5,6],[7,8,9]]</code>
+          <br>مجموع الصفوف: <code class="ltr">6</code>، <code class="ltr">15</code>، <code class="ltr">24</code>.
+          <br>القطر: <code class="ltr">1 + 5 + 9 = 15</code> ✔️
+        </p>
+      </div>
+    </div>
+
+    <!-- EXO 3 -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين 3 — السلسلة: عدد الكلمات وحروف العلة</div>
+      <p>
+        اكتب خوارزمية تقرأ سلسلة نصية، ثم تعرض عدد حروف العلة (a, e, i, o, u, y)
+        وعدد الكلمات (الكلمات مفصولة بمسافة).
+      </p>
+      <div class="sol">
+        <b>✅ الحل</b>
+<pre><code>Algorithme Analyse_Chaine
+Variables
+    S : Chaîne
+    i, N, Voy, Mots : Entier
+    C : Caractère
+Début
+    Ecrire("Donner une phrase : ")
+    Lire(S)
+
+    N &lt;- Longueur(S)
+    Voy &lt;- 0
+    Mots &lt;- 0
+
+    Pour i &lt;- 1 à N Faire
+        C &lt;- S[i]
+        Si (C='a') OU (C='e') OU (C='i') OU
+           (C='o') OU (C='u') OU (C='y') Alors
+            Voy &lt;- Voy + 1
+        FinSi
+        Si C = ' ' Alors
+            Mots &lt;- Mots + 1
+        FinSi
+    FinPour
+
+    Mots &lt;- Mots + 1        // آخر كلمة لا تليها مسافة
+    Ecrire("Voyelles = ", Voy)
+    Ecrire("Mots     = ", Mots)
+Fin</code></pre>
+        <p>
+          <strong>مثال:</strong> <code class="ltr">"bonjour le monde"</code>
+          <br>حروف العلة: o, o, u, e, o, e = <strong>6</strong>
+          <br>المسافات = 2 ← الكلمات = <strong>3</strong> ✔️
+        </p>
+      </div>
+    </div>
+
+    <!-- EXO 4 -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين 4 — المجموعة: الاتحاد والتقاطع</div>
+      <p>
+        لدينا مجموعتان: <code class="ltr">E1 = {1, 2, 3, 4, 5}</code> و
+        <code class="ltr">E2 = {4, 5, 6, 7}</code>.
+        اكتب خوارزمية تعرض الاتحاد والتقاطع والفرق <code class="ltr">E1 − E2</code>.
+      </p>
+      <div class="sol">
+        <b>✅ الحل</b>
+<pre><code>Algorithme Ensembles_Ops
+Variables
+    E1, E2, U, I, D : Ensemble de Entier
+Début
+    E1 &lt;- {1, 2, 3, 4, 5}
+    E2 &lt;- {4, 5, 6, 7}
+
+    U &lt;- E1 ∪ E2
+    I &lt;- E1 ∩ E2
+    D &lt;- E1 − E2
+
+    Ecrire("Union        = ", U)
+    Ecrire("Intersection = ", I)
+    Ecrire("Différence   = ", D)
+Fin</code></pre>
+        <p>
+          <strong>النتائج:</strong>
+          <br>الاتحاد = <code class="ltr">{1,2,3,4,5,6,7}</code> (7 عناصر)
+          <br>التقاطع = <code class="ltr">{4,5}</code> (عنصران)
+          <br>الفرق = <code class="ltr">{1,2,3}</code> (3 عناصر)
+          <br>التحقّق: <code class="ltr">5 + 4 − 2 = 7</code> ✔️
+        </p>
+      </div>
+    </div>
+
+    <!-- EXO 5 -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين 5 — الملف: كتابة ثم قراءة وعدّ الأعداد الزوجية</div>
+      <p>
+        اكتب خوارزمية تكتب 10 أعداد صحيحة في ملف <code class="ltr">"entiers.txt"</code>،
+        ثم تقرأه وتعدّ الأعداد الزوجية (pairs) وتعرض مجموعها.
+      </p>
+      <div class="sol">
+        <b>✅ الحل</b>
+<pre><code>Algorithme Fichier_Pairs
+Variables
+    F : Fichier de Entier
+    i, x, Cpt, S : Entier
+Début
+    // ===== الكتابة =====
+    Affecter(F, "entiers.txt")
+    Ouvrir(F, Ecriture)
+    Pour i &lt;- 1 à 10 Faire
+        Ecrire("Donner un entier : ")
+        Lire(x)
+        Ecrire_F(F, x)
+    FinPour
+    Fermer(F)
+
+    // ===== القراءة =====
+    Affecter(F, "entiers.txt")
+    Ouvrir(F, Lecture)
+    Cpt &lt;- 0
+    S &lt;- 0
+    TantQue NON FinFichier(F) Faire
+        Lire_F(F, x)
+        Si (x MOD 2) = 0 Alors
+            Cpt &lt;- Cpt + 1
+            S &lt;- S + x
+        FinSi
+    FinTantQue
+    Fermer(F)
+
+    Ecrire("Nombre de pairs = ", Cpt)
+    Ecrire("Somme des pairs = ", S)
+Fin</code></pre>
+        <p>
+          <strong>مثال:</strong> الملف يحتوي: 4، 7، 10، 3، 8، 11، 6، 9، 2، 5
+          <br>الأعداد الزوجية: 4، 10، 8، 6، 2 ← العدد = <strong>5</strong>
+          <br>المجموع: <code class="ltr">4 + 10 + 8 + 6 + 2 = 30</code> ✔️
+        </p>
+      </div>
+    </div>
+
+    <!-- EXO BONUS -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين إضافي — المؤشرات: تبديل قيمتين</div>
+      <p>
+        اكتب خوارزمية تبدّل قيمتي متغيّرين A و B باستعمال مؤشرين فقط.
+      </p>
+      <div class="sol">
+        <b>✅ الحل</b>
+<pre><code>Algorithme Swap_Pointeurs
+Variables
+    P, Q : Pointeur de Entier
+    A, B, Tmp : Entier
+Début
+    A &lt;- 5
+    B &lt;- 9
+    P &lt;- Adresse(A)
+    Q &lt;- Adresse(B)
+
+    Tmp &lt;- P^
+    P^  &lt;- Q^
+    Q^  &lt;- Tmp
+
+    Ecrire("A = ", A, "  B = ", B)   // A = 9  B = 5
+Fin</code></pre>
+        <p>
+          <strong>التحقّق:</strong> قبل التبديل A=5، B=9 ← بعد التبديل A=9، B=5 ✔️
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    📄 صفحة جاهزة للطباعة وحفظها بصيغة PDF — درس « استخدام هياكل البيانات »
+  </footer>
+
+</div>
+
+</body>
+</html>

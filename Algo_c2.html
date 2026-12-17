@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>درس: التصريح عن أنواع البيانات الأساسية (Déclarer les types élémentaires des données)</title>
+  <style>
+    /* ===== الإعدادات العامة ===== */
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+
+      --c-blue: #1d4ed8;
+      --c-green: #059669;
+      --c-orange: #d97706;
+      --c-purple: #7c3aed;
+      --c-red: #dc2626;
+      --c-teal: #0f766e;
+      --c-indigo: #4338ca;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* ===== زر الطباعة العائم ===== */
+    .print-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 9999;
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(29, 78, 216, 0.45);
+    }
+
+    /* ===== الهيدر (Hero) ===== */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+      color: #ffffff;
+      padding: 50px 24px 40px;
+      border-radius: 0 0 28px 28px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+      margin-bottom: 28px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      letter-spacing: 0.4px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .hero p.subtitle {
+      font-size: 1.05rem;
+      color: #dbeafe;
+      max-width: 720px;
+      margin: 0 auto 22px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* ===== جدول المحتويات ===== */
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-right: 6px solid var(--c-blue);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .toc-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--c-blue);
+      margin-bottom: 12px;
+    }
+
+    .toc ul {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 8px 18px;
+    }
+
+    .toc a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .toc a:hover {
+      background: #eff6ff;
+      color: var(--c-blue);
+    }
+
+    .toc-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: var(--c-blue);
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* ===== البطاقات والأقسام ===== */
+    section.card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 26px 24px;
+      margin-bottom: 26px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    h2.sec-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      border-bottom: 3px solid currentColor;
+    }
+
+    .badge-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      color: #ffffff;
+      font-size: 1.1rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* ألوان الأقسام */
+    .sec-blue { color: var(--c-blue); }
+    .sec-blue .badge-num { background: var(--c-blue); }
+
+    .sec-green { color: var(--c-green); }
+    .sec-green .badge-num { background: var(--c-green); }
+
+    .sec-orange { color: var(--c-orange); }
+    .sec-orange .badge-num { background: var(--c-orange); }
+
+    .sec-purple { color: var(--c-purple); }
+    .sec-purple .badge-num { background: var(--c-purple); }
+
+    .sec-teal { color: var(--c-teal); }
+    .sec-teal .badge-num { background: var(--c-teal); }
+
+    .sec-red { color: var(--c-red); }
+    .sec-red .badge-num { background: var(--c-red); }
+
+    .sec-indigo { color: var(--c-indigo); }
+    .sec-indigo .badge-num { background: var(--c-indigo); }
+
+    h3 {
+      font-size: 1.14rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 20px 0 10px;
+      padding-right: 12px;
+      border-right: 4px solid var(--c-blue);
+    }
+
+    h3.green { border-right-color: var(--c-green); }
+    h3.orange { border-right-color: var(--c-orange); }
+    h3.purple { border-right-color: var(--c-purple); }
+    h3.teal { border-right-color: var(--c-teal); }
+    h3.red { border-right-color: var(--c-red); }
+    h3.indigo { border-right-color: var(--c-indigo); }
+
+    p {
+      margin-bottom: 10px;
+    }
+
+    ul.clean-list {
+      margin: 8px 22px 14px 0;
+    }
+
+    ul.clean-list li {
+      margin-bottom: 6px;
+    }
+
+    /* ===== LTR للأكواد والأرقام ===== */
+    code.ltr, .ltr {
+      direction: ltr;
+      unicode-bidi: embed;
+      display: inline-block;
+      font-family: "Consolas", "Courier New", monospace;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.92em;
+      font-weight: 600;
+    }
+
+    pre {
+      direction: ltr;
+      unicode-bidi: embed;
+      text-align: left;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px 18px;
+      border-radius: 12px;
+      border-right: 5px solid #38bdf8;
+      overflow-x: auto;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      margin: 12px 0 16px;
+    }
+
+    pre .kw { color: #38bdf8; font-weight: bold; }
+    pre .ty { color: #a78bfa; font-weight: bold; }
+    pre .cm { color: #94a3b8; font-style: italic; }
+    pre .st { color: #86efac; }
+    pre .nm { color: #fbbf24; }
+
+    /* ===== الجداول ===== */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      text-align: center;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+
+    thead th {
+      background: #1d4ed8;
+      color: #ffffff;
+      padding: 11px 10px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    thead.green th { background: #059669; }
+    thead.orange th { background: #d97706; }
+    thead.purple th { background: #7c3aed; }
+    thead.teal th { background: #0f766e; }
+    thead.red th { background: #dc2626; }
+    thead.indigo th { background: #4338ca; }
+
+    tbody td {
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    /* ===== الصناديق التوضيحية ===== */
+    .box, .warn, .ok {
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-right: 5px solid;
+    }
+
+    .box {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1e3a8a;
+    }
+
+    .warn {
+      background: #fefce8;
+      border-color: #ca8a04;
+      color: #713f12;
+    }
+
+    .ok {
+      background: #ecfdf5;
+      border-color: #059669;
+      color: #064e3b;
+    }
+
+    .box strong, .warn strong, .ok strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1rem;
+    }
+
+    /* ===== الرسوم التوضيحية SVG ===== */
+    .diagram-wrap {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+
+    .diagram-wrap svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .diagram-caption {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* ===== الحساب الموضوع / الخطوات ===== */
+    .calc-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 12px 0;
+      direction: ltr;
+      unicode-bidi: embed;
+      text-align: left;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.95rem;
+      line-height: 1.8;
+    }
+
+    /* ===== بطاقات التمارين ===== */
+    .exo-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-right: 6px solid var(--c-indigo);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .exo-header {
+      font-weight: 800;
+      color: var(--c-indigo);
+      font-size: 1.06rem;
+      margin-bottom: 8px;
+    }
+
+    .sol {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-right: 4px solid #16a34a;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      color: #14532d;
+      font-size: 0.95rem;
+    }
+
+    .sol-title {
+      font-weight: 800;
+      color: #15803d;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* ===== تذييل الصفحة ===== */
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 30px;
+      padding-top: 16px;
+      border-top: 1px solid #cbd5e1;
+    }
+
+    /* ===== التجاوب مع الهواتف ===== */
+    @media (max-width: 640px) {
+      body { font-size: 15px; }
+      .hero { padding: 60px 16px 32px; }
+      section.card { padding: 18px 14px; }
+      h2.sec-title { font-size: 1.25rem; }
+      .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 13px; }
+    }
+
+    /* ===== إعدادات الطباعة / PDF ===== */
+    @page {
+      margin: 1.4cm;
+    }
+
+    @media print {
+      .print-btn {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        font-size: 12px;
+        padding-bottom: 0;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .hero {
+        border-radius: 12px;
+        padding: 22px 16px;
+        margin-bottom: 16px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      table { font-size: 11px; }
+      pre { font-size: 11px; }
+
+      h2, h3 {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram-wrap {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .hero, h2, .badge-num, thead th, .box, .warn, .ok, pre, .sol, .chip {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      section.card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        padding: 16px 14px;
+        margin-bottom: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+  <div class="hero">
+    <div class="hero-badge">المعلوماتية • الخوارزميات والبرمجة (المستوى المبتدئ)</div>
+    <h1>التصريح عن أنواع البيانات الأساسية</h1>
+    <p class="subtitle">Déclarer les types élémentaires des données — دليل تطبيقي شامل ومفصّل مع أمثلة، رسوم توضيحية وتمارين محلولة</p>
+    <div class="chips">
+      <span class="chip">الأنواع القياسية (Types standards)</span>
+      <span class="chip">الثوابت (Constantes)</span>
+      <span class="chip">المتغيرات (Variables)</span>
+      <span class="chip">الأنواع المخصصة (Types personnalisés)</span>
+      <span class="chip">التصريحات (Déclarations)</span>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- جدول المحتويات -->
+    <nav class="toc">
+      <div class="toc-title">📑 فهرس المحتويات</div>
+      <ul>
+        <li><a href="#sec1"><span class="toc-num">1</span>تذكير بالقواعد الأساسية والتعريفات</a></li>
+        <li><a href="#sec2"><span class="toc-num">2</span>الأنواع القياسية للبيانات (Types standards)</a></li>
+        <li><a href="#sec3"><span class="toc-num">3</span>الثوابت والمتغيرات (Constantes & Variables)</a></li>
+        <li><a href="#sec4"><span class="toc-num">4</span>الأنواع المخصصة (Types personnalisés)</a></li>
+        <li><a href="#sec5"><span class="toc-num">5</span>كيفية التصريح (Déclarations) والتمثيل في الذاكرة</a></li>
+        <li><a href="#sec6"><span class="toc-num">6</span>الأخطاء الشائعة (Erreurs fréquentes)</a></li>
+        <li><a href="#sec7"><span class="toc-num">7</span>الجدول التلخيصي النهائي</a></li>
+        <li><a href="#sec8"><span class="toc-num">8</span>تمارين تطبيقية محلولة (Exercices corrigés)</a></li>
+      </ul>
+    </nav>
+
+    <!-- القسم 1 -->
+    <section class="card" id="sec1">
+      <h2 class="sec-title sec-blue"><span class="badge-num">1</span>تذكير بالقواعد الأساسية والتعريفات</h2>
+      <p>قبل أن يتعامل الحاسوب مع أي معلومة، يجب عليه أن يعرف <strong>أين</strong> سيخزنها في الذاكرة، و<strong>كم مساحة</strong> تحتاجها، و<strong>ما نوعها</strong> (رقم، حرف، قيمة منطقية...). لهذا نقوم بعملية <strong>التصريح (Déclaration)</strong> في بداية الخوارزمية أو البرنامج.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المصطلح</th>
+              <th>الاسم بالفرنسية</th>
+              <th>التعريف البسيط</th>
+              <th>مثال توضيحي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>البيان / المعطى</strong></td>
+              <td>Donnée</td>
+              <td>معلومة خام يعالجها الحاسوب (رقم، نص، رمز...)</td>
+              <td><code class="ltr">18</code>، <code class="ltr">'A'</code>، <code class="ltr">3.14</code></td>
+            </tr>
+            <tr>
+              <td><strong>البت / البايت</strong></td>
+              <td>Bit / Octet</td>
+              <td>أصغر وحدة تخزين في الحاسوب (البت = 0 أو 1، البايت = 8 بت)</td>
+              <td><code class="ltr">1 Octet = 8 bits</code></td>
+            </tr>
+            <tr>
+              <td><strong>المتغير</strong></td>
+              <td>Variable</td>
+              <td>علبة في الذاكرة تتغير قيمتها أثناء تنفيذ البرنامج</td>
+              <td><code class="ltr">age</code> (العمر)، <code class="ltr">somme</code></td>
+            </tr>
+            <tr>
+              <td><strong>الثابت</strong></td>
+              <td>Constante</td>
+              <td>علبة في الذاكرة قيمتها ثابتة ولا تتغير أبداً</td>
+              <td><code class="ltr">PI = 3.14</code>، <code class="ltr">TVA = 0.19</code></td>
+            </tr>
+            <tr>
+              <td><strong>النوع</strong></td>
+              <td>Type</td>
+              <td>يحدد طبيعة القيم المسموح بها وحجم التخزين في الذاكرة</td>
+              <td><code class="ltr">Entier</code>، <code class="ltr">Réel</code></td>
+            </tr>
+            <tr>
+              <td><strong>التصريح</strong></td>
+              <td>Déclaration</td>
+              <td>إخبار الحاسوب باسم العنصر ونوعه قبل استخدامه</td>
+              <td><code class="ltr">Var age : Entier</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <strong>💡 تشبيه مبسط لفهم الذاكرة (RAM):</strong>
+        تخيل ذاكرة الحاسوب مثل خزانة بها أدراج كثيرة. كل <strong>درج</strong> له <strong>اسم</strong> (المعرّف Identificateur)، و<strong>حجم وشكل محدد</strong> (النوع Type)، ويحتوي على <strong>قيمة</strong> (Valeur). إذا كان الدرج مقفلاً بقفل ولا يمكن تغيير ما بداخله فهو <strong>ثابت</strong>، أما إذا كان بإمكانك استبدال ما بداخله فهو <strong>متغير</strong>.
+      </div>
+    </section>
+
+    <!-- القسم 2 -->
+    <section class="card" id="sec2">
+      <h2 class="sec-title sec-green"><span class="badge-num">2</span>الأنواع القياسية للبيانات (Types standards)</h2>
+      <p>الأنواع القياسية هي الأنواع الجاهزة والمُعرّفة مسبقاً في الخوارزميات ولغات البرمجة. وتنقسم إلى أربعة أنواع أساسية:</p>
+
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 700 180" width="680" height="175" xmlns="http://www.w3.org/2000/svg">
+          <rect x="260" y="10" width="180" height="40" rx="10" fill="#059669"/>
+          <text x="350" y="35" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">الأنواع القياسية (Standards)</text>
+
+          <line x1="350" y1="50" x2="350" y2="75" stroke="#64748b" stroke-width="2"/>
+          <line x1="88" y1="75" x2="612" y2="75" stroke="#64748b" stroke-width="2"/>
+
+          <line x1="88" y1="75" x2="88" y2="95" stroke="#64748b" stroke-width="2"/>
+          <line x1="262" y1="75" x2="262" y2="95" stroke="#64748b" stroke-width="2"/>
+          <line x1="438" y1="75" x2="438" y2="95" stroke="#64748b" stroke-width="2"/>
+          <line x1="612" y1="75" x2="612" y2="95" stroke="#64748b" stroke-width="2"/>
+
+          <rect x="18" y="95" width="140" height="72" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="88" y="118" text-anchor="middle" fill="#1d4ed8" font-size="13" font-weight="bold">Entier (صحيح)</text>
+          <text x="88" y="138" text-anchor="middle" fill="#1e293b" font-size="12">بدون فاصلة</text>
+          <text x="88" y="156" text-anchor="middle" fill="#64748b" font-size="11">..., -2, 0, 5, 100</text>
+
+          <rect x="192" y="95" width="140" height="72" rx="10" fill="#f0fdf4" stroke="#059669" stroke-width="2"/>
+          <text x="262" y="118" text-anchor="middle" fill="#059669" font-size="13" font-weight="bold">Réel (حقيقي)</text>
+          <text x="262" y="138" text-anchor="middle" fill="#1e293b" font-size="12">مع فاصلة عشرية</text>
+          <text x="262" y="156" text-anchor="middle" fill="#64748b" font-size="11">3.14 , -0.5 , 12.0</text>
+
+          <rect x="368" y="95" width="140" height="72" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="438" y="118" text-anchor="middle" fill="#b45309" font-size="13" font-weight="bold">Caractère (حرف)</text>
+          <text x="438" y="138" text-anchor="middle" fill="#1e293b" font-size="12">رمز واحد بين ' '</text>
+          <text x="438" y="156" text-anchor="middle" fill="#64748b" font-size="11">'A' , '7' , '+' , ' '</text>
+
+          <rect x="542" y="95" width="140" height="72" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+          <text x="612" y="118" text-anchor="middle" fill="#7c3aed" font-size="13" font-weight="bold">Booléen (منطقي)</text>
+          <text x="612" y="138" text-anchor="middle" fill="#1e293b" font-size="12">قيمتان فقط</text>
+          <text x="612" y="156" text-anchor="middle" fill="#64748b" font-size="11">Vrai (1) / Faux (0)</text>
+        </svg>
+        <div class="diagram-caption">الشكل (1): مخطط الأنواع القياسية الأساسية للبيانات</div>
+      </div>
+
+      <h3 class="green">أ) النوع الصحيح (<code class="ltr">Entier</code> / Integer)</h3>
+      <p><strong>القاعدة:</strong> يُستخدم لتخزين الأعداد الصحيحة الموجبة أو السالبة أو الصفر، <strong>بدون فاصلة عشرية</strong>. يأخذ في العادة <code class="ltr">2</code> أو <code class="ltr">4 Octets</code> في الذاكرة.</p>
+      <div class="calc-box">
+        Exemple (Entier sur 8 bits signé - للتبسيط):<br>
+        Plage = [-2^(8-1) , 2^(8-1) - 1] = [-128 , +127]<br>
+        Valeur décimale:  25  ==&gt;  Binaire (8 bits): 00011001<br>
+        Vérification: 16 + 8 + 1 = 25 (صحيح ✅)
+      </div>
+
+      <h3 class="green">ب) النوع الحقيقي (<code class="ltr">Réel</code> / Float - Double)</h3>
+      <p><strong>القاعدة:</strong> يُستخدم لتخزين الأعداد التي تحتوي على <strong>فاصلة عشرية</strong> (مثل المعدلات، الأسعار، الأطوال). ملاحظة: في البرمجة تُكتب الفاصلة دائماً على شكل نقطة <code class="ltr">.</code> وليس <code class="ltr">,</code>.</p>
+      <ul class="clean-list">
+        <li>أمثلة صحيحة: <code class="ltr">15.75</code>، <code class="ltr">-3.5</code>، <code class="ltr">0.0</code>، <code class="ltr">2.5e3</code> (أي <code class="ltr">2500.0</code>).</li>
+        <li>يستهلك عادةً <code class="ltr">4</code> أو <code class="ltr">8 Octets</code>.</li>
+      </ul>
+
+      <h3 class="green">ج) النوع الحرفي (<code class="ltr">Caractère</code> / Char)</h3>
+      <p><strong>القاعدة:</strong> يُخزّن <strong>رمزاً واحداً فقط</strong> (حرفاً هجائياً، أو رقماً يُعامل كنص، أو رمزاً خاصاً مثل <code class="ltr">@</code> أو مسافة فارغة) ويوضع دائماً بين علامتي تنصيص مفردتين <code class="ltr">' '</code>. يُخزّن في <code class="ltr">1 Octet (8 bits)</code> اعتماداً على ترميز <strong>ASCII</strong>.</p>
+      <div class="ok">
+        <strong>✅ تحقق عشري وثنائي باستخدام جدول ASCII:</strong>
+        الحرف <code class="ltr">'A'</code> يقابله الرقم العشري <code class="ltr">65</code>، وبالثنائي <code class="ltr">01000001</code> (<code class="ltr">64 + 1 = 65</code>).<br>
+        الرقم <code class="ltr">'0'</code> كحرف يقابله <code class="ltr">48</code> في ASCII وليس القيمة العددية <code class="ltr">0</code>!
+      </div>
+
+      <h3 class="green">د) النوع المنطقي (<code class="ltr">Booléen</code> / Boolean)</h3>
+      <p><strong>القاعدة:</strong> لا يقبل إلا قيمتين منطقيتين فقط: <strong>صحيح (<code class="ltr">Vrai</code> / True)</strong> أو <strong>خطأ (<code class="ltr">Faux</code> / False)</strong>. يُستخدم في الشروط والمقارنات. يُمثّل منطقياً بـ <code class="ltr">1 Bit</code> (حيث <code class="ltr">1 = Vrai</code> و <code class="ltr">0 = Faux</code>) لكنه يُحجز عملياً في <code class="ltr">1 Octet</code>.</p>
+    </section>
+
+    <!-- القسم 3 -->
+    <section class="card" id="sec3">
+      <h2 class="sec-title sec-orange"><span class="badge-num">3</span>الثوابت والمتغيرات (Constantes & Variables)</h2>
+
+      <h3 class="orange">أ) الثابت (<code class="ltr">Constante</code>)</h3>
+      <p><strong>القاعدة:</strong> هو معرّف ترتبط به قيمة <strong>ثابتة تُعطى له عند التصريح</strong> ولا يُسمح بتغييرها طوال فترة تنفيذ الخوارزمية.</p>
+      <pre><span class="cm">// الصيغة العامة للتصريح عن ثابت</span>
+<span class="kw">Const</span> PI = <span class="nm">3.14159</span>
+<span class="kw">Const</span> TVA = <span class="nm">0.19</span>
+<span class="kw">Const</span> NBRE_MOIS = <span class="nm">12</span></pre>
+
+      <h3 class="orange">ب) المتغير (<code class="ltr">Variable</code>)</h3>
+      <p><strong>القاعدة:</strong> هو معرّف يُحجز له مكان في الذاكرة بقيمة ابتدائية غير محددة (أو صفر)، ويمكن <strong>تغيير قيمته</strong> مرات عديدة أثناء التنفيذ باستخدام عملية الإسناد (<code class="ltr">←</code> أو <code class="ltr">:=</code>).</p>
+
+      <p><strong>مثال عملي خطوة بخطوة: حساب مساحة ومحيط دائرة</strong></p>
+      <div class="table-wrap">
+        <table>
+          <thead class="orange">
+            <tr>
+              <th>الخطوة</th>
+              <th>التعليمة (الخوارزمية)</th>
+              <th>قيمة <code class="ltr">PI</code> (ثابت)</th>
+              <th>قيمة <code class="ltr">rayon</code></th>
+              <th>قيمة <code class="ltr">surface</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><code class="ltr">Const PI = 3.14</code></td>
+              <td><code class="ltr">3.14</code></td>
+              <td>—</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><code class="ltr">Var rayon, surface : Réel</code></td>
+              <td><code class="ltr">3.14</code></td>
+              <td>؟</td>
+              <td>؟</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><code class="ltr">rayon ← 5</code></td>
+              <td><code class="ltr">3.14</code></td>
+              <td><code class="ltr">5.0</code></td>
+              <td>؟</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><code class="ltr">surface ← PI * rayon * rayon</code></td>
+              <td><code class="ltr">3.14</code></td>
+              <td><code class="ltr">5.0</code></td>
+              <td><code class="ltr">78.5</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ok">
+        <strong>✅ التحقق العشري للعملية:</strong>
+        <code class="ltr">surface = 3.14 × 5 × 5 = 3.14 × 25 = 78.5</code>
+      </div>
+    </section>
+
+    <!-- القسم 4 -->
+    <section class="card" id="sec4">
+      <h2 class="sec-title sec-purple"><span class="badge-num">4</span>الأنواع المخصصة (Types personnalisés)</h2>
+      <p><strong>القاعدة:</strong> عندما لا تكفي الأنواع القياسية لتمثيل مفهوم معين بدقة، يتيح لنا الخوارزمي إنشاء <strong>نوع جديد مخصص (Type utilisateur)</strong> لتسهيل القراءة وتقليص الأخطاء، وذلك باستعمال الكلمة المفتاحية <code class="ltr">Type</code>.</p>
+
+      <h3 class="purple">أهم أشكال الأنواع المخصصة:</h3>
+      <ul class="clean-list">
+        <li><strong>نوع مُعاد التسمية (Synonyme):</strong> إعطاء اسم معبّر لنوع قياسي موجود (مثل تسمية <code class="ltr">Réel</code> باسم <code class="ltr">Note</code>).</li>
+        <li><strong>نوع مجال فرعي (Intervalle / Sous-domaine):</strong> تقييد القيم بين حد أدنى وحد أقصى.</li>
+        <li><strong>نوع تعدادي (Énuméré):</strong> تحديد قائمة مغلقة من القيم الممكنة بالاسم.</li>
+      </ul>
+
+      <pre><span class="cm">// مثال شامل للأنواع المخصصة</span>
+<span class="kw">Type</span>
+  Note    = <span class="nm">0</span>..<span class="nm">20</span>;                                      <span class="cm">// مجال فرعي</span>
+  Jour    = (<span class="st">Lundi</span>, <span class="st">Mardi</span>, <span class="st">Mercredi</span>, <span class="st">Jeudi</span>, <span class="st">Vendredi</span>); <span class="cm">// تعدادي</span>
+  Salaire = <span class="ty">Réel</span>;                                       <span class="cm">// إعادة تسمية</span>
+
+<span class="kw">Var</span>
+  moyenne  : <span class="ty">Note</span>;
+  jourRepo : <span class="ty">Jour</span>;
+  prime    : <span class="ty">Salaire</span>;</pre>
+    </section>
+
+    <!-- القسم 5 -->
+    <section class="card" id="sec5">
+      <h2 class="sec-title sec-teal"><span class="badge-num">5</span>كيفية التصريح (Déclarations) والتمثيل في الذاكرة</h2>
+      <p>في أي خوارزمية منظمة، يجب احترام <strong>الترتيب المنطقي للتصريحات</strong> داخل قسم التصريحات قبل كلمة <code class="ltr">Début</code>:</p>
+
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 680 120" width="660" height="115" xmlns="http://www.w3.org/2000/svg">
+          <rect x="490" y="25" width="160" height="65" rx="10" fill="#0f766e"/>
+          <text x="570" y="52" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">1. الثوابت (Const)</text>
+          <text x="570" y="72" text-anchor="middle" fill="#ccfbf1" font-size="11">PI = 3.14</text>
+
+          <polygon points="480,57 460,47 460,67" fill="#64748b"/>
+
+          <rect x="290" y="25" width="160" height="65" rx="10" fill="#7c3aed"/>
+          <text x="370" y="52" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">2. الأنواع (Type)</text>
+          <text x="370" y="72" text-anchor="middle" fill="#ede9fe" font-size="11">Note = 0..20</text>
+
+          <polygon points="280,57 260,47 260,67" fill="#64748b"/>
+
+          <rect x="90" y="25" width="160" height="65" rx="10" fill="#1d4ed8"/>
+          <text x="170" y="52" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">3. المتغيرات (Var)</text>
+          <text x="170" y="72" text-anchor="middle" fill="#dbeafe" font-size="11">age : Entier</text>
+
+          <polygon points="80,57 60,47 60,67" fill="#64748b"/>
+          <text x="32" y="62" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="bold">Début</text>
+        </svg>
+        <div class="diagram-caption">الشكل (2): الترتيب الصحيح لقسم التصريحات في الخوارزمية</div>
+      </div>
+
+      <h3 class="teal">مثال خوارزمية كاملة من التصريح حتى الإسناد</h3>
+      <pre><span class="kw">Algorithme</span> Gestion_Etudiant
+<span class="kw">Const</span>
+  COEFF_INFO = <span class="nm">3</span>;
+<span class="kw">Type</span>
+  Appreciation = (<span class="st">Excellent</span>, <span class="st">Bien</span>, <span class="st">Moyen</span>);
+<span class="kw">Var</span>
+  id        : <span class="ty">Entier</span>;
+  note      : <span class="ty">Réel</span>;
+  sexe      : <span class="ty">Caractère</span>;
+  admis     : <span class="ty">Booléen</span>;
+  mention   : <span class="ty">Appreciation</span>;
+<span class="kw">Début</span>
+  id      ← <span class="nm">101</span>;
+  note    ← <span class="nm">16.5</span>;
+  sexe    ← <span class="st">'M'</span>;
+  admis   ← <span class="nm">Vrai</span>;
+  mention ← <span class="st">Excellent</span>;
+<span class="kw">Fin</span></pre>
+
+      <h3 class="teal">شروط تسمية المعرّفات (Identificateurs)</h3>
+      <ul class="clean-list">
+        <li>يبدأ دائماً <strong>بحرف</strong> (وليس برقم).</li>
+        <li>لا يحتوي على <strong>مسافات</strong> (نستعمل الشرطة السفلية <code class="ltr">_</code> بدلاً منها، مثل <code class="ltr">note_math</code>).</li>
+        <li>لا يكون من <strong>الكلمات المحجوزة</strong> للغة (مثل <code class="ltr">Var</code> أو <code class="ltr">Début</code>).</li>
+        <li>يفضّل أن يكون ذا معنى واضح (مثال: <code class="ltr">age</code> أفضل من <code class="ltr">x</code>).</li>
+      </ul>
+    </section>
+
+    <!-- القسم 6 -->
+    <section class="card" id="sec6">
+      <h2 class="sec-title sec-red"><span class="badge-num">6</span>الأخطاء الشائعة (Erreurs fréquentes)</h2>
+
+      <div class="warn">
+        <strong>⚠️ الخطأ 1: محاولة تعديل قيمة ثابت</strong>
+        الكتابة الخاطئة: <code class="ltr">Const PI = 3.14;</code> ثم داخل البرنامج <code class="ltr">PI ← 3.1415;</code><br>
+        <strong>التصحيح:</strong> الثابت لا يقبل الإسناد أبداً بعد التصريح به. إذا كنت تحتاج لتغيير القيمة فاستعمل <code class="ltr">Var</code>.
+      </div>
+
+      <div class="warn">
+        <strong>⚠️ الخطأ 2: الخلط بين نوع المتغير ونوع القيمة المسندة</strong>
+        الكتابة الخاطئة: <code class="ltr">Var age : Entier;</code> ثم <code class="ltr">age ← 18.5;</code> أو <code class="ltr">age ← '18';</code><br>
+        <strong>التصحيح:</strong> المتغير <code class="ltr">Entier</code> لا يقبل الفاصلة العشرية ولا علامات التنصيص. للأعداد العشرية نستعمل <code class="ltr">Réel</code>.
+      </div>
+
+      <div class="warn">
+        <strong>⚠️ الخطأ 3: نسيان علامتي التنصيص مع الحرف أو كتابة أكثر من رمز</strong>
+        الكتابة الخاطئة: <code class="ltr">sexe ← M;</code> (يظن الحاسوب أن <code class="ltr">M</code> متغير!) أو <code class="ltr">c ← 'AB';</code><br>
+        <strong>التصحيح:</strong> الحرف الواحد يُكتب دائماً بين علامتي تنصيص مفردتين: <code class="ltr">sexe ← 'M';</code>.
+      </div>
+    </section>
+
+    <!-- القسم 7 -->
+    <section class="card" id="sec7">
+      <h2 class="sec-title sec-blue"><span class="badge-num">7</span>الجدول التلخيصي النهائي</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>النوع</th>
+              <th>القيم المسموح بها</th>
+              <th>مثال صحيح</th>
+              <th>الحجم التقريبي</th>
+              <th>العمليات الشائعة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="ltr">Entier</code></td>
+              <td>أعداد صحيحة بدون فاصلة</td>
+              <td><code class="ltr">-5</code>, <code class="ltr">0</code>, <code class="ltr">42</code></td>
+              <td><code class="ltr">2 - 4 Octets</code></td>
+              <td><code class="ltr">+ - * DIV MOD</code></td>
+            </tr>
+            <tr>
+              <td><code class="ltr">Réel</code></td>
+              <td>أعداد عشرية (بفاصلة نقطة)</td>
+              <td><code class="ltr">-1.5</code>, <code class="ltr">12.75</code></td>
+              <td><code class="ltr">4 - 8 Octets</code></td>
+              <td><code class="ltr">+ - * /</code></td>
+            </tr>
+            <tr>
+              <td><code class="ltr">Caractère</code></td>
+              <td>رمز واحد بين <code class="ltr">' '</code></td>
+              <td><code class="ltr">'A'</code>, <code class="ltr">'9'</code>, <code class="ltr">'$'</code></td>
+              <td><code class="ltr">1 Octet</code></td>
+              <td>المقارنة <code class="ltr">= ≠ &lt; &gt;</code></td>
+            </tr>
+            <tr>
+              <td><code class="ltr">Booléen</code></td>
+              <td>قيمتان منطقيتان فقط</td>
+              <td><code class="ltr">Vrai</code>, <code class="ltr">Faux</code></td>
+              <td><code class="ltr">1 Octet (1 bit)</code></td>
+              <td><code class="ltr">ET, OU, NON</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- القسم 8 -->
+    <section class="card" id="sec8">
+      <h2 class="sec-title sec-indigo"><span class="badge-num">8</span>تمارين تطبيقية محلولة (Exercices corrigés)</h2>
+
+      <div class="exo-card">
+        <div class="exo-header">التمرين 1: تحديد النوع المناسب</div>
+        <p>حدد النوع القياسي الأنسب لكل معلومة مما يلي: (1) عدد التلاميذ في القسم، (2) معدل النجاح، (3) هل التلميذ حاضر؟، (4) الرمز الأول من الاسم.</p>
+        <div class="sol">
+          <span class="sol-title">الحل النموذجي:</span>
+          (1) عدد التلاميذ: <code class="ltr">Entier</code> (عدد صحيح لا يقبل الكسور).<br>
+          (2) معدل النجاح: <code class="ltr">Réel</code> (قد يحتوي على فاصلة مثل <code class="ltr">14.25</code>).<br>
+          (3) هل التلميذ حاضر؟: <code class="ltr">Booléen</code> (نعم=<code class="ltr">Vrai</code> أو لا=<code class="ltr">Faux</code>).<br>
+          (4) الرمز الأول من الاسم: <code class="ltr">Caractère</code> (حرف واحد مثل <code class="ltr">'A'</code>).
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-header">التمرين 2: كتابة قسم التصريحات</div>
+        <p>اكتب قسم التصريحات لخوارزمية تحسب سعر سلعة بعد تطبيق الضريبة <code class="ltr">TVA = 0.19</code>، علماً أننا نحتاج إلى السعر قبل الضريبة (<code class="ltr">prix_ht</code>) والسعر النهائي (<code class="ltr">prix_ttc</code>).</p>
+        <div class="sol">
+          <span class="sol-title">الحل النموذجي:</span>
+          <pre><span class="kw">Const</span>
+  TVA = <span class="nm">0.19</span>;
+<span class="kw">Var</span>
+  prix_ht, prix_ttc : <span class="ty">Réel</span>;</pre>
+          التحقق العشري: إذا كان <code class="ltr">prix_ht = 100</code> فإن <code class="ltr">prix_ttc = 100 + (100 * 0.19) = 119.0</code>.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-header">التمرين 3: اكتشف الأخطاء في أسماء المعرّفات</div>
+        <p>أي من الأسماء التالية <strong>صحيح</strong> وأيها <strong>خاطئ</strong> مع التعليل؟<br>
+        <code class="ltr">1er_note</code> — <code class="ltr">moyenne_generale</code> — <code class="ltr">prix total</code> — <code class="ltr">Var</code></p>
+        <div class="sol">
+          <span class="sol-title">الحل النموذجي:</span>
+          • <code class="ltr">1er_note</code>: <strong>خاطئ</strong> (يبدأ برقم).<br>
+          • <code class="ltr">moyenne_generale</code>: <strong>صحيح</strong> (يبدأ بحرف ويستعمل <code class="ltr">_</code>).<br>
+          • <code class="ltr">prix total</code>: <strong>خاطئ</strong> (يحتوي على مسافة فارغة).<br>
+          • <code class="ltr">Var</code>: <strong>خاطئ</strong> (كلمة محجوزة للغة).
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-header">التمرين 4: إنشاء نوع مخصص</div>
+        <p>عرّف نوعاً مخصصاً باسم <code class="ltr">Saison</code> يضم الفصول الأربعة، ثم صرّح بمتغير <code class="ltr">s</code> من هذا النوع.</p>
+        <div class="sol">
+          <span class="sol-title">الحل النموذجي:</span>
+          <pre><span class="kw">Type</span>
+  Saison = (<span class="st">Printemps</span>, <span class="st">Ete</span>, <span class="st">Automne</span>, <span class="st">Hiver</span>);
+<span class="kw">Var</span>
+  s : <span class="ty">Saison</span>;</pre>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      تم إعداد هذه الصفحة التعليمية لتكون متجاوبة وجاهزة للطباعة المباشرة أو الحفظ بصيغة PDF (prête à imprimer en PDF) • 2026
+    </footer>
+
+  </div>
+</body>
+</html>
