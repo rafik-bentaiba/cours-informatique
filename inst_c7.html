@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تثبيت التطبيقات الضرورية (المكتبية، الحماية، الأدوات المساعدة)</title>
+  <style>
+    /* =========================
+       إعدادات عامة ومتغيرات
+       ========================= */
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #cbd5e1;
+
+      --c-blue: #1d4ed8;
+      --c-green: #059669;
+      --c-orange: #d97706;
+      --c-purple: #7c3aed;
+      --c-red: #dc2626;
+      --c-teal: #0d9488;
+      --c-indigo: #4338ca;
+      --c-slate: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+    }
+
+    /* =========================
+       زر الطباعة الثابت
+       ========================= */
+    .print-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 1000;
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(29, 78, 216, 0.45);
+    }
+
+    /* =========================
+       الواجهة العلوية (Hero)
+       ========================= */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 48%, #2563eb 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 36px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 30px rgba(30, 58, 138, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      top: -80px;
+      left: -60px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.35;
+      font-weight: 800;
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      font-size: 16px;
+      color: #e0e7ff;
+      max-width: 780px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* =========================
+       فهرس المحتويات (TOC)
+       ========================= */
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .toc-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--c-blue);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 8px 16px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .toc-grid a {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 14.5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      display: block;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .toc-grid a:hover {
+      background: #eff6ff;
+      color: var(--c-blue);
+      border-color: #93c5fd;
+    }
+
+    /* =========================
+       الأقسام والعناوين
+       ========================= */
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    h2.sec-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 21px;
+      margin: 0 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e2e8f0;
+      color: var(--sec-color, var(--c-blue));
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: var(--sec-color, var(--c-blue));
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .sec-blue   { --sec-color: var(--c-blue); }
+    .sec-green  { --sec-color: var(--c-green); }
+    .sec-orange { --sec-color: var(--c-orange); }
+    .sec-purple { --sec-color: var(--c-purple); }
+    .sec-teal   { --sec-color: var(--c-teal); }
+    .sec-indigo { --sec-color: var(--c-indigo); }
+    .sec-red    { --sec-color: var(--c-red); }
+    .sec-slate  { --sec-color: var(--c-slate); }
+
+    h3.sub-title {
+      font-size: 17px;
+      margin: 18px 0 10px;
+      padding-right: 12px;
+      border-right: 4px solid var(--sec-color, var(--c-blue));
+      color: #0f172a;
+    }
+
+    p {
+      margin: 8px 0 12px;
+    }
+
+    ul, ol {
+      margin: 8px 0 14px;
+      padding-right: 22px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    /* =========================
+       النصوص الإنجليزية / الكود (LTR)
+       ========================= */
+    code.ltr {
+      direction: ltr;
+      unicode-bidi: embed;
+      display: inline-block;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.92em;
+    }
+
+    pre {
+      direction: ltr;
+      unicode-bidi: embed;
+      text-align: left;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border-right: 5px solid var(--sec-color, var(--c-blue));
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 12px 0;
+    }
+
+    pre .comment { color: #94a3b8; }
+    pre .cmd { color: #38bdf8; font-weight: bold; }
+    pre .ok-txt { color: #4ade80; }
+
+    /* =========================
+       الجداول
+       ========================= */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      text-align: center;
+      background: #ffffff;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      vertical-align: middle;
+    }
+
+    thead th {
+      background-color: var(--sec-color, var(--c-blue));
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    /* =========================
+       صناديق المعلومات
+       ========================= */
+    .box, .warn, .ok {
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin: 14px 0;
+      border: 1px solid transparent;
+    }
+
+    .box {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      border-right: 5px solid #2563eb;
+    }
+
+    .warn {
+      background: #fef9c3;
+      border-color: #fde047;
+      border-right: 5px solid #ca8a04;
+    }
+
+    .ok {
+      background: #dcfce7;
+      border-color: #86efac;
+      border-right: 5px solid #16a34a;
+    }
+
+    .box strong, .warn strong, .ok strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* =========================
+       الرسوم التوضيحية (SVG)
+       ========================= */
+    .diagram-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+      text-align: center;
+    }
+
+    .diagram-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* =========================
+       بطاقات التمارين
+       ========================= */
+    .exo-card {
+      border: 1px solid #cbd5e1;
+      border-right: 5px solid var(--c-purple);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      background: #faf5ff;
+    }
+
+    .exo-title {
+      font-weight: 800;
+      color: #5b21b6;
+      margin-bottom: 6px;
+      font-size: 15.5px;
+    }
+
+    .sol {
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1px solid #d8b4fe;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+    }
+
+    .sol strong {
+      color: #15803d;
+    }
+
+    /* =========================
+       تذييل الصفحة
+       ========================= */
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+      padding: 16px 10px 6px;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+
+    /* =========================
+       تجاوب الشاشات الصغيرة (Mobile)
+       ========================= */
+    @media (max-width: 640px) {
+      .container {
+        padding: 12px 10px 30px;
+      }
+      .hero {
+        padding: 24px 18px;
+      }
+      .hero h1 {
+        font-size: 21px;
+      }
+      section.card {
+        padding: 16px 14px;
+      }
+      h2.sec-title {
+        font-size: 18px;
+      }
+      .print-btn {
+        top: 10px;
+        left: 10px;
+        padding: 8px 14px;
+        font-size: 12.5px;
+      }
+      table {
+        font-size: 13px;
+      }
+    }
+
+    /* =========================
+       إعدادات الطباعة و PDF
+       ========================= */
+    @page {
+      size: A4;
+      margin: 1.4cm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        font-size: 12px !important;
+        line-height: 1.55 !important;
+      }
+
+      .print-btn {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .hero,
+      h2.sec-title,
+      .badge,
+      thead th,
+      .box,
+      .warn,
+      .ok,
+      pre,
+      .exo-card,
+      .diagram-box,
+      .chip,
+      tbody tr:nth-child(even) {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .hero {
+        padding: 20px 18px !important;
+        margin-bottom: 14px !important;
+        box-shadow: none !important;
+      }
+
+      section.card {
+        box-shadow: none !important;
+        padding: 14px 16px !important;
+        margin-bottom: 14px !important;
+      }
+
+      table {
+        font-size: 11px !important;
+      }
+
+      pre {
+        font-size: 11px !important;
+      }
+
+      h2, h3 {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+
+      table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram-box {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+  <div class="container">
+
+    <!-- الواجهة العلوية -->
+    <header class="hero">
+      <div class="hero-tag">مادة الإعلام الآلي • مستوى المبتدئين (Opérateur Informatique)</div>
+      <h1>تثبيت التطبيقات الضرورية (المكتبية، الحماية، الأدوات المساعدة)</h1>
+      <p>
+        دليل تطبيقي مبسّط وشامل يعلّمك تعريف التطبيق وأنواعه، وخطوات تثبيت البرامج المجانية والمدفوعة
+        على أنظمة <code class="ltr">Windows</code> و <code class="ltr">Linux</code>، مع أمثلة عملية ومقارنات وتمارين محلولة.
+      </p>
+      <div class="chips">
+        <span class="chip">تعريف التطبيق (Application)</span>
+        <span class="chip">المكتبية (Bureautique)</span>
+        <span class="chip">الحماية (Antivirus)</span>
+        <span class="chip">الأدوات المساعدة (Utilitaires)</span>
+        <span class="chip">Windows &amp; Linux</span>
+        <span class="chip">دراسة مقارنة</span>
+      </div>
+    </header>
+
+    <!-- فهرس المحتويات -->
+    <nav class="toc" aria-label="فهرس المحتويات">
+      <div class="toc-title">📑 فهرس المحتويات</div>
+      <ul class="toc-grid">
+        <li><a href="#s0">0. تذكير بالقواعد الأساسية (الجدول المرجعي)</a></li>
+        <li><a href="#s1">1. تعريف التطبيق (Application)</a></li>
+        <li><a href="#s2">2. أنواع التطبيقات (Types d’applications)</a></li>
+        <li><a href="#s3">3. إجراءات التثبيت (Windows / Linux)</a></li>
+        <li><a href="#s4">4. تثبيت البرامج المكتبية (Bureautique)</a></li>
+        <li><a href="#s5">5. تثبيت مضادات الفيروسات والأدوات المساعدة</a></li>
+        <li><a href="#s6">6. دراسة مقارنة بين أنواع التطبيقات</a></li>
+        <li><a href="#s7">7. الأخطاء الشائعة (3 فخاخ يجب تجنبها)</a></li>
+        <li><a href="#s8">8. جدول الملخص النهائي</a></li>
+        <li><a href="#s9">9. تمارين تطبيقية محلولة</a></li>
+      </ul>
+    </nav>
+
+    <!-- القسم 0: تذكير بالقواعد الأساسية -->
+    <section id="s0" class="card sec-slate">
+      <h2 class="sec-title"><span class="badge">0</span> تذكير بالقواعد الأساسية قبل التثبيت</h2>
+      <p>
+        قبل البدء في تثبيت أي برنامج على الحاسوب، يجب التمييز بين <strong>نظام التشغيل (Système d’exploitation)</strong>
+        و<strong>التطبيق (Application)</strong>، ومعرفة امتدادات ملفات التثبيت الأساسية.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المفهوم / الامتداد</th>
+              <th>النظام المعني</th>
+              <th>الدور المبسط</th>
+              <th>مثال عملي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="ltr">.exe</code> / <code class="ltr">.msi</code></td>
+              <td><code class="ltr">Windows</code></td>
+              <td>ملف تثبيت تنفيذي لبرنامج</td>
+              <td><code class="ltr">setup_avast.exe</code></td>
+            </tr>
+            <tr>
+              <td><code class="ltr">.deb</code></td>
+              <td><code class="ltr">Linux (Ubuntu/Debian)</code></td>
+              <td>حزمة تثبيت برمجيات</td>
+              <td><code class="ltr">vscode_amd64.deb</code></td>
+            </tr>
+            <tr>
+              <td><code class="ltr">RAM / Disque</code></td>
+              <td>الكل</td>
+              <td>الذاكرة الحية ومساحة القرص اللازمة لتشغيل البرنامج</td>
+              <td>تثبيت <code class="ltr">MS Office</code> يتطلب حوالي <code class="ltr">4 GB</code> مساحة</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">32-bit / 64-bit</code></td>
+              <td>الكل</td>
+              <td>معمارية المعالج والنظام لتفادي أخطاء التوافق</td>
+              <td>معظم الحواسيب الحديثة <code class="ltr">64-bit</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="box">
+        <strong>💡 قاعدة ذهبية للمبتدئين:</strong>
+        حمل البرامج دائماً من <strong>الموقع الرسمي (Site officiel)</strong> أو من <strong>متجر التطبيقات المعتمد</strong> (مثل Microsoft Store أو مستودعات Linux)، ولا تنقر عشوائياً على إعلانات التحميل.
+      </div>
+    </section>
+
+    <!-- القسم 1: تعريف التطبيق -->
+    <section id="s1" class="card sec-blue">
+      <h2 class="sec-title"><span class="badge">1</span> تعريف التطبيق (Définition d’une application)</h2>
+      <p>
+        <strong>القاعدة ببساطة:</strong> التطبيق (أو البرنامج التطبيقي - <code class="ltr">Logiciel d’application</code>) هو برنامج حاسوبي مصمم
+        لتنفيذ <strong>مهمة محددة للمستخدم</strong> مثل كتابة النصوص، الحسابات، التصميم، تصفح الإنترنت، أو حماية الجهاز من الفيروسات.
+      </p>
+
+      <h3 class="sub-title">العلاقة بين العتاد ونظام التشغيل والتطبيق</h3>
+      <div class="diagram-box">
+        <svg viewBox="0 0 680 120" width="660" height="116" role="img" aria-label="العلاقة بين المستخدم والتطبيق ونظام التشغيل والعتاد">
+          <rect x="10" y="25" width="140" height="65" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="80" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">المستخدم</text>
+          <text x="80" y="75" text-anchor="middle" font-size="11" fill="#334155">(Utilisateur)</text>
+
+          <line x1="150" y1="57" x2="185" y2="57" stroke="#475569" stroke-width="2.5"/>
+          <polygon points="185,57 175,51 175,63" fill="#475569"/>
+
+          <rect x="188" y="25" width="145" height="65" rx="10" fill="#dcfce7" stroke="#059669" stroke-width="2"/>
+          <text x="260" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">التطبيق</text>
+          <text x="260" y="75" text-anchor="middle" font-size="11" fill="#334155">(Word, Avast, Canva)</text>
+
+          <line x1="333" y1="57" x2="368" y2="57" stroke="#475569" stroke-width="2.5"/>
+          <polygon points="368,57 358,51 358,63" fill="#475569"/>
+
+          <rect x="371" y="25" width="145" height="65" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="443" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400e">نظام التشغيل</text>
+          <text x="443" y="75" text-anchor="middle" font-size="11" fill="#334155">(Windows / Linux)</text>
+
+          <line x1="516" y1="57" x2="551" y2="57" stroke="#475569" stroke-width="2.5"/>
+          <polygon points="551,57 541,51 541,63" fill="#475569"/>
+
+          <rect x="554" y="25" width="116" height="65" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+          <text x="612" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">العتاد</text>
+          <text x="612" y="75" text-anchor="middle" font-size="11" fill="#334155">(Matériel / PC)</text>
+        </svg>
+        <div class="diagram-caption">الشكل (1): التطبيق يعمل فوق نظام التشغيل ولا يعمل مباشرة دون نظام تشغيل.</div>
+      </div>
+
+      <h3 class="sub-title">مثال عملي مبسّط (حجم التحميل والقرص)</h3>
+      <p>
+        عندما نرغب في تثبيت حزمة برامج مكتبية مثلاً، نتحقق أولاً من المساحة الحرة على القرص <code class="ltr">C:</code> (بالعشري/الغيجابايت):
+      </p>
+      <div class="ok">
+        <strong>✅ مثال حسابي وتحقّق:</strong>
+        حجم ملف التثبيت = <code class="ltr">1.2 GB</code>، والمساحة المطلوبة بعد فك الضغط والتثبيت = <code class="ltr">3.5 GB</code>.
+        إذا كان لديك <code class="ltr">10 GB</code> مساحة فارغة:
+        <code class="ltr">10 - (1.2 + 3.5) = 10 - 4.7 = 5.3 GB</code> متبقية بعد التثبيت — إذن التثبيت آمن وممكن.
+      </div>
+    </section>
+
+    <!-- القسم 2: أنواع التطبيقات -->
+    <section id="s2" class="card sec-green">
+      <h2 class="sec-title"><span class="badge">2</span> أنواع التطبيقات (Types d’applications)</h2>
+      <p>
+        تُصنف التطبيقات حسب <strong>الوظيفة</strong> أو حسب <strong>الترخيص (المدفوع/المجاني)</strong> أو حسب <strong>طريقة التشغيل</strong> (محلي أو على الويب).
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الفئة</th>
+              <th>الوصف</th>
+              <th>أمثلة مشهورة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>برامج مكتبية</strong><br>(Bureautique)</td>
+              <td>تحرير النصوص، الجداول الحسابية، العروض التقديمية، قواعد البيانات.</td>
+              <td><code class="ltr">MS Office</code>, <code class="ltr">OpenOffice</code>, <code class="ltr">LaTeX</code>, <code class="ltr">Canva</code></td>
+            </tr>
+            <tr>
+              <td><strong>برامج الحماية</strong><br>(Sécurité / Antivirus)</td>
+              <td>حماية الحاسوب من الفيروسات، البرمجيات الخبيثة، والهجمات.</td>
+              <td><code class="ltr">Kaspersky (KAV)</code>, <code class="ltr">Avast</code>, <code class="ltr">Windows Defender</code></td>
+            </tr>
+            <tr>
+              <td><strong>أدوات مساعدة</strong><br>(Utilitaires)</td>
+              <td>ضغط الملفات، قراءة ملفات PDF، تشغيل الفيديو، تنظيف النظام.</td>
+              <td><code class="ltr">7-Zip / WinRAR</code>, <code class="ltr">VLC</code>, <code class="ltr">Adobe Reader</code></td>
+            </tr>
+            <tr>
+              <td><strong>تطبيقات الويب</strong><br>(Applications Web)</td>
+              <td>تعمل مباشرة داخل المتصفح دون الحاجة لتثبيت ملفات ضخمة.</td>
+              <td><code class="ltr">Canva Web</code>, <code class="ltr">Google Docs</code>, <code class="ltr">Overleaf (LaTeX)</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- القسم 3: إجراءات التثبيت -->
+    <section id="s3" class="card sec-orange">
+      <h2 class="sec-title"><span class="badge">3</span> إجراءات تثبيت التطبيقات تحت Windows و Linux</h2>
+      <p>
+        <strong>القاعدة:</strong> تختلف طريقة التثبيت حسب نظام التشغيل، وحسب ما إذا كان البرنامج <strong>مجانياً (Gratuit / Open Source)</strong>
+        أو <strong>مدفوعاً (Payant)</strong> يتطلب مفتاح تفعيل (<code class="ltr">Clé de licence</code>).
+      </p>
+
+      <h3 class="sub-title">أ) التثبيت على نظام Windows (المجاني والمدفوع)</h3>
+      <ol>
+        <li>تحميل ملف التثبيت (<code class="ltr">.exe</code> أو <code class="ltr">.msi</code>) من الموقع الرسمي.</li>
+        <li>النقر المزدوج على الملف، ثم منح صلاحيات المدير (<code class="ltr">Oui / Admin</code>).</li>
+        <li>قراءة اتفاقية الترخيص والموافقة عليها (<code class="ltr">Accept</code>)، واختيار مسار التثبيت (<code class="ltr">C:\Program Files\...</code>).</li>
+        <li>للبرنامج <strong>المدفوع</strong>: إدخال مفتاح التفعيل أو تسجيل الدخول بالحساب الرسمي بعد انتهاء التثبيت.</li>
+        <li>التحقق: فتح قائمة <strong>ابدأ (Start)</strong> وتشغيل التطبيق للتأكد من أنه يعمل دون أخطاء.</li>
+      </ol>
+
+      <h3 class="sub-title">ب) التثبيت على نظام Linux (Ubuntu / Debian)</h3>
+      <p>يُستخدم مدير الحزم عبر الطرفية (<code class="ltr">Terminal</code>) لتثبيت البرامج بسرعة وأمان من المستودعات الرسمية:</p>
+      <pre><span class="comment"># 1. تحديث قائمة الحزم المتوفرة</span>
+<span class="cmd">sudo apt update</span>
+
+<span class="comment"># 2. تثبيت برنامج VLC كمثال لأداة مساعدة</span>
+<span class="cmd">sudo apt install vlc</span>
+
+<span class="comment"># 3. التحقق من تثبيت البرنامج وعرض رقم الإصدار</span>
+<span class="cmd">vlc --version</span>
+<span class="ok-txt">VLC media player 3.0.x</span></pre>
+    </section>
+
+    <!-- القسم 4: تثبيت البرامج المكتبية -->
+    <section id="s4" class="card sec-purple">
+      <h2 class="sec-title"><span class="badge">4</span> تثبيت البرامج المكتبية (MS Office, OpenOffice, LaTeX, Canva)</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>البرنامج</th>
+              <th>النوع / الترخيص</th>
+              <th>طريقة التثبيت المبسّطة</th>
+              <th>الاستخدام الرئيسي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="ltr">MS Office</code></td>
+              <td>مدفوع (Microsoft)</td>
+              <td>تشغيل <code class="ltr">Setup.exe</code> ثم تسجيل الدخول لتفعيل الرخصة</td>
+              <td>Word, Excel, PowerPoint</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">OpenOffice</code></td>
+              <td>مجاني ومفتوح المصدر</td>
+              <td>تحميل من الموقع الرسمي ثم التالي (<code class="ltr">Next → Install</code>)</td>
+              <td>بديل مجاني لـ Word و Excel</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">LaTeX</code></td>
+              <td>مجاني (علمي)</td>
+              <td>تثبيت <code class="ltr">MiKTeX</code> (أو <code class="ltr">TeX Live</code>) + محرر مثل <code class="ltr">TeXstudio</code></td>
+              <td>كتابة التقارير والرياضيات بدقة عالية</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">Canva</code></td>
+              <td>مجاني + مدفوع (Freemium)</td>
+              <td>يُستخدم مباشرة عبر المتصفح أو تطبيق سطح المكتب</td>
+              <td>تصميم العروض والملصقات بسهولة</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub-title">مثال تطبيقي: خطوات تثبيت OpenOffice</h3>
+      <ol>
+        <li>الذهاب إلى الموقع الرسمي <code class="ltr">openoffice.org</code> وتحميل نسخة <code class="ltr">Windows</code> أو <code class="ltr">Linux</code>.</li>
+        <li>تشغيل ملف التثبيت → النقر على <strong>التالي (Next)</strong> → اختيار المجلد الافتراضي.</li>
+        <li>النقر على <strong>تثبيت (Install)</strong> والانتظار حتى يمتلئ شريط التقدم (<code class="ltr">100%</code>).</li>
+        <li><strong>التحقق:</strong> فتح <code class="ltr">OpenOffice Writer</code> وكتابة جملة تجريبية وحفظها بصيغة <code class="ltr">.odt</code>.</li>
+      </ol>
+    </section>
+
+    <!-- القسم 5: تثبيت مضادات الفيروسات والأدوات المساعدة -->
+    <section id="s5" class="card sec-teal">
+      <h2 class="sec-title"><span class="badge">5</span> تثبيت مضادات الفيروسات والأدوات المساعدة</h2>
+
+      <h3 class="sub-title">أ) برامج الحماية (Antivirus: Kaspersky KAV, Avast)</h3>
+      <ul>
+        <li><strong>Kaspersky (KAV):</strong> يُعد من أقوى مضادات الفيروسات (نسخ مدفوعة/تجريبية). بعد التثبيت يجب تحديث قاعدة بيانات الفيروسات (<code class="ltr">Mise à jour</code>).</li>
+        <li><strong>Avast Free Antivirus:</strong> يوفر نسخة مجانية مناسبة للاستخدام المنزلي. أثناء التثبيت، يُنصح بإزالة علامة الصح عن أي إضافات غير ضرورية (مثل المتصفح الإضافي).</li>
+      </ul>
+      <div class="warn">
+        <strong>⚠️ تنبيه مهم جداً:</strong>
+        لا تثبت <strong>مضادي فيروسات في نفس الوقت</strong> (مثل <code class="ltr">Avast</code> و <code class="ltr">Kaspersky</code> معاً)، لأن ذلك يسبب تعارضاً وبطئاً شديداً في الحاسوب.
+      </div>
+
+      <h3 class="sub-title">ب) الأدوات المساعدة (Utilitaires)</h3>
+      <p>هي برامج صغيرة وضرورية تسهّل العمل اليومي على الحاسوب، مثل:</p>
+      <ul>
+        <li><strong>ضغط وفك الضغط:</strong> <code class="ltr">7-Zip</code> (مجاني) أو <code class="ltr">WinRAR</code>.</li>
+        <li><strong>قراءة ملفات PDF:</strong> <code class="ltr">Adobe Acrobat Reader</code> أو <code class="ltr">SumatraPDF</code>.</li>
+        <li><strong>تشغيل الوسائط:</strong> <code class="ltr">VLC Media Player</code> (يدعم أغلب صيغ الفيديو والصوت).</li>
+      </ul>
+    </section>
+
+    <!-- القسم 6: دراسة مقارنة -->
+    <section id="s6" class="card sec-indigo">
+      <h2 class="sec-title"><span class="badge">6</span> دراسة مقارنة بين أنواع التطبيقات</h2>
+      <p>توضح المقارنة التالية الفروقات الأساسية لمساعدة التقني أو المستخدم في اختيار التطبيق المناسب:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>معيار المقارنة</th>
+              <th>تطبيق مجاني (Gratuit)</th>
+              <th>تطبيق مدفوع (Payant)</th>
+              <th>تطبيق ويب (Web App)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>التكلفة</strong></td>
+              <td>مجاني (<code class="ltr">0 DA</code>)</td>
+              <td>يتطلب اشتراكاً أو رخصة</td>
+              <td>غالباً مجاني مع ميزات مدفوعة</td>
+            </tr>
+            <tr>
+              <td><strong>العمل بدون إنترنت</strong></td>
+              <td>نعم (بعد التثبيت)</td>
+              <td>نعم (غالباً)</td>
+              <td>لا (يتطلب اتصال إنترنت)</td>
+            </tr>
+            <tr>
+              <td><strong>المساحة على القرص</strong></td>
+              <td>تستهلك مساحة محلية</td>
+              <td>تستهلك مساحة كبيرة أحياناً</td>
+              <td>شبه معدومة (تعمل في المتصفح)</td>
+            </tr>
+            <tr>
+              <td><strong>مثال</strong></td>
+              <td><code class="ltr">OpenOffice / 7-Zip</code></td>
+              <td><code class="ltr">MS Office / Kaspersky</code></td>
+              <td><code class="ltr">Canva Web / Overleaf</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- القسم 7: الأخطاء الشائعة -->
+    <section id="s7" class="card sec-red">
+      <h2 class="sec-title"><span class="badge">7</span> الأخطاء الشائعة (3 فخاخ يجب تجنبها)</h2>
+      <div class="warn">
+        <strong>1. التحميل من مواقع غير رسمية:</strong>
+        قد يحتوي الملف على فيروسات أو برامج إعلانية خبيثة (<code class="ltr">Malware / Adware</code>). تأكد دائماً من رابط الموقع الرسمي.
+      </div>
+      <div class="warn">
+        <strong>2. النقر السريع على (Next → Next → Next):</strong>
+        يؤدي إلى تثبيت برامج إضافية غير مرغوب فيها أو تغيير الصفحة الرئيسية للمتصفح دون علمك.
+      </div>
+      <div class="warn">
+        <strong>3. تثبيت مضادي فيروسات معاً أو إهمال المساحة الحرة:</strong>
+        يؤدي إلى تجمّد النظام أو فشل التثبيت قبل اكتماله.
+      </div>
+    </section>
+
+    <!-- القسم 8: جدول الملخص النهائي -->
+    <section id="s8" class="card sec-slate">
+      <h2 class="sec-title"><span class="badge">8</span> جدول الملخص النهائي للدرس</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>العنصر</th>
+              <th>القاعدة / الخلاصة</th>
+              <th>الأداة / الأمر النموذجي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>التطبيق</strong></td>
+              <td>برنامج ينفذ مهمة محددة للمستخدم فوق نظام التشغيل</td>
+              <td>Word, VLC, Avast</td>
+            </tr>
+            <tr>
+              <td><strong>التثبيت على Windows</strong></td>
+              <td>ملف تنفيذي من الموقع الرسمي + تفعيل للمدفوع</td>
+              <td><code class="ltr">.exe / .msi</code></td>
+            </tr>
+            <tr>
+              <td><strong>التثبيت على Linux</strong></td>
+              <td>أمر مباشر عبر الطرفية من المستودعات الرسمية</td>
+              <td><code class="ltr">sudo apt install ...</code></td>
+            </tr>
+            <tr>
+              <td><strong>الحماية</strong></td>
+              <td>مضاد فيروسات واحد فقط مع تحديث مستمر</td>
+              <td><code class="ltr">KAV / Avast</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- القسم 9: تمارين تطبيقية محلولة -->
+    <section id="s9" class="card sec-purple">
+      <h2 class="sec-title"><span class="badge">9</span> تمارين تطبيقية محلولة</h2>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 1: حساب المساحة المطلوبة</div>
+        <p>لديك قرص صلب به مساحة حرة قدرها <code class="ltr">15 GB</code>. تريد تثبيت <code class="ltr">MS Office (4 GB)</code> و <code class="ltr">LaTeX (3.5 GB)</code> و <code class="ltr">Avast (1.5 GB)</code>. هل تكفي المساحة؟ وما المساحة المتبقية؟</p>
+        <div class="sol">
+          <strong>الحل:</strong>
+          مجموع الأحجام = <code class="ltr">4 + 3.5 + 1.5 = 9.0 GB</code>.<br>
+          المساحة المتبقية = <code class="ltr">15 - 9.0 = 6.0 GB</code>.<br>
+          النتيجة: نعم، المساحة كافية ويبقى <code class="ltr">6.0 GB</code>.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 2: تصنيف التطبيقات</div>
+        <p>صنّف البرامج التالية إلى (مكتبي / حماية / أداة مساعدة): <code class="ltr">7-Zip</code>، <code class="ltr">Kaspersky</code>، <code class="ltr">OpenOffice</code>، <code class="ltr">VLC</code>.</p>
+        <div class="sol">
+          <strong>الحل:</strong>
+          <code class="ltr">OpenOffice</code>: مكتبي (Bureautique) |
+          <code class="ltr">Kaspersky</code>: حماية (Antivirus) |
+          <code class="ltr">7-Zip</code> و <code class="ltr">VLC</code>: أدوات مساعدة (Utilitaires).
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 3: التثبيت على Linux</div>
+        <p>ما هو الأمر الذي يُكتب في طرفية Ubuntu لتثبيت برنامج <code class="ltr">7-Zip</code> (<code class="ltr">p7zip-full</code>)؟</p>
+        <div class="sol">
+          <strong>الحل:</strong>
+          نُحدّث القائمة أولاً بـ <code class="ltr">sudo apt update</code> ثم نثبت البرنامج بالأمر:
+          <code class="ltr">sudo apt install p7zip-full</code>.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 4: اكتشاف الخطأ</div>
+        <p>قام زميلك بتثبيت <code class="ltr">Avast</code> و <code class="ltr">Kaspersky</code> معاً لزيادة الحماية، فلاحظ بطئاً شديداً في الحاسوب. ما السبب وما الحل؟</p>
+        <div class="sol">
+          <strong>الحل:</strong>
+          السبب هو <strong>تعارض مضادي الفيروسات</strong> أثناء فحص نفس الملفات في الذاكرة.
+          الحل: إلغاء تثبيت أحدهما (<code class="ltr">Désinstaller</code>) والاكتفاء بمضاد فيروسات واحد محدث.
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      درس: تثبيت التطبيقات الضرورية (بureautique، حماية، أدوات مساعدة) — صفحة HTML/CSS مستقلة وجاهزة للطباعة بصيغة PDF.
+    </footer>
+
+  </div>
+</body>
+</html>

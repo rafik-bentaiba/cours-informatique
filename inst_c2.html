@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>درس: توصيل الملحقات (Brancher des périphériques)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --blue: #1d4ed8;
+      --green: #059669;
+      --orange: #d97706;
+      --purple: #7c3aed;
+      --red: #dc2626;
+      --teal: #0d9488;
+      --dark: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+    }
+
+    .print-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 1000;
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(29, 78, 216, 0.45);
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #2563eb 100%);
+      color: #ffffff;
+      padding: 36px 28px;
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      left: -60px;
+      top: -60px;
+      pointer-events: none;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 2rem;
+      line-height: 1.3;
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      color: #dbeafe;
+      font-size: 1.05rem;
+      max-width: 780px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* TOC */
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .toc-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0 0 12px;
+      color: var(--blue);
+    }
+
+    .toc ol {
+      margin: 0;
+      padding-right: 22px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 8px 20px;
+    }
+
+    .toc a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+
+    .toc a:hover {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+
+    /* Sections */
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 16px;
+      font-size: 1.4rem;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .sec-blue h2 { color: var(--blue); border-bottom-color: #bfdbfe; }
+    .sec-blue .badge { background: var(--blue); }
+
+    .sec-green h2 { color: var(--green); border-bottom-color: #a7f3d0; }
+    .sec-green .badge { background: var(--green); }
+
+    .sec-orange h2 { color: var(--orange); border-bottom-color: #fde68a; }
+    .sec-orange .badge { background: var(--orange); }
+
+    .sec-purple h2 { color: var(--purple); border-bottom-color: #ddd6fe; }
+    .sec-purple .badge { background: var(--purple); }
+
+    .sec-teal h2 { color: var(--teal); border-bottom-color: #99f6e4; }
+    .sec-teal .badge { background: var(--teal); }
+
+    .sec-red h2 { color: var(--red); border-bottom-color: #fecaca; }
+    .sec-red .badge { background: var(--red); }
+
+    h3 {
+      margin: 18px 0 10px;
+      font-size: 1.12rem;
+      padding-right: 12px;
+      border-right: 4px solid var(--blue);
+      color: #0f172a;
+    }
+
+    .sec-green h3 { border-right-color: var(--green); }
+    .sec-orange h3 { border-right-color: var(--orange); }
+    .sec-purple h3 { border-right-color: var(--purple); }
+    .sec-teal h3 { border-right-color: var(--teal); }
+    .sec-red h3 { border-right-color: var(--red); }
+
+    .ltr {
+      direction: ltr;
+      unicode-bidi: embed;
+      display: inline-block;
+      font-family: "Consolas", "Courier New", monospace;
+    }
+
+    code.ltr {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.92em;
+      font-weight: 600;
+    }
+
+    pre {
+      direction: ltr;
+      unicode-bidi: embed;
+      text-align: left;
+      background: var(--dark);
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border-right: 5px solid #38bdf8;
+      overflow-x: auto;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      margin: 14px 0;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+    }
+
+    thead th {
+      background: var(--blue);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .sec-green thead th { background: var(--green); }
+    .sec-orange thead th { background: var(--orange); }
+    .sec-purple thead th { background: var(--purple); }
+    .sec-teal thead th { background: var(--teal); }
+    .sec-red thead th { background: var(--red); }
+
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    /* Info boxes */
+    .box, .warn, .ok {
+      padding: 13px 16px;
+      border-radius: 10px;
+      margin: 14px 0;
+      border-right: 5px solid;
+    }
+
+    .box {
+      background: #eff6ff;
+      border-right-color: var(--blue);
+      color: #1e3a8a;
+    }
+
+    .warn {
+      background: #fef9c3;
+      border-right-color: #ca8a04;
+      color: #713f12;
+    }
+
+    .ok {
+      background: #ecfdf5;
+      border-right-color: var(--green);
+      color: #065f46;
+    }
+
+    /* SVG Figures */
+    .figure-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 16px 0;
+      text-align: center;
+    }
+
+    .figure-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .figure-caption {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Step list */
+    .steps {
+      padding-right: 22px;
+      margin: 10px 0;
+    }
+
+    .steps li {
+      margin-bottom: 6px;
+    }
+
+    /* Exercises */
+    .exo-card {
+      border: 2px solid #cbd5e1;
+      border-right: 6px solid var(--purple);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      background: #faf5ff;
+    }
+
+    .exo-title {
+      font-weight: 800;
+      color: var(--purple);
+      margin-bottom: 8px;
+      font-size: 1.04rem;
+    }
+
+    .sol {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-right: 4px solid var(--green);
+      border-radius: 8px;
+      color: #064e3b;
+    }
+
+    .sol strong {
+      color: #047857;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 18px 10px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 640px) {
+      .hero {
+        padding: 26px 18px;
+      }
+      .hero h1 {
+        font-size: 1.45rem;
+      }
+      .section-card {
+        padding: 16px;
+      }
+      h2 {
+        font-size: 1.2rem;
+      }
+      .print-btn {
+        top: 10px;
+        left: 10px;
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+      table {
+        font-size: 0.84rem;
+      }
+      th, td {
+        padding: 6px 5px;
+      }
+    }
+
+    /* Print / PDF */
+    @page {
+      margin: 1.4cm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .print-btn {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .hero,
+      .badge,
+      thead th,
+      .box,
+      .warn,
+      .ok,
+      pre,
+      .exo-card,
+      .sol {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .hero {
+        padding: 20px;
+        margin-bottom: 14px;
+      }
+
+      .section-card {
+        box-shadow: none;
+        padding: 14px 16px;
+        margin-bottom: 14px;
+      }
+
+      h2, h3 {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      table, pre, .box, .warn, .ok, .exo-card, .toc, .figure-box {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      table {
+        font-size: 11px;
+      }
+
+      pre {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+  <div class="container">
+
+    <header class="hero">
+      <h1>توصيل الملحقات (<span class="ltr">Brancher des périphériques</span>)</h1>
+      <p>
+        دليل تطبيقي مبسّط للمبتدئين في مجال الإعلام الآلي للتعرّف على منافذ التوصيل (الناقل التسلسلي العالمي، المنفذ التسلسلي، منفذ الفيديو عالي الدقة، والمنافذ الأخرى)، وكيفية التوصيل الصحيح على اللوحة الأمامية واللوحة الخلفية للوحدة المركزية.
+      </p>
+      <div class="chips">
+        <span class="chip">USB</span>
+        <span class="chip">Port Série (RS-232)</span>
+        <span class="chip">HDMI</span>
+        <span class="chip">RJ45 / Audio / PS/2</span>
+        <span class="chip">اللوحة الأمامية</span>
+        <span class="chip">اللوحة الخلفية</span>
+      </div>
+    </header>
+
+    <nav class="toc">
+      <div class="toc-title">📑 فهرس الدرس</div>
+      <ol>
+        <li><a href="#sec1">تذكير بالقواعد الأساسية (جدول المفاهيم)</a></li>
+        <li><a href="#sec2">منافذ التوصيل: USB و Série و HDMI والمنافذ الأخرى</a></li>
+        <li><a href="#sec3">حسابات سرعة النقل والتحويل (مثال عددي)</a></li>
+        <li><a href="#sec4">توصيل الملحقات: اللوحة الأمامية والخلفية</a></li>
+        <li><a href="#sec5">الأخطاء الشائعة (3 فخاخ يجب تجنبها)</a></li>
+        <li><a href="#sec6">الجدول الملخّص النهائي</a></li>
+        <li><a href="#sec7">تمارين محلولة للتطبيق</a></li>
+      </ol>
+    </nav>
+
+    <!-- Section 1 -->
+    <section id="sec1" class="section-card sec-blue">
+      <h2><span class="badge">1</span> تذكير بالقواعد الأساسية</h2>
+      <p>
+        قبل توصيل أي ملحق (Périphérique) بالحاسوب، يجب فهم الفرق بين أنواع الملحقات ومفهوم المنفذ (Port) ووحدات قياس سرعة نقل البيانات.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المفهوم</th>
+              <th>التعريف البسيط</th>
+              <th>مثال عملي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>الملحق (Périphérique)</td>
+              <td>جهاز خارجي يُوصَل بالوحدة المركزية لإدخال أو إخراج أو تخزين البيانات.</td>
+              <td>لوحة المفاتيح، الفأرة، الشاشة، الطابعة، فلاش ديسك.</td>
+            </tr>
+            <tr>
+              <td>المنفذ (Port)</td>
+              <td>فتحة في الوحدة المركزية مخصّصة لاستقبال كابل أو موصل معيّن.</td>
+              <td><code class="ltr">USB</code>، <code class="ltr">HDMI</code>، <code class="ltr">RJ45</code>.</td>
+            </tr>
+            <tr>
+              <td>البت (Bit) والبايت (Byte / Octet)</td>
+              <td>البت أصغر وحدة معلومة (0 أو 1)، وكل 1 بايت يساوي 8 بت.</td>
+              <td><code class="ltr">1 Octet = 8 bits</code></td>
+            </tr>
+            <tr>
+              <td>التشغيل التلقائي (Plug &amp; Play)</td>
+              <td>ميزة تسمح لنظام التشغيل بالتعرّف على الملحق بمجرد توصيله.</td>
+              <td>توصيل فأرة <code class="ltr">USB</code> فتعمل فوراً.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <strong>قاعدة ذهبية:</strong> كل منفذ له شكل وحجم محدّدان (يُسمّى نظام الأمان ضد الخطأ <span class="ltr">Détrompeur</span>). لا تُدخل أي كابل بالقوة أبداً!
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section id="sec2" class="section-card sec-green">
+      <h2><span class="badge">2</span> منافذ توصيل الملحقات (Les ports de connexion)</h2>
+      <p>
+        تحتوي الوحدة المركزية على عدة أنواع من المنافذ، ولكل منفذ وظيفته وشكلُه المميّز. فيما يلي شرح كل نوع مع رسم توضيحي.
+      </p>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="أشكال منافذ التوصيل">
+          <!-- USB-A -->
+          <g transform="translate(20,25)">
+            <rect x="0" y="0" width="120" height="90" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+            <rect x="22" y="28" width="76" height="30" rx="3" fill="#1e293b"/>
+            <rect x="28" y="34" width="64" height="8" fill="#3b82f6"/>
+            <text x="60" y="78" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">USB-A</text>
+          </g>
+          <!-- Serial DB9 -->
+          <g transform="translate(170,25)">
+            <rect x="0" y="0" width="120" height="90" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+            <polygon points="20,24 100,24 90,56 30,56" fill="#0f766e" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="34" cy="35" r="3" fill="#fef08a"/><circle cx="47" cy="35" r="3" fill="#fef08a"/>
+            <circle cx="60" cy="35" r="3" fill="#fef08a"/><circle cx="73" cy="35" r="3" fill="#fef08a"/>
+            <circle cx="86" cy="35" r="3" fill="#fef08a"/>
+            <circle cx="41" cy="46" r="3" fill="#fef08a"/><circle cx="54" cy="46" r="3" fill="#fef08a"/>
+            <circle cx="67" cy="46" r="3" fill="#fef08a"/><circle cx="80" cy="46" r="3" fill="#fef08a"/>
+            <text x="60" y="78" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Série (DB9)</text>
+          </g>
+          <!-- HDMI -->
+          <g transform="translate(320,25)">
+            <rect x="0" y="0" width="120" height="90" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+            <polygon points="18,28 102,28 102,46 88,58 32,58 18,46" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+            <rect x="28" y="38" width="64" height="5" fill="#fbbf24"/>
+            <text x="60" y="78" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">HDMI</text>
+          </g>
+          <!-- RJ45 -->
+          <g transform="translate(470,25)">
+            <rect x="0" y="0" width="120" height="90" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+            <path d="M32,26 H88 V54 H72 V60 H48 V54 H32 Z" fill="#1e293b"/>
+            <rect x="38" y="29" width="4" height="10" fill="#fbbf24"/>
+            <rect x="46" y="29" width="4" height="10" fill="#fbbf24"/>
+            <rect x="54" y="29" width="4" height="10" fill="#fbbf24"/>
+            <rect x="62" y="29" width="4" height="10" fill="#fbbf24"/>
+            <rect x="70" y="29" width="4" height="10" fill="#fbbf24"/>
+            <rect x="78" y="29" width="4" height="10" fill="#fbbf24"/>
+            <text x="60" y="78" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">RJ45 (Réseau)</text>
+          </g>
+          <!-- Audio Jack -->
+          <g transform="translate(620,25)">
+            <rect x="0" y="0" width="120" height="90" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+            <circle cx="32" cy="42" r="14" fill="#22c55e" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="32" cy="42" r="6" fill="#0f172a"/>
+            <circle cx="62" cy="42" r="14" fill="#ec4899" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="62" cy="42" r="6" fill="#0f172a"/>
+            <circle cx="92" cy="42" r="14" fill="#3b82f6" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="92" cy="42" r="6" fill="#0f172a"/>
+            <text x="60" y="78" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Audio 3.5mm</text>
+          </g>
+        </svg>
+        <div class="figure-caption">الشكل 1: الأشكال النموذجية لأشهر منافذ التوصيل في الحاسوب المكتبي</div>
+      </div>
+
+      <h3>أ) منفذ USB (<span class="ltr">Universal Serial Bus</span>)</h3>
+      <p>
+        <strong>القاعدة ببساطة:</strong> هو المنفذ الأكثر انتشاراً لتوصيل أغلب الملحقات الحديثة (فأرة، لوحة مفاتيح، طابعة، فلاش ديسك، قرص خارجي). يدعم التوصيل أثناء تشغيل الحاسوب (<span class="ltr">Hot-plug</span>).
+      </p>
+      <ul class="steps">
+        <li><strong>مثال تطبيقي (توصيل فلاش ديسك):</strong>
+          1) تأكد من اتجاه اللسان البلاستيكي داخل منفذ <code class="ltr">USB</code>.
+          2) أدخل الفلاش ديسك برفق دون ضغط مفرط.
+          3) انتظر ثواني حتى يظهر في النظام ويصدر صوت التعرّف.
+        </li>
+        <li><strong>الألوان الشائعة:</strong> الأسود/الأبيض غالباً <code class="ltr">USB 2.0</code>، والأزرق غالباً <code class="ltr">USB 3.0</code> (أسرع بكثير).</li>
+      </ul>
+      <div class="ok">
+        <strong>تحقق:</strong> إذا أضاء مصباح الفلاش ديسك وظهر كقرص جديد في مستكشف الملفات، فالتوصيل ناجح.
+      </div>
+
+      <h3>ب) المنفذ التسلسلي (<span class="ltr">Port Série / RS-232 / DB9</span>)</h3>
+      <p>
+        <strong>القاعدة ببساطة:</strong> منفذ قديم يُستخدم لنقل البيانات بتّاً تلو الآخر (<span class="ltr">bit par bit</span>). يحتوي عادةً على 9 إبر (<code class="ltr">9 broches</code>) على شكل شبه منحرف. نادر في الحواسيب المنزلية الحديثة لكنه ما زال يُستعمل في بعض أجهزة الشبكات، ماكينات البيع، والمعدات الصناعية.
+      </p>
+      <ul class="steps">
+        <li><strong>مثال تطبيقي:</strong> توصيل جهاز قديم (مثل مودم صناعي أو قارئ باركود قديم) يتطلب مطابقة شكل شبه المنحرف ثم شدّ البرغيين الجانبيين لتثبيت الكابل.</li>
+      </ul>
+
+      <h3>ج) منفذ HDMI (<span class="ltr">High-Definition Multimedia Interface</span>)</h3>
+      <p>
+        <strong>القاعدة ببساطة:</strong> ينقل <strong>الصورة عالية الدقة والصوت الرقمي معاً</strong> عبر كابل واحد فقط. يُستخدم لربط الحاسوب بالشاشة أو التلفاز أو جهاز العرض (<span class="ltr">Data show</span>).
+      </p>
+      <ul class="steps">
+        <li><strong>مثال تطبيقي (ربط شاشة):</strong>
+          1) خذ كابل <code class="ltr">HDMI</code>.
+          2) أوصل الطرف الأول بمنفذ <code class="ltr">HDMI</code> في اللوحة الخلفية (يفضّل منفذ بطاقة الرسوميات إذا وجدت).
+          3) أوصل الطرف الثاني بالشاشة، ثم شغّل الشاشة واختر المصدر <code class="ltr">HDMI</code>.
+        </li>
+      </ul>
+
+      <h3>د) المنافذ الأخرى (Autres ports)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>اسم المنفذ</th>
+              <th>الوظيفة</th>
+              <th>اللون أو الشكل المميّز</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="ltr">VGA</code></td>
+              <td>نقل الفيديو التماثلي (صورة فقط بدون صوت).</td>
+              <td>أزرق، يحتوي على 15 ثقباً (3 صفوف × 5).</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">DisplayPort</code></td>
+              <td>نقل الفيديو والصوت الرقمي بدقة عالية جداً.</td>
+              <td>يشبه <code class="ltr">HDMI</code> لكن إحدى زواياه فقط مشطوفة.</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">RJ45 (Ethernet)</code></td>
+              <td>توصيل الحاسوب بشبكة الإنترنت السلكية.</td>
+              <td>فتحة مربعة أوسع من كابل الهاتف بمشبك بلاستيكي.</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">Audio Jack 3.5mm</code></td>
+              <td>أخضر: سماعات | وردي: ميكروفون | أزرق: دخول صوت.</td>
+              <td>ثقوب دائرية صغيرة ملوّنة.</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">PS/2</code> (قديم)</td>
+              <td>توصيل لوحة المفاتيح (بنفسجي) والفأرة (أخضر).</td>
+              <td>دائري صغير بـ 6 ثقوب.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section id="sec3" class="section-card sec-orange">
+      <h2><span class="badge">3</span> تطبيق حسابي: سرعة نقل البيانات في منفذ USB</h2>
+      <p>
+        يُقاس تدفّق المنافذ بالـ <strong>بت في الثانية</strong> (<code class="ltr">Mbps</code>)، بينما يُقاس حجم الملفات بالـ <strong>بايت / أوكتي</strong> (<code class="ltr">Mo</code> أو <code class="ltr">MB</code>). وبما أن <code class="ltr">1 Octet = 8 bits</code>، فإننا نقسم السرعة على 8 لتحويلها إلى <code class="ltr">Mo/s</code>.
+      </p>
+
+      <pre>
+القانون:  السرعة بـ (Mo/s) = السرعة بـ (Mbps) ÷ 8
+
+مثال: منفذ USB 2.0 سرعته النظرية 480 Mbps
+  480 | 8
+- 48  |----
+  00  | 60  ==&gt; 60 Mo/s</pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الخطوة</th>
+              <th>العملية</th>
+              <th>النتيجة</th>
+              <th>التحقق العشري</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>السرعة بالبت/ثانية</td>
+              <td><code class="ltr">480 Mbps</code></td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>القسمة على 8 لتحويل بت إلى أوكتي</td>
+              <td><code class="ltr">480 ÷ 8 = 60 Mo/s</code></td>
+              <td><code class="ltr">60 × 8 = 480</code> ✅</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>حساب زمن نقل ملف حجمه <code class="ltr">600 Mo</code></td>
+              <td><code class="ltr">600 ÷ 60 = 10 s</code></td>
+              <td><code class="ltr">10 × 60 = 600</code> ✅</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ok">
+        <strong>النتيجة:</strong> نقل ملف حجمه <code class="ltr">600 Mo</code> بسرعة نظرية <code class="ltr">480 Mbps</code> يستغرق نظرياً <strong>10 ثوانٍ</strong> (عملياً يكون أطول قليلاً بسبب فاقد البروتوكول).
+      </div>
+    </section>
+
+    <!-- Section 4 -->
+    <section id="sec4" class="section-card sec-purple">
+      <h2><span class="badge">4</span> توصيل الملحقات: اللوحة الأمامية والخلفية</h2>
+      <p>
+        تنقسم منافذ الوحدة المركزية (Unité centrale) إلى جهتين: <strong>لوحة أمامية</strong> للاستعمال اليومي السريع، و<strong>لوحة خلفية</strong> للملحقات الثابتة والدائمة.
+      </p>
+
+      <div class="figure-box">
+        <svg viewBox="0 0 740 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="اللوحة الأمامية والخلفية للوحدة المركزية">
+          <!-- Front Panel -->
+          <g transform="translate(30,20)">
+            <rect x="0" y="0" width="220" height="165" rx="12" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+            <text x="110" y="25" text-anchor="middle" font-size="14" font-weight="bold" fill="#93c5fd">اللوحة الأمامية (Front)</text>
+            <circle cx="110" cy="62" r="16" fill="#334155" stroke="#38bdf8" stroke-width="2"/>
+            <text x="110" y="66" text-anchor="middle" font-size="10" fill="#fff">Power</text>
+            <rect x="40" y="102" width="44" height="16" rx="2" fill="#3b82f6"/>
+            <rect x="96" y="102" width="44" height="16" rx="2" fill="#3b82f6"/>
+            <circle cx="165" cy="110" r="8" fill="#22c55e"/>
+            <circle cx="188" cy="110" r="8" fill="#ec4899"/>
+            <text x="110" y="146" text-anchor="middle" font-size="11" fill="#e2e8f0">USB سريع + سماعات + ميكروفون</text>
+          </g>
+
+          <!-- Rear Panel -->
+          <g transform="translate(300,20)">
+            <rect x="0" y="0" width="410" height="165" rx="12" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+            <text x="205" y="25" text-anchor="middle" font-size="14" font-weight="bold" fill="#fcd34d">اللوحة الخلفية (Rear)</text>
+            <!-- PSU -->
+            <rect x="20" y="42" width="110" height="58" rx="6" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+            <text x="75" y="75" text-anchor="middle" font-size="11" fill="#e2e8f0">Alimentation</text>
+            <!-- Ports -->
+            <rect x="150" y="42" width="240" height="58" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+            <rect x="165" y="54" width="38" height="14" fill="#3b82f6"/>
+            <rect x="165" y="74" width="38" height="14" fill="#3b82f6"/>
+            <rect x="218" y="54" width="44" height="16" fill="#f59e0b"/>
+            <text x="240" y="84" text-anchor="middle" font-size="9" fill="#fde68a">HDMI</text>
+            <rect x="276" y="54" width="34" height="30" fill="#10b981"/>
+            <text x="293" y="73" text-anchor="middle" font-size="9" fill="#fff">RJ45</text>
+            <circle cx="335" cy="68" r="8" fill="#22c55e"/>
+            <circle cx="355" cy="68" r="8" fill="#ec4899"/>
+            <circle cx="375" cy="68" r="8" fill="#3b82f6"/>
+            <!-- GPU slot -->
+            <rect x="150" y="114" width="240" height="34" rx="5" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+            <text x="270" y="135" text-anchor="middle" font-size="11" fill="#fde68a">بطاقة الرسوميات (HDMI / DisplayPort)</text>
+          </g>
+        </svg>
+        <div class="figure-caption">الشكل 2: مقارنة عملية بين منافذ اللوحة الأمامية واللوحة الخلفية</div>
+      </div>
+
+      <h3>أ) اللوحة الأمامية (<span class="ltr">Panneau frontal</span>)</h3>
+      <p>تُخصّص للملحقات المؤقتة التي نوصلها ونفصلها باستمرار:</p>
+      <ul class="steps">
+        <li>فلاش ديسك (<code class="ltr">Clé USB</code>) أو قرص صلب خارجي.</li>
+        <li>سماعات الرأس وميكروفون المحادثات السريعة.</li>
+        <li>قارئ بطاقات الذاكرة (إن وُجد).</li>
+      </ul>
+
+      <h3>ب) اللوحة الخلفية (<span class="ltr">Panneau arrière</span>)</h3>
+      <p>تُخصّص للملحقات الثابتة والمتصلة مباشرة باللوحة الأم أو بطاقة الرسوميات:</p>
+      <ul class="steps">
+        <li>كابل الطاقة (<code class="ltr">Câble d'alimentation</code>).</li>
+        <li>كابل الشاشة (<code class="ltr">HDMI</code> أو <code class="ltr">VGA</code> أو <code class="ltr">DisplayPort</code>).</li>
+        <li>لوحة المفاتيح، الفأرة، والطابعة (<code class="ltr">USB</code> أو <code class="ltr">PS/2</code>).</li>
+        <li>كابل الشبكة (<code class="ltr">RJ45</code>) ومكبرات الصوت المكتبية.</li>
+      </ul>
+    </section>
+
+    <!-- Section 5 -->
+    <section id="sec5" class="section-card sec-red">
+      <h2><span class="badge">5</span> الأخطاء الشائعة (الأخطاء الـ 3 التي يجب تجنبها)</h2>
+
+      <div class="warn">
+        <strong>الخطأ 1: إدخال كابل USB أو HDMI بالعكس أو بالقوة.</strong><br>
+        الضغط القوي قد يُتلف الألسنة المعدنية الداخلية ويجعل المنفذ معطّلاً تماماً. تحقق دائماً من اتجاه الشعار أو اللسان البلاستيكي قبل الإدخال.
+      </div>
+
+      <div class="warn">
+        <strong>الخطأ 2: توصيل الشاشة باللوحة الأم مع وجود بطاقة رسوميات خارجية.</strong><br>
+        في الحواسيب التي تحتوي على بطاقة رسوميات (<code class="ltr">Carte graphique dédiée</code>)، تكون منافذ اللوحة الأم عادةً معطّلة تلقائياً، فتبقى الشاشة سوداء. وصّل الكابل دائماً بالمنفذ الموجود على بطاقة الرسوميات.
+      </div>
+
+      <div class="warn">
+        <strong>الخطأ 3: فصل الفلاش ديسك أثناء نسخ الملفات أو الخلط بين منافذ الصوت.</strong><br>
+        فصل الفلاش ديسك قبل انتهاء النسخ يسبّب تلف الملفات. كما أن وضع السماعات في المنفذ الوردي (الميكروفون) يمنع خروج الصوت.
+      </div>
+    </section>
+
+    <!-- Section 6 -->
+    <section id="sec6" class="section-card sec-teal">
+      <h2><span class="badge">6</span> الجدول الملخّص النهائي</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المنفذ</th>
+              <th>الاستخدام الرئيسي</th>
+              <th>المكان الشائع</th>
+              <th>ينقل الصوت؟</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="ltr">USB</code></td>
+              <td>فأرة، لوحة مفاتيح، طابعة، فلاش ديسك</td>
+              <td>الأمامي والخلفي</td>
+              <td>نعم (مع أجهزة الصوت USB)</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">Série (DB9)</code></td>
+              <td>معدات صناعية وأجهزة قديمة</td>
+              <td>الخلفي فقط</td>
+              <td>لا</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">HDMI</code></td>
+              <td>الشاشة، التلفاز، جهاز العرض</td>
+              <td>الخلفي (أو بطاقة الرسوميات)</td>
+              <td>نعم</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">VGA</code></td>
+              <td>شاشات قديمة</td>
+              <td>الخلفي</td>
+              <td>لا</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">RJ45</code></td>
+              <td>كابل الإنترنت / الشبكة المحلية</td>
+              <td>الخلفي</td>
+              <td>لا</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">Audio 3.5mm</code></td>
+              <td>سماعات وميكروفون</td>
+              <td>الأمامي والخلفي</td>
+              <td>نعم (صوت فقط)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 7 -->
+    <section id="sec7" class="section-card sec-purple">
+      <h2><span class="badge">7</span> تمارين محلولة للتطبيق</h2>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 1: اختيار المنفذ المناسب</div>
+        <p>تريد ربط حاسوبك بشاشة تلفاز حديثة لنقل <strong>الصورة والصوت معاً</strong> بكابل واحد. ما هو المنفذ الأنسب؟</p>
+        <div class="sol">
+          <strong>الحل:</strong> المنفذ الأنسب هو <code class="ltr">HDMI</code> لأنه ينقل الفيديو عالي الدقة والصوت الرقمي معاً عبر كابل واحد، بينما <code class="ltr">VGA</code> ينقل الصورة فقط.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 2: اللوحة الأمامية أم الخلفية؟</div>
+        <p>أين يُفضّل توصيل كل من الملحقات التالية: (أ) طابعة ثابتة، (ب) فلاش ديسك للاستعمال السريع، (ج) كابل الشبكة <code class="ltr">RJ45</code>؟</p>
+        <div class="sol">
+          <strong>الحل:</strong><br>
+          (أ) الطابعة الثابتة ← <strong>اللوحة الخلفية</strong> (تبقى متصلة دائماً).<br>
+          (ب) فلاش ديسك ← <strong>اللوحة الأمامية</strong> (سهولة التوصيل والفصل اليومي).<br>
+          (ج) كابل الشبكة <code class="ltr">RJ45</code> ← <strong>اللوحة الخلفية</strong>.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 3: ألوان منافذ الصوت</div>
+        <p>أوصلت سماعات الرأس بالمنفذ الدائري الوردي ولم تسمع أي صوت. ما الخطأ وكيف تصلحه؟</p>
+        <div class="sol">
+          <strong>الحل:</strong> المنفذ الوردي مخصّص للميكروفون (<span class="ltr">Entrée Micro</span>). لإخراج الصوت يجب توصيل السماعات في المنفذ <strong>الأخضر</strong> (<span class="ltr">Sortie Audio</span>).
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 4: حساب زمن النقل</div>
+        <p>إذا كانت سرعة النقل العملية لمنفذ <code class="ltr">USB</code> هي <code class="ltr">200 Mbps</code>، فكم هي السرعة بالـ <code class="ltr">Mo/s</code>؟ وكم يستغرق نقل ملف حجمه <code class="ltr">100 Mo</code>؟</p>
+        <div class="sol">
+          <strong>الحل:</strong><br>
+          1) التحويل إلى أوكتي/ثانية: <code class="ltr">200 ÷ 8 = 25 Mo/s</code>.<br>
+          2) زمن النقل: <code class="ltr">100 ÷ 25 = 4 ثوانٍ</code>.<br>
+          3) التحقق: <code class="ltr">25 × 4 = 100 Mo</code> ✅
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      هذه الصفحة جاهزة للطباعة أو الحفظ بصيغة PDF — اضغط على زر «🖨️ طباعة / حفظ PDF» في أعلى اليسار.
+    </footer>
+
+  </div>
+</body>
+</html>

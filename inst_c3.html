@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>التحقق من مطابقة التجميع | Vérifier la conformité de l’assemblage</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --c-blue: #2563eb;
+      --c-green: #059669;
+      --c-orange: #ea580c;
+      --c-purple: #7c3aed;
+      --c-red: #dc2626;
+      --c-teal: #0d9488;
+      --c-slate: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+      padding-bottom: 40px;
+    }
+
+    /* Bouton fixe d'impression */
+    .print-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 1000;
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(29, 78, 216, 0.45);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%);
+      color: #fff;
+      padding: 40px 30px;
+      border-radius: 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 30px rgba(30, 58, 138, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      bottom: -80px;
+      left: -60px;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-size: 2rem;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+    .hero .subtitle {
+      font-size: 1.05rem;
+      color: #dbeafe;
+      margin-bottom: 20px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Table des matières */
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-right: 6px solid var(--c-blue);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .toc h2.toc-title {
+      font-size: 1.2rem;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      padding: 0;
+    }
+    .toc ol {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px 24px;
+      padding-right: 22px;
+    }
+    .toc a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+    .toc a:hover {
+      color: var(--c-blue);
+      text-decoration: underline;
+    }
+
+    /* Sections */
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    h2.sec-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.45rem;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .sec-blue h2.sec-title { color: var(--c-blue); border-bottom-color: #bfdbfe; }
+    .sec-blue .badge { background: var(--c-blue); }
+    .sec-green h2.sec-title { color: var(--c-green); border-bottom-color: #a7f3d0; }
+    .sec-green .badge { background: var(--c-green); }
+    .sec-orange h2.sec-title { color: var(--c-orange); border-bottom-color: #fed7aa; }
+    .sec-orange .badge { background: var(--c-orange); }
+    .sec-purple h2.sec-title { color: var(--c-purple); border-bottom-color: #ddd6fe; }
+    .sec-purple .badge { background: var(--c-purple); }
+    .sec-teal h2.sec-title { color: var(--c-teal); border-bottom-color: #99f6e4; }
+    .sec-teal .badge { background: var(--c-teal); }
+    .sec-red h2.sec-title { color: var(--c-red); border-bottom-color: #fecaca; }
+    .sec-red .badge { background: var(--c-red); }
+    .sec-slate h2.sec-title { color: var(--c-slate); border-bottom-color: #cbd5e1; }
+    .sec-slate .badge { background: var(--c-slate); }
+
+    h3 {
+      font-size: 1.12rem;
+      margin: 20px 0 10px;
+      padding-right: 12px;
+      border-right: 4px solid var(--c-blue);
+      color: #0f172a;
+    }
+    .sec-green h3 { border-right-color: var(--c-green); }
+    .sec-orange h3 { border-right-color: var(--c-orange); }
+    .sec-purple h3 { border-right-color: var(--c-purple); }
+    .sec-teal h3 { border-right-color: var(--c-teal); }
+    .sec-red h3 { border-right-color: var(--c-red); }
+
+    p {
+      margin-bottom: 12px;
+    }
+    ul, ol {
+      margin: 8px 0 14px;
+      padding-right: 24px;
+    }
+    li {
+      margin-bottom: 6px;
+    }
+
+    /* LTR */
+    .ltr, code.ltr {
+      direction: ltr;
+      unicode-bidi: embed;
+      font-family: "Consolas", "Courier New", monospace;
+      background: #eff6ff;
+      color: #1e3a8a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.92em;
+      font-weight: 600;
+    }
+
+    pre {
+      direction: ltr;
+      unicode-bidi: embed;
+      text-align: left;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px 18px;
+      border-radius: 10px;
+      border-right: 5px solid #38bdf8;
+      overflow-x: auto;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 13.5px;
+      line-height: 1.65;
+      margin: 14px 0;
+    }
+
+    /* Tableaux */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      text-align: center;
+    }
+    thead th {
+      background: #1e3a8a;
+      color: #fff;
+      padding: 11px 10px;
+      border: 1px solid #cbd5e1;
+      font-weight: 700;
+    }
+    .sec-green thead th { background: #047857; }
+    .sec-orange thead th { background: #c2410c; }
+    .sec-purple thead th { background: #6d28d9; }
+    .sec-teal thead th { background: #0f766e; }
+    .sec-red thead th { background: #b91c1c; }
+    tbody td {
+      padding: 10px 10px;
+      border: 1px solid #cbd5e1;
+      vertical-align: middle;
+    }
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    /* Boîtes */
+    .box, .warn, .ok {
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin: 14px 0;
+      border-right: 5px solid;
+    }
+    .box {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1e3a8a;
+    }
+    .warn {
+      background: #fefce8;
+      border-color: #ca8a04;
+      color: #713f12;
+    }
+    .ok {
+      background: #ecfdf5;
+      border-color: #059669;
+      color: #064e3b;
+    }
+    .box strong, .warn strong, .ok strong {
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    /* Graphiques SVG */
+    .diagram-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+    }
+    .diagram-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .diagram-caption {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* Exercices */
+    .exo-card {
+      border: 1px solid #cbd5e1;
+      border-right: 5px solid var(--c-purple);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      background: #fff;
+    }
+    .exo-title {
+      font-weight: 800;
+      color: var(--c-purple);
+      margin-bottom: 8px;
+      font-size: 1.05rem;
+    }
+    .sol {
+      margin-top: 12px;
+      background: #f0fdf4;
+      border: 1px dashed #16a34a;
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: #14532d;
+      font-size: 14.5px;
+    }
+
+    /* Pied de page */
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+      margin-top: 28px;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Responsive Mobile */
+    @media (max-width: 768px) {
+      .hero {
+        padding: 28px 20px;
+      }
+      .hero h1 {
+        font-size: 1.5rem;
+      }
+      section.card {
+        padding: 18px 16px;
+      }
+      .print-btn {
+        top: 10px;
+        left: 10px;
+        padding: 8px 14px;
+        font-size: 13px;
+      }
+      table {
+        font-size: 13px;
+      }
+      thead th, tbody td {
+        padding: 8px 6px;
+      }
+    }
+
+    /* Impression PDF */
+    @page {
+      margin: 1.4cm;
+    }
+    @media print {
+      .print-btn {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        font-size: 12px;
+        line-height: 1.55;
+        padding-bottom: 0;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .hero, h2.sec-title, .badge, thead th, .box, .warn, .ok, pre, .diagram-box, .exo-card, .sol {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .hero {
+        padding: 22px 24px;
+        margin-bottom: 16px;
+        box-shadow: none;
+      }
+      .hero h1 {
+        font-size: 1.55rem;
+      }
+      section.card {
+        box-shadow: none;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+      }
+      table {
+        font-size: 11px;
+      }
+      pre {
+        font-size: 11px;
+        padding: 10px 12px;
+      }
+      h2, h3 {
+        page-break-after: avoid;
+      }
+      table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram-box {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+  <div class="container">
+
+    <!-- HERO -->
+    <header class="hero">
+      <div class="hero-badge">درس تطبيقي — تخصص عامل معلوماتي (Opérateur Informatique)</div>
+      <h1>التحقق من مطابقة التجميع<br><span style="font-size: 0.72em; font-weight: 500;" dir="ltr">Vérifier la conformité de l’assemblage</span></h1>
+      <p class="subtitle">دليل مبسّط خطوة بخطوة لفحص الحاسوب بعد التجميع: من فحص الكابلات والمصابيح، إلى الاختبار الذاتي (<span dir="ltr">POST</span>) وإعدادات الـ <span dir="ltr">BIOS</span>.</p>
+      <div class="chips">
+        <span class="chip">التحقق المادي (Connectique)</span>
+        <span class="chip">المصابيح الكاشفة (LED)</span>
+        <span class="chip">الاختبار الذاتي (POST)</span>
+        <span class="chip">إشارات الصوت (Beeps)</span>
+        <span class="chip">نظام BIOS / UEFI</span>
+      </div>
+    </header>
+
+    <!-- TOC -->
+    <nav class="toc">
+      <h2 class="toc-title">📑 فهرس محتويات الدرس</h2>
+      <ol>
+        <li><a href="#sec1">تذكير بالقواعد والمفاهيم الأساسية</a></li>
+        <li><a href="#sec2">التحقق المادي: التوصيلات (La connectique)</a></li>
+        <li><a href="#sec3">التحقق المادي: المصابيح الكاشفة (Les lampes témoins)</a></li>
+        <li><a href="#sec4">التحقق المنطقي: الاختبار الذاتي (POST)</a></li>
+        <li><a href="#sec5">التحقق المنطقي: برنامج BIOS</a></li>
+        <li><a href="#sec6">الأخطاء الشائعة (3 فخاخ يجب تجنبها)</a></li>
+        <li><a href="#sec7">الجدول التلخيصي الشامل</a></li>
+        <li><a href="#sec8">تمارين تطبيقية محلولة</a></li>
+      </ol>
+    </nav>
+
+    <!-- SECTION 1 -->
+    <section class="card sec-blue" id="sec1">
+      <h2 class="sec-title"><span class="badge">1</span> تذكير بالقواعد والمفاهيم الأساسية</h2>
+      <p>بعد الانتهاء من تجميع مكونات الحاسوب داخل الوحدة المركزية (<span dir="ltr">Unité Centrale</span>)، <strong>لا نقوم مباشرة بتثبيت نظام التشغيل</strong>. يجب أولاً التأكد من أن التجميع مطابق وسليم عبر مرحلتين متكاملتين:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>نوع التحقق</th>
+              <th>الهدف الأساسي</th>
+              <th>هل الجهاز مشغّل؟</th>
+              <th>العناصر المفحوصة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>التحقق المادي</strong><br><span dir="ltr">(Vérification physique)</span></td>
+              <td>التأكد من سلامة التركيب والتوصيلات الكهربائية وتجنب الأعطال</td>
+              <td>لا (قبل التشغيل) ثم نعم (لمراقبة المصابيح)</td>
+              <td>الكابلات، الموصلات، البطاقات، مصابيح <code class="ltr">LED</code></td>
+            </tr>
+            <tr>
+              <td><strong>التحقق المنطقي</strong><br><span dir="ltr">(Vérification logique)</span></td>
+              <td>التأكد من أن اللوحة الأم تتعرف على كل المكونات بنجاح</td>
+              <td>نعم (عند بدء التشغيل)</td>
+              <td>اختبار <code class="ltr">POST</code>، الصفارات، واجهة <code class="ltr">BIOS</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <strong>💡 قاعدة ذهبية للمبتدئين:</strong>
+        تخيل أن الحاسوب مثل سيارة جديدة: <strong>التحقق المادي</strong> هو التأكد من أن العجلات مثبتة والكابلات موصولة، أما <strong>التحقق المنطقي</strong> فهو تشغيل المحرك ومراقبة لوحة القيادة (<span dir="ltr">Tableau de bord</span>) للتأكد من عدم وجود أعطال.
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section class="card sec-green" id="sec2">
+      <h2 class="sec-title"><span class="badge">2</span> التحقق المادي: التوصيلات (<span dir="ltr">La connectique</span>)</h2>
+
+      <h3>القاعدة المبسّطة</h3>
+      <p>يجب أن يكون كل مكون داخلي متصلاً بمكانه الصحيح <strong>بإحكام تام</strong> دون قوة مفرطة، مع احترام اتجاه الموصل (<span dir="ltr">Détrompeur</span>). أي كابل مرتخٍ أو منسي قد يمنع الحاسوب من التشغيل أو يسبب تلفاً.</p>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 700 220" width="680" height="215" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="10" width="680" height="200" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+          <text x="350" y="36" text-anchor="middle" font-family="Segoe UI, Arial" font-size="16" font-weight="bold" fill="#047857">مخطط مبسّط لأهم التوصيلات الداخلية للوحدة المركزية</text>
+
+          <!-- PSU -->
+          <rect x="40" y="70" width="130" height="110" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="105" y="118" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#92400e">علبة التغذية</text>
+          <text x="105" y="138" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#92400e">PSU / Alimentation</text>
+
+          <!-- Motherboard -->
+          <rect x="260" y="60" width="210" height="130" rx="8" fill="#dcfce7" stroke="#059669" stroke-width="2"/>
+          <text x="365" y="88" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="bold" fill="#065f46">اللوحة الأم (Carte Mère)</text>
+          <rect x="285" y="105" width="70" height="45" rx="4" fill="#bbf7d0" stroke="#059669"/>
+          <text x="320" y="132" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="bold" fill="#065f46">CPU</text>
+          <rect x="380" y="105" width="65" height="16" rx="3" fill="#a7f3d0" stroke="#047857"/>
+          <text x="412" y="117" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#065f46">RAM</text>
+          <rect x="380" y="130" width="65" height="16" rx="3" fill="#a7f3d0" stroke="#047857"/>
+          <text x="412" y="142" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#065f46">RAM</text>
+          <text x="365" y="175" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#065f46">Front Panel (PWR/LED)</text>
+
+          <!-- Storage -->
+          <rect x="540" y="85" width="120" height="80" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+          <text x="600" y="122" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#3730a3">القرص الصلب</text>
+          <text x="600" y="142" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#3730a3">HDD / SSD</text>
+
+          <!-- Wires -->
+          <line x1="170" y1="95" x2="260" y2="95" stroke="#dc2626" stroke-width="4"/>
+          <text x="215" y="88" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="bold" fill="#b91c1c">ATX 24-Pin</text>
+
+          <line x1="170" y1="125" x2="260" y2="125" stroke="#ea580c" stroke-width="3"/>
+          <text x="215" y="118" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="bold" fill="#c2410c">CPU 4/8-Pin</text>
+
+          <line x1="470" y1="125" x2="540" y2="125" stroke="#2563eb" stroke-width="3"/>
+          <text x="505" y="116" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="bold" fill="#1d4ed8">SATA Data</text>
+        </svg>
+        <div class="diagram-caption">الشكل (1): أهم التوصيلات الكهربائية وتوصيلات البيانات الواجب التحقق منها قبل التشغيل.</div>
+      </div>
+
+      <h3>مثال تطبيقي خطوة بخطوة: فحص توصيلات جهاز مكتبي</h3>
+      <ol>
+        <li><strong>كابل التغذية الرئيسي (<code class="ltr">ATX 24-Pin</code>):</strong> اضغط برفق للتأكد من تثبيته وأن القفل البلاستيكي (<span dir="ltr">Clip</span>) مغلق تماماً.</li>
+        <li><strong>كابل تغذية المعالج (<code class="ltr">CPU 4/8-Pin</code>):</strong> يوجد غالباً في أعلى يسار اللوحة الأم؛ تأكد من عدم نسيانه.</li>
+        <li><strong>ذاكرة الوصول العشوائي (<code class="ltr">RAM</code>):</strong> تأكد من أنها دخلت في الشق (<span dir="ltr">Slot</span>) وأن الأقفال الجانبية أغلقت بصوت "طَقّ" (<span dir="ltr">Clic</span>).</li>
+        <li><strong>الأقراص (<code class="ltr">HDD / SSD</code>):</strong> تحقق من وجود <strong>كابلين</strong> لكل قرص SATA (كابل بيانات <code class="ltr">SATA</code> نحو اللوحة الأم + كابل تغذية من علبة التغذية).</li>
+        <li><strong>الواجهة الأمامية (<code class="ltr">Front Panel</code>):</strong> راجع أسلاك <code class="ltr">PWR_SW</code> و <code class="ltr">RESET_SW</code> و <code class="ltr">HDD_LED</code>.</li>
+      </ol>
+
+      <div class="ok">
+        <strong>✅ نتيجة التحقق:</strong>
+        جميع الكابلات غير ملموسة للمراوح (حتى لا تمنع دورانها)، والمكونات الخارجية (الشاشة، لوحة المفاتيح، الفأرة، كابل الكهرباء) موصولة في المنافذ الخلفية الصحيحة.
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section class="card sec-orange" id="sec3">
+      <h2 class="sec-title"><span class="badge">3</span> التحقق المادي: المصابيح الكاشفة (<span dir="ltr">Les lampes témoins</span>)</h2>
+
+      <h3>القاعدة المبسّطة</h3>
+      <p>المصابيح الكاشفة (<code class="ltr">LED</code>) هي وسيلة تواصل بصرية سريعة تخبرك بحالة الكهرباء والقرص الصلب والأخطاء على اللوحة الأم بمجرد الضغط على زر التشغيل.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المصباح (<span dir="ltr">LED</span>)</th>
+              <th>موقعه</th>
+              <th>الحالة الطبيعية</th>
+              <th>الدلالة إذا كان مطفأً أو غير طبيعي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="ltr">PWR_LED</code></td>
+              <td>الواجهة الأمامية</td>
+              <td>مضيء بشكل مستمر</td>
+              <td>لا توجد تغذية، أو زر التشغيل/الكابل الأمامي مفصول</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">HDD_LED</code></td>
+              <td>الواجهة الأمامية</td>
+              <td>يومض عند القراءة/الكتابة</td>
+              <td>القرص غير موصول أو معطل أو سلك <code class="ltr">HDD_LED</code> معكوس</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">CPU / DRAM / VGA / BOOT</code></td>
+              <td>على اللوحة الأم (إن وجدت)</td>
+              <td>تضيء لحظة ثم تنطفئ</td>
+              <td>إذا بقي أحدها مضاءً، فالمكون الموافق له به عطل</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>مثال تطبيقي: حساب مدة اختبار المصابيح (تشخيص بسيط)</h3>
+      <p>إذا أضاء مصباح <code class="ltr">PWR_LED</code> ومضت المروحة، ثم بقي مصباح <code class="ltr">DRAM</code> مضاءً على اللوحة الأم:</p>
+      <pre>
+Step 1: Power ON   -> PWR_LED [ON]  | Fan [SPINNING]
+Step 2: Check CPU  -> CPU_LED [ON]  -> [OFF] (OK)
+Step 3: Check RAM  -> DRAM_LED [STAYS ON]  <-- ERROR DETECTED!
+      </pre>
+      <div class="ok">
+        <strong>✅ التحقق والحل:</strong>
+        نطفئ الحاسوب، ننزع الكهرباء، نعيد تركيب شريحة الـ <code class="ltr">RAM</code> بإحكام (أو نجرب شقاً آخر)، ثم نعيد التشغيل ليتحول المصباح إلى <code class="ltr">OFF</code>.
+      </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section class="card sec-purple" id="sec4">
+      <h2 class="sec-title"><span class="badge">4</span> التحقق المنطقي: الاختبار الذاتي (<span dir="ltr">POST</span>)</h2>
+
+      <h3>القاعدة المبسّطة</h3>
+      <p><strong><span dir="ltr">POST (Power On Self Test)</span></strong> هو برنامج اختبار ذاتي مدمج في اللوحة الأم يشتغل تلقائياً في الثواني الأولى بعد الضغط على زر التشغيل. وظيفته فحص المكونات الأساسية (المعالج، الذاكرة، بطاقة الشاشة، لوحة المفاتيح).</p>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 700 130" width="680" height="125" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="30" width="120" height="60" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+          <text x="80" y="56" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#5b21b6">1. التشغيل</text>
+          <text x="80" y="75" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#5b21b6">Power ON</text>
+
+          <line x1="140" y1="60" x2="180" y2="60" stroke="#7c3aed" stroke-width="3"/>
+          <polygon points="180,54 192,60 180,66" fill="#7c3aed"/>
+
+          <rect x="192" y="30" width="135" height="60" rx="8" fill="#ddd6fe" stroke="#6d28d9" stroke-width="2"/>
+          <text x="259" y="56" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#4c1d95">2. اختبار POST</text>
+          <text x="259" y="75" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#4c1d95">CPU / RAM / GPU</text>
+
+          <line x1="327" y1="60" x2="367" y2="60" stroke="#7c3aed" stroke-width="3"/>
+          <polygon points="367,54 379,60 367,66" fill="#7c3aed"/>
+
+          <rect x="379" y="12" width="145" height="42" rx="8" fill="#dcfce7" stroke="#059669" stroke-width="2"/>
+          <text x="451" y="38" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#065f46">نجاح: 1 صفارة قصيرة</text>
+
+          <rect x="379" y="72" width="145" height="42" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+          <text x="451" y="98" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#991b1b">فشل: صفارات متكررة</text>
+
+          <line x1="524" y1="33" x2="556" y2="33" stroke="#059669" stroke-width="2.5"/>
+          <polygon points="556,28 566,33 556,38" fill="#059669"/>
+          <rect x="566" y="12" width="114" height="42" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <text x="623" y="38" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#1e3a8a">دخول BIOS/OS</text>
+        </svg>
+        <div class="diagram-caption">الشكل (2): تسلسل عملية الاختبار الذاتي (<span dir="ltr">POST</span>) عند بدء تشغيل الحاسوب.</div>
+      </div>
+
+      <h3>جدول تفسير إشارات الصوت (<span dir="ltr">Beeps</span>) الشائعة</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>نوع الصفارة</th>
+              <th>التمثيل الرمزي</th>
+              <th>المعنى التقني المحتمل</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>صفارة واحدة قصيرة</td>
+              <td><code class="ltr">• (1 Short)</code></td>
+              <td>كل شيء سليم — نجاح اختبار <code class="ltr">POST</code></td>
+            </tr>
+            <tr>
+              <td>صفارات متكررة / مستمرة</td>
+              <td><code class="ltr">• • • (Repeated)</code></td>
+              <td>مشكلة في الذاكرة (<code class="ltr">RAM</code>) أو بطاقة الشاشة</td>
+            </tr>
+            <tr>
+              <td>1 طويلة + 2 قصيرتان</td>
+              <td><code class="ltr">▬ • • (1L + 2S)</code></td>
+              <td>خلل في بطاقة الشاشة (<code class="ltr">Carte Graphique / VGA</code>)</td>
+            </tr>
+            <tr>
+              <td>لا توجد أي صفارة</td>
+              <td><code class="ltr">Silence</code></td>
+              <td>لا توجد تغذية أو اللوحة الأم/المعالج معطل (أو لا يوجد مكبر صوت داخلي)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section class="card sec-teal" id="sec5">
+      <h2 class="sec-title"><span class="badge">5</span> التحقق المنطقي: برنامج <span dir="ltr">BIOS</span></h2>
+
+      <h3>القاعدة المبسّطة</h3>
+      <p><strong><span dir="ltr">BIOS (Basic Input Output System)</span></strong> (وفي الحواسيب الحديثة <strong><span dir="ltr">UEFI</span></strong>) هو برنامج مخزّن في رقاقة على اللوحة الأم. يتيح لنا رؤية كل المكونات التي تعرّف عليها الحاسوب والتحقق من مطابقتها قبل تثبيت نظام التشغيل.</p>
+
+      <h3>مثال تطبيقي: الدخول إلى <span dir="ltr">BIOS</span> وفحص المواصفات</h3>
+      <ol>
+        <li>أعد تشغيل الحاسوب واضغط بشكل متكرر على مفتاح الدخول (غالباً <code class="ltr">Del / Suppr</code> أو <code class="ltr">F2</code> أو <code class="ltr">F10</code>).</li>
+        <li>في الشاشة الرئيسية (<code class="ltr">Main</code>)، تحقق من المعلومات التالية:</li>
+      </ol>
+
+      <pre>
+BIOS Version        : v2.14 (UEFI Mode)
+CPU Type            : Intel Core i5-12400 @ 2.50 GHz   [OK]
+Total Memory (RAM)  : 8192 MB (8 GB) DDR4              [OK]
+SATA Port 1         : SSD 256 GB                       [OK]
+System Date / Time  : 17/12/2026  11:20:00             [OK]
+CPU Temperature     : 38°C                             [NORMAL]
+      </pre>
+
+      <div class="ok">
+        <strong>✅ التحقق الرياضي (التحويل من <code class="ltr">MB</code> إلى <code class="ltr">GB</code>):</strong>
+        إذا أظهر الـ <code class="ltr">BIOS</code> قيمة <code class="ltr">8192 MB</code> للذاكرة العشوائية، فالتحقق يتم بالقسمة على <code class="ltr">1024</code>:
+        <br>
+        <code class="ltr">8192 ÷ 1024 = 8 GB</code> ← مطابق تماماً للشريحة المركّبة (8 جيغابايت).
+      </div>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section class="card sec-red" id="sec6">
+      <h2 class="sec-title"><span class="badge">6</span> الأخطاء الشائعة (3 فخاخ يجب تجنبها)</h2>
+
+      <div class="warn">
+        <strong>⚠️ الخطأ 1: نسيان كابل تغذية المعالج (<code class="ltr">CPU 4/8-Pin</code>)</strong><br>
+        عند تشغيل الجهاز تدور المراوح وتضيء المصابيح، لكن الشاشة تبقى سوداء تماماً. الحل: افحص دائماً أعلى يسار اللوحة الأم.
+      </div>
+
+      <div class="warn">
+        <strong>⚠️ الخطأ 2: تركيب شريحة <code class="ltr">RAM</code> بشكل غير مكتمل</strong><br>
+        يظن المبتدئ أن الشريحة رُكّبت، لكنها لم تُضغط حتى إغلاق الأقفال، فيطلق الجهاز صفارات متكررة أو يبقى مصباح <code class="ltr">DRAM</code> مضاءً.
+      </div>
+
+      <div class="warn">
+        <strong>⚠️ الخطأ 3: الضغط العشوائي في <code class="ltr">BIOS</code></strong><br>
+        تغيير إعدادات غير مفهومة في <code class="ltr">BIOS</code> قد يمنع الإقلاع. للخروج بأمان دون حفظ، اختر <code class="ltr">Exit Without Saving</code> (أو استعد الإعدادات الافتراضية بـ <code class="ltr">Load Defaults</code>).
+      </div>
+    </section>
+
+    <!-- SECTION 7 -->
+    <section class="card sec-slate" id="sec7">
+      <h2 class="sec-title"><span class="badge">7</span> الجدول التلخيصي الشامل</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المرحلة</th>
+              <th>عنصر التحقق</th>
+              <th>علامة النجاح</th>
+              <th>إجراء في حالة الخلل</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>تحقق مادي</td>
+              <td>التوصيلات (<code class="ltr">Connectique</code>)</td>
+              <td>جميع الكابلات محكمة وبعيدة عن المراوح</td>
+              <td>إعادة تثبيت الكابل في اتجاهه الصحيح</td>
+            </tr>
+            <tr>
+              <td>تحقق مادي</td>
+              <td>المصابيح (<code class="ltr">LED</code>)</td>
+              <td><code class="ltr">PWR</code> مضيء، <code class="ltr">HDD</code> يومض</td>
+              <td>مراجعة أسلاك الواجهة الأمامية أو التغذية</td>
+            </tr>
+            <tr>
+              <td>تحقق منطقي</td>
+              <td>الاختبار الذاتي (<code class="ltr">POST</code>)</td>
+              <td>صفارة واحدة قصيرة وصورة على الشاشة</td>
+              <td>ترجمة عدد الصفارات لفحص المكون المعطل</td>
+            </tr>
+            <tr>
+              <td>تحقق منطقي</td>
+              <td>برنامج <code class="ltr">BIOS</code></td>
+              <td>ظهور CPU و RAM والقرص بسعاتها الصحيحة</td>
+              <td>فحص كابلات SATA/RAM وضبط التاريخ وترتيب الإقلاع</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 8 -->
+    <section class="card sec-purple" id="sec8">
+      <h2 class="sec-title"><span class="badge">8</span> تمارين تطبيقية محلولة</h2>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 1: تشخيص عطل مادي</div>
+        <p>بعد تجميع حاسوب مكتبي، ضغط التلميذ على زر التشغيل لكن لم يعمل أي شيء (لا مصابيح ولا مراوح). اذكر سببين محتملين في مرحلة التحقق المادي.</p>
+        <div class="sol">
+          <strong>الحل:</strong> (1) علبة التغذية غير موصولة بالكهرباء أو زرها الخلفي على وضع الإيقاف <code class="ltr">0 / OFF</code>. (2) كابل <code class="ltr">ATX 24-Pin</code> أو سلك زر التشغيل <code class="ltr">PWR_SW</code> غير موصول جيداً باللوحة الأم.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 2: قراءة الاختبار الذاتي (<span dir="ltr">POST</span>)</div>
+        <p>ماذا يعني سماع صفارة واحدة قصيرة عند تشغيل الحاسوب؟</p>
+        <div class="sol">
+          <strong>الحل:</strong> يعني أن اختبار <code class="ltr">POST</code> قد نجح وأن المكونات الأساسية (المعالج، الذاكرة، بطاقة الشاشة) تعمل بشكل طبيعي.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 3: التحقق في <span dir="ltr">BIOS</span></div>
+        <p>ركّبت شريحتي ذاكرة عشوائية (<code class="ltr">RAM</code>) سعة كل واحدة منهما <code class="ltr">4 GB</code>، وعند الدخول إلى الـ <code class="ltr">BIOS</code> وجدت القيمة <code class="ltr">4096 MB</code> فقط. هل التجميع مطابق؟ ولماذا؟</p>
+        <div class="sol">
+          <strong>الحل:</strong> <strong>لا</strong>، لأن <code class="ltr">4096 ÷ 1024 = 4 GB</code> فقط، بينما المتوقع هو <code class="ltr">8 GB (8192 MB)</code>. هذا يعني أن إحدى الشريحتين غير مثبتة بإحكام أو معطلة أو أن الشق به مشكلة.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 4: ترتيب المراحل</div>
+        <p>رتّب المراحل التالية من البداية إلى النهاية: (أ) الدخول إلى <code class="ltr">BIOS</code> — (ب) فحص الكابلات — (ج) سماع صفارة <code class="ltr">POST</code> — (د) مراقبة مصباح <code class="ltr">PWR_LED</code>.</p>
+        <div class="sol">
+          <strong>الحل:</strong> الترتيب الصحيح هو: <strong>(ب)</strong> فحص الكابلات ← <strong>(د)</strong> مراقبة مصباح <code class="ltr">PWR_LED</code> ← <strong>(ج)</strong> سماع صفارة <code class="ltr">POST</code> ← <strong>(أ)</strong> الدخول إلى <code class="ltr">BIOS</code>.
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>إعداد بيداغوجي مبسّط — درس: <strong>التحقق من مطابقة التجميع (Vérifier la conformité de l’assemblage)</strong> | هذه الصفحة <strong>prête à imprimer en PDF</strong>.</p>
+    </footer>
+
+  </div>
+</body>
+</html>

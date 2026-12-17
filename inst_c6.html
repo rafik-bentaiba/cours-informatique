@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختيار البرامج المراد تثبيتها — Choisir les logiciels à installer</title>
+  <style>
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --border-light: #e2e8f0;
+
+      /* Couleurs distinctes par section */
+      --sec-1: #0284c7; /* Bleu : Définition */
+      --sec-1-bg: #e0f2fe;
+
+      --sec-2: #0d9488; /* Sarcelle / Vert-bleu : Logiciels de base & applications */
+      --sec-2-bg: #ccfbf1;
+
+      --sec-3: #7c3aed; /* Violet : Licences & distribution */
+      --sec-3-bg: #ede9fe;
+
+      --sec-4: #16a34a; /* Vert : Qualité des logiciels */
+      --sec-4-bg: #dcfce7;
+
+      --sec-5: #d97706; /* Orange : Études comparatives & calcul */
+      --sec-5-bg: #fef3c7;
+
+      --sec-6: #dc2626; /* Rouge : الأخطاء الشائعة */
+      --sec-6-bg: #fee2e2;
+
+      --sec-7: #2563eb; /* Bleu royal : Récapitulatif */
+      --sec-7-bg: #dbeafe;
+
+      --sec-8: #9333ea; /* Violet foncé : Exercices */
+      --sec-8-bg: #f3e8ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+      font-size: 16px;
+      line-height: 1.75;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      padding: 20px 14px 48px;
+    }
+
+    /* Bouton fixe en haut à gauche */
+    .print-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 999;
+      background: linear-gradient(135deg, #0f172a, #1d4ed8);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(29, 78, 216, 0.35);
+      background: linear-gradient(135deg, #1e293b, #2563eb);
+    }
+
+    .print-btn:active {
+      transform: translateY(0);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* En-tête (Hero) */
+    .hero {
+      background: linear-gradient(135deg, #0b2545 0%, #134074 45%, #1d6fd6 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 36px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 30px rgba(11, 37, 69, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-badge-top {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      line-height: 1.35;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      color: #e0f2fe;
+      margin-bottom: 20px;
+      max-width: 780px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Table des matières */
+    .toc {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .toc-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .toc-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px 16px;
+    }
+
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: #1e3a8a;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border-right: 3px solid #3b82f6;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .toc-list a:hover {
+      background: #eff6ff;
+      transform: translateX(-3px);
+    }
+
+    /* Sections */
+    .section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .section h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Couleurs par section */
+    .sec-blue h2 { background: var(--sec-1-bg); color: #0c4a6e; }
+    .sec-blue .sec-num { background: var(--sec-1); }
+    .sec-blue h3 { border-right-color: var(--sec-1); }
+
+    .sec-teal h2 { background: var(--sec-2-bg); color: #134e4a; }
+    .sec-teal .sec-num { background: var(--sec-2); }
+    .sec-teal h3 { border-right-color: var(--sec-2); }
+
+    .sec-violet h2 { background: var(--sec-3-bg); color: #4c1d95; }
+    .sec-violet .sec-num { background: var(--sec-3); }
+    .sec-violet h3 { border-right-color: var(--sec-3); }
+
+    .sec-green h2 { background: var(--sec-4-bg); color: #14532d; }
+    .sec-green .sec-num { background: var(--sec-4); }
+    .sec-green h3 { border-right-color: var(--sec-4); }
+
+    .sec-orange h2 { background: var(--sec-5-bg); color: #78350f; }
+    .sec-orange .sec-num { background: var(--sec-5); }
+    .sec-orange h3 { border-right-color: var(--sec-5); }
+
+    .sec-red h2 { background: var(--sec-6-bg); color: #7f1d1d; }
+    .sec-red .sec-num { background: var(--sec-6); }
+    .sec-red h3 { border-right-color: var(--sec-6); }
+
+    .sec-royal h2 { background: var(--sec-7-bg); color: #1e3a8a; }
+    .sec-royal .sec-num { background: var(--sec-7); }
+    .sec-royal h3 { border-right-color: var(--sec-7); }
+
+    .sec-purple h2 { background: var(--sec-8-bg); color: #581c87; }
+    .sec-purple .sec-num { background: var(--sec-8); }
+    .sec-purple h3 { border-right-color: var(--sec-8); }
+
+    h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 18px 0 10px;
+      padding-right: 12px;
+      border-right: 4px solid #3b82f6;
+    }
+
+    p {
+      margin-bottom: 12px;
+    }
+
+    ul, ol {
+      margin: 8px 22px 14px 0;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    hr.sep {
+      border: none;
+      border-top: 1px dashed #cbd5e1;
+      margin: 18px 0;
+    }
+
+    /* LTR pour code, chiffres/calculs, termes techniques/code */
+    .ltr, code.ltr {
+      direction: ltr;
+      unicode-bidi: embed;
+      display: inline-block;
+      font-family: "Consolas", "Courier New", monospace;
+    }
+
+    code.ltr {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.9em;
+    }
+
+    pre {
+      direction: ltr;
+      unicode-bidi: embed;
+      text-align: left;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border-right: 5px solid #38bdf8;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      margin: 12px 0 16px;
+    }
+
+    /* Tableaux */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 18px;
+    }
+
+    table {
+      width: 96%;
+      margin: 0 auto;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      background: #ffffff;
+    }
+
+    thead th {
+      background: #1e3a8a;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      text-align: center;
+    }
+
+    tbody td {
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    tbody tr:hover {
+      background: #eff6ff;
+    }
+
+    /* Boîtes d'information */
+    .box, .warn, .ok {
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border-right: 5px solid;
+    }
+
+    .box {
+      background: #f0f9ff;
+      border-color: #0284c7;
+      color: #0c4a6e;
+    }
+
+    .warn {
+      background: #fef9c3;
+      border-color: #eab308;
+      color: #713f12;
+    }
+
+    .ok {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .box-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Graphiques / Schémas SVG */
+    .diagram-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0 18px;
+      text-align: center;
+    }
+
+    .diagram-caption {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    svg.chart-svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Exercices */
+    .exo-card {
+      border: 2px solid #c084fc;
+      background: #faf5ff;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .exo-header {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #581c87;
+      margin-bottom: 8px;
+    }
+
+    .sol {
+      margin-top: 12px;
+      background: #ffffff;
+      border: 1px solid #d8b4fe;
+      border-right: 4px solid #7e22ce;
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: #1e293b;
+    }
+
+    .sol-title {
+      font-weight: 800;
+      color: #6b21a8;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Pied de page */
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 18px 12px;
+      border-top: 1px solid #cbd5e1;
+      margin-top: 28px;
+    }
+
+    /* Responsive Mobile */
+    @media (max-width: 640px) {
+      body {
+        font-size: 15px;
+        padding: 12px 8px 36px;
+      }
+
+      .print-btn {
+        top: 10px;
+        left: 10px;
+        padding: 8px 12px;
+        font-size: 12.5px;
+      }
+
+      .hero {
+        padding: 52px 18px 24px;
+      }
+
+      .hero h1 {
+        font-size: 1.5rem;
+      }
+
+      .section {
+        padding: 16px;
+      }
+
+      .section h2 {
+        font-size: 1.18rem;
+      }
+
+      table {
+        width: 100%;
+        font-size: 0.88rem;
+      }
+    }
+
+    /* Impression / PDF */
+    @page {
+      margin: 1.4cm;
+    }
+
+    @media print {
+      .print-btn {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff;
+        font-size: 12px;
+        line-height: 1.5;
+        padding: 0;
+        color: #0f172a;
+      }
+
+      .container {
+        max-width: 100%;
+      }
+
+      .hero {
+        padding: 18px 20px;
+        margin-bottom: 14px;
+        border-radius: 10px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .hero h1 {
+        font-size: 1.55rem;
+      }
+
+      .section {
+        padding: 14px 16px;
+        margin-bottom: 14px;
+        border-radius: 10px;
+        box-shadow: none;
+      }
+
+      .section h2 {
+        font-size: 1.15rem;
+        padding: 6px 10px;
+        margin-bottom: 10px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .sec-num, .chip, thead th, .box, .warn, .ok, pre, .exo-card {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      table {
+        width: 100%;
+        font-size: 11px;
+      }
+
+      thead th, tbody td {
+        padding: 5px 7px;
+      }
+
+      pre {
+        font-size: 11px;
+        padding: 10px 12px;
+      }
+
+      h2, h3 {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram-card {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button type="button" class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+  <div class="container">
+
+    <!-- EN-TÊTE (HERO) -->
+    <header class="hero">
+      <div class="hero-badge-top">درس في المعلوماتية — للمبتدئين (Niveau débutant)</div>
+      <h1>اختيار البرامج المراد تثبيتها</h1>
+      <p class="hero-sub">
+        دليل عملي ومبسّط لفهم البرمجيات (Logiciels)، تصنيفاتها، معايير جودتها، وكيفية مقارنة البرامج وحساب متطلباتها قبل التثبيت على الحاسوب.
+      </p>
+      <div class="chips">
+        <span class="chip">تعريف البرنامج (Logiciel)</span>
+        <span class="chip">برامج النظام والتطبيقات</span>
+        <span class="chip">التجارية والمفتوحة والمجانية</span>
+        <span class="chip">جودة البرمجيات (Qualité)</span>
+        <span class="chip">دراسات مقارنة وحسابات</span>
+        <span class="chip">أخطاء شائعة وتمارين محلولة</span>
+      </div>
+    </header>
+
+    <!-- TABLE DES MATIÈRES -->
+    <nav class="toc" aria-label="جدول المحتويات">
+      <div class="toc-title">📑 جدول محتويات الدرس (Table des matières)</div>
+      <ul class="toc-list">
+        <li><a href="#sec-rappel">0. تذكير بالقواعد والمفاهيم الأساسية</a></li>
+        <li><a href="#sec-definition">1. تعريف البرنامج (Définition d’un logiciel)</a></li>
+        <li><a href="#sec-typologie-base-app">2. برامج القاعدة وبرامج التطبيقات</a></li>
+        <li><a href="#sec-licences">3. البرامج التجارية والحرة والمجانية وغيرها</a></li>
+        <li><a href="#sec-qualite">4. جودة البرمجيات (Qualité des logiciels)</a></li>
+        <li><a href="#sec-comparaison">5. دراسات مقارنة وحساب متطلبات التثبيت</a></li>
+        <li><a href="#sec-erreurs">6. الأخطاء الشائعة (Erreurs fréquentes)</a></li>
+        <li><a href="#sec-recap">7. جدول تلخيصي شامل</a></li>
+        <li><a href="#sec-exercices">8. تمارين تطبيقية محلولة</a></li>
+      </ul>
+    </nav>
+
+    <!-- SECTION 0 : RAPPEL DES RÈGLES DE BASE -->
+    <section id="sec-rappel" class="section sec-blue">
+      <h2><span class="sec-num">0</span> تذكير بالقواعد والمفاهيم الأساسية (Rappels de base)</h2>
+      <p>
+        قبل اختيار أي برنامج وتثبيته (Installation)، من الضروري تذكّر الوحدات الأساسية لقياس البيانات والذاكرة لأن اختيار البرنامج يرتبط مباشرة بقدرات الحاسوب (Matériel / Hardware).
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المصطلح / الوحدة</th>
+              <th>الرمز / الترجمة</th>
+              <th>القيمة أو المعنى الأساسي</th>
+              <th>مثال عملي في اختيار البرامج</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>البت</td>
+              <td><code class="ltr">bit (b)</code></td>
+              <td>أصغر وحدة معلومات (<code class="ltr">0</code> أو <code class="ltr">1</code>)</td>
+              <td>معالج <code class="ltr">64-bit</code> مقابل <code class="ltr">32-bit</code></td>
+            </tr>
+            <tr>
+              <td>البايت / الأوكتيت</td>
+              <td><code class="ltr">Byte / octet (o / B)</code></td>
+              <td><code class="ltr">1 Byte = 8 bits</code></td>
+              <td>حجم حرف أو رمز في ملف نصي</td>
+            </tr>
+            <tr>
+              <td>الكيلوبايت</td>
+              <td><code class="ltr">Kilooctet (Ko / KB)</code></td>
+              <td><code class="ltr">1 Ko = 1 000 o</code> (عشري) أو <code class="ltr">1 024 o</code> (ثنائي)</td>
+              <td>ملف إعداد صغير أو وثيقة نصية بسيطة</td>
+            </tr>
+            <tr>
+              <td>الميغابايت</td>
+              <td><code class="ltr">Mégaoctet (Mo / MB)</code></td>
+              <td><code class="ltr">1 Mo = 1 000 Ko</code></td>
+              <td>حجم ملف التثبيت (<code class="ltr">setup.exe</code>) لبعض البرامج</td>
+            </tr>
+            <tr>
+              <td>الغيغابايت</td>
+              <td><code class="ltr">Gigaoctet (Go / GB)</code></td>
+              <td><code class="ltr">1 Go = 1 000 Mo</code></td>
+              <td>الذاكرة الحية (<code class="ltr">RAM</code>) أو مساحة القرص الصلب المطلوبة</td>
+            </tr>
+            <tr>
+              <td>العتاد والبرمجيات</td>
+              <td><code class="ltr">Hardware vs Software</code></td>
+              <td>العتاد ملموس؛ البرمجيات تعليمات وبيانات</td>
+              <td>توافق برنامج التصميم مع ذاكرة <code class="ltr">RAM</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <span class="box-title">💡 قاعدة ذهبية للمبتدئ</span>
+        الحاسوب بدون برمجيات يشبه جسداً بلا روح، والبرنامج غير المناسب لمواصفات الحاسوب قد يسبب بطئاً شديداً أو فشل التثبيت. لذلك يجب دائماً قراءة متطلبات النظام (<code class="ltr">System Requirements</code>) قبل التنزيل.
+      </div>
+    </section>
+
+    <!-- SECTION 1 : DÉFINITION D'UN LOGICIEL -->
+    <section id="sec-definition" class="section sec-blue">
+      <h2><span class="sec-num">1</span> تعريف البرنامج (Définition d’un logiciel)</h2>
+
+      <h3>القاعدة الأساسية</h3>
+      <p>
+        <strong>البرنامج</strong> (<code class="ltr">Logiciel</code> / <code class="ltr">Software</code>) هو مجموعة من التعليمات والأوامر والبيانات المنظمة التي تُكتب بلغة برمجة (<code class="ltr">Langage de programmation</code>)، وتُخزَّن في ذاكرة الحاسوب لتوجيه العتاد (<code class="ltr">Matériel</code>) نحو تنفيذ مهام محددة وحل مسائل معينة.
+      </p>
+
+      <div class="diagram-card">
+        <svg class="chart-svg" width="680" height="150" viewBox="0 0 680 150" role="img" aria-label="مخطط العلاقة بين المستخدم والبرنامج والعتاد">
+          <!-- المستخدم -->
+          <rect x="510" y="30" width="150" height="80" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+          <text x="585" y="63" text-anchor="middle" font-size="15" font-weight="bold" fill="#0c4a6e">المستخدم</text>
+          <text x="585" y="86" text-anchor="middle" font-size="12" fill="#0369a1">(Utilisateur)</text>
+
+          <!-- سهم 1 -->
+          <line x1="510" y1="70" x2="425" y2="70" stroke="#0284c7" stroke-width="2.5" />
+          <polygon points="425,64 413,70 425,76" fill="#0284c7" />
+          <text x="462" y="56" text-anchor="middle" font-size="11" fill="#334155">أوامر</text>
+
+          <!-- البرنامج -->
+          <rect x="255" y="25" width="155" height="90" rx="12" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5" />
+          <text x="332" y="62" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e3a8a">البرنامج</text>
+          <text x="332" y="84" text-anchor="middle" font-size="12" fill="#1d4ed8">(Logiciel / Code)</text>
+          <text x="332" y="102" text-anchor="middle" font-size="11" fill="#334155">تعليمات وبيانات</text>
+
+          <!-- سهم 2 -->
+          <line x1="255" y1="70" x2="170" y2="70" stroke="#1d4ed8" stroke-width="2.5" />
+          <polygon points="170,64 158,70 170,76" fill="#1d4ed8" />
+          <text x="207" y="56" text-anchor="middle" font-size="11" fill="#334155">تنفيذ</text>
+
+          <!-- العتاد -->
+          <rect x="15" y="30" width="140" height="80" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2" />
+          <text x="85" y="63" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">العتاد</text>
+          <text x="85" y="86" text-anchor="middle" font-size="12" fill="#334155">(Hardware)</text>
+
+          <text x="340" y="138" text-anchor="middle" font-size="12" fill="#475569">البرنامج هو الوسيط الذي يحوّل رغبة المستخدم إلى عمليات ينفذها العتاد</text>
+        </svg>
+        <div class="diagram-caption">شكل (1): دور البرنامج كوسيط بين المستخدم وعتاد الحاسوب</div>
+      </div>
+
+      <h3>مثال تطبيقي مفصل: ماذا يحدث عند فتح ملف <code class="ltr">PDF</code>؟</h3>
+      <ol>
+        <li><strong>الخطوة 1:</strong> ينقر المستخدم نقراً مزدوجاً على ملف <code class="ltr">cours.pdf</code>.</li>
+        <li><strong>الخطوة 2:</strong> يكتشف نظام التشغيل امتداد الملف (<code class="ltr">.pdf</code>) ويستدعي البرنامج الافتراضي لقراءة ملفات <code class="ltr">PDF</code>.</li>
+        <li><strong>الخطوة 3:</strong> يقرأ البرنامج بيانات الملف من القرص، ويُحوّلها إلى تعليمات عرض، ويرسلها إلى بطاقة الشاشة والذاكرة.</li>
+        <li><strong>الخطوة 4:</strong> تظهر صفحات الدرس واضحة أمام المستخدم على الشاشة.</li>
+      </ol>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق (Vérification)</span>
+        إذا حُذف برنامج قارئ ملفات <code class="ltr">PDF</code> تماماً، يظل الملف موجوداً على القرص الصلب (لأنه بيانات)، لكن الحاسوب لا يملك التعليمات اللازمة لعرض محتواه بشكل مهيأ حتى يُثبَّت برنامج مناسب.
+      </div>
+    </section>
+
+    <!-- SECTION 2 : LOGICIELS DE BASE ET LOGICIELS D'APPLICATIONS -->
+    <section id="sec-typologie-base-app" class="section sec-teal">
+      <h2><span class="sec-num">2</span> برامج القاعدة وبرامج التطبيقات (Logiciels de base &amp; d’applications)</h2>
+
+      <h3>القاعدة الأساسية</h3>
+      <p>
+        من حيث الوظيفة التقنية، تُقسَّم البرمجيات أساساً إلى نوعين رئيسيين:
+      </p>
+      <ul>
+        <li><strong>برامج القاعدة أو النظام</strong> (<code class="ltr">Logiciels de base / Logiciels système</code>): تُدير موارد الحاسوب (المعالج، الذاكرة، الأقراص، المنافذ) وتُوفّر بيئة تشغيل لباقي البرامج. تشمل <strong>نظام التشغيل</strong> (<code class="ltr">Système d'exploitation / OS</code> مثل <code class="ltr">Windows</code>، <code class="ltr">Linux</code>، <code class="ltr">macOS</code>) و<strong>تعريفات العتاد</strong> (<code class="ltr">Pilotes / Drivers</code>) وبعض أدوات الصيانة.</li>
+        <li><strong>برامج التطبيقات</strong> (<code class="ltr">Logiciels d'application</code>): برامج موجهة مباشرة للمستخدم لإنجاز مهمة عملية محددة (تحرير نصوص، تصفح الإنترنت، تصميم، جداول حسابية، ألعاب...).</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>وجه المقارنة</th>
+              <th>برامج القاعدة (النظام)</th>
+              <th>برامج التطبيقات</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>الهدف الأساسي</strong></td>
+              <td>تشغيل الحاسوب وإدارة موارده</td>
+              <td>تلبية حاجة مباشرة للمستخدم</td>
+            </tr>
+            <tr>
+              <td><strong>الاعتمادية</strong></td>
+              <td>ضرورية لكي يعمل الجهاز أصلاً</td>
+              <td>تحتاج إلى نظام تشغيل لتعمل فوقه</td>
+            </tr>
+            <tr>
+              <td><strong>أمثلة شائعة</strong></td>
+              <td><code class="ltr">Windows 11</code>، <code class="ltr">Ubuntu</code>، تعريف الطابعة</td>
+              <td>متصفح الويب، معالج النصوص، برنامج الرسم</td>
+            </tr>
+            <tr>
+              <td><strong>الجمهور المستهدف</strong></td>
+              <td>النظام والبرمجيات الأخرى والمستخدم</td>
+              <td>المستخدم النهائي (<code class="ltr">Utilisateur final</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>مثال تطبيقي مفصل: تجهيز حاسوب جديد لمكتب دراسي</h3>
+      <ol>
+        <li><strong>الخطوة 1:</strong> تثبيت نظام التشغيل (<code class="ltr">Logiciel de base</code>) ليتعرف الحاسوب على القرص واللوحة الأم والشاشة.</li>
+        <li><strong>الخطوة 2:</strong> تثبيت تعريفات العتاد (<code class="ltr">Drivers</code>) مثل تعريف كرت الشبكة والطابعة.</li>
+        <li><strong>الخطوة 3:</strong> تثبيت برامج التطبيقات (<code class="ltr">Applications</code>): برنامج لكتابة التقارير، برنامج للجداول الحسابية، ومتصفح للبحث.</li>
+      </ol>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق (Vérification)</span>
+        يمكن تشغيل الحاسوب والوصول إلى سطح المكتب بوجود برنامج القاعدة فقط، لكن لا يمكن كتابة تقرير منسّق أو تصفح الويب بسهولة دون تثبيت تطبيقات مناسبة فوقه.
+      </div>
+    </section>
+
+    <!-- SECTION 3 : LOGICIELS COMMERCIAUX, LIBRES, FREEWARE, ETC. -->
+    <section id="sec-licences" class="section sec-violet">
+      <h2><span class="sec-num">3</span> البرامج التجارية والحرة والمجانية وغيرها (Licences &amp; distribution)</h2>
+
+      <h3>القاعدة الأساسية</h3>
+      <p>
+        عند اختيار برنامج للتثبيت، يجب الانتباه إلى <strong>رخصة الاستخدام</strong> (<code class="ltr">Licence logicielle</code>) وطريقة التوزيع:
+      </p>
+      <ul>
+        <li><strong>البرنامج التجاري / الاحتكاري</strong> (<code class="ltr">Logiciel commercial / Propriétaire</code>): يُباع عادةً مقابل ترخيص أو اشتراك، ويبقى الكود المصدري (<code class="ltr">Code source</code>) سرياً ومملوكاً للناشر.</li>
+        <li><strong>البرنامج الحر</strong> (<code class="ltr">Logiciel libre / Free Software</code>): يمنح المستخدم حريات أساسية (تشغيل البرنامج لأي غرض، دراسة آلية عمله وتعديله عبر الكود المصدري، وإعادة توزيعه).</li>
+        <li><strong>البرنامج مفتوح المصدر</strong> (<code class="ltr">Open Source</code>): كوده المصدري متاح للفحص والتعديل والمشاركة وفق شروط رخصة مفتوحة المصدر.</li>
+        <li><strong>البرنامج المجاني</strong> (<code class="ltr">Freeware</code>): مجاني التحميل والاستخدام دون دفع مال، لكن قد لا يكون حراً أو مفتوح المصدر (قد يمنع التعديل أو إعادة البيع).</li>
+        <li><strong>البرنامج التجريبي</strong> (<code class="ltr">Shareware / Trial</code>): يُتيح تجربة البرنامج لفترة محدودة (مثلاً <code class="ltr">30</code> يوماً) أو بميزات محدودة قبل الشراء.</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>النوع</th>
+              <th>التكلفة المالية</th>
+              <th>الكود المصدري متاح؟</th>
+              <th>إمكانية التعديل والتوزيع</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>تجاري / احتكاري</strong> (<code class="ltr">Commercial</code>)</td>
+              <td>مدفوع (ترخيص أو اشتراك)</td>
+              <td>لا</td>
+              <td>مقيّدة حسب عقد الرخصة</td>
+            </tr>
+            <tr>
+              <td><strong>حر</strong> (<code class="ltr">Libre</code>)</td>
+              <td>غالباً مجاني (قد تُفرض رسوم نسخ)</td>
+              <td>نعم</td>
+              <td>مسموحة وفق الحريات الأربع</td>
+            </tr>
+            <tr>
+              <td><strong>مجاني</strong> (<code class="ltr">Freeware</code>)</td>
+              <td><code class="ltr">0</code> (مجاني)</td>
+              <td>غالباً لا</td>
+              <td>غالباً غير مسموحة</td>
+            </tr>
+            <tr>
+              <td><strong>تجريبي</strong> (<code class="ltr">Shareware / Trial</code>)</td>
+              <td>مجاني مؤقتاً ثم مدفوع</td>
+              <td>لا</td>
+              <td>غير مسموحة</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>مثال تطبيقي مفصل: طالب يبحث عن أداة لتحرير الصور</h3>
+      <ol>
+        <li><strong>الخطوة 1:</strong> يبحث الطالب عن برنامج لتعديل الصور دون دفع رسوم اشتراك شهرية.</li>
+        <li><strong>الخطوة 2:</strong> يجد برنامجاً تجريبياً لمدة <code class="ltr">14</code> يوماً، وبرنامجاً آخر <code class="ltr">Freeware</code>، وبرنامجاً حراً/مفتوح المصدر.</li>
+        <li><strong>الخطوة 3:</strong> يختار البرنامج الحر/مفتوح المصدر أو الـ <code class="ltr">Freeware</code> الموثوق لضمان استمرار العمل دون انقطاع مفاجئ بعد انتهاء فترة التجربة.</li>
+      </ol>
+
+      <div class="warn">
+        <span class="box-title">⚠️ تنبيه مهم حول «مجاني» مقابل «حر»</span>
+        كلمة <code class="ltr">Free</code> في الإنجليزية تعني أحياناً «مجاني» (<code class="ltr">Gratuit</code>) وأحياناً «حر» (<code class="ltr">Libre</code>). ليس كل برنامج مجاني هو برنامج حر، وليس كل برنامج حر يفرض رسوماً.
+      </div>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق (Vérification)</span>
+        إذا استخدمت برنامجاً تجريبياً لمدة <code class="ltr">30</code> يوماً، فإن تكلفته في اليوم الأول <code class="ltr">0 €</code>، لكن في اليوم <code class="ltr">31</code> يتطلب شراء ترخيص أو التوقف عن استخدام الميزات المدفوعة؛ بينما البرنامج المجاني الموثوق يستمر دون رسوم دورية.
+      </div>
+    </section>
+
+    <!-- SECTION 4 : QUALITÉ DES LOGICIELS -->
+    <section id="sec-qualite" class="section sec-green">
+      <h2><span class="sec-num">4</span> جودة البرمجيات (Qualité des logiciels)</h2>
+
+      <h3>القاعدة الأساسية</h3>
+      <p>
+        <strong>جودة البرنامج</strong> (<code class="ltr">Qualité logicielle</code>) هي مدى قدرة البرنامج على أداء وظائفه المطلوبة بكفاءة وأمان وسهولة وموثوقية. من أبرز معايير الجودة التي تهم المستخدم عند اختيار برنامج:
+      </p>
+      <ul>
+        <li><strong>الفعالية والملاءمة الوظيفية</strong> (<code class="ltr">Adéquation / Fonctionnalité</code>): هل ينفّذ البرنامج المطلوب بدقة؟</li>
+        <li><strong>الموثوقية</strong> (<code class="ltr">Fiabilité</code>): هل يعمل دون أعطال متكررة أو انهيار مفاجئ (<code class="ltr">Crash</code>)؟</li>
+        <li><strong>الأداء والكفاءة</strong> (<code class="ltr">Performance / Efficacité</code>): هل يستجيب بسرعة دون استهلاك مفرط للذاكرة أو المعالج؟</li>
+        <li><strong>سهولة الاستخدام</strong> (<code class="ltr">Ergonomie / Utilisabilité</code>): هل واجهته واضحة وسهلة الفهم للمبتدئ؟</li>
+        <li><strong>الأمان</strong> (<code class="ltr">Sécurité</code>): هل يحمي بيانات المستخدم ولا يحتوي على برمجيات خبيثة؟</li>
+        <li><strong>قابلية الصيانة والتحديث</strong> (<code class="ltr">Maintenabilité / Mises à jour</code>): هل يتلقى إصلاحات أمنية وتحسينات مستمرة؟</li>
+      </ul>
+
+      <div class="diagram-card">
+        <svg class="chart-svg" width="660" height="190" viewBox="0 0 660 190" role="img" aria-label="مخطط أبعاد جودة البرمجيات">
+          <rect x="230" y="65" width="200" height="60" rx="30" fill="#16a34a" />
+          <text x="330" y="92" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">جودة البرنامج</text>
+          <text x="330" y="110" text-anchor="middle" font-size="11" fill="#dcfce7">(Qualité logicielle)</text>
+
+          <!-- 6 محاور -->
+          <rect x="20" y="15" width="170" height="42" rx="8" fill="#dcfce7" stroke="#16a34a" />
+          <text x="105" y="40" text-anchor="middle" font-size="12" font-weight="bold" fill="#14532d">الموثوقية (Fiabilité)</text>
+
+          <rect x="20" y="74" width="170" height="42" rx="8" fill="#dcfce7" stroke="#16a34a" />
+          <text x="105" y="99" text-anchor="middle" font-size="12" font-weight="bold" fill="#14532d">الأداء (Performance)</text>
+
+          <rect x="20" y="133" width="170" height="42" rx="8" fill="#dcfce7" stroke="#16a34a" />
+          <text x="105" y="158" text-anchor="middle" font-size="12" font-weight="bold" fill="#14532d">الأمان (Sécurité)</text>
+
+          <rect x="470" y="15" width="170" height="42" rx="8" fill="#dcfce7" stroke="#16a34a" />
+          <text x="555" y="40" text-anchor="middle" font-size="12" font-weight="bold" fill="#14532d">الملاءمة الوظيفية</text>
+
+          <rect x="470" y="74" width="170" height="42" rx="8" fill="#dcfce7" stroke="#16a34a" />
+          <text x="555" y="99" text-anchor="middle" font-size="12" font-weight="bold" fill="#14532d">سهولة الاستخدام</text>
+
+          <rect x="470" y="133" width="170" height="42" rx="8" fill="#dcfce7" stroke="#16a34a" />
+          <text x="555" y="158" text-anchor="middle" font-size="12" font-weight="bold" fill="#14532d">التحديث والصيانة</text>
+
+          <!-- خطوط ربط -->
+          <line x1="190" y1="36" x2="235" y2="75" stroke="#16a34a" stroke-width="1.8" />
+          <line x1="190" y1="95" x2="230" y2="95" stroke="#16a34a" stroke-width="1.8" />
+          <line x1="190" y1="154" x2="235" y2="115" stroke="#16a34a" stroke-width="1.8" />
+          <line x1="470" y1="36" x2="425" y2="75" stroke="#16a34a" stroke-width="1.8" />
+          <line x1="470" y1="95" x2="430" y2="95" stroke="#16a34a" stroke-width="1.8" />
+          <line x1="470" y1="154" x2="425" y2="115" stroke="#16a34a" stroke-width="1.8" />
+        </svg>
+        <div class="diagram-caption">شكل (2): أبرز معايير جودة البرمجيات عند تقييم برنامج قبل التثبيت</div>
+      </div>
+
+      <h3>مثال تطبيقي مفصل: مقارنة بين برنامجين لضغط الملفات</h3>
+      <p>
+        لنفترض أن لدينا برنامجاً أول (<code class="ltr">App A</code>) يضغط ملفاً بحجم <code class="ltr">500 Mo</code> في <code class="ltr">10</code> ثوانٍ دون أخطاء وله واجهة واضحة، وبرنامجاً ثانياً (<code class="ltr">App B</code>) ينغلق فجأة أثناء الضغط ويُظهر نوافذ إعلانية مزعجة.
+      </p>
+      <ol>
+        <li><strong>الخطوة 1:</strong> نختبر الموثوقية والأداء (<code class="ltr">App A</code> يكمل المهمة في <code class="ltr">10</code> ثوانٍ بينما <code class="ltr">App B</code> يتعطل).</li>
+        <li><strong>الخطوة 2:</strong> نتحقق من الأمان وسهولة الاستخدام (<code class="ltr">App A</code> أنظف وأكثر أماناً).</li>
+        <li><strong>الخطوة 3:</strong> نعتمد <code class="ltr">App A</code> لأنه يحقق جودة أعلى للمستخدم.</li>
+      </ol>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق (Vérification)</span>
+        سرعة التنفيذ في <code class="ltr">App A</code> تساوي <code class="ltr">500 Mo ÷ 10 s = 50 Mo/s</code> بشكل مستقر، بينما <code class="ltr">App B</code> لا يحقق إتماماً موثوقاً للمهمة، مما يؤكد تفوق جودة <code class="ltr">App A</code> في هذا السيناريو.
+      </div>
+    </section>
+
+    <!-- SECTION 5 : ÉTUDES COMPARATIVES & CALCUL -->
+    <section id="sec-comparaison" class="section sec-orange">
+      <h2><span class="sec-num">5</span> دراسات مقارنة وحساب متطلبات التثبيت (Études comparatives)</h2>
+
+      <h3>القاعدة الأساسية</h3>
+      <p>
+        للمقارنة المنطقية بين برنامجين أو أكثر قبل التثبيت، نستخدم <strong>شبكة مقارنة</strong> (<code class="ltr">Grille comparative</code>) تعتمد على معايير واضحة (الترخيص، استهلاك الذاكرة والقرص، التوافق مع النظام، وسهولة الاستخدام)، كما نحسب المساحة والذاكرة المطلوبة بدقة.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المعيار</th>
+              <th>البرنامج الأول (أداة مكتبية شاملة)</th>
+              <th>البرنامج الثاني (أداة مكتبية خفيفة)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>نوع الرخصة</strong></td>
+              <td>تجاري / اشتراك سنوي</td>
+              <td>حر / مفتوح المصدر (مجاني)</td>
+            </tr>
+            <tr>
+              <td><strong>مساحة القرص المطلوبة</strong></td>
+              <td><code class="ltr">4 200 Mo</code> (<code class="ltr">4.2 Go</code>)</td>
+              <td><code class="ltr">850 Mo</code> (<code class="ltr">0.85 Go</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>الذاكرة الحية (<code class="ltr">RAM</code>) الموصى بها</strong></td>
+              <td><code class="ltr">8 Go</code></td>
+              <td><code class="ltr">4 Go</code></td>
+            </tr>
+            <tr>
+              <td><strong>الأنسب لـ</strong></td>
+              <td>البيئات المؤسسية والملفات المعقدة</td>
+              <td>الأجهزة المتوسطة أو الميزانية المحدودة</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>مثال تطبيقي مفصل مع الحساب «الموضوع عمودياً» (Calcul posé)</h3>
+      <p>
+        لدينا قرص صلب يحتوي على مساحة حرة تساوي <code class="ltr">6 000 Mo</code>. نريد تثبيت برنامجين: الأول يحتاج <code class="ltr">1 850 Mo</code> والثاني يحتاج <code class="ltr">2 350 Mo</code>. احسب إجمالي المساحة المطلوبة والمساحة المتبقية بعد التثبيت.
+      </p>
+
+      <pre class="ltr">1) حساب إجمالي المساحة المطلوبة (الجمع العمودي):
+   1850
+ + 2350
+ ------
+   4200 Mo  (أي 4.2 Go إذا اعتبرنا 1 Go = 1000 Mo)
+
+2) حساب المساحة المتبقية على القرص (الطرح العمودي):
+   6000
+ - 4200
+ ------
+   1800 Mo  (أي 1.8 Go متبقية)</pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المرحلة</th>
+              <th>العملية</th>
+              <th>النتيجة (<code class="ltr">Mo</code>)</th>
+              <th>التحقق العشري</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>الخطوة 1: مجموع التثبيت</td>
+              <td><code class="ltr">1 850 + 2 350</code></td>
+              <td><code class="ltr">4 200 Mo</code></td>
+              <td><code class="ltr">1 850 + 2 350 = 4 200</code> ✓</td>
+            </tr>
+            <tr>
+              <td>الخطوة 2: المتبقي من القرص</td>
+              <td><code class="ltr">6 000 - 4 200</code></td>
+              <td><code class="ltr">1 800 Mo</code></td>
+              <td><code class="ltr">1 800 + 4 200 = 6 000</code> ✓</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diagram-card">
+        <svg class="chart-svg" width="640" height="130" viewBox="0 0 640 130" role="img" aria-label="رسم بياني لتوزيع مساحة القرص 6000 Mo">
+          <!-- شريط المساحة الكلية 6000 Mo -->
+          <rect x="30" y="25" width="580" height="36" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5" />
+          <!-- البرنامج 1 : 1850/6000 * 580 ≈ 179 -->
+          <rect x="30" y="25" width="179" height="36" rx="8" fill="#0284c7" />
+          <text x="119" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">برنامج 1 (1850)</text>
+
+          <!-- البرنامج 2 : 2350/6000 * 580 ≈ 227 -->
+          <rect x="209" y="25" width="227" height="36" fill="#f59e0b" />
+          <text x="322" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">برنامج 2 (2350)</text>
+
+          <!-- المتبقي : 1800/6000 * 580 ≈ 174 -->
+          <rect x="436" y="25" width="174" height="36" rx="8" fill="#22c55e" />
+          <text x="523" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">متبقي (1800)</text>
+
+          <text x="320" y="92" text-anchor="middle" font-size="12" fill="#334155">المساحة الإجمالية المتاحة = 6 000 Mo | مجموع البرامج = 4 200 Mo | المتبقي = 1 800 Mo</text>
+        </svg>
+        <div class="diagram-caption">شكل (3): تمثيل بياني لتوزيع مساحة <code class="ltr">6 000 Mo</code> بعد تثبيت البرنامجين</div>
+      </div>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق (Vérification)</span>
+        المساحة المتبقية <code class="ltr">1 800 Mo</code> موجبة وأكبر من الصفر، مما يعني أن القرص يستوعب البرنامجين معاً دون امتلاء كامل.
+      </div>
+    </section>
+
+    <!-- SECTION 6 : ERREURS FRÉQUENTES -->
+    <section id="sec-erreurs" class="section sec-red">
+      <h2><span class="sec-num">6</span> الأخطاء الشائعة (Erreurs fréquentes)</h2>
+      <p>
+        تجنّب هذه الأخطاء الثلاثة الشائعة يحفظ جهازك وبياناتك عند اختيار البرامج وتثبيتها:
+      </p>
+
+      <div class="warn">
+        <span class="box-title">الخطأ الأول: تحميل البرامج من مواقع غير موثوقة أو روابط عشوائية</span>
+        قد تحتوي ملفات التثبيت من مصادر مجهولة على برمجيات ضارة أو إعلانات خبيثة. الحل: التحميل دائماً من الموقع الرسمي للناشر أو متجر التطبيقات المعتمد.
+      </div>
+
+      <div class="warn">
+        <span class="box-title">الخطأ الثاني: تجاهل توافق المعمارية (<code class="ltr">32-bit</code> مقابل <code class="ltr">64-bit</code>) أو إصدار النظام</span>
+        تثبيت نسخة غير متوافقة مع نظام التشغيل أو المعالج قد يؤدي إلى رسالة خطأ أو عدم تشغيل البرنامج. الحل: التحقق من مواصفات النظام قبل اختيار ملف التثبيت.
+      </div>
+
+      <div class="warn">
+        <span class="box-title">الخطأ الثالث: النقر العشوائي على <code class="ltr">Next / Suivant</code> دون قراءة الخيارات</span>
+        قد يتضمن المثبّت (<code class="ltr">Installer</code>) خياراً لتثبيت أشرطة أدوات أو برامج إضافية غير مرغوب فيها. الحل: قراءة خطوات التثبيت بهدوء واختيار التثبيت المخصص (<code class="ltr">Custom</code>) عند الحاجة.
+      </div>
+    </section>
+
+    <!-- SECTION 7 : TABLEAU RÉCAPITULATIF -->
+    <section id="sec-recap" class="section sec-royal">
+      <h2><span class="sec-num">7</span> جدول تلخيصي شامل (Récapitulatif)</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المحور</th>
+              <th>الخلاصة المركزة</th>
+              <th>نقطة القرار عند التثبيت</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>تعريف البرنامج</strong></td>
+              <td>تعليمات وبيانات تشغّل العتاد وتنجز مهام المستخدم</td>
+              <td>التأكد من أن البرنامج يحل المهمة المطلوبة فعلاً</td>
+            </tr>
+            <tr>
+              <td><strong>القاعدة والتطبيقات</strong></td>
+              <td>القاعدة تدير النظام؛ التطبيقات تخدم مهام المستخدم</td>
+              <td>وجود نظام تشغيل سليم أولاً ثم تثبيت التطبيقات</td>
+            </tr>
+            <tr>
+              <td><strong>الرخص والتوزيع</strong></td>
+              <td>تجاري، حر، مفتوح المصدر، مجاني، تجريبي</td>
+              <td>ملاءمة الرخصة للميزانية ومدة الاستخدام</td>
+            </tr>
+            <tr>
+              <td><strong>جودة البرنامج</strong></td>
+              <td>الموثوقية، الأداء، الأمان، سهولة الاستخدام، التحديث</td>
+              <td>تفضيل البرامج المستقرة والمحدّثة والآمنة</td>
+            </tr>
+            <tr>
+              <td><strong>الدراسة المقارنة</strong></td>
+              <td>مقارنة المزايا والقيود وحساب المساحة والذاكرة</td>
+              <td>التأكد من توفر مساحة القرص والذاكرة الكافية</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 8 : EXERCICES CORRIGÉS -->
+    <section id="sec-exercices" class="section sec-purple">
+      <h2><span class="sec-num">8</span> تمارين تطبيقية محلولة (Exercices corrigés)</h2>
+
+      <!-- Exercice 1 -->
+      <div class="exo-card">
+        <div class="exo-header">التمرين 1: تصنيف البرامج</div>
+        <p>
+          صنّف العناصر التالية إلى: <strong>برنامج قاعدة (<code class="ltr">Base</code>)</strong> أو <strong>برنامج تطبيق (<code class="ltr">Application</code>)</strong>:
+          (أ) نظام التشغيل <code class="ltr">Linux</code> — (ب) برنامج معالجة النصوص — (ج) تعريف بطاقة الصوت (<code class="ltr">Audio Driver</code>).
+        </p>
+        <div class="sol">
+          <span class="sol-title">الحل المفصل:</span>
+          <ul>
+            <li>(أ) <code class="ltr">Linux</code>: <strong>برنامج قاعدة</strong> (نظام تشغيل يدير موارد الحاسوب).</li>
+            <li>(ب) برنامج معالجة النصوص: <strong>برنامج تطبيق</strong> (يساعد المستخدم على إنشاء وتنسيق المستندات).</li>
+            <li>(ج) تعريف بطاقة الصوت: <strong>برنامج قاعدة</strong> (يمكّن النظام من تشغيل العتاد الصوتي والتواصل معه).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Exercice 2 -->
+      <div class="exo-card">
+        <div class="exo-header">التمرين 2: أنواع التراخيص</div>
+        <p>
+          اشترى متجر صغيراً رخصة برنامج محاسبة سنوية مع بقاء الكود المصدري سرياً، بينما حمّل موظف أداة ضغط ملفات مجانية دون كود مصدري ودون اشتراك. ما نوع كل منهما؟
+        </p>
+        <div class="sol">
+          <span class="sol-title">الحل المفصل:</span>
+          <ul>
+            <li>برنامج المحاسبة بترخيص مدفوع وكود مغلق هو <strong>برنامج تجاري / احتكاري</strong> (<code class="ltr">Commercial / Propriétaire</code>).</li>
+            <li>أداة ضغط الملفات المجانية دون مقابل ودون إتاحة الكود المصدري تُصنّف ضمن <strong>البرامج المجانية</strong> (<code class="ltr">Freeware</code>).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Exercice 3 -->
+      <div class="exo-card">
+        <div class="exo-header">التمرين 3: حساب مساحة التخزين</div>
+        <p>
+          تحتاج إلى تثبيت برنامج تصميم يتطلب <code class="ltr">2 400 Mo</code> وبرنامج تحرير فيديو يتطلب <code class="ltr">3 100 Mo</code>. إذا كانت المساحة الحرة على القرص <code class="ltr">5 000 Mo</code>، فهل تكفي المساحة لتثبيت كليهما؟ وضّح الحساب.
+        </p>
+        <div class="sol">
+          <span class="sol-title">الحل المفصل:</span>
+          <pre class="ltr">  2400
++ 3100
+------
+  5500 Mo  (المساحة المطلوبة)</pre>
+          <p>
+            بما أن <code class="ltr">5 500 Mo &gt; 5 000 Mo</code>، فإن المساحة الحرة <strong>لا تكفي</strong> لتثبيت البرنامجين معاً، وينقصنا <code class="ltr">5 500 - 5 000 = 500 Mo</code>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Exercice 4 -->
+      <div class="exo-card">
+        <div class="exo-header">التمرين 4: معايير الجودة</div>
+        <p>
+          يشتكي مستخدم من أن برنامجاً معيناً ينغلق تلقائياً كلما فتح ملفاً كبيراً، ولا يصدر له تحديثات منذ سنوات. أي معايير الجودة تمثل هذه المشكلة؟
+        </p>
+        <div class="sol">
+          <span class="sol-title">الحل المفصل:</span>
+          <p>
+            تتمثل المشكلة أساساً في ضعف <strong>الموثوقية</strong> (<code class="ltr">Fiabilité</code> بسبب الانغلاق المتكرر مع الملفات الكبيرة) وضعف <strong>قابلية الصيانة والتحديث</strong> (<code class="ltr">Maintenabilité / Mises à jour</code> لغياب التحديثات الدورية).
+          </p>
+        </div>
+      </div>
+
+      <!-- Exercice 5 -->
+      <div class="exo-card">
+        <div class="exo-header">التمرين 5: دراسة مقارنة واتخاذ قرار</div>
+        <p>
+          أمامك برنامجان لتدوين الملاحظات: الأول مجاني، سريع، ويعمل دون إنترنت مع حفظ محلي؛ والثاني يتطلب اشتراكاً شهرياً بعد <code class="ltr">7</code> أيام وبطيء على جهازك الضعيف. أيهما تختار لمبتدئ يريد أداة بسيطة ومستقرة؟ ولماذا؟
+        </p>
+        <div class="sol">
+          <span class="sol-title">الحل المفصل:</span>
+          <p>
+            نختار <strong>البرنامج الأول</strong> لأنه يجمع بين التكلفة المناسبة (مجاني دون اشتراك مفاجئ)، والأداء الجيد على الجهاز، وسهولة الاستخدام والاعتمادية دون تأثر ببطء الجهاز.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      صفحة تعليمية متكاملة منسّقة ومهيأة للطباعة والحفظ بصيغة <code class="ltr">PDF</code> عبر زر «🖨️ طباعة / حفظ PDF».
+    </footer>
+
+  </div>
+</body>
+</html>

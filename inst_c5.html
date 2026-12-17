@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درس: تثبيت مختلف برامج التشغيل (Installer les différents pilotes)</title>
+<style>
+  :root {
+    --blue: #1d4ed8;
+    --blue-light: #dbeafe;
+    --green: #15803d;
+    --green-light: #dcfce7;
+    --orange: #c2410c;
+    --orange-light: #ffedd5;
+    --purple: #6d28d9;
+    --purple-light: #ede9fe;
+    --teal: #0f766e;
+    --teal-light: #ccfbf1;
+    --red: #b91c1c;
+    --red-light: #fee2e2;
+    --indigo: #4338ca;
+    --indigo-light: #e0e7ff;
+    --warn-bg: #fef9c3;
+    --warn-border: #ca8a04;
+    --ok-bg: #dcfce7;
+    --ok-border: #16a34a;
+    --info-bg: #eff6ff;
+    --info-border: #2563eb;
+    --dark: #0f172a;
+    --gray: #475569;
+    --border: #cbd5e1;
+    --bg: #f1f5f9;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: var(--bg);
+    color: #1e293b;
+    line-height: 1.75;
+    font-size: 15px;
+  }
+
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 9999;
+    background: linear-gradient(135deg, #1d4ed8, #0f172a);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(29, 78, 216, 0.35);
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 24px auto;
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0ea5e9 100%);
+    color: #fff;
+    padding: 42px 32px 34px;
+    position: relative;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: 2rem;
+    line-height: 1.3;
+    font-weight: 800;
+  }
+
+  .hero .subtitle {
+    margin: 0 0 20px;
+    font-size: 1.05rem;
+    opacity: 0.95;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .content {
+    padding: 28px 32px 40px;
+  }
+
+  /* TOC */
+  .toc {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-right: 5px solid var(--blue);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 28px;
+  }
+
+  .toc h2 {
+    margin: 0 0 10px;
+    font-size: 1.1rem;
+    color: var(--blue);
+    border: none;
+    padding: 0;
+  }
+
+  .toc ol {
+    margin: 0;
+    padding-right: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 6px 20px;
+  }
+
+  .toc a {
+    color: #1e293b;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .toc a:hover {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+
+  /* SECTIONS */
+  section {
+    margin-bottom: 34px;
+  }
+
+  h2.sec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.4rem;
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border-bottom: 2px solid transparent;
+    page-break-after: avoid;
+  }
+
+  .badge-num {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .s-blue h2.sec-title { background: var(--blue-light); color: var(--blue); border-bottom-color: var(--blue); }
+  .s-blue .badge-num { background: var(--blue); }
+
+  .s-green h2.sec-title { background: var(--green-light); color: var(--green); border-bottom-color: var(--green); }
+  .s-green .badge-num { background: var(--green); }
+
+  .s-orange h2.sec-title { background: var(--orange-light); color: var(--orange); border-bottom-color: var(--orange); }
+  .s-orange .badge-num { background: var(--orange); }
+
+  .s-purple h2.sec-title { background: var(--purple-light); color: var(--purple); border-bottom-color: var(--purple); }
+  .s-purple .badge-num { background: var(--purple); }
+
+  .s-teal h2.sec-title { background: var(--teal-light); color: var(--teal); border-bottom-color: var(--teal); }
+  .s-teal .badge-num { background: var(--teal); }
+
+  .s-indigo h2.sec-title { background: var(--indigo-light); color: var(--indigo); border-bottom-color: var(--indigo); }
+  .s-indigo .badge-num { background: var(--indigo); }
+
+  .s-red h2.sec-title { background: var(--red-light); color: var(--red); border-bottom-color: var(--red); }
+  .s-red .badge-num { background: var(--red); }
+
+  h3 {
+    font-size: 1.1rem;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--blue);
+    color: #0f172a;
+    page-break-after: avoid;
+  }
+
+  .s-green h3 { border-right-color: var(--green); }
+  .s-orange h3 { border-right-color: var(--orange); }
+  .s-purple h3 { border-right-color: var(--purple); }
+  .s-teal h3 { border-right-color: var(--teal); }
+  .s-indigo h3 { border-right-color: var(--indigo); }
+  .s-red h3 { border-right-color: var(--red); }
+
+  p {
+    margin: 0 0 12px;
+  }
+
+  ul, ol {
+    margin: 8px 0 14px;
+    padding-right: 24px;
+  }
+
+  li {
+    margin-bottom: 5px;
+  }
+
+  /* TABLES */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0 18px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 10px;
+    vertical-align: middle;
+  }
+
+  th {
+    background: var(--blue);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .s-green th { background: var(--green); }
+  .s-orange th { background: var(--orange); }
+  .s-purple th { background: var(--purple); }
+  .s-teal th { background: var(--teal); }
+  .s-indigo th { background: var(--indigo); }
+  .s-red th { background: var(--red); }
+
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  td.right-align {
+    text-align: right;
+  }
+
+  /* BOXES */
+  .box, .warn, .ok {
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+
+  .box {
+    background: var(--info-bg);
+    border: 1px solid #bfdbfe;
+    border-right: 5px solid var(--info-border);
+  }
+
+  .warn {
+    background: var(--warn-bg);
+    border: 1px solid #fde047;
+    border-right: 5px solid var(--warn-border);
+  }
+
+  .ok {
+    background: var(--ok-bg);
+    border: 1px solid #86efac;
+    border-right: 5px solid var(--ok-border);
+  }
+
+  .box-title {
+    font-weight: 800;
+    margin-bottom: 6px;
+    display: block;
+    color: #0f172a;
+  }
+
+  /* CODE & LTR */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.92em;
+    font-weight: 600;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+
+  pre .cm { color: #94a3b8; }
+  pre .cmd { color: #38bdf8; font-weight: 700; }
+  pre .val { color: #4ade80; }
+
+  /* DIAGRAMS (SVG) */
+  .diagram-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 16px 0;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+
+  .diagram-box svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .diagram-caption {
+    font-size: 12.5px;
+    color: var(--gray);
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
+  /* GRID CARDS */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin: 14px 0;
+  }
+
+  .mini-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .mini-card h4 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    color: #0f172a;
+  }
+
+  /* EXERCISES */
+  .exo-card {
+    border: 2px solid #cbd5e1;
+    border-right: 6px solid var(--indigo);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    background: #fff;
+    page-break-inside: avoid;
+  }
+
+  .exo-head {
+    font-weight: 800;
+    color: var(--indigo);
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+  }
+
+  .sol {
+    margin-top: 10px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-right: 4px solid var(--green);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .sol strong {
+    color: var(--green);
+  }
+
+  /* FOOTER */
+  footer {
+    background: #0f172a;
+    color: #cbd5e1;
+    text-align: center;
+    padding: 16px;
+    font-size: 13px;
+  }
+
+  footer strong {
+    color: #fff;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .container {
+      margin: 0;
+      border-radius: 0;
+    }
+    .hero {
+      padding: 60px 18px 26px;
+    }
+    .hero h1 {
+      font-size: 1.5rem;
+    }
+    .content {
+      padding: 20px 16px 30px;
+    }
+    .print-btn {
+      top: 10px;
+      left: 10px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+    }
+  }
+
+  /* PRINT */
+  @page {
+    margin: 1.4cm;
+    size: A4;
+  }
+
+  @media print {
+    body {
+      background: #fff;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    .container {
+      max-width: 100%;
+      margin: 0;
+      box-shadow: none;
+      border-radius: 0;
+    }
+    .hero {
+      padding: 22px 20px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .content {
+      padding: 16px 12px;
+    }
+    table {
+      font-size: 11px;
+    }
+    pre {
+      font-size: 11px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    h2.sec-title, .badge-num, th, .box, .warn, .ok, .exo-card, .sol, .diagram-box, .chip {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    h2, h3 {
+      page-break-after: avoid;
+    }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram-box {
+      page-break-inside: avoid;
+    }
+    footer {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-badge">وحدة صيانة وتثبيت أنظمة الإعلام الآلي — مستوى مبتدئ</div>
+    <h1>تثبيت مختلف برامج التشغيل<br>(Installer les différents pilotes)</h1>
+    <p class="subtitle">دليل تطبيقي شامل ومبسط لفهم دور برامج التشغيل (Drivers)، كيفية تحميلها من المصادر الموثوقة، وتثبيتها على نظامي Windows و Linux.</p>
+    <div class="chips">
+      <span class="chip">تعريف Pilote / Driver</span>
+      <span class="chip">آلية العمل والترجمة</span>
+      <span class="chip">المكونات المعنية</span>
+      <span class="chip">Plug and Play</span>
+      <span class="chip">مواقع التحميل الرسمية</span>
+      <span class="chip">Windows &amp; Linux</span>
+      <span class="chip">أخطاء شائعة + تمارين محلولة</span>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- TOC -->
+    <nav class="toc">
+      <h2>فهرس المحتويات</h2>
+      <ol>
+        <li><a href="#s0">تذكير بالمفاهيم الأساسية</a></li>
+        <li><a href="#s1">تعريف برنامج التشغيل (Pilote) وآلية عمله</a></li>
+        <li><a href="#s2">العتاد المعني ببرامج التشغيل (Matériel)</a></li>
+        <li><a href="#s3">تقنية التوصيل والتشغيل (Plug and Play)</a></li>
+        <li><a href="#s4">تحميل برامج التشغيل ومصادرها</a></li>
+        <li><a href="#s5">تثبيت برامج التشغيل تحت نظام Windows</a></li>
+        <li><a href="#s6">تثبيت برامج التشغيل تحت نظام Linux</a></li>
+        <li><a href="#s7">الأخطاء الشائعة التي يجب تجنبها</a></li>
+        <li><a href="#s8">الجدول الملخص الشامل</a></li>
+        <li><a href="#s9">تمارين تطبيقية مع الحلول المفصلة</a></li>
+      </ol>
+    </nav>
+
+    <!-- SECTION 0: RAPPEL -->
+    <section id="s0" class="s-blue">
+      <h2 class="sec-title"><span class="badge-num">0</span> تذكير بالمفاهيم الأساسية</h2>
+      <p>قبل البدء في تثبيت برامج التشغيل، من الضروري التمييز بين المصطلحات الأساسية التي سنستخدمها باستمرار في هذا الدرس:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المصطلح بالعربية</th>
+              <th>المصطلح بالفرنسية / الإنجليزية</th>
+              <th>التعريف المبسط</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>العتاد</strong></td>
+              <td><code class="ltr">Matériel / Hardware</code></td>
+              <td class="right-align">الأجزاء الملموسة للحاسوب مثل الشاشة، بطاقة الرسوميات، الطابعة، ولوحة المفاتيح.</td>
+            </tr>
+            <tr>
+              <td><strong>نظام التشغيل</strong></td>
+              <td><code class="ltr">Système d'exploitation (OS)</code></td>
+              <td class="right-align">البرنامج الرئيسي الذي يدير موارد الحاسوب مثل Windows أو Linux.</td>
+            </tr>
+            <tr>
+              <td><strong>برنامج التشغيل (التعريف)</strong></td>
+              <td><code class="ltr">Pilote / Driver</code></td>
+              <td class="right-align">برنامج وسيط يسمح لنظام التشغيل بالتواصل الصحيح مع قطعة عتاد معينة.</td>
+            </tr>
+            <tr>
+              <td><strong>النظام الثنائي</strong></td>
+              <td><code class="ltr">Binaire (0 / 1)</code></td>
+              <td class="right-align">لغة الآلة التي تفهمها الدارات الإلكترونية، حيث يمثل <code class="ltr">bit</code> نبضة كهربائية (0 أو 1).</td>
+            </tr>
+            <tr>
+              <td><strong>المعمارية</strong></td>
+              <td><code class="ltr">Architecture (32-bit / 64-bit)</code></td>
+              <td class="right-align">طريقة معالجة المعالج والنظام للبيانات؛ يجب أن يطابق التعريف معمارية النظام.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 1: DEFINITION & FONCTIONNEMENT -->
+    <section id="s1" class="s-green">
+      <h2 class="sec-title"><span class="badge-num">1</span> تعريف برنامج التشغيل (Pilote) وآلية عمله</h2>
+
+      <h3>أ) تعريف برنامج التشغيل (Définition d’un pilote)</h3>
+      <p><strong>برنامج التشغيل (Pilote أو Driver)</strong> هو برنامج صغير يُثبت على نظام التشغيل ليعمل كـ <strong>مترجم</strong> بين النظام (مثل Windows أو Linux) وبين مكون مادي (Hardware) مثل بطاقة الشاشة أو بطاقة الشبكة أو الطابعة. بدونه، قد لا يعمل الجهاز إطلاقاً أو يعمل بقدرات محدودة جداً.</p>
+
+      <div class="box">
+        <span class="box-title">💡 تشبيه بسيط للفهم:</span>
+        تخيل أن نظام التشغيل شخص يتحدث <strong>اللغة العربية</strong>، والطابعة شخص يتحدث <strong>اللغة اليابانية</strong>. لا يمكنهما التفاهم مباشرة؛ لذلك نحتاج إلى <strong>مترجم</strong> ينقل الطلبات بدقة. هذا المترجم هو برنامج التشغيل (<code class="ltr">Driver</code>).
+      </div>
+
+      <h3>ب) آلية عمل برنامج التشغيل (Fonctionnement d’un pilote)</h3>
+      <p>عندما تطلب من الحاسوب طباعة وثيقة أو عرض فيديو، تمر العملية عبر سلسلة من الخطوات المتسلسلة، يتحول فيها الأمر البرمجي إلى إشارات كهربائية ثنائية (<code class="ltr">0</code> و <code class="ltr">1</code>):</p>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="مخطط عمل برنامج التشغيل">
+          <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#15803d"/>
+            </marker>
+          </defs>
+          <rect x="20" y="30" width="140" height="80" rx="12" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+          <text x="90" y="65" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">التطبيق (User)</text>
+          <text x="90" y="88" text-anchor="middle" font-size="11" fill="#334155">مثال: Word / أمر طباعة</text>
+
+          <line x1="160" y1="70" x2="205" y2="70" stroke="#15803d" stroke-width="3" marker-end="url(#arrow)"/>
+
+          <rect x="210" y="30" width="150" height="80" rx="12" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.5"/>
+          <text x="285" y="65" text-anchor="middle" font-size="14" font-weight="bold" fill="#4c1d95">نظام التشغيل (OS)</text>
+          <text x="285" y="88" text-anchor="middle" font-size="11" fill="#334155">Windows / Linux</text>
+
+          <line x1="360" y1="70" x2="405" y2="70" stroke="#15803d" stroke-width="3" marker-end="url(#arrow)"/>
+
+          <rect x="410" y="20" width="155" height="100" rx="12" fill="#dcfce7" stroke="#15803d" stroke-width="3"/>
+          <text x="487" y="58" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">برنامج التشغيل</text>
+          <text x="487" y="78" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">(Pilote / Driver)</text>
+          <text x="487" y="99" text-anchor="middle" font-size="10.5" fill="#334155">يترجم الأمر إلى إشارات 0/1</text>
+
+          <line x1="565" y1="70" x2="610" y2="70" stroke="#15803d" stroke-width="3" marker-end="url(#arrow)"/>
+
+          <rect x="615" y="30" width="125" height="80" rx="12" fill="#ffedd5" stroke="#c2410c" stroke-width="2.5"/>
+          <text x="677" y="65" text-anchor="middle" font-size="14" font-weight="bold" fill="#7c2d12">العتاد (Hardware)</text>
+          <text x="677" y="88" text-anchor="middle" font-size="11" fill="#334155">طابعة / بطاقة شاشة</text>
+        </svg>
+        <div class="diagram-caption">شكل 1: مسار ترجمة الأوامر من التطبيق إلى العتاد عبر برنامج التشغيل (Driver).</div>
+      </div>
+
+      <h3>ج) مثال تطبيقي مفصل (إرسال حرف <code class="ltr">'A'</code> أو أمر تشغيل)</h3>
+      <p>عندما يرسل النظام أمراً لإضاءة مؤشر أو معالجة رمز حرف <code class="ltr">A</code> (قيمته العشرية <code class="ltr">65</code> في جدول ASCII)، يحوله برنامج التشغيل إلى تسلسل ثنائي يفهمه العتاد:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المرحلة</th>
+              <th>الجهة المسؤولة</th>
+              <th>شكل المعلومة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>التطبيق (مثال: محرر النصوص)</td>
+              <td>الحرف المطلوب: <code class="ltr">'A'</code></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>نظام التشغيل</td>
+              <td>القيمة العشرية (Décimal): <code class="ltr">65</code></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>برنامج التشغيل (<code class="ltr">Driver</code>)</td>
+              <td>تحويل إلى ثنائي (8 بت): <code class="ltr">01000001</code></td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>التحقق العشري من الناتج الثنائي</td>
+              <td><code class="ltr">64 + 1 = 65</code> ✓ (مطابق تماماً)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ok">
+        <span class="box-title">✓ تحقق حسابي سريع:</span>
+        القيمة <code class="ltr">01000001</code> تعني: <code class="ltr">(0×128)+(1×64)+(0×32)+(0×16)+(0×8)+(0×4)+(0×2)+(1×1) = 64 + 1 = 65</code>. وهكذا يضمن برنامج التشغيل وصول الأمر الصحيح إلى القطعة المادية.
+      </div>
+    </section>
+
+    <!-- SECTION 2: MATERIEL CONCERNE -->
+    <section id="s2" class="s-orange">
+      <h2 class="sec-title"><span class="badge-num">2</span> العتاد المعني ببرامج التشغيل (Le matériel concerné)</h2>
+      <p>ليست كل مكونات الحاسوب بحاجة إلى تثبيت يدوي؛ فبعضها يعمل تلقائياً وبعضها يتطلب برنامج تشغيل مخصصاً من الشركة المصنعة للاستفادة من كامل أدائه.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>فئة العتاد</th>
+              <th>أمثلة على المكونات</th>
+              <th>أهمية برنامج التشغيل</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>اللوحة الأم والرقاقة</strong></td>
+              <td><code class="ltr">Chipset</code>، منافذ <code class="ltr">USB 3.x</code></td>
+              <td class="right-align">أساسي لاستقرار النظام والتعرف على جميع المنافذ والسرعات.</td>
+            </tr>
+            <tr>
+              <td><strong>بطاقة الرسوميات (الشاشة)</strong></td>
+              <td><code class="ltr">GPU (NVIDIA, AMD, Intel)</code></td>
+              <td class="right-align">ضبط دقة الشاشة، سلاسة الفيديو، والألعاب وبرامج التصميم.</td>
+            </tr>
+            <tr>
+              <td><strong>بطاقة الشبكة والاتصال</strong></td>
+              <td><code class="ltr">Ethernet (RJ45) / Wi-Fi / Bluetooth</code></td>
+              <td class="right-align">الاتصال بالإنترنت والشبكات المحلية بدون انقطاع.</td>
+            </tr>
+            <tr>
+              <td><strong>بطاقة الصوت</strong></td>
+              <td><code class="ltr">Realtek HD Audio</code></td>
+              <td class="right-align">تشغيل السماعات، الميكروفون، وضبط جودة الصوت.</td>
+            </tr>
+            <tr>
+              <td><strong>الأجهزة الطرفية</strong></td>
+              <td>طابعة، ماسح ضوئي، كاميرا ويب</td>
+              <td class="right-align">تفعيل جميع الميزات مثل الطباعة على الوجهين أو المسح بدقة عالية.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 3: PLUG AND PLAY -->
+    <section id="s3" class="s-purple">
+      <h2 class="sec-title"><span class="badge-num">3</span> تقنية التوصيل والتشغيل (Plug and Play - PnP)</h2>
+
+      <h3>ما هي تقنية Plug and Play؟</h3>
+      <p>عبارة <code class="ltr">Plug and Play</code> تعني حرفياً <strong>«وصّل وشغّل»</strong>. هي تقنية مدمجة في أنظمة التشغيل الحديثة والعتاد، تتيح للنظام <strong>التعرف التلقائي</strong> على أي جهاز جديد بمجرد توصيله بالحاسوب (مثل فلاشة USB أو فأرة)، ثم البحث عن برنامج التشغيل المناسب وتثبيته دون تدخل معقد من المستخدم.</p>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 700 110" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="خطوات Plug and Play">
+          <rect x="15" y="20" width="150" height="65" rx="10" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+          <text x="90" y="48" text-anchor="middle" font-size="13" font-weight="bold" fill="#4c1d95">1. توصيل الجهاز</text>
+          <text x="90" y="68" text-anchor="middle" font-size="11" fill="#334155">منفذ USB / PCIe</text>
+
+          <rect x="190" y="20" width="150" height="65" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="265" y="48" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">2. الكشف التلقائي</text>
+          <text x="265" y="68" text-anchor="middle" font-size="11" fill="#334155">قراءة المعرف ID</text>
+
+          <rect x="365" y="20" width="150" height="65" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+          <text x="440" y="48" text-anchor="middle" font-size="13" font-weight="bold" fill="#14532d">3. تثبيت التعريف</text>
+          <text x="440" y="68" text-anchor="middle" font-size="11" fill="#334155">تعريف عام أو مخزن</text>
+
+          <rect x="540" y="20" width="145" height="65" rx="10" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+          <text x="612" y="48" text-anchor="middle" font-size="13" font-weight="bold" fill="#7c2d12">4. جاهز للاستخدام</text>
+          <text x="612" y="68" text-anchor="middle" font-size="11" fill="#334155">يعمل مباشرة ✓</text>
+        </svg>
+        <div class="diagram-caption">شكل 2: المراحل الأربع لآلية التوصيل والتشغيل (Plug and Play).</div>
+      </div>
+
+      <div class="warn">
+        <span class="box-title">⚠️ تنبيه مهم حول PnP:</span>
+        حتى وإن عمل الجهاز بفضل <code class="ltr">Plug and Play</code>، فإن نظام التشغيل غالباً ما يثبت <strong>تعريفاً عاماً (Pilote générique)</strong> فقط. للحصول على الأداء الكامل (مثل بطاقات الرسوميات أو الطابعات الاحترافية)، يُنصح دائماً بتثبيت التعريف الرسمي من الشركة المصنعة.
+      </div>
+    </section>
+
+    <!-- SECTION 4: TELECHARGEMENT -->
+    <section id="s4" class="s-teal">
+      <h2 class="sec-title"><span class="badge-num">4</span> تحميل برامج التشغيل (Téléchargement des pilotes)</h2>
+      <p>عندما لا يتوفر برنامج التشغيل مع الجهاز أو ترغب في تحديثه، يوجد مصدران رئيسيان للتحميل، لكن الأمان والموثوقية يختلفان بينهما:</p>
+
+      <div class="grid-2">
+        <div class="mini-card" style="border-top: 4px solid #15803d;">
+          <h4>✅ 1. موقع الشركة المصنعة (Site du constructeur)</h4>
+          <p>هو <strong>المصدر الرسمي والأكثر أماناً</strong>. يتم الدخول إلى قسم الدعم (<code class="ltr">Support / Drivers</code>) واختيار طراز الجهاز ونظام التشغيل.</p>
+          <ul>
+            <li>أمثلة: <code class="ltr">support.hp.com</code>، <code class="ltr">dell.com/support</code>، <code class="ltr">nvidia.com</code>، <code class="ltr">amd.com</code>.</li>
+            <li>المزايا: آمن من الفيروسات، أحدث إصدار، متوافق 100%.</li>
+          </ul>
+        </div>
+        <div class="mini-card" style="border-top: 4px solid #c2410c;">
+          <h4>🌐 2. مواقع التحميل الوسيطة (Sites de téléchargement)</h4>
+          <p>مواقع تجمع تعريفات عدة شركات في مكان واحد لتسهيل البحث عن القطع القديمة أو المجهولة.</p>
+          <ul>
+            <li>أمثلة معروفة: <code class="ltr">TousLesDrivers</code>، <code class="ltr">Snappy Driver Installer</code>.</li>
+            <li>الحذر: تجنب المواقع المشبوهة لأنها قد تحوي برمجيات خبيثة أو إعلانات ضارة.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="box">
+        <span class="box-title">🔎 كيف تعرف اسم وطراز جهازك قبل التحميل؟</span>
+        في Windows، اضغط على <code class="ltr">Win + R</code> واكتب الأمر <code class="ltr">msinfo32</code> ثم اضغط Enter لمعرفة طراز اللوحة الأم والحاسوب (<code class="ltr">Modèle du système</code>) ونوع النظام (<code class="ltr">64-bit / 32-bit</code>).
+      </div>
+    </section>
+
+    <!-- SECTION 5: WINDOWS -->
+    <section id="s5" class="s-indigo">
+      <h2 class="sec-title"><span class="badge-num">5</span> تثبيت برامج التشغيل تحت نظام Windows</h2>
+      <p>يمكن تثبيت تعريفات المكونات (مثل بطاقة الشاشة أو بطاقة الشبكة) في نظام Windows عبر ثلاث طرق عملية:</p>
+
+      <h3>الطريقة 1: عبر أداة التحديث التلقائي (Windows Update)</h3>
+      <ol>
+        <li>افتح الإعدادات (<code class="ltr">Paramètres</code>) ← <strong>تحديث Windows</strong> (<code class="ltr">Windows Update</code>).</li>
+        <li>اضغط على <strong>التحقق من وجود تحديثات</strong> (<code class="ltr">Rechercher des mises à jour</code>).</li>
+        <li>للتعريفات الإضافية، ادخل إلى <strong>خيارات متقدمة</strong> ← <strong>تحديثات اختيارية</strong> (<code class="ltr">Mises à jour facultatives</code>).</li>
+      </ol>
+
+      <h3>الطريقة 2: التثبيت اليدوي من ملف التحميل الرسمي</h3>
+      <ol>
+        <li>حمّل ملف التعريف الرسمي (غالباً بصيغة <code class="ltr">.exe</code> أو <code class="ltr">.zip</code>).</li>
+        <li>إذا كان مضغوطاً، قم بفك الضغط عنه ثم شغل ملف التثبيت (<code class="ltr">setup.exe</code>) كمسؤول.</li>
+        <li>اتبع معالج التثبيت (<code class="ltr">Suivant / Installer</code>)، ثم <strong>أعد تشغيل الحاسوب</strong> لتفعيل التغييرات.</li>
+      </ol>
+
+      <h3>الطريقة 3: عبر مدير الأجهزة (Gestionnaire de périphériques)</h3>
+      <ol>
+        <li>انقر بزر الفأرة الأيمن على قائمة ابدأ واختر <code class="ltr">Gestionnaire de périphériques</code> (<code class="ltr">Device Manager</code>).</li>
+        <li>ابحث عن الجهاز الذي يظهر بجانبه <strong>مثلث أصفر</strong> (يعني تعريفاً مفقوداً).</li>
+        <li>انقر عليه بالزر الأيمن واختر <code class="ltr">Mettre à jour le pilote</code> ثم حدد مجلد التعريف أو البحث التلقائي.</li>
+      </ol>
+
+      <pre><span class="cm"># أوامر مفيدة في Windows (CMD / PowerShell) لفحص التعريفات:</span>
+<span class="cmd">devmgmt.msc</span>      <span class="cm"># فتح مدير الأجهزة مباشرة</span>
+<span class="cmd">dxdiag</span>           <span class="cm"># فحص بطاقة الرسوميات والصوت</span>
+<span class="cmd">driverquery</span>      <span class="cm"># عرض قائمة بجميع التعريفات المثبتة في النظام</span></pre>
+    </section>
+
+    <!-- SECTION 6: LINUX -->
+    <section id="s6" class="s-blue">
+      <h2 class="sec-title"><span class="badge-num">6</span> تثبيت برامج التشغيل تحت نظام Linux</h2>
+      <p>يتميز نظام Linux (مثل Ubuntu و Debian) بأن معظم برامج التشغيل تكون <strong>مدمجة مباشرة في النواة (Kernel)</strong>، مما يعني أن الكثير من الأجهزة تعمل فور تثبيت النظام. أما بالنسبة للتعريفات الاحتكارية (مثل بطاقات <strong>NVIDIA</strong> أو بعض بطاقات <strong>Wi-Fi</strong>)، فيتم تثبيتها بسهولة عبر الطرق التالية:</p>
+
+      <h3>الطريقة 1: الواجهة الرسومية (الأسهل للمبتدئين في Ubuntu)</h3>
+      <ol>
+        <li>افتح التطبيق <strong>البرامج والتحديثات</strong> (<code class="ltr">Logiciels et mises à jour</code>).</li>
+        <li>انتقل إلى تبويب <strong>برامج التشغيل الإضافية</strong> (<code class="ltr">Pilotes additionnels</code>).</li>
+        <li>اختر التعريف الموصى به (غالباً بجانبه كلمة <code class="ltr">recommandé / proprietary</code>) ثم اضغط <strong>تطبيق التغييرات</strong> وأعد التشغيل.</li>
+      </ol>
+
+      <h3>الطريقة 2: عبر سطر الأوامر (Terminal)</h3>
+      <pre><span class="cm"># 1. تحديث قائمة الحزم والنظام</span>
+<span class="cmd">sudo apt update</span>
+
+<span class="cm"># 2. عرض الأجهزة التي تحتاج تعريفات (مثل بطاقة NVIDIA)</span>
+<span class="cmd">ubuntu-drivers devices</span>
+
+<span class="cm"># 3. التثبيت التلقائي للتعريفات الموصى بها</span>
+<span class="cmd">sudo ubuntu-drivers autoinstall</span>
+
+<span class="cm"># 4. التحقق من بطاقات الشبكة والشاشة المتصلة</span>
+<span class="cmd">lspci</span> <span class="val">| grep -iE "vga|network"</span></pre>
+
+      <div class="ok">
+        <span class="box-title">✓ تحقق بعد التثبيت:</span>
+        بعد إعادة تشغيل الجهاز، يمكن التأكد من عمل بطاقة الرسوميات NVIDIA في Linux بكتابة الأمر <code class="ltr">nvidia-smi</code> في الطرفية، أو فحص اتصال الشبكة بأمر <code class="ltr">ip a</code>.
+      </div>
+    </section>
+
+    <!-- SECTION 7: ERREURS COURANTES -->
+    <section id="s7" class="s-red">
+      <h2 class="sec-title"><span class="badge-num">7</span> الأخطاء الشائعة التي يجب تجنبها (الأفخاخ الـ 3)</h2>
+
+      <div class="warn">
+        <span class="box-title">❌ الخطأ 1: تثبيت تعريف بمعمارية خاطئة (32-bit بدل 64-bit)</span>
+        إذا كان نظام التشغيل لديك <code class="ltr">64-bit</code> وقمت بتحميل تعريف خاص بـ <code class="ltr">32-bit</code> (أو لإصدار قديم مثل Windows 7 على Windows 11)، فلن ينجح التثبيت وقد تظهر رسالة خطأ.
+      </div>
+
+      <div class="warn">
+        <span class="box-title">❌ الخطأ 2: التحميل من مواقع غير موثوقة أو برامج "تحديث تلقائي" مشبوهة</span>
+        استخدام مواقع عشوائية أو أدوات مجهولة المصدر قد يُدخل فيروسات أو تعريفات غير متوافقة تسبب <strong>الشاشة الزرقاء (BSOD)</strong> وعدم استقرار النظام.
+      </div>
+
+      <div class="warn">
+        <span class="box-title">❌ الخطأ 3: نسيان إعادة تشغيل الحاسوب أو إيقاف التثبيت في منتصفه</span>
+        بعض التعريفات (خصوصاً بطاقة الرسوميات وChipset) لا تعمل بكفاءة إلا بعد إعادة التشغيل، ومقاطعة التثبيت قد تؤدي إلى تلف ملفات النظام أو اختفاء الصوت والشبكة.
+      </div>
+    </section>
+
+    <!-- SECTION 8: TABLEAU RECAPITULATIF -->
+    <section id="s8" class="s-green">
+      <h2 class="sec-title"><span class="badge-num">8</span> الجدول الملخص الشامل</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>العنصر</th>
+              <th>النظام / المصدر</th>
+              <th>الأداة أو الطريقة الأساسية</th>
+              <th>الهدف / الملاحظة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>التحميل الرسمي</strong></td>
+              <td>موقع الشركة المصنعة</td>
+              <td>قسم <code class="ltr">Support / Drivers</code></td>
+              <td>أكثر أماناً وتوافقاً مع العتاد.</td>
+            </tr>
+            <tr>
+              <td><strong>التعرف التلقائي</strong></td>
+              <td><code class="ltr">Plug and Play</code></td>
+              <td>توصيل الجهاز مباشرة</td>
+              <td>يثبت تعريفاً عاماً، يُفضل تحديثه لاحقاً.</td>
+            </tr>
+            <tr>
+              <td><strong>التثبيت في Windows</strong></td>
+              <td>Windows 10 / 11</td>
+              <td><code class="ltr">Windows Update</code> / <code class="ltr">devmgmt.msc</code></td>
+              <td>فحص المثلث الأصفر أو تشغيل ملف <code class="ltr">.exe</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>التثبيت في Linux</strong></td>
+              <td>Ubuntu / Debian</td>
+              <td><code class="ltr">Pilotes additionnels</code> / <code class="ltr">apt</code></td>
+              <td>معظم التعريفات مدمجة في النواة <code class="ltr">Kernel</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 9: EXERCICES -->
+    <section id="s9" class="s-indigo">
+      <h2 class="sec-title"><span class="badge-num">9</span> تمارين تطبيقية مع الحلول المفصلة</h2>
+
+      <div class="exo-card">
+        <div class="exo-head">تمرين 1: فهم الدور الأساسي</div>
+        <p>لماذا لا يستطيع نظام التشغيل Windows التحكم في طابعة حديثة بجميع ميزاتها دون برنامج تشغيل (Pilote)؟</p>
+        <div class="sol">
+          <strong>الحل:</strong> لأن نظام التشغيل لا يعرف تلقائياً الأوامر الخاصة لكل طراز من الطابعات؛ برنامج التشغيل (<code class="ltr">Driver</code>) يعمل كمترجم يحول أوامر النظام إلى إشارات ثنائية تفهمها تلك الطابعة تحديداً.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-head">تمرين 2: اختيار المصدر الصحيح</div>
+        <p>قمت بإعادة تثبيت نظام Windows على حاسوب محمول من نوع HP، وبعدها لم يعمل الواي فاي (Wi-Fi). ما هو أول مصدر وأكثره أماناً لتحميل تعريف بطاقة الشبكة؟</p>
+        <div class="sol">
+          <strong>الحل:</strong> الموقع الرسمي للشركة المصنعة (<code class="ltr">support.hp.com</code>)، مع إدخال طراز الحاسوب بدقة واختيار إصدار Windows والمعمارية الصحيحة (<code class="ltr">64-bit</code>). (يتم التحميل عبر حاسوب آخر أو عبر كابل Ethernet/USB مؤقتاً).
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-head">تمرين 3: تشخيص خطأ في مدير الأجهزة</div>
+        <p>عند فتح <code class="ltr">Gestionnaire de périphériques</code> في Windows، لاحظت وجود رمز مثلث أصفر بجانب بطاقة الرسوميات. ماذا يعني ذلك وكيف تصلحه؟</p>
+        <div class="sol">
+          <strong>الحل:</strong> المثلث الأصفر يعني أن برنامج التشغيل <strong>غير مثبت</strong> أو <strong>تالف/غير متوافق</strong>. للإصلاح: انقر بالزر الأيمن ← <code class="ltr">Mettre à jour le pilote</code> أو حمّل التعريف الرسمي من موقع الشركة (NVIDIA / AMD / Intel) وثبّته ثم أعد تشغيل الحاسوب.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-head">تمرين 4: أوامر Linux التطبيقية</div>
+        <p>اذكر الأمر المناسب في طرفية Ubuntu (Linux) لتثبيت برامج التشغيل الموصى بها تلقائياً لبطاقة الشاشة.</p>
+        <div class="sol">
+          <strong>الحل:</strong> ننفذ أولاً تحديث القائمة بالأمر <code class="ltr">sudo apt update</code> ثم نثبت التعريفات الموصى بها بالأمر <code class="ltr">sudo ubuntu-drivers autoinstall</code> ثم نعيد تشغيل الحاسوب.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-head">تمرين 5: التحقق من القيمة الثنائية</div>
+        <p>حوّل القيمة العشرية <code class="ltr">10</code> (التي قد تمثل أمراً بسيطاً يُرسل عبر المنفذ) إلى النظام الثنائي بـ 8 بت وتحقق من النتيجة.</p>
+        <div class="sol">
+          <strong>الحل:</strong>
+          بتقسيم <code class="ltr">10</code> على <code class="ltr">2</code> متتالياً: <code class="ltr">10÷2=5 (باقي 0)</code>، <code class="ltr">5÷2=2 (باقي 1)</code>، <code class="ltr">2÷2=1 (باقي 0)</code>، <code class="ltr">1÷2=0 (باقي 1)</code>.
+          بقراءة البواقي من الأسفل إلى الأعلى: <code class="ltr">1010</code>، وبإكمالها إلى 8 بت: <code class="ltr">00001010</code>.
+          التحقق العشري: <code class="ltr">8 + 2 = 10</code> ✓.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>وثيقة تعليمية متكاملة — درس: تثبيت مختلف برامج التشغيل (Installer les différents pilotes)</strong><br>
+    صفحة ويب مستقلة (HTML/CSS) جاهزة للطباعة أو الحفظ بصيغة PDF.
+  </footer>
+</div>
+
+</body>
+</html>
