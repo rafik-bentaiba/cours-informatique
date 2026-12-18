@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التدخل في الإصلاح الأولي — الأجهزة</title>
+<style>
+:root{
+  --green:#16a34a;
+  --orange:#ea580c;
+  --purple:#7c3aed;
+  --blue:#2563eb;
+  --red:#dc2626;
+  --teal:#0d9488;
+  --pink:#db2777;
+  --slate:#475569;
+  --ink:#1e293b;
+  --bg:#f1f5f9;
+  --accent:#1e293b;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:"Segoe UI","Tahoma","Arial",sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.8;
+  font-size:15px;
+  animation:fadeInUp .6s ease both;
+}
+
+/* ---------- Print button ---------- */
+.print-btn{
+  position:fixed;
+  top:16px;
+  left:16px;
+  z-index:999;
+  background:#2563eb;
+  color:#fff;
+  border:none;
+  padding:10px 16px;
+  border-radius:8px;
+  font-family:inherit;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(37,99,235,.35);
+  transition:background .2s,transform .1s;
+}
+.print-btn:hover{background:#1d4ed8;}
+.print-btn:active{transform:translateY(1px);}
+
+/* ---------- Hero ---------- */
+.hero{
+  background:linear-gradient(135deg,#1e3a8a,#2563eb,#0ea5e9,#1e3a8a);
+  background-size:200% 200%;
+  animation:heroShift 8s ease infinite,fadeInUp .8s ease both;
+  color:#fff;
+  padding:44px 24px 36px;
+  text-align:center;
+}
+.hero h1{
+  margin:0 0 10px;
+  font-size:2em;
+  line-height:1.4;
+  text-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+.hero .sub{
+  font-size:1.05em;
+  opacity:.92;
+  margin:0 0 18px;
+}
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px;
+  margin-top:14px;
+}
+.chip{
+  background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.35);
+  padding:5px 12px;
+  border-radius:999px;
+  font-size:.85em;
+  backdrop-filter:blur(4px);
+}
+
+/* ---------- Container ---------- */
+.container{
+  max-width:960px;
+  margin:0 auto;
+  padding:24px 20px 48px;
+}
+
+/* ---------- TOC ---------- */
+.toc{
+  background:#fff;
+  border-radius:12px;
+  padding:18px 22px;
+  margin:20px 0 28px;
+  box-shadow:0 2px 10px rgba(0,0,0,.06);
+  animation:fadeInUp .7s ease both;
+}
+.toc h2{
+  margin:0 0 12px;
+  font-size:1.15em;
+  color:#1e3a8a;
+  border-bottom:2px solid #e2e8f0;
+  padding-bottom:8px;
+}
+.toc ol{
+  margin:0;
+  padding:0 20px 0 0;
+  list-style:none;
+  counter-reset:toc;
+}
+.toc li{
+  margin:6px 0;
+  counter-increment:toc;
+}
+.toc li a{
+  color:#334155;
+  text-decoration:none;
+  display:inline-block;
+  padding:3px 8px;
+  border-radius:6px;
+  transition:background .15s,color .15s;
+  font-size:.95em;
+}
+.toc li a::before{
+  content:counter(toc) ". ";
+  color:#94a3b8;
+  font-weight:600;
+}
+.toc li a:hover{
+  background:#eff6ff;
+  color:#1d4ed8;
+}
+
+/* ---------- Sections ---------- */
+section{
+  animation:fadeInUp .7s ease both;
+  margin-bottom:8px;
+}
+.sec-1{--accent:var(--green);}
+.sec-2{--accent:var(--orange);}
+.sec-3{--accent:var(--purple);}
+.sec-4{--accent:var(--blue);}
+.sec-5{--accent:var(--red);}
+.sec-6{--accent:var(--teal);}
+.sec-7{--accent:var(--pink);}
+.sec-8{--accent:var(--slate);}
+
+h2{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:1.4em;
+  color:var(--accent);
+  margin:34px 0 14px;
+  padding-bottom:8px;
+  border-bottom:2px solid var(--accent);
+}
+h2 .num{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:var(--accent);
+  color:#fff;
+  font-size:.85em;
+  font-weight:700;
+  flex-shrink:0;
+  box-shadow:0 2px 6px rgba(0,0,0,.15);
+}
+h3{
+  color:var(--accent);
+  font-size:1.1em;
+  margin:22px 0 10px;
+  padding-right:12px;
+  border-right:4px solid var(--accent);
+}
+p{margin:8px 0;}
+ul,ol{padding-right:22px;margin:8px 0;}
+li{margin:4px 0;}
+
+/* ---------- Tables ---------- */
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin:14px auto;
+  font-size:.93em;
+  background:#fff;
+  border-radius:8px;
+  overflow:hidden;
+  box-shadow:0 1px 3px rgba(0,0,0,.05);
+}
+th{
+  background:var(--accent);
+  color:#fff;
+  padding:9px 10px;
+  text-align:right;
+  font-weight:600;
+}
+td{
+  padding:8px 10px;
+  border:1px solid #e2e8f0;
+}
+tr:nth-child(even) td{background:#f8fafc;}
+table.center td,table.center th{text-align:center;}
+
+/* ---------- Boxes ---------- */
+.box,.warn,.ok{
+  padding:12px 16px;
+  border-radius:8px;
+  margin:14px 0;
+  border-right:5px solid;
+  font-size:.94em;
+}
+.box{background:#eff6ff;border-color:#3b82f6;color:#1e40af;}
+.warn{background:#fef9c3;border-color:#eab308;color:#854d0e;}
+.ok{background:#dcfce7;border-color:#22c55e;color:#166534;}
+.box strong,.warn strong,.ok strong{display:block;margin-bottom:4px;}
+
+/* ---------- Pre / Code ---------- */
+pre{
+  background:#0f172a;
+  color:#e2e8f0;
+  padding:14px 16px;
+  border-radius:8px;
+  border-right:5px solid var(--accent,#38bdf8);
+  direction:ltr;
+  unicode-bidi:embed;
+  text-align:left;
+  overflow-x:auto;
+  font-family:"Consolas","Courier New",monospace;
+  font-size:.88em;
+  line-height:1.5;
+  margin:14px 0;
+}
+code.ltr{
+  direction:ltr;
+  unicode-bidi:embed;
+  display:inline-block;
+  font-family:"Consolas","Courier New",monospace;
+  background:#f1f5f9;
+  color:#0f172a;
+  padding:1px 6px;
+  border-radius:4px;
+  font-size:.92em;
+}
+.ltr{direction:ltr;unicode-bidi:embed;display:inline-block;}
+
+/* ---------- SVG ---------- */
+.svg-wrap{
+  margin:18px auto;
+  text-align:center;
+  background:#fff;
+  padding:14px;
+  border-radius:12px;
+  box-shadow:0 2px 8px rgba(0,0,0,.07);
+  max-width:680px;
+}
+.svg-wrap svg{
+  max-width:640px;
+  width:100%;
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+.svg-caption{
+  font-size:.84em;
+  color:#64748b;
+  margin-top:10px;
+  text-align:center;
+  font-style:italic;
+}
+
+/* ---------- Exercise cards ---------- */
+.exo-card{
+  background:#fff;
+  border-right:5px solid var(--accent,#6366f1);
+  border-radius:8px;
+  padding:14px 18px;
+  margin:16px 0;
+  box-shadow:0 1px 3px rgba(0,0,0,.06);
+}
+.exo-card .q{
+  font-weight:700;
+  color:var(--accent,#6366f1);
+  margin-bottom:6px;
+}
+.sol{
+  background:#f0fdf4;
+  border-right:4px solid #22c55e;
+  padding:10px 14px;
+  border-radius:6px;
+  margin-top:10px;
+  font-size:.93em;
+  color:#166534;
+}
+.sol strong{color:#15803d;}
+
+/* ---------- Footer ---------- */
+footer{
+  text-align:center;
+  color:#64748b;
+  font-size:.85em;
+  padding:24px 16px 40px;
+  border-top:1px solid #e2e8f0;
+  margin-top:30px;
+}
+
+/* ---------- SVG animation classes ---------- */
+.flow-line{
+  stroke-dasharray:8 6;
+  animation:flowDash 1.4s linear infinite;
+}
+.flow-line.slow{animation-duration:2.4s;}
+.flow-line.fast{animation-duration:.8s;}
+.pulse-dot{animation:pulseDot 1.2s ease-in-out infinite;}
+.float-y{animation:floatY 2.4s ease-in-out infinite;}
+
+/* ---------- Keyframes ---------- */
+@keyframes fadeInUp{
+  from{opacity:0;transform:translateY(18px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes heroShift{
+  0%,100%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+}
+@keyframes flowDash{
+  to{stroke-dashoffset:-14;}
+}
+@keyframes pulseDot{
+  0%,100%{opacity:1;}
+  50%{opacity:.35;}
+}
+@keyframes ringExpand{
+  0%{r:4;opacity:1;}
+  100%{r:18;opacity:0;}
+}
+@keyframes floatY{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-6px);}
+}
+@keyframes shimmer{
+  0%{background-position:-200% 0;}
+  100%{background-position:200% 0;}
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width:640px){
+  body{font-size:14px;}
+  .hero{padding:32px 16px 26px;}
+  .hero h1{font-size:1.4em;}
+  .container{padding:16px 12px 32px;}
+  h2{font-size:1.2em;}
+  h2 .num{width:32px;height:32px;font-size:.8em;}
+  .print-btn{top:10px;left:10px;padding:8px 12px;font-size:13px;}
+  .toc{padding:14px 16px;}
+  table{font-size:.85em;}
+  th,td{padding:6px 8px;}
+  pre{font-size:.8em;padding:10px 12px;}
+}
+
+/* ---------- Print ---------- */
+@page{margin:1.4cm;}
+@media print{
+  .print-btn{display:none !important;}
+  body{
+    font-size:12px;
+    background:#fff;
+    animation:none !important;
+  }
+  .container{max-width:100%;padding:0;}
+  h2{
+    font-size:1.2em;
+    page-break-after:avoid;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  h3{
+    font-size:1em;
+    page-break-after:avoid;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  h2 .num{
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  table,pre,.box,.warn,.ok,.exo-card,.toc,.svg-wrap{
+    page-break-inside:avoid;
+  }
+  table{
+    font-size:11px;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  th{
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  pre{
+    font-size:11px;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  .box,.warn,.ok{
+    font-size:11.5px;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  .exo-card{
+    font-size:11.5px;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  .sol{
+    font-size:11px;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  .svg-wrap{
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+    box-shadow:none;
+    padding:6px;
+  }
+  .svg-wrap svg{
+    max-width:100%;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  *{
+    animation:none !important;
+    transition:none !important;
+  }
+  .hero{
+    background:#1e3a8a !important;
+    background-size:auto !important;
+    animation:none !important;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+    padding:24px 16px;
+  }
+  .hero h1{font-size:1.6em;}
+  .chip{
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  section{animation:none !important;}
+  .toc{animation:none !important;box-shadow:none;border:1px solid #e2e8f0;}
+  footer{page-break-before:avoid;}
+}
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<header class="hero">
+  <h1>التدخل في الإصلاح الأولي</h1>
+  <p class="sub">دليل عملي لتركيب وتشخيص مكوّنات الحاسوب — المستوى المبتدئ</p>
+  <div class="chips">
+    <span class="chip">مزوّد الطاقة</span>
+    <span class="chip">الذاكرة RAM</span>
+    <span class="chip">اللوحة الأم</span>
+    <span class="chip">المعالج CPU</span>
+    <span class="chip">الأقراص</span>
+    <span class="chip">بطاقات التوسعة</span>
+    <span class="chip">الوصلات الخارجية</span>
+  </div>
+</header>
+
+<div class="container">
+
+<!-- ==================== TOC ==================== -->
+<nav class="toc">
+  <h2>📑 فهرس المحتويات</h2>
+  <ol>
+    <li><a href="#intro">مقدمة وقواعد أساسية</a></li>
+    <li><a href="#sec1">التعرّف على مزوّدات الطاقة</a></li>
+    <li><a href="#sec2">تغيير شريحة الذاكرة (RAM)</a></li>
+    <li><a href="#sec3">تركيب اللوحة الأم</a></li>
+    <li><a href="#sec4">تركيب المعالج (CPU)</a></li>
+    <li><a href="#sec5">تركيب الأقراص (HDD / SSD / DVD)</a></li>
+    <li><a href="#sec6">تركيب بطاقات التوسعة</a></li>
+    <li><a href="#sec7">توصيل الوصلات الخارجية</a></li>
+    <li><a href="#sec8">الأخطاء الشائعة</a></li>
+    <li><a href="#sec9">جدول ملخّص نهائي</a></li>
+    <li><a href="#sec10">تمارين مصحّحة</a></li>
+  </ol>
+</nav>
+
+<!-- ==================== INTRO ==================== -->
+<section id="intro" class="sec-8">
+  <h2><span class="num">0</span> مقدمة وقواعد أساسية</h2>
+
+  <p>قبل أي تدخّل داخل صندوق الحاسوب <code class="ltr">(Boîtier)</code>، لا بدّ من احترام قواعد السلامة والأمان. هذه القواعد تحمي المستخدم وتحمي المكوّنات الإلكترونية الحسّاسة من التلف.</p>
+
+  <h3>قواعد الأمان الأساسية</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>القاعدة</th>
+        <th>السبب</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>فصل كابل الكهرباء <code class="ltr">(Power cable)</code></td>
+        <td>تجنّب الصعقات الكهربائية وحماية المكوّنات</td>
+      </tr>
+      <tr>
+        <td>تفريغ الشحنة الساكنة <code class="ltr">(ESD)</code> بلمس سطح معدني مؤرّض</td>
+        <td>الشحنة الساكنة قد تُتلف الشرائح الإلكترونية</td>
+      </tr>
+      <tr>
+        <td>العمل على سطح مستوٍ ونظيف</td>
+        <td>تجنّب سقوط القطع أو فقدان البراغي</td>
+      </tr>
+      <tr>
+        <td>عدم لمس أطراف التوصيل بالأصابع</td>
+        <td>الدهون والأوساخ تسبب سوء اتصال</td>
+      </tr>
+      <tr>
+        <td>استخدام سوار مضاد للكهرباء الساكنة <code class="ltr">(Anti-static wrist strap)</code></td>
+        <td>حماية إضافية أثناء التركيب</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="warn">
+    <strong>⚠️ تحذير</strong>
+    لا تفتح مزوّد الطاقة <code class="ltr">(PSU)</code> أبداً — فهو يحتوي على مكثّفات تحتفظ بشحنة قاتلة حتى بعد فصل الكهرباء.
+  </div>
+
+  <h3>مصطلحات أساسية</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>المصطلح</th>
+        <th>الاختصار</th>
+        <th>الدور</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>اللوحة الأم</td>
+        <td><code class="ltr">Motherboard</code></td>
+        <td>تربط جميع المكوّنات</td>
+      </tr>
+      <tr>
+        <td>المعالج</td>
+        <td><code class="ltr">CPU</code></td>
+        <td>ينفّذ التعليمات</td>
+      </tr>
+      <tr>
+        <td>الذاكرة العشوائية</td>
+        <td><code class="ltr">RAM</code></td>
+        <td>تخزين مؤقّت سريع</td>
+      </tr>
+      <tr>
+        <td>مزوّد الطاقة</td>
+        <td><code class="ltr">PSU</code></td>
+        <td>تحويل <code class="ltr">AC</code> إلى <code class="ltr">DC</code></td>
+      </tr>
+      <tr>
+        <td>قرص صلب</td>
+        <td><code class="ltr">HDD</code></td>
+        <td>تخزين دائم مغناطيسي</td>
+      </tr>
+      <tr>
+        <td>قرص الحالة الصلبة</td>
+        <td><code class="ltr">SSD</code></td>
+        <td>تخزين دائم إلكتروني سريع</td>
+      </tr>
+      <tr>
+        <td>قرص بصري</td>
+        <td><code class="ltr">CD / DVD / Blu-ray</code></td>
+        <td>تخزين بصري</td>
+      </tr>
+      <tr>
+        <td>بطاقة التوسعة</td>
+        <td><code class="ltr">Expansion card</code></td>
+        <td>إضافة وظيفة (شاشة، شبكة…)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>مخطّط سير عملية التجميع</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 760 220" role="img" aria-label="مخطّط سير عملية تجميع الحاسوب خطوة بخطوة">
+      <defs>
+        <marker id="arr0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+        </marker>
+      </defs>
+      <g font-family="Tahoma" font-size="12" text-anchor="middle">
+        <!-- Top row -->
+        <rect x="20" y="20" width="150" height="50" rx="8" fill="#16a34a"/>
+        <text x="95" y="50" fill="#fff">1. الأمان</text>
+
+        <rect x="200" y="20" width="150" height="50" rx="8" fill="#ea580c"/>
+        <text x="275" y="50" fill="#fff">2. المزوّد</text>
+
+        <rect x="380" y="20" width="150" height="50" rx="8" fill="#7c3aed"/>
+        <text x="455" y="50" fill="#fff">3. الذاكرة</text>
+
+        <rect x="560" y="20" width="150" height="50" rx="8" fill="#2563eb"/>
+        <text x="635" y="50" fill="#fff">4. اللوحة الأم</text>
+
+        <!-- Bottom row -->
+        <rect x="20" y="140" width="150" height="50" rx="8" fill="#dc2626"/>
+        <text x="95" y="170" fill="#fff">5. المعالج</text>
+
+        <rect x="200" y="140" width="150" height="50" rx="8" fill="#0d9488"/>
+        <text x="275" y="170" fill="#fff">6. الأقراص</text>
+
+        <rect x="380" y="140" width="150" height="50" rx="8" fill="#db2777"/>
+        <text x="455" y="170" fill="#fff">7. بطاقات التوسعة</text>
+
+        <rect x="560" y="140" width="150" height="50" rx="8" fill="#475569"/>
+        <text x="635" y="170" fill="#fff">8. التوصيلات</text>
+      </g>
+
+      <!-- Straight arrows top row -->
+      <path d="M170,45 L198,45" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arr0)"/>
+      <path d="M350,45 L378,45" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arr0)"/>
+      <path d="M530,45 L558,45" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arr0)"/>
+
+      <!-- Curved flow from box 4 to box 5 -->
+      <path d="M635,70 C635,105 95,105 95,138" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arr0)" class="flow-line"/>
+
+      <!-- Packets -->
+      <circle r="5" fill="#fbbf24">
+        <animateMotion dur="2.2s" repeatCount="indefinite" path="M635,70 C635,105 95,105 95,138"/>
+      </circle>
+      <circle r="5" fill="#fbbf24">
+        <animateMotion dur="2.2s" repeatCount="indefinite" begin="0.7s" path="M635,70 C635,105 95,105 95,138"/>
+      </circle>
+
+      <!-- Straight arrows bottom row -->
+      <path d="M170,165 L198,165" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arr0)"/>
+      <path d="M350,165 L378,165" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arr0)"/>
+      <path d="M530,165 L558,165" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arr0)"/>
+    </svg>
+    <div class="svg-caption">شكل 0: ترتيب خطوات التجميع — تبدأ بالأمان وتنتهي بالوصلات الخارجية</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 1 ==================== -->
+<section id="sec1" class="sec-1">
+  <h2><span class="num">1</span> التعرّف على مزوّدات الطاقة (Alimentations)</h2>
+
+  <h3>ما هو مزوّد الطاقة؟</h3>
+  <p>مزوّد الطاقة <code class="ltr">(PSU — Power Supply Unit)</code> هو الصندوق المعدني الذي يحوّل التيار المتناوب <code class="ltr">(AC 220V)</code> القادم من الشبكة إلى تيار مستمر <code class="ltr">(DC)</code> بجهود منخفضة تستعملها المكوّنات: <code class="ltr">+3.3V</code>، <code class="ltr">+5V</code>، <code class="ltr">+12V</code>، <code class="ltr">-12V</code>، <code class="ltr">+5VSB</code>.</p>
+
+  <h3>أنواع مزوّدات الطاقة</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>النوع</th>
+        <th>الأبعاد التقريبية</th>
+        <th>الاستخدام</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code class="ltr">ATX</code></td>
+        <td><code class="ltr">150 × 86 × 140 mm</code></td>
+        <td>الحواسيب المكتبية القياسية</td>
+      </tr>
+      <tr>
+        <td><code class="ltr">SFX</code></td>
+        <td><code class="ltr">125 × 63.5 × 100 mm</code></td>
+        <td>الصناديق الصغيرة <code class="ltr">(Mini-ITX)</code></td>
+      </tr>
+      <tr>
+        <td><code class="ltr">TFX</code></td>
+        <td><code class="ltr">175 × 65 × 85 mm</code></td>
+        <td>صناديق رفيعة</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    <strong>💡 ملاحظة</strong>
+    يوجد نوعان أيضاً من حيث الوصلات: <b>مزوّد عادي</b> (كل الكابلات ثابتة) و<b>مزوّد معياري</b> <code class="ltr">(Modular)</code> (تُركّب الكابلات التي تحتاجها فقط — أفضل لتنظيم الأسلاك).
+  </div>
+
+  <h3>أنواع الوصلات الرئيسية</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>الوصلة</th>
+        <th>عدد الأطراف</th>
+        <th>الجهود</th>
+        <th>الاستخدام</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code class="ltr">ATX 24-pin</code></td>
+        <td><code class="ltr">24</code></td>
+        <td><code class="ltr">+3.3V, +5V, +12V</code></td>
+        <td>اللوحة الأم</td>
+      </tr>
+      <tr>
+        <td><code class="ltr">CPU 4/8-pin</code></td>
+        <td><code class="ltr">4</code> أو <code class="ltr">8</code></td>
+        <td><code class="ltr">+12V</code></td>
+        <td>المعالج</td>
+      </tr>
+      <tr>
+        <td><code class="ltr">SATA</code></td>
+        <td><code class="ltr">15</code></td>
+        <td><code class="ltr">+5V, +12V</code></td>
+        <td>الأقراص <code class="ltr">(HDD/SSD/ODD)</code></td>
+      </tr>
+      <tr>
+        <td><code class="ltr">Molex</code></td>
+        <td><code class="ltr">4</code></td>
+        <td><code class="ltr">+5V, +12V</code></td>
+        <td>ملحقات قديمة</td>
+      </tr>
+      <tr>
+        <td><code class="ltr">PCIe 6/8-pin</code></td>
+        <td><code class="ltr">6</code> أو <code class="ltr">8</code></td>
+        <td><code class="ltr">+12V</code></td>
+        <td>بطاقة الرسوميات</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>مخطّط مزوّد الطاقة ووصلاته</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 660 340" role="img" aria-label="مخطّط مزوّد الطاقة ووصلاته الرئيسية">
+      <!-- PSU box -->
+      <rect x="20" y="100" width="130" height="160" rx="12" fill="#334155"/>
+      <rect x="36" y="114" width="98" height="44" rx="4" fill="#475569"/>
+      <text x="85" y="141" fill="#e2e8f0" font-size="13" text-anchor="middle" font-family="Tahoma" font-weight="bold" direction="ltr">PSU</text>
+      <text x="85" y="196" fill="#cbd5e1" font-size="11" text-anchor="middle" font-family="Tahoma">مزوّد الطاقة</text>
+
+      <circle cx="44" cy="236" r="5" fill="#22c55e" class="pulse-dot"/>
+      <text x="56" y="240" fill="#86efac" font-size="10" font-family="Tahoma" direction="ltr" text-anchor="start">AC → DC</text>
+
+      <!-- Connectors : left label (Latin) + right label (French) inside each box -->
+      <rect x="420" y="20" width="210" height="30" rx="5" fill="#3b82f6"/>
+      <text x="430" y="39" fill="#fff" font-size="11" font-family="Tahoma" direction="ltr" text-anchor="start">ATX 24 broches</text>
+      <text x="620" y="39" fill="#fde68a" font-size="10" font-family="Tahoma" direction="ltr" text-anchor="end">Carte mère</text>
+
+      <rect x="420" y="80" width="210" height="30" rx="5" fill="#8b5cf6"/>
+      <text x="430" y="99" fill="#fff" font-size="11" font-family="Tahoma" direction="ltr" text-anchor="start">CPU 4/8 broches</text>
+      <text x="620" y="99" fill="#fde68a" font-size="10" font-family="Tahoma" direction="ltr" text-anchor="end">Processeur</text>
+
+      <rect x="420" y="140" width="210" height="30" rx="5" fill="#ea580c"/>
+      <text x="430" y="159" fill="#fff" font-size="11" font-family="Tahoma" direction="ltr" text-anchor="start">SATA</text>
+      <text x="620" y="159" fill="#fde68a" font-size="10" font-family="Tahoma" direction="ltr" text-anchor="end">Disques</text>
+
+      <rect x="420" y="200" width="210" height="30" rx="5" fill="#16a34a"/>
+      <text x="430" y="219" fill="#fff" font-size="11" font-family="Tahoma" direction="ltr" text-anchor="start">Molex</text>
+      <text x="620" y="219" fill="#fde68a" font-size="10" font-family="Tahoma" direction="ltr" text-anchor="end">Anciens</text>
+
+      <rect x="420" y="260" width="210" height="30" rx="5" fill="#dc2626"/>
+      <text x="430" y="279" fill="#fff" font-size="11" font-family="Tahoma" direction="ltr" text-anchor="start">PCIe 6/8</text>
+      <text x="620" y="279" fill="#fde68a" font-size="10" font-family="Tahoma" direction="ltr" text-anchor="end">Carte graphique</text>
+
+      <!-- Flow lines from PSU to connectors -->
+      <path d="M150,180 L420,35" class="flow-line" stroke="#3b82f6" stroke-width="2" fill="none"/>
+      <path d="M150,180 L420,95" class="flow-line slow" stroke="#8b5cf6" stroke-width="2" fill="none"/>
+      <path d="M150,180 L420,155" class="flow-line" stroke="#ea580c" stroke-width="2" fill="none"/>
+      <path d="M150,180 L420,215" class="flow-line fast" stroke="#16a34a" stroke-width="2" fill="none"/>
+      <path d="M150,180 L420,275" class="flow-line slow" stroke="#dc2626" stroke-width="2" fill="none"/>
+
+      <!-- Packets -->
+      <circle r="4" fill="#60a5fa">
+        <animateMotion dur="2.2s" repeatCount="indefinite" path="M150,180 L420,35"/>
+      </circle>
+      <circle r="4" fill="#60a5fa">
+        <animateMotion dur="2.2s" repeatCount="indefinite" begin="0.7s" path="M150,180 L420,35"/>
+      </circle>
+      <circle r="4" fill="#a78bfa">
+        <animateMotion dur="2.4s" repeatCount="indefinite" path="M150,180 L420,95"/>
+      </circle>
+      <circle r="4" fill="#a78bfa">
+        <animateMotion dur="2.4s" repeatCount="indefinite" begin="0.8s" path="M150,180 L420,95"/>
+      </circle>
+      <circle r="4" fill="#fb923c">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M150,180 L420,155"/>
+      </circle>
+      <circle r="4" fill="#fb923c">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0.6s" path="M150,180 L420,155"/>
+      </circle>
+      <circle r="4" fill="#4ade80">
+        <animateMotion dur="1.8s" repeatCount="indefinite" path="M150,180 L420,215"/>
+      </circle>
+      <circle r="4" fill="#4ade80">
+        <animateMotion dur="1.8s" repeatCount="indefinite" begin="0.6s" path="M150,180 L420,215"/>
+      </circle>
+      <circle r="4" fill="#f87171">
+        <animateMotion dur="2.4s" repeatCount="indefinite" path="M150,180 L420,275"/>
+      </circle>
+      <circle r="4" fill="#f87171">
+        <animateMotion dur="2.4s" repeatCount="indefinite" begin="0.8s" path="M150,180 L420,275"/>
+      </circle>
+    </svg>
+    <div class="svg-caption">شكل 1: مزوّد الطاقة ووصلاته — كلّ لون يمثّل خطّ تغذية مختلفاً</div>
+  </div>
+
+  <h3>حساب قدرة المزوّد — مثال كامل</h3>
+  <p>لاختيار مزوّد مناسب، نجمع استهلاك المكوّنات ثم نضيف هامش أمان <b>30%</b>.</p>
+
+  <table class="center">
+    <thead>
+      <tr>
+        <th>المكوّن</th>
+        <th>الاستهلاك <code class="ltr">(W)</code></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>المعالج <code class="ltr">(CPU)</code></td><td><code class="ltr">95</code></td></tr>
+      <tr><td>بطاقة الرسوميات <code class="ltr">(GPU)</code></td><td><code class="ltr">200</code></td></tr>
+      <tr><td>اللوحة الأم</td><td><code class="ltr">50</code></td></tr>
+      <tr><td>الذاكرة <code class="ltr">(2×8 Go)</code></td><td><code class="ltr">10</code></td></tr>
+      <tr><td>الأقراص <code class="ltr">(HDD + SSD)</code></td><td><code class="ltr">30</code></td></tr>
+      <tr><td>المراوح</td><td><code class="ltr">15</code></td></tr>
+      <tr><td><b>المجموع</b></td><td><b><code class="ltr">400</code></b></td></tr>
+      <tr><td>الهامش <code class="ltr">(× 1.30)</code></td><td><code class="ltr">120</code></td></tr>
+      <tr><td><b>القدرة المطلوبة</b></td><td><b><code class="ltr">520 W</code></b></td></tr>
+    </tbody>
+  </table>
+
+<pre>Calcul posé:
+  95 + 200 + 50 + 10 + 30 + 15 = 400 W
+  400 × 1.30 = 520 W
+  → Choisir un PSU de 550 W ou 600 W (certification 80+ Bronze minimum)</pre>
+
+  <div class="ok">
+    <strong>✅ التحقّق</strong>
+    إذا اخترنا <code class="ltr">550 W</code>، فالهامش الفعلي = <code class="ltr">(550 − 400) / 400 = 37.5%</code> — أفضل من الحدّ الأدنى <code class="ltr">30%</code>. ✔
+  </div>
+
+  <div class="warn">
+    <strong>⚠️ خطأ شائع</strong>
+    شراء مزوّد "رخيص" بقدرة مكتوبة عالية لكن غير حقيقية — تحقّق دائماً من شهادة <code class="ltr">80 PLUS</code> <code class="ltr">(Bronze / Gold / Platinum)</code>.
+  </div>
+</section>
+
+<!-- ==================== SECTION 2 ==================== -->
+<section id="sec2" class="sec-2">
+  <h2><span class="num">2</span> تغيير شريحة الذاكرة (RAM)</h2>
+
+  <h3>ما هي شريحة الذاكرة؟</h3>
+  <p>شريحة الذاكرة <code class="ltr">(RAM — Random Access Memory)</code> هي ذاكرة مؤقّتة سريعة جداً؛ تفقد محتواها عند إيقاف الحاسوب. تُركّب في فتحات <code class="ltr">DIMM</code> على اللوحة الأم.</p>
+
+  <h3>أنواع الذاكرة (غير متوافقة فيما بينها)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>الجيل</th>
+        <th>عدد الأطراف</th>
+        <th>التردد النموذجي</th>
+        <th>اللوحات المدعومة</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">DDR3</code></td><td><code class="ltr">240</code></td><td><code class="ltr">1333–1866 MHz</code></td><td>قديمة</td></tr>
+      <tr><td><code class="ltr">DDR4</code></td><td><code class="ltr">288</code></td><td><code class="ltr">2133–3200 MHz</code></td><td>حالية</td></tr>
+      <tr><td><code class="ltr">DDR5</code></td><td><code class="ltr">288</code></td><td><code class="ltr">4800–6400 MHz</code></td><td>الأحدث</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn">
+    <strong>⚠️ تنبيه</strong>
+    لا يمكن تركيب <code class="ltr">DDR4</code> في فتحة <code class="ltr">DDR3</code> — الشقّ <code class="ltr">(Notch)</code> في موضع مختلف، وإجبار الإدخال يكسر الفتحة.
+  </div>
+
+  <h3>خطوات تغيير شريحة الذاكرة</h3>
+  <ol>
+    <li>فصل الكهرباء وتفريغ الشحنة الساكنة.</li>
+    <li>فتح الصندوق وتحديد فتحات <code class="ltr">DIMM</code> (غالباً 4 فتحات).</li>
+    <li>فتح المشابك <code class="ltr">(Clips)</code> البيضاء/الملوّنة على طرفي الفتحة.</li>
+    <li>محاذاة الشقّ <code class="ltr">(Notch)</code> مع المفتاح الموجود في الفتحة.</li>
+    <li>الضغط برفق عمودياً حتى تسمع "نقرة" إغلاق المشابك.</li>
+    <li>تكرار العملية للشريحة الثانية (إن وُجدت).</li>
+    <li>إعادة تشغيل الحاسوب والتحقّق من ظهور الذاكرة في <code class="ltr">BIOS</code>.</li>
+  </ol>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 320" role="img" aria-label="مخطّط تركيب شريحة الذاكرة في فتحة DIMM">
+      <!-- Motherboard base -->
+      <rect x="40" y="200" width="560" height="90" rx="8" fill="#1e293b"/>
+      <text x="320" y="252" fill="#94a3b8" font-size="13" text-anchor="middle" font-family="Tahoma">اللوحة الأم</text>
+
+      <!-- 4 DIMM slots : positions 120-190 / 210-280 / 300-370 / 390-460 (centres 155, 245, 335, 425) -->
+      <rect x="120" y="176" width="70" height="22" rx="3" fill="#475569"/>
+      <rect x="210" y="176" width="70" height="22" rx="3" fill="#475569"/>
+      <rect x="300" y="176" width="70" height="22" rx="3" fill="#475569"/>
+      <rect x="390" y="176" width="70" height="22" rx="3" fill="#475569"/>
+
+      <!-- Clips for each slot -->
+      <rect x="112" y="164" width="10" height="16" rx="2" fill="#fbbf24"/>
+      <rect x="188" y="164" width="10" height="16" rx="2" fill="#fbbf24"/>
+      <rect x="202" y="164" width="10" height="16" rx="2" fill="#fbbf24"/>
+      <rect x="278" y="164" width="10" height="16" rx="2" fill="#fbbf24"/>
+      <rect x="292" y="164" width="10" height="16" rx="2" fill="#fbbf24"/>
+      <rect x="368" y="164" width="10" height="16" rx="2" fill="#fbbf24"/>
+      <rect x="382" y="164" width="10" height="16" rx="2" fill="#fbbf24"/>
+      <rect x="458" y="164" width="10" height="16" rx="2" fill="#fbbf24"/>
+
+      <!-- RAM stick floating, aligned to slot 3 (centre 335) -->
+      <g class="float-y">
+        <rect x="215" y="40" width="240" height="36" rx="4" fill="#16a34a"/>
+        <rect x="235" y="48" width="20" height="20" fill="#0f172a"/>
+        <rect x="265" y="48" width="20" height="20" fill="#0f172a"/>
+        <rect x="295" y="48" width="20" height="20" fill="#0f172a"/>
+        <rect x="325" y="48" width="20" height="20" fill="#0f172a"/>
+        <rect x="355" y="48" width="20" height="20" fill="#0f172a"/>
+        <rect x="385" y="48" width="20" height="20" fill="#0f172a"/>
+        <text x="335" y="30" fill="#16a34a" font-size="12" text-anchor="middle" font-family="Tahoma" font-weight="bold">شريحة الذاكرة</text>
+        <text x="335" y="63" fill="#fff" font-size="13" text-anchor="middle" font-family="Tahoma" font-weight="bold" direction="ltr">RAM DDR4</text>
+      </g>
+
+      <!-- Down arrow at x=335 -->
+      <path d="M335,92 L335,170" stroke="#22c55e" stroke-width="4" class="flow-line" fill="none"/>
+      <polygon points="335,180 323,164 347,164" fill="#22c55e"/>
+
+      <text x="335" y="120" fill="#16a34a" font-size="11" text-anchor="middle" font-family="Tahoma" font-weight="bold">اتجاه الإدخال</text>
+
+      <!-- Notch indicator at x=335 -->
+      <path d="M335,180 L335,194" stroke="#ef4444" stroke-width="3"/>
+      <text x="351" y="200" fill="#ef4444" font-size="10" font-family="Tahoma" text-anchor="start">شقّ</text>
+    </svg>
+    <div class="svg-caption">شكل 2: محاذاة الشقّ ثم الضغط العمودي حتى نقرة المشابك</div>
+  </div>
+
+  <h3>مثال محلول — قراءة الذاكرة في BIOS</h3>
+  <p>بعد التركيب، يعرض <code class="ltr">BIOS</code> الذاكرة على النحو التالي:</p>
+<pre>Memory Information
+  Total Memory ............ 16384 MB (16 GB)
+  Slot 1 .................. 8192 MB (DDR4-3200)
+  Slot 2 .................. Empty
+  Slot 3 .................. 8192 MB (DDR4-3200)
+  Slot 4 .................. Empty
+  Channel Mode ............ Dual Channel</pre>
+
+  <div class="ok">
+    <strong>✅ التحقّق</strong>
+    <code class="ltr">8192 + 8192 = 16384 MB = 16 GB</code> — الذاكرتان في فتحتين ملوّنتين متقابلتين <code class="ltr">(Slot 1 و Slot 3)</code>، ما يفعّل <b>القناة المزدوجة</b> <code class="ltr">(Dual Channel)</code> لأداء أفضل. ✔
+  </div>
+</section>
+
+<!-- ==================== SECTION 3 ==================== -->
+<section id="sec3" class="sec-3">
+  <h2><span class="num">3</span> تركيب اللوحة الأم (Carte mère)</h2>
+
+  <h3>قبل التركيب — تجهيز اللوحة</h3>
+  <div class="box">
+    <strong>💡 نصيحة ذهبية</strong>
+    ركّب المعالج والذاكرة على اللوحة الأم <b>خارج الصندوق</b> أولاً، ثم أدخل الكلّ. هذا أسهل ويقلّل خطر كسر المكوّنات.
+  </div>
+
+  <h3>خطوات تركيب اللوحة الأم</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>الخطوة</th>
+        <th>الإجراء</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>تركيب المعالج والذاكرة على اللوحة خارج الصندوق</td></tr>
+      <tr><td>2</td><td>تركيب <b>الفواصل النحاسية</b> <code class="ltr">(Standoffs)</code> في أماكنها الصحيحة حسب مقاس اللوحة</td></tr>
+      <tr><td>3</td><td>دفع <b>درع الوصلات الخلفية</b> <code class="ltr">(I/O Shield)</code> في مكانه</td></tr>
+      <tr><td>4</td><td>وضع اللوحة بحذر فوق الفواصل</td></tr>
+      <tr><td>5</td><td>شدّ البراغي بشكل <b>قطري</b> دون إفراط</td></tr>
+      <tr><td>6</td><td>توصيل كابل <code class="ltr">ATX 24-pin</code> وكابل <code class="ltr">CPU 8-pin</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn">
+    <strong>⚠️ خطر</strong>
+    فاصل نحاسي زائد تحت اللوحة قد يسبّب <b>ماس كهربائي</b> <code class="ltr">(Short-circuit)</code> ويُتلف اللوحة نهائياً. تحقّق من مطابقة أماكن الفواصل مع ثقوب اللوحة.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 320" role="img" aria-label="مخطّط تركيب اللوحة الأم داخل الصندوق مع الفواصل">
+      <!-- Case -->
+      <rect x="20" y="20" width="600" height="280" rx="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+      <text x="320" y="46" fill="#475569" font-size="13" text-anchor="middle" font-family="Tahoma" font-weight="bold">صندوق الحاسوب</text>
+      <text x="320" y="62" fill="#64748b" font-size="11" text-anchor="middle" font-family="Tahoma" direction="ltr">Boîtier</text>
+
+      <!-- I/O shield -->
+      <rect x="540" y="90" width="60" height="150" rx="4" fill="#94a3b8"/>
+      <text x="570" y="160" fill="#fff" font-size="11" text-anchor="middle" font-family="Tahoma" font-weight="bold" direction="ltr">I/O</text>
+      <text x="570" y="178" fill="#fff" font-size="10" text-anchor="middle" font-family="Tahoma" direction="ltr">Shield</text>
+
+      <!-- Standoffs -->
+      <g fill="#fbbf24">
+        <circle cx="140" cy="130" r="7"/>
+        <circle cx="320" cy="130" r="7"/>
+        <circle cx="500" cy="130" r="7"/>
+        <circle cx="140" cy="240" r="7"/>
+        <circle cx="320" cy="240" r="7"/>
+        <circle cx="500" cy="240" r="7"/>
+      </g>
+
+      <!-- Motherboard floating -->
+      <g class="float-y">
+        <rect x="100" y="100" width="420" height="160" rx="6" fill="#1e3a8a" opacity="0.92"/>
+        <text x="310" y="170" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="Tahoma" font-weight="bold" direction="ltr">Carte mère</text>
+        <text x="310" y="196" fill="#93c5fd" font-size="12" text-anchor="middle" font-family="Tahoma">اللوحة الأم</text>
+      </g>
+
+      <!-- Arrows down -->
+      <g stroke="#7c3aed" stroke-width="3" fill="none" class="flow-line">
+        <path d="M140,166 L140,224"/>
+        <path d="M320,166 L320,224"/>
+        <path d="M500,166 L500,224"/>
+      </g>
+      <polygon points="140,238 130,222 150,222" fill="#7c3aed"/>
+      <polygon points="320,238 310,222 330,222" fill="#7c3aed"/>
+      <polygon points="500,238 490,222 510,222" fill="#7c3aed"/>
+
+      <!-- Screws -->
+      <g fill="#475569">
+        <circle cx="140" cy="252" r="4"/>
+        <circle cx="320" cy="252" r="4"/>
+        <circle cx="500" cy="252" r="4"/>
+      </g>
+
+      <text x="320" y="292" fill="#7c3aed" font-size="11" text-anchor="middle" font-family="Tahoma" font-weight="bold">شدّ البراغي بترتيب قطري</text>
+    </svg>
+    <div class="svg-caption">شكل 3: وضع اللوحة الأم فوق الفواصل النحاسية ثم شدّ البراغي قطرياً</div>
+  </div>
+
+  <h3>مثال — مقاسات اللوحات الأم</h3>
+  <table class="center">
+    <thead>
+      <tr>
+        <th>المقاس</th>
+        <th>الأبعاد <code class="ltr">(mm)</code></th>
+        <th>عدد الفواصل النموذجي</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">ATX</code></td><td><code class="ltr">305 × 244</code></td><td><code class="ltr">9</code></td></tr>
+      <tr><td><code class="ltr">Micro-ATX</code></td><td><code class="ltr">244 × 244</code></td><td><code class="ltr">6–8</code></td></tr>
+      <tr><td><code class="ltr">Mini-ITX</code></td><td><code class="ltr">170 × 170</code></td><td><code class="ltr">4</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ==================== SECTION 4 ==================== -->
+<section id="sec4" class="sec-4">
+  <h2><span class="num">4</span> تركيب المعالج (Processeur / CPU)</h2>
+
+  <h3>خطوات تركيب المعالج</h3>
+  <ol>
+    <li>فتح ذراع التثبيت <code class="ltr">(Lever)</code> ورفعه للأعلى.</li>
+    <li>رفع الغطاء المعدني <code class="ltr">(Load plate)</code>.</li>
+    <li>محاذاة <b>مثلث المعالج</b> مع <b>مثلث المقبس</b> <code class="ltr">(Socket)</code>.</li>
+    <li>إنزال المعالج <b>عمودياً</b> دون ضغط — يسقط في مكانه بفعل الجاذبية.</li>
+    <li>إعادة الغطاء المعدني ثم إنزال الذراع وإقفالها.</li>
+    <li>وضع <b>معجون حراري</b> <code class="ltr">(Thermal paste)</code> بحجم حبة بازلاء في وسط المعالج.</li>
+    <li>تركيب المبرّد <code class="ltr">(Cooler)</code> وتوصيل كابل المروحة بلوحة الأم.</li>
+  </ol>
+
+  <div class="warn">
+    <strong>⚠️ تحذير</strong>
+    لا تنسَ المعجون الحراري! بدونه ترتفع حرارة المعالج بسرعة وقد يُتلف في ثوانٍ. كذلك لا تضع كمّية كبيرة — طبقة رقيقة تكفي.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 320" role="img" aria-label="مخطّط تركيب المعالج في المقبس مع محاذاة المثلث">
+      <!-- Socket base -->
+      <rect x="140" y="180" width="360" height="100" rx="8" fill="#1e293b"/>
+      <text x="320" y="222" fill="#e2e8f0" font-size="13" text-anchor="middle" font-family="Tahoma" font-weight="bold">المقبس</text>
+      <text x="320" y="242" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="Tahoma" direction="ltr">Socket LGA</text>
+
+      <!-- Pins grid (illustration) -->
+      <g fill="#fbbf24">
+        <circle cx="180" cy="258" r="2"/><circle cx="200" cy="258" r="2"/><circle cx="220" cy="258" r="2"/>
+        <circle cx="240" cy="258" r="2"/><circle cx="260" cy="258" r="2"/><circle cx="280" cy="258" r="2"/>
+        <circle cx="300" cy="258" r="2"/><circle cx="320" cy="258" r="2"/><circle cx="340" cy="258" r="2"/>
+        <circle cx="360" cy="258" r="2"/><circle cx="380" cy="258" r="2"/><circle cx="400" cy="258" r="2"/>
+        <circle cx="420" cy="258" r="2"/><circle cx="440" cy="258" r="2"/><circle cx="460" cy="258" r="2"/>
+      </g>
+
+      <!-- Lever -->
+      <path d="M500,200 L560,200 L560,150" stroke="#64748b" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <text x="568" y="146" fill="#475569" font-size="10" font-family="Tahoma" direction="ltr" text-anchor="start">Lever</text>
+
+      <!-- CPU floating -->
+      <g class="float-y">
+        <rect x="200" y="40" width="240" height="80" rx="6" fill="#2563eb"/>
+        <text x="320" y="78" fill="#fff" font-size="14" text-anchor="middle" font-family="Tahoma" font-weight="bold" direction="ltr">CPU</text>
+        <text x="320" y="100" fill="#bfdbfe" font-size="11" text-anchor="middle" font-family="Tahoma">المعالج</text>
+        <!-- Triangle marker on CPU -->
+        <polygon points="215,110 230,110 215,95" fill="#fbbf24"/>
+      </g>
+
+      <!-- Socket triangle marker -->
+      <polygon points="155,270 170,270 155,255" fill="#fbbf24"/>
+      <text x="185" y="274" fill="#fbbf24" font-size="10" font-family="Tahoma" text-anchor="start">نفس الاتجاه</text>
+
+      <!-- Down arrow -->
+      <path d="M320,130 L320,172" stroke="#3b82f6" stroke-width="4" class="flow-line" fill="none"/>
+      <polygon points="320,180 308,164 332,164" fill="#3b82f6"/>
+
+      <text x="320" y="152" fill="#2563eb" font-size="11" text-anchor="middle" font-family="Tahoma" font-weight="bold">إنزال عمودي</text>
+    </svg>
+    <div class="svg-caption">شكل 4: محاذاة المثلّث الذهبي ثم إنزال المعالج عمودياً دون أيّ ضغط</div>
+  </div>
+
+  <h3>مثال — قراءة مواصفات المعالج</h3>
+<pre>CPU Information
+  Model ................... Intel Core i5-12400
+  Cores ................... 6 (P-cores) + 0 (E-cores)
+  Threads ................. 12
+  Base Frequency .......... 2.5 GHz
+  Turbo Frequency ......... 4.4 GHz
+  TDP ..................... 65 W
+  Socket .................. LGA 1700</pre>
+
+  <div class="ok">
+    <strong>✅ التحقّق</strong>
+    عدد الأنوية <code class="ltr">6</code>، عدد الخيوط <code class="ltr">12 = 6 × 2</code> (تقنية <code class="ltr">Hyper-Threading</code>). التردّد الأقصى <code class="ltr">4.4 GHz = 4400 MHz</code>. ✔
+  </div>
+</section>
+
+<!-- ==================== SECTION 5 ==================== -->
+<section id="sec5" class="sec-5">
+  <h2><span class="num">5</span> تركيب الأقراص (HDD / SSD / DVD / Blu-ray)</h2>
+
+  <h3>أنواع الأقراص ومقاساتها</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>القرص</th>
+        <th>المقاس</th>
+        <th>الوصلة</th>
+        <th>الاستخدام</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">HDD</code> 3.5"</td><td><code class="ltr">3.5 pouces</code></td><td><code class="ltr">SATA</code></td><td>تخزين كبير رخيص</td></tr>
+      <tr><td><code class="ltr">SSD</code> 2.5"</td><td><code class="ltr">2.5 pouces</code></td><td><code class="ltr">SATA</code></td><td>نظام + برامج</td></tr>
+      <tr><td><code class="ltr">SSD M.2</code></td><td><code class="ltr">M.2</code></td><td><code class="ltr">M.2 (NVMe/SATA)</code></td><td>أسرع أداء</td></tr>
+      <tr><td><code class="ltr">DVD-ROM</code></td><td><code class="ltr">5.25 pouces</code></td><td><code class="ltr">SATA</code></td><td>قراءة أقراص DVD</td></tr>
+      <tr><td><code class="ltr">Blu-ray</code></td><td><code class="ltr">5.25 pouces</code></td><td><code class="ltr">SATA</code></td><td>قراءة / كتابة Blu-ray</td></tr>
+    </tbody>
+  </table>
+
+  <h3>خطوات تركيب قرص SATA</h3>
+  <ol>
+    <li>تثبيت القرص في مكانه بالبراغي (4 براغي لكل قرص).</li>
+    <li>توصيل <b>كابل البيانات</b> <code class="ltr">(SATA Data)</code> بين القرص واللوحة الأم.</li>
+    <li>توصيل <b>كابل الكهرباء</b> <code class="ltr">(SATA Power)</code> من مزوّد الطاقة.</li>
+    <li>تحديد ترتيب الإقلاع <code class="ltr">(Boot order)</code> في <code class="ltr">BIOS</code>.</li>
+  </ol>
+
+  <div class="box">
+    <strong>💡 الفرق بين الكابلين</strong>
+    كابل البيانات رفيع (7 أطراف)، كابل الكهرباء أعرض (15 طرفاً). لكلٍّ منهما شكل <code class="ltr">L</code> يمنع الإدخال الخاطئ.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 320" role="img" aria-label="مخطّط تركيب قرص SATA وتوصيل كابلي البيانات والكهرباء">
+      <!-- HDD -->
+      <rect x="40" y="80" width="200" height="140" rx="8" fill="#334155"/>
+      <rect x="60" y="100" width="160" height="60" rx="4" fill="#475569"/>
+      <text x="140" y="138" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="Tahoma" font-weight="bold" direction="ltr">HDD</text>
+      <text x="140" y="180" fill="#cbd5e1" font-size="11" text-anchor="middle" font-family="Tahoma">قرص صلب</text>
+      <text x="140" y="200" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="Tahoma" direction="ltr">3.5"</text>
+
+      <!-- Ports on HDD -->
+      <rect x="240" y="160" width="40" height="16" fill="#0f172a"/>
+      <rect x="240" y="184" width="40" height="16" fill="#0f172a"/>
+
+      <!-- SATA data cable -->
+      <path d="M280,168 C340,168 380,120 440,120" stroke="#ef4444" stroke-width="4" fill="none" class="flow-line"/>
+      <rect x="440" y="104" width="120" height="32" rx="4" fill="#ef4444"/>
+      <text x="500" y="125" fill="#fff" font-size="12" text-anchor="middle" font-family="Tahoma" font-weight="bold" direction="ltr">SATA Data</text>
+      <text x="500" y="155" fill="#475569" font-size="11" text-anchor="middle" font-family="Tahoma">اللوحة الأم</text>
+
+      <!-- SATA power cable -->
+      <path d="M280,192 C340,192 380,240 440,240" stroke="#fbbf24" stroke-width="4" fill="none" class="flow-line slow"/>
+      <rect x="440" y="224" width="140" height="32" rx="4" fill="#fbbf24"/>
+      <text x="510" y="245" fill="#0f172a" font-size="12" text-anchor="middle" font-family="Tahoma" font-weight="bold" direction="ltr">SATA Power</text>
+      <text x="510" y="275" fill="#475569" font-size="11" text-anchor="middle" font-family="Tahoma">مزوّد الطاقة</text>
+
+      <!-- Packets -->
+      <circle r="4" fill="#f87171">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M280,168 C340,168 380,120 440,120"/>
+      </circle>
+      <circle r="4" fill="#f87171">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0.7s" path="M280,168 C340,168 380,120 440,120"/>
+      </circle>
+      <circle r="4" fill="#fde68a">
+        <animateMotion dur="2.2s" repeatCount="indefinite" path="M280,192 C340,192 380,240 440,240"/>
+      </circle>
+      <circle r="4" fill="#fde68a">
+        <animateMotion dur="2.2s" repeatCount="indefinite" begin="0.8s" path="M280,192 C340,192 380,240 440,240"/>
+      </circle>
+
+      <!-- Labels -->
+      <text x="140" y="52" fill="#dc2626" font-size="11" text-anchor="middle" font-family="Tahoma" font-weight="bold">كابل البيانات</text>
+      <text x="140" y="292" fill="#ca8a04" font-size="11" text-anchor="middle" font-family="Tahoma" font-weight="bold">كابل الكهرباء</text>
+    </svg>
+    <div class="svg-caption">شكل 5: كل قرص SATA يحتاج كابلَي بيانات وكهرباء — الشكل L يمنع الخطأ</div>
+  </div>
+
+  <h3>مثال — جدول أقراص في BIOS</h3>
+  <table class="center">
+    <thead>
+      <tr>
+        <th>المنفذ</th>
+        <th>القرص</th>
+        <th>السعة</th>
+        <th>الدور</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">SATA0</code></td><td><code class="ltr">SSD 2.5"</code></td><td><code class="ltr">500 GB</code></td><td>نظام التشغيل</td></tr>
+      <tr><td><code class="ltr">SATA1</code></td><td><code class="ltr">HDD 3.5"</code></td><td><code class="ltr">2000 GB</code></td><td>تخزين</td></tr>
+      <tr><td><code class="ltr">SATA2</code></td><td><code class="ltr">DVD-ROM</code></td><td>—</td><td>قراءة</td></tr>
+    </tbody>
+  </table>
+
+  <div class="ok">
+    <strong>✅ التحقّق</strong>
+    المجموع = <code class="ltr">500 + 2000 = 2500 GB = 2.5 TB</code>. القرص <code class="ltr">SSD</code> على <code class="ltr">SATA0</code> ليُقلع النظام منه أولاً. ✔
+  </div>
+</section>
+
+<!-- ==================== SECTION 6 ==================== -->
+<section id="sec6" class="sec-6">
+  <h2><span class="num">6</span> تركيب بطاقات التوسعة (Cartes d'extension)</h2>
+
+  <h3>ما هي بطاقات التوسعة؟</h3>
+  <p>بطاقات تُركّب في فتحات <code class="ltr">PCI Express</code> على اللوحة الأم لإضافة وظيفة جديدة: بطاقة رسوميات <code class="ltr">(GPU)</code>، بطاقة شبكة <code class="ltr">(NIC)</code>، بطاقة صوت، بطاقة <code class="ltr">USB</code> إضافية…</p>
+
+  <h3>أنواع فتحات PCIe</h3>
+  <table class="center">
+    <thead>
+      <tr>
+        <th>الفتحة</th>
+        <th>عدد المسارات</th>
+        <th>الاستخدام النموذجي</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">PCIe x1</code></td><td><code class="ltr">1</code></td><td>بطاقة صوت / شبكة</td></tr>
+      <tr><td><code class="ltr">PCIe x4</code></td><td><code class="ltr">4</code></td><td>بطاقة NVMe / شبكة 10G</td></tr>
+      <tr><td><code class="ltr">PCIe x8</code></td><td><code class="ltr">8</code></td><td>بطاقات احترافية</td></tr>
+      <tr><td><code class="ltr">PCIe x16</code></td><td><code class="ltr">16</code></td><td>بطاقة الرسوميات</td></tr>
+    </tbody>
+  </table>
+
+  <h3>خطوات تركيب بطاقة توسعة</h3>
+  <ol>
+    <li>إزالة البرغي وغطاء الفتحة الخلفية من الصندوق.</li>
+    <li>محاذاة موصل البطاقة مع الفتحة <code class="ltr">PCIe</code>.</li>
+    <li>الضغط بقوة متساوية حتى تسمع "نقرة" قفل البطاقة.</li>
+    <li>شدّ برغي التثبيت في الجهة الخلفية.</li>
+    <li>توصيل كابل الكهرباء <code class="ltr">PCIe 6/8-pin</code> (لبطاقة الرسوميات فقط).</li>
+  </ol>
+
+  <div class="warn">
+    <strong>⚠️ خطأ شائع</strong>
+    محاولة إدخال بطاقة <code class="ltr">PCIe x16</code> في فتحة <code class="ltr">PCI</code> القديمة (شكلها مختلف). كذلك إدخال بطاقة في فتحة أصغر بعدّها بعنف قد يكسر الأطراف.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 320" role="img" aria-label="مخطّط تركيب بطاقة الرسوميات في فتحة PCIe x16">
+      <!-- Motherboard base -->
+      <rect x="40" y="200" width="560" height="90" rx="8" fill="#1e293b"/>
+      <text x="320" y="252" fill="#94a3b8" font-size="13" text-anchor="middle" font-family="Tahoma">اللوحة الأم</text>
+
+      <!-- PCIe x1 slot -->
+      <rect x="100" y="180" width="60" height="20" rx="3" fill="#475569"/>
+      <text x="130" y="194" fill="#cbd5e1" font-size="10" text-anchor="middle" font-family="Tahoma" direction="ltr">x1</text>
+
+      <!-- PCIe x16 slot -->
+      <rect x="200" y="176" width="240" height="24" rx="3" fill="#475569"/>
+      <text x="320" y="194" fill="#cbd5e1" font-size="11" text-anchor="middle" font-family="Tahoma" direction="ltr">PCIe x16</text>
+
+      <!-- Another x1 slot -->
+      <rect x="480" y="180" width="60" height="20" rx="3" fill="#475569"/>
+      <text x="510" y="194" fill="#cbd5e1" font-size="10" text-anchor="middle" font-family="Tahoma" direction="ltr">x1</text>
+
+      <!-- Graphics card floating -->
+      <g class="float-y">
+        <rect x="180" y="50" width="280" height="70" rx="6" fill="#0d9488"/>
+        <rect x="200" y="60" width="60" height="50" rx="4" fill="#0f172a"/>
+        <circle cx="230" cy="85" r="18" fill="#1e293b"/>
+        <circle cx="230" cy="85" r="12" fill="#475569"/>
+        <text x="370" y="82" fill="#fff" font-size="13" text-anchor="middle" font-family="Tahoma" font-weight="bold" direction="ltr">Carte graphique</text>
+        <text x="370" y="104" fill="#99f6e4" font-size="11" text-anchor="middle" font-family="Tahoma">بطاقة الرسوميات</text>
+      </g>
+
+      <!-- Down arrow -->
+      <path d="M320,128 L320,168" stroke="#14b8a6" stroke-width="4" class="flow-line" fill="none"/>
+      <polygon points="320,178 308,162 332,162" fill="#14b8a6"/>
+
+      <text x="320" y="150" fill="#0d9488" font-size="11" text-anchor="middle" font-family="Tahoma" font-weight="bold">إدخال عمودي</text>
+    </svg>
+    <div class="svg-caption">شكل 6: محاذاة موصل البطاقة مع فتحة PCIe x16 ثم الضغط حتى القفل</div>
+  </div>
+
+  <h3>مثال — قراءة بطاقة الرسوميات</h3>
+<pre>GPU Information
+  Model ............... NVIDIA GeForce RTX 4060
+  VRAM ................ 8 GB GDDR6
+  Bus ................. PCIe 4.0 x8
+  TDP ................. 115 W
+  Power connector ..... 1× 8-pin
+  Length .............. 245 mm</pre>
+
+  <div class="ok">
+    <strong>✅ التحقّق</strong>
+    البطاقة تحتاج <code class="ltr">115 W</code> عبر منفذ واحد <code class="ltr">8-pin</code> (يوفر حتى <code class="ltr">150 W</code>) — إذن مزوّد الطاقة كافٍ. الطول <code class="ltr">245 mm</code> يجب أن يتناسب مع صندوق الحاسوب. ✔
+  </div>
+</section>
+
+<!-- ==================== SECTION 7 ==================== -->
+<section id="sec7" class="sec-7">
+  <h2><span class="num">7</span> توصيل الوصلات الخارجية (Connecteurs externes)</h2>
+
+  <h3>لوحة الوصلات الخلفية</h3>
+  <p>بعد إغلاق الصندوق، تُوصَّل الكابلات الخارجية في <b>لوحة الوصلات الخلفية</b> <code class="ltr">(Back panel / I/O)</code>.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>المنفذ</th>
+        <th>اللون</th>
+        <th>الوظيفة</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">USB 2.0</code></td><td>أسود</td><td>فأرة / لوحة مفاتيح</td></tr>
+      <tr><td><code class="ltr">USB 3.0</code></td><td>أزرق</td><td>أقراص خارجية</td></tr>
+      <tr><td><code class="ltr">USB 3.1</code></td><td>أحمر / سماوي</td><td>أجهزة سريعة</td></tr>
+      <tr><td><code class="ltr">HDMI</code></td><td>—</td><td>شاشة / تلفاز</td></tr>
+      <tr><td><code class="ltr">DisplayPort</code></td><td>—</td><td>شاشات عالية الدقة</td></tr>
+      <tr><td><code class="ltr">RJ45 (Ethernet)</code></td><td>—</td><td>شبكة سلكية</td></tr>
+      <tr><td><code class="ltr">Audio in / out</code></td><td>أخضر / وردي / أزرق</td><td>سمّاعات / ميكروفون</td></tr>
+      <tr><td><code class="ltr">PS/2</code></td><td>بنفسجي / أخضر</td><td>لوحة مفاتيح / فأرة قديمة</td></tr>
+    </tbody>
+  </table>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 300" role="img" aria-label="مخطّط منافذ لوحة الوصلات الخلفية للحاسوب">
+      <!-- Back panel -->
+      <rect x="40" y="40" width="560" height="220" rx="10" fill="#94a3b8"/>
+      <text x="320" y="28" fill="#475569" font-size="13" text-anchor="middle" font-family="Tahoma" font-weight="bold">لوحة الوصلات الخلفية</text>
+
+      <!-- USB 2.0 -->
+      <rect x="80" y="80" width="60" height="40" rx="4" fill="#111827"/>
+      <text x="110" y="105" fill="#fff" font-size="11" text-anchor="middle" font-family="Tahoma" direction="ltr">USB 2</text>
+
+      <!-- USB 3.0 -->
+      <rect x="160" y="80" width="60" height="40" rx="4" fill="#2563eb"/>
+      <text x="190" y="105" fill="#fff" font-size="11" text-anchor="middle" font-family="Tahoma" direction="ltr">USB 3</text>
+
+      <!-- HDMI -->
+      <rect x="240" y="80" width="80" height="40" rx="4" fill="#111827"/>
+      <text x="280" y="105" fill="#fff" font-size="11" text-anchor="middle" font-family="Tahoma" direction="ltr">HDMI</text>
+
+      <!-- DisplayPort -->
+      <rect x="340" y="80" width="80" height="40" rx="4" fill="#111827"/>
+      <text x="380" y="105" fill="#fff" font-size="10" text-anchor="middle" font-family="Tahoma" direction="ltr">DisplayPort</text>
+
+      <!-- RJ45 -->
+      <rect x="440" y="80" width="60" height="40" rx="4" fill="#111827"/>
+      <text x="470" y="105" fill="#fff" font-size="11" text-anchor="middle" font-family="Tahoma" direction="ltr">RJ45</text>
+
+      <!-- Audio jacks -->
+      <circle cx="100" cy="180" r="18" fill="#22c55e"/>
+      <text x="100" y="214" fill="#166534" font-size="10" text-anchor="middle" font-family="Tahoma">سمّاعات</text>
+      <circle cx="160" cy="180" r="18" fill="#ec4899"/>
+      <text x="160" y="214" fill="#9d174d" font-size="10" text-anchor="middle" font-family="Tahoma">ميكروفون</text>
+      <circle cx="220" cy="180" r="18" fill="#3b82f6"/>
+      <text x="220" y="214" fill="#1e40af" font-size="10" text-anchor="middle" font-family="Tahoma" direction="ltr">Line-in</text>
+
+      <!-- PS/2 -->
+      <circle cx="320" cy="180" r="18" fill="#8b5cf6"/>
+      <text x="320" y="214" fill="#5b21b6" font-size="10" text-anchor="middle" font-family="Tahoma" direction="ltr">PS/2 KB</text>
+      <circle cx="380" cy="180" r="18" fill="#16a34a"/>
+      <text x="380" y="214" fill="#166534" font-size="10" text-anchor="middle" font-family="Tahoma" direction="ltr">PS/2 Mouse</text>
+
+      <!-- Power input -->
+      <rect x="460" y="160" width="80" height="40" rx="4" fill="#111827"/>
+      <text x="500" y="185" fill="#fff" font-size="11" text-anchor="middle" font-family="Tahoma" direction="ltr">PSU AC</text>
+
+      <!-- Live pulse -->
+      <circle cx="520" cy="60" r="5" fill="#22c55e" class="pulse-dot"/>
+      <text x="534" y="64" fill="#166534" font-size="10" font-family="Tahoma" direction="ltr" text-anchor="start">Power OK</text>
+    </svg>
+    <div class="svg-caption">شكل 7: المنافذ الرئيسية على اللوحة الخلفية — لكلّ منفذ لون ودور محدّدان</div>
+  </div>
+
+  <h3>ترتيب التوصيل الصحيح</h3>
+  <ol>
+    <li>كابل الكهرباء الرئيسي <code class="ltr">(PSU AC)</code> — لكن <b>لا تشغّله بعد</b>.</li>
+    <li>شاشة <code class="ltr">(HDMI / DisplayPort)</code> — يُفضَّل توصيلها ببطاقة الرسوميات لا باللوحة الأم.</li>
+    <li>لوحة المفاتيح والفأرة <code class="ltr">(USB)</code>.</li>
+    <li>كابل الشبكة <code class="ltr">(RJ45)</code> إن وُجد.</li>
+    <li>السمّاعات والميكروفون <code class="ltr">(Audio)</code>.</li>
+    <li>وأخيراً: تشغيل المزوّد من الزرّ الخلفي ثم زرّ التشغيل الأمامي.</li>
+  </ol>
+
+  <div class="ok">
+    <strong>✅ التحقّق</strong>
+    بعد التشغيل، يجب أن تظهر <b>شاشة POST</b> <code class="ltr">(Power-On Self-Test)</code> ثم رسالة الدخول إلى <code class="ltr">BIOS</code>. إن لم تظهر، أعد فحص كل الكابلات <b>وأنت مفصول عن الكهرباء</b>.
+  </div>
+</section>
+
+<!-- ==================== SECTION 8 ==================== -->
+<section id="sec8" class="sec-8">
+  <h2><span class="num">8</span> الأخطاء الشائعة</h2>
+
+  <div class="warn">
+    <strong>❌ الخطأ 1 — الإدخال بالقوة</strong>
+    إدخال شريحة ذاكرة أو معالج أو بطاقة توسعة بالقوة. الصحيح: يجب أن يدخل المكوّن <b>بسهولة</b> بعد محاذاة الشقّ أو المثلّث. أيّ مقاومة = فحص فوري.
+  </div>
+
+  <div class="warn">
+    <strong>❌ الخطأ 2 — نسيان المعجون الحراري</strong>
+    تركيب المبرّد بدون معجون حراري. النتيجة: ارتفاع حرارة المعالج في ثوانٍ، وتوقّف الحاسوب أو تلفه. الصحيح: طبقة رقيقة بحجم حبة بازلاء.
+  </div>
+
+  <div class="warn">
+    <strong>❌ الخطأ 3 — خلط الذاكرات أو إهمال الفواصل النحاسية</strong>
+    تركيب <code class="ltr">DDR3</code> في فتحة <code class="ltr">DDR4</code>، أو ترك فاصل نحاسي زائد تحت اللوحة الأم. النتيجة: عدم الإقلاع أو ماس كهربائي. الصحيح: التحقّق من التوافق وعدد الفواصل قبل الشدّ.
+  </div>
+</section>
+
+<!-- ==================== SECTION 9 ==================== -->
+<section id="sec9" class="sec-1">
+  <h2><span class="num">9</span> جدول ملخّص نهائي</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>العملية</th>
+        <th>المكوّن</th>
+        <th>الخطوة الحاسمة</th>
+        <th>التحقّق</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>اختيار المزوّد</td>
+        <td><code class="ltr">PSU</code></td>
+        <td>حساب القدرة + هامش <code class="ltr">30%</code></td>
+        <td>شهادة <code class="ltr">80 PLUS</code></td>
+      </tr>
+      <tr>
+        <td>تركيب الذاكرة</td>
+        <td><code class="ltr">RAM</code></td>
+        <td>محاذاة الشقّ + نقرة المشابك</td>
+        <td>ظهور السعة في <code class="ltr">BIOS</code></td>
+      </tr>
+      <tr>
+        <td>تركيب اللوحة الأم</td>
+        <td><code class="ltr">Motherboard</code></td>
+        <td>الفواصل النحاسية + البراغي القطرية</td>
+        <td>عدم وجود فاصل زائد</td>
+      </tr>
+      <tr>
+        <td>تركيب المعالج</td>
+        <td><code class="ltr">CPU</code></td>
+        <td>محاذاة المثلّث + المعجون</td>
+        <td>حرارة أقلّ من <code class="ltr">70 °C</code></td>
+      </tr>
+      <tr>
+        <td>تركيب الأقراص</td>
+        <td><code class="ltr">HDD/SSD</code></td>
+        <td>كابل بيانات + كابل كهرباء</td>
+        <td>ظهور القرص في <code class="ltr">BIOS</code></td>
+      </tr>
+      <tr>
+        <td>تركيب بطاقة توسعة</td>
+        <td><code class="ltr">PCIe</code></td>
+        <td>محاذاة + قفل + برغي</td>
+        <td>تعريفها في النظام</td>
+      </tr>
+      <tr>
+        <td>الوصلات الخارجية</td>
+        <td><code class="ltr">Back panel</code></td>
+        <td>ترتيب التوصيل الصحيح</td>
+        <td>ظهور <code class="ltr">POST</code></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ==================== SECTION 10 ==================== -->
+<section id="sec10" class="sec-3">
+  <h2><span class="num">10</span> تمارين مصحّحة</h2>
+
+  <!-- EX 1 -->
+  <div class="exo-card">
+    <div class="q">تمرين 1: حساب قدرة مزوّد الطاقة</div>
+    <p>حاسوب مكوّن من: معالج <code class="ltr">125 W</code>، بطاقة رسوميات <code class="ltr">250 W</code>، لوحة أم <code class="ltr">60 W</code>، ذاكرة <code class="ltr">15 W</code>، قرصان <code class="ltr">(2 × 15 W)</code>، مراوح <code class="ltr">20 W</code>. احسب القدرة المناسبة مع هامش <code class="ltr">30%</code>.</p>
+    <div class="sol">
+      <strong>الحلّ:</strong><br>
+<pre>Total = 125 + 250 + 60 + 15 + 30 + 20
+      = 500 W
+Avec marge 30%:
+  500 × 1.30 = 650 W
+→ Choisir un PSU de 650 W ou 700 W (80+ Gold).</pre>
+      إذن <b>650 W</b> كحدّ أدنى، ويُفضَّل <b>700 W</b> لضمان الاستقرار.
+    </div>
+  </div>
+
+  <!-- EX 2 -->
+  <div class="exo-card">
+    <div class="q">تمرين 2: تحديد الوصلة الصحيحة</div>
+    <p>أي وصلات مزوّد الطاقة تُستخدم لكلّ مكوّن من التالية؟</p>
+    <ul>
+      <li>أ) اللوحة الأم</li>
+      <li>ب) قرص <code class="ltr">SSD SATA</code></li>
+      <li>ج) بطاقة رسوميات متوسطة</li>
+      <li>د) المعالج</li>
+    </ul>
+    <div class="sol">
+      <strong>الحلّ:</strong>
+      <table>
+        <tr><th>المكوّن</th><th>الوصلة</th></tr>
+        <tr><td>اللوحة الأم</td><td><code class="ltr">ATX 24-pin</code></td></tr>
+        <tr><td>قرص <code class="ltr">SSD</code></td><td><code class="ltr">SATA Power</code> (15 broches)</td></tr>
+        <tr><td>بطاقة رسوميات</td><td><code class="ltr">PCIe 6/8-pin</code></td></tr>
+        <tr><td>المعالج</td><td><code class="ltr">CPU 4/8-pin</code></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- EX 3 -->
+  <div class="exo-card">
+    <div class="q">تمرين 3: ترتيب الخطوات</div>
+    <p>رتّب الخطوات التالية لتركيب المعالج ترتيباً صحيحاً:</p>
+    <p><code class="ltr">A</code>. وضع المعجون الحراري — <code class="ltr">B</code>. رفع ذراع المقبس — <code class="ltr">C</code>. محاذاة المثلّث — <code class="ltr">D</code>. إنزال المعالج — <code class="ltr">E</code>. إغلاق الذراع — <code class="ltr">F</code>. تركيب المبرّد</p>
+    <div class="sol">
+      <strong>الحلّ:</strong> <code class="ltr">B → C → D → E → A → F</code><br>
+      1) رفع الذراع، 2) محاذاة المثلّث، 3) إنزال المعالج، 4) إغلاق الذراع، 5) وضع المعجون، 6) تركيب المبرّد.
+    </div>
+  </div>
+
+  <!-- EX 4 -->
+  <div class="exo-card">
+    <div class="q">تمرين 4: التوافق</div>
+    <p>لوحة أم تدعم <code class="ltr">DDR4</code> فقط. هل يمكن تركيب <code class="ltr">DDR3-1600 8GB</code> عليها؟ لماذا؟</p>
+    <div class="sol">
+      <strong>الحلّ:</strong> <b>لا</b>، لأنّ <code class="ltr">DDR3</code> و<code class="ltr">DDR4</code> غير متوافقين فيزيائياً: موضع الشقّ <code class="ltr">(Notch)</code> مختلف، وعدد الأطراف مختلف <code class="ltr">(240 مقابل 288)</code>، كما أنّ جهود التشغيل مختلفة <code class="ltr">(1.5V مقابل 1.2V)</code>.
+    </div>
+  </div>
+
+  <!-- EX 5 -->
+  <div class="exo-card">
+    <div class="q">تمرين 5: تحديد المنفذ</div>
+    <p>اربط كلّ جهاز بالمنفذ المناسب على اللوحة الخلفية:</p>
+    <ul>
+      <li>1) شاشة عالية الدقة — 2) كابل شبكة — 3) سمّاعات — 4) لوحة مفاتيح حديثة</li>
+    </ul>
+    <div class="sol">
+      <strong>الحلّ:</strong>
+      <table>
+        <tr><th>الجهاز</th><th>المنفذ</th></tr>
+        <tr><td>شاشة عالية الدقة</td><td><code class="ltr">DisplayPort</code> أو <code class="ltr">HDMI</code></td></tr>
+        <tr><td>كابل شبكة</td><td><code class="ltr">RJ45 (Ethernet)</code></td></tr>
+        <tr><td>سمّاعات</td><td><code class="ltr">Audio out</code> (أخضر)</td></tr>
+        <tr><td>لوحة مفاتيح</td><td><code class="ltr">USB</code></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- BONUS -->
+  <div class="exo-card">
+    <div class="q">🎁 تمرين إضافي — صحيح أم خطأ؟</div>
+    <p>1) شهادة <code class="ltr">80 PLUS</code> تضمن كفاءة مزوّد الطاقة. <br>
+    2) يمكن تركيب <code class="ltr">DDR5</code> في فتحة <code class="ltr">DDR4</code>. <br>
+    3) المعجون الحراري يُوضع بسماكة كبيرة. <br>
+    4) الفواصل النحاسية تحمي اللوحة الأم من الماس الكهربائي. <br>
+    5) كابل <code class="ltr">SATA Data</code> فيه <code class="ltr">15</code> طرفاً.</p>
+    <div class="sol">
+      <strong>الحلّ:</strong>
+      <ul>
+        <li>1) <b>صحيح</b> ✔ — تقيس كفاءة التحويل.</li>
+        <li>2) <b>خطأ</b> ✘ — <code class="ltr">DDR4</code> و<code class="ltr">DDR5</code> غير متوافقين.</li>
+        <li>3) <b>خطأ</b> ✘ — طبقة رقيقة بحجم حبة بازلاء.</li>
+        <li>4) <b>صحيح</b> ✔ — ترفع اللوحة عن الصندوق المعدني.</li>
+        <li>5) <b>خطأ</b> ✘ — <code class="ltr">SATA Data</code> فيه <code class="ltr">7</code> أطراف، والكهرباء <code class="ltr">15</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  صفحة جاهزة للطباعة بصيغة PDF — اضغط على الزرّ في الأعلى لطباعتها أو حفظها.
+</footer>
+
+</div>
+</body>
+</html>
