@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دراسة العنونة IP</title>
+<style>
+  :root{
+    --c-green:#16a34a;
+    --c-orange:#ea580c;
+    --c-violet:#7c3aed;
+    --c-blue:#2563eb;
+    --c-red:#dc2626;
+    --c-teal:#0891b2;
+    --c-pink:#db2777;
+    --c-slate:#475569;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+
+  body{
+    font-family:"Segoe UI","Tahoma","Arial",sans-serif;
+    direction:rtl;
+    background:#f4f6fb;
+    color:#1f2937;
+    line-height:1.9;
+    font-size:16px;
+    padding-bottom:40px;
+  }
+
+  .wrap{ max-width:1000px; margin:0 auto; padding:0 14px; }
+
+  .print-btn{
+    position:fixed; top:14px; left:14px; z-index:999;
+    background:#0f172a; color:#fff; border:none;
+    border-radius:10px; padding:10px 16px;
+    font-size:15px; font-family:inherit; cursor:pointer;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);
+    transition:background .15s, transform .15s;
+  }
+  .print-btn:hover{ background:#1e293b; transform:translateY(-1px); }
+
+  @keyframes fadeInUp{
+    from { opacity:0; transform:translateY(18px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  @keyframes flowDash{ to { stroke-dashoffset:-18; } }
+  @keyframes pulseDot{
+    0%,100%{ opacity:1; }
+    50%{ opacity:.35; }
+  }
+  @keyframes heroShift{
+    0%,100%{ background-position:0% 50%; }
+    50%{ background-position:100% 50%; }
+  }
+  @keyframes floatY{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-4px); }
+  }
+  @keyframes ringExpand{
+    0%{ transform:scale(.7); opacity:.9; }
+    100%{ transform:scale(1.6); opacity:0; }
+  }
+
+  .hero{
+    background:linear-gradient(135deg,#0b3b8c 0%,#1e5fd0 45%,#2b8ae0 100%);
+    background-size:200% 200%;
+    animation:heroShift 14s ease-in-out infinite;
+    color:#fff; padding:34px 18px 30px;
+    border-radius:0 0 26px 26px; text-align:center;
+    box-shadow:0 10px 30px rgba(11,59,140,.25);
+    position:relative; overflow:hidden;
+  }
+  .hero::before{
+    content:""; position:absolute; inset:0;
+    background:radial-gradient(circle at 20% 30%, rgba(255,255,255,.08), transparent 55%),
+               radial-gradient(circle at 80% 70%, rgba(255,255,255,.06), transparent 55%);
+    pointer-events:none;
+  }
+  .hero h1{
+    margin:0 0 8px;
+    font-size:clamp(22px,4.6vw,36px);
+    letter-spacing:.3px; line-height:1.4;
+    animation:fadeInUp .7s ease both;
+    position:relative;
+  }
+  .hero .sub{
+    margin:0 0 18px;
+    font-size:clamp(13px,2.4vw,17px);
+    opacity:.93;
+    animation:fadeInUp .7s ease .12s both;
+    position:relative;
+  }
+  .chips{
+    display:flex; flex-wrap:wrap; gap:8px; justify-content:center;
+    position:relative; animation:fadeInUp .7s ease .24s both;
+  }
+  .chip{
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.35);
+    padding:6px 13px; border-radius:999px;
+    font-size:13px; white-space:nowrap;
+    transition:background .2s, transform .2s;
+  }
+  .chip:hover{ background:rgba(255,255,255,.28); transform:translateY(-2px); }
+
+  .toc{
+    background:#fff; border-radius:16px;
+    padding:16px 20px; margin:22px 0;
+    box-shadow:0 4px 16px rgba(15,23,42,.07);
+    animation:fadeInUp .6s ease .3s both;
+  }
+  .toc h2{ margin:0 0 12px; font-size:19px; color:#0b3b8c; }
+  .toc ol{
+    list-style:none; padding:0; margin:0;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:7px;
+  }
+  .toc a{
+    display:block; padding:7px 12px; border-radius:8px;
+    text-decoration:none; color:#1f2937;
+    border-right:4px solid #cbd5e1;
+    background:#f8fafc; font-size:14.5px;
+    transition:all .15s;
+  }
+  .toc a:hover{
+    background:#eef2ff; border-right-color:#2563eb;
+    transform:translateX(-3px);
+  }
+
+  section{
+    background:#fff; border-radius:16px;
+    padding:20px 22px; margin:22px 0;
+    box-shadow:0 4px 16px rgba(15,23,42,.07);
+    --sc:#2563eb;
+  }
+  .sec-green{ --sc:var(--c-green); }
+  .sec-orange{ --sc:var(--c-orange); }
+  .sec-violet{ --sc:var(--c-violet); }
+  .sec-blue{ --sc:var(--c-blue); }
+  .sec-red{ --sc:var(--c-red); }
+  .sec-teal{ --sc:var(--c-teal); }
+  .sec-pink{ --sc:var(--c-pink); }
+  .sec-slate{ --sc:var(--c-slate); }
+
+  h2.sec-title{
+    display:flex; align-items:center; gap:12px;
+    font-size:clamp(18px,3vw,23px);
+    margin:0 0 8px; color:var(--sc); line-height:1.5;
+  }
+  .badge{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:38px; height:38px; flex:0 0 38px;
+    border-radius:50%; background:var(--sc); color:#fff;
+    font-size:17px; font-weight:700;
+  }
+  h3{
+    font-size:clamp(15.5px,2.6vw,18px);
+    color:#0f172a; margin:22px 0 8px;
+    padding-right:12px; border-right:5px solid var(--sc);
+    line-height:1.6;
+  }
+
+  p{ margin:10px 0; }
+  ul,ol{ padding-right:22px; }
+  li{ margin:5px 0; }
+
+  .table-wrap{ overflow-x:auto; margin:14px 0; }
+  table{
+    width:100%; border-collapse:collapse;
+    margin:0 auto; font-size:14.5px; background:#fff;
+  }
+  th{
+    background:var(--sc,#2563eb); color:#fff;
+    padding:9px 10px; border:1px solid #dbe2ee;
+    font-weight:600; text-align:center;
+  }
+  td{
+    padding:8px 10px; border:1px solid #dbe2ee;
+    text-align:center; vertical-align:middle;
+  }
+  tbody tr:nth-child(even){ background:#f7f9fc; }
+  .t-right td{ text-align:right; }
+
+  .box,.warn,.ok{
+    border-radius:12px; padding:12px 16px;
+    margin:14px 0; border-right:6px solid;
+    font-size:14.6px;
+  }
+  .box{ background:#eff6ff; border-right-color:#2563eb; }
+  .warn{ background:#fef9c3; border-right-color:#eab308; }
+  .ok{ background:#dcfce7; border-right-color:#16a34a; }
+  .box b:first-child,.warn b:first-child,.ok b:first-child{
+    display:block; margin-bottom:3px; font-size:15px;
+  }
+  .box b:first-child{ color:#1d4ed8; }
+  .warn b:first-child{ color:#a16207; }
+  .ok b:first-child{ color:#15803d; }
+
+  pre{
+    background:#0f172a; color:#e2e8f0;
+    direction:ltr; unicode-bidi:embed; text-align:left;
+    padding:14px 16px; border-radius:12px;
+    overflow-x:auto;
+    border-right:6px solid var(--sc,#2563eb);
+    font-size:13.5px; line-height:1.7;
+    font-family:"Consolas","Courier New",monospace;
+    margin:14px 0; white-space:pre;
+  }
+  pre code{ background:transparent; color:inherit; padding:0; }
+  code.ltr{
+    direction:ltr; unicode-bidi:embed;
+    display:inline-block;
+    background:#eef2f7; color:#0b3b8c;
+    padding:1px 6px; border-radius:5px;
+    font-family:"Consolas","Courier New",monospace;
+    font-size:.93em;
+  }
+
+  .svg-wrap{
+    margin:20px 0; text-align:center;
+    padding:10px 6px;
+    background:#fafcff;
+    border:1px dashed #cbd5e1;
+    border-radius:14px;
+  }
+  .net-svg{
+    width:100%; max-width:640px;
+    height:auto; display:block; margin:0 auto;
+  }
+  .net-svg text{
+    font-family:"Segoe UI","Tahoma",sans-serif;
+    font-weight:600;
+  }
+  .net-svg .flow-line{
+    stroke-dasharray:10 8;
+    animation:flowDash 1.2s linear infinite;
+  }
+  .net-svg .flow-line.slow{ animation-duration:2.2s; }
+  .net-svg .flow-line.fast{ animation-duration:.8s; }
+  .net-svg .pulse-dot{ animation:pulseDot 1.5s ease-in-out infinite; }
+  .net-svg .float{ animation:floatY 2.4s ease-in-out infinite; }
+  .net-svg .node-rect{ filter:drop-shadow(0 2px 4px rgba(15,23,42,.18)); }
+  .net-svg .ring{
+    animation:ringExpand 1.8s ease-out infinite;
+    transform-origin:center; transform-box:fill-box;
+  }
+  .svg-caption{
+    font-size:12.5px; color:#64748b;
+    margin-top:8px; font-style:italic;
+  }
+
+  .exo-card{
+    border:2px solid #e2e8f0;
+    border-right:6px solid #7c3aed;
+    border-radius:12px; padding:14px 16px;
+    margin:16px 0; background:#fcfcff;
+  }
+  .exo-card .exo-title{
+    font-weight:700; color:#7c3aed;
+    margin-bottom:6px; font-size:15.5px;
+  }
+  .sol{
+    background:#f0fdf4;
+    border-right:5px solid #16a34a;
+    border-radius:10px; padding:10px 14px;
+    margin-top:12px; font-size:14.3px;
+  }
+  .sol b:first-child{ color:#15803d; }
+
+  footer{
+    text-align:center; color:#64748b;
+    font-size:13px; margin:26px 0 10px;
+    padding:14px; border-top:1px dashed #cbd5e1;
+  }
+
+  @media (max-width:640px){
+    body{ font-size:15px; }
+    .wrap{ padding:0 8px; }
+    section{ padding:14px 12px; margin:14px 0; border-radius:12px; }
+    .hero{ padding:24px 12px; border-radius:0 0 18px 18px; }
+    .toc{ padding:12px 12px; }
+    .toc ol{ grid-template-columns:1fr; }
+    table{ font-size:13px; }
+    th,td{ padding:6px 5px; }
+    pre{ font-size:12px; padding:10px 12px; }
+    h2.sec-title{ gap:8px; }
+    .badge{ width:32px; height:32px; flex:0 0 32px; font-size:15px; }
+    .print-btn{ top:8px; left:8px; padding:8px 12px; font-size:13px; }
+  }
+
+  @page{ margin:1.4cm; }
+
+  @media print{
+    *{
+      -webkit-print-color-adjust:exact !important;
+      print-color-adjust:exact !important;
+      animation:none !important;
+    }
+    body{ background:#fff; font-size:12px; padding:0; line-height:1.65; }
+    .print-btn{ display:none !important; }
+    .wrap{ max-width:100%; padding:0; }
+    .hero{
+      border-radius:0;
+      padding:16px 10px 14px;
+      box-shadow:none;
+      background:#1e5fd0 !important;
+    }
+    .hero h1{ font-size:20px; }
+    .hero .sub{ font-size:12px; margin-bottom:10px; }
+    .chip{ font-size:10.5px; padding:3px 8px; }
+    section{
+      box-shadow:none;
+      border:1px solid #dbe2ee;
+      padding:12px 14px; margin:12px 0; border-radius:10px;
+    }
+    h2.sec-title{ font-size:16px; }
+    h3{ font-size:13.5px; margin:14px 0 6px; }
+    h2,h3{ page-break-after:avoid; }
+    table{ font-size:11px; }
+    th,td{ padding:5px 6px; }
+    pre{ font-size:11px; padding:9px 11px; }
+    .box,.warn,.ok{ font-size:11.5px; padding:9px 12px; }
+    .exo-card{ font-size:11.5px; padding:10px 12px; }
+    .sol{ font-size:11px; }
+    .badge{ width:28px; height:28px; flex:0 0 28px; font-size:13px; }
+    table,pre,.box,.warn,.ok,.exo-card,.toc,.svg-wrap{ page-break-inside:avoid; }
+    .table-wrap{ overflow:visible; }
+    footer{ font-size:11px; }
+    .net-svg .flow-line{ stroke-dasharray:4 4 !important; }
+    .svg-wrap{ background:#fff; border:1px solid #dbe2ee; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wrap">
+    <h1>دراسة العنونة IP</h1>
+    <p class="sub">Étudier l'adressage IP</p>
+    <div class="chips">
+      <span class="chip">IPv4</span>
+      <span class="chip">IPv6</span>
+      <span class="chip">Classes A/B/C/D/E</span>
+      <span class="chip">Masque sous-réseau</span>
+      <span class="chip">IP Privée</span>
+      <span class="chip">IP Publique</span>
+      <span class="chip">NAT</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ================= TOC ================= -->
+  <nav class="toc">
+    <h2>📑 فهرس الدرس</h2>
+    <ol>
+      <li><a href="#sec0">0. تمهيد: المصطلحات الأساسية</a></li>
+      <li><a href="#sec1">1. تعريف العنونة IP</a></li>
+      <li><a href="#sec2">2. العنونة IPv4</a></li>
+      <li><a href="#sec3">3. العنونة IPv6</a></li>
+      <li><a href="#sec4">4. فئات العناوين (Classes A→E)</a></li>
+      <li><a href="#sec5">5. قناع الشبكة الفرعية (Masque)</a></li>
+      <li><a href="#sec6">6. أنواع العناوين: خاصة وعامة</a></li>
+      <li><a href="#sec7">7. الأخطاء الشائعة</a></li>
+      <li><a href="#sec8">8. جدول التلخيص النهائي</a></li>
+      <li><a href="#sec9">9. تمارين محلولة</a></li>
+    </ol>
+  </nav>
+
+  <!-- ================= SECTION 0 ================= -->
+  <section id="sec0" class="sec-slate">
+    <h2 class="sec-title"><span class="badge">0</span> تمهيد: المصطلحات الأساسية</h2>
+
+    <p>
+      قبل الدخول في العنونة IP، لا بدّ من معرفة المصطلحات التالية التي
+      ستُستعمل في كل الدرس.
+    </p>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>المصطلح</th>
+            <th>التعريف المبسّط</th>
+            <th>مثال</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>العنوان IP</strong></td>
+            <td>معرّف رقمي فريد لكل جهاز على الشبكة.</td>
+            <td><code class="ltr">192.168.1.10</code></td>
+          </tr>
+          <tr>
+            <td><strong>البت (bit)</strong></td>
+            <td>أصغر وحدة معلومات: 0 أو 1.</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><strong>البايت (octet)</strong></td>
+            <td>8 بتات.</td>
+            <td><code class="ltr">1 octet = 8 bits</code></td>
+          </tr>
+          <tr>
+            <td><strong>الترميز الثنائي</strong></td>
+            <td>كتابة الأعداد بالبتات (0 و 1).</td>
+            <td><code class="ltr">192 = 11000000</code></td>
+          </tr>
+          <tr>
+            <td><strong>الترميز العشري</strong></td>
+            <td>كتابة الأعداد بالنظام العشري (0..255 لكل بايت).</td>
+            <td><code class="ltr">192</code></td>
+          </tr>
+          <tr>
+            <td><strong>البادئة (Préfixe)</strong></td>
+            <td>عدد بتات الشبكة في عنوان IP.</td>
+            <td><code class="ltr">/24</code></td>
+          </tr>
+          <tr>
+            <td><strong>قناع الشبكة (Masque)</strong></td>
+            <td>قناع يفصل بين bits الشبكة و bits الجهاز.</td>
+            <td><code class="ltr">255.255.255.0</code></td>
+          </tr>
+          <tr>
+            <td><strong>عنوان الشبكة</strong></td>
+            <td>أوّل عنوان في الشبكة (كل بتات الجهاز = 0).</td>
+            <td><code class="ltr">192.168.1.0</code></td>
+          </tr>
+          <tr>
+            <td><strong>عنوان البث (Broadcast)</strong></td>
+            <td>آخر عنوان في الشبكة (كل بتات الجهاز = 1).</td>
+            <td><code class="ltr">192.168.1.255</code></td>
+          </tr>
+          <tr>
+            <td><strong>عنوان MAC</strong></td>
+            <td>عنوان فيزيائي لبطاقة الشبكة (48 bits).</td>
+            <td><code class="ltr">00:1A:2B:3C:4D:5E</code></td>
+          </tr>
+          <tr>
+            <td><strong>NAT</strong></td>
+            <td>ترجمة العناوين الخاصة إلى عامة والعكس.</td>
+            <td>Routeur منزلي</td>
+          </tr>
+          <tr>
+            <td><strong>DHCP</strong></td>
+            <td>خادم يوزّع عناوين IP تلقائيًا على الأجهزة.</td>
+            <td>Routeur Wi-Fi</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn">
+      <b>⚠️ انتبه</b>
+      <code class="ltr">1 octet = 8 bits</code>. في IPv4 لدينا
+      <code class="ltr">4 octets = 32 bits</code>، وفي IPv6 لدينا
+      <code class="ltr">16 octets = 128 bits</code>.
+    </div>
+  </section>
+
+  <!-- ================= SECTION 1 ================= -->
+  <section id="sec1" class="sec-green">
+    <h2 class="sec-title"><span class="badge">1</span> تعريف العنونة IP</h2>
+
+    <h3>1.1 التعريف</h3>
+    <p>
+      <strong>العنونة IP (Adressage IP)</strong> هي مجموعة القواعد التي
+      تسمح بتعريف كل جهاز على الشبكة بواسطة <strong>عنوان رقمي فريد</strong>
+      يُسمّى <strong>عنوان IP</strong>. هذا العنوان ضروري لكي تعرف الحزم
+      طريقها من المرسل إلى المستقبل، مثل عنوان منزل على مغلف بريد.
+    </p>
+
+    <h3>1.2 خصائص عنوان IP</h3>
+    <ul>
+      <li><strong>فريد عالميًا</strong> (في حالة العناوين العامة): لا يمكن
+          أن يوجد جهازان بنفس العنوان على نفس الشبكة.</li>
+      <li><strong>منطقي</strong>: يمكن تغييره (بخلاف MAC الفيزيائي).</li>
+      <li><strong>مقسّم إلى جزأين</strong>: جزء <strong>الشبكة (Net ID)</strong>
+          وجزء <strong>الجهاز (Host ID)</strong>.</li>
+      <li><strong>مرتبط بقناع</strong>: لا معنى للعنوان دون معرفة القناع
+          الذي يحدّد حدود الشبكة.</li>
+    </ul>
+
+    <!-- SVG 1 : structure d'une adresse IP -->
+    <div class="svg-wrap">
+      <svg class="net-svg" viewBox="0 0 640 200" role="img" aria-label="تركيبة عنوان IP">
+        <!-- Partie réseau -->
+        <rect x="40" y="50" width="280" height="70" rx="8" fill="#16a34a" class="node-rect"/>
+        <text x="180" y="82" text-anchor="middle" fill="#fff" font-size="15">Net ID</text>
+        <text x="180" y="104" text-anchor="middle" fill="#fff" font-size="11">(partie réseau)</text>
+        <!-- Partie hôte -->
+        <rect x="320" y="50" width="280" height="70" rx="8" fill="#2563eb" class="node-rect"/>
+        <text x="460" y="82" text-anchor="middle" fill="#fff" font-size="15">Host ID</text>
+        <text x="460" y="104" text-anchor="middle" fill="#fff" font-size="11">(partie hôte)</text>
+        <!-- Exemple -->
+        <text x="320" y="160" text-anchor="middle" fill="#0f172a" font-size="15" font-family="monospace">192.168.1.10 / 24</text>
+        <text x="320" y="180" text-anchor="middle" fill="#64748b" font-size="12">
+          Net ID = 192.168.1 · Host ID = 10
+        </text>
+        <!-- Point live -->
+        <circle cx="180" cy="50" r="6" fill="#22c55e" class="pulse-dot"/>
+        <circle cx="460" cy="50" r="6" fill="#22c55e" class="pulse-dot"/>
+      </svg>
+      <div class="svg-caption">
+        شكل 1: عنوان IP يتكوّن دائمًا من جزأين — جزء الشبكة (Net ID) وجزء الجهاز (Host ID).
+        القناع هو الذي يحدّد أين ينتهي الأوّل ويبدأ الثاني.
+      </div>
+    </div>
+
+    <div class="ok">
+      <b>✅ مثال</b>
+      <code class="ltr">192.168.1.10/24</code>:
+      <br>القناع <code class="ltr">/24</code> يعني أنّ أوّل 24 بت (3 بايتات) هي الشبكة:
+      <code class="ltr">192.168.1</code>، والبايت الأخير <code class="ltr">10</code> هو الجهاز.
+      ✔️
+    </div>
+  </section>
+
+  <!-- ================= SECTION 2 ================= -->
+  <section id="sec2" class="sec-blue">
+    <h2 class="sec-title"><span class="badge">2</span> العنونة IPv4</h2>
+
+    <h3>2.1 التعريف</h3>
+    <p>
+      <strong>IPv4 (Internet Protocol version 4)</strong> هو الإصدار الرابع
+      من بروتوكول الإنترنت، وهو الأكثر استعمالًا اليوم. عنوان IPv4 يتكوّن
+      من <strong>32 بت</strong> = <strong>4 بايتات</strong>، يُكتب عادةً
+      على شكل أربعة أعداد عشرية مفصولة بنقاط:
+      <code class="ltr">a.b.c.d</code>، كل عدد بين <code class="ltr">0</code>
+      و <code class="ltr">255</code>.
+    </p>
+
+    <h3>2.2 التمثيل الثنائي والتحويل</h3>
+
+    <p>
+      كل بايت في IPv4 يمثّل عددًا بين 0 و 255 في الترميز العشري،
+      و 8 بتات في الترميز الثنائي.
+    </p>
+
+    <!-- SVG 2 : IPv4 en binaire -->
+    <div class="svg-wrap">
+      <svg class="net-svg" viewBox="0 0 660 240" role="img" aria-label="IPv4 en décimal et binaire">
+        <!-- 4 octets -->
+        <g>
+          <rect x="20" y="40" width="130" height="60" rx="8" fill="#2563eb" class="node-rect"/>
+          <text x="85" y="68" text-anchor="middle" fill="#fff" font-size="16">192</text>
+          <text x="85" y="88" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">11000000</text>
+        </g>
+        <g>
+          <rect x="165" y="40" width="130" height="60" rx="8" fill="#2563eb" class="node-rect"/>
+          <text x="230" y="68" text-anchor="middle" fill="#fff" font-size="16">168</text>
+          <text x="230" y="88" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">10101000</text>
+        </g>
+        <g>
+          <rect x="310" y="40" width="130" height="60" rx="8" fill="#2563eb" class="node-rect"/>
+          <text x="375" y="68" text-anchor="middle" fill="#fff" font-size="16">1</text>
+          <text x="375" y="88" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">00000001</text>
+        </g>
+        <g>
+          <rect x="455" y="40" width="130" height="60" rx="8" fill="#2563eb" class="node-rect"/>
+          <text x="520" y="68" text-anchor="middle" fill="#fff" font-size="16">10</text>
+          <text x="520" y="88" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">00001010</text>
+        </g>
+        <!-- Points -->
+        <text x="152" y="76" text-anchor="middle" fill="#0f172a" font-size="22">·</text>
+        <text x="297" y="76" text-anchor="middle" fill="#0f172a" font-size="22">·</text>
+        <text x="442" y="76" text-anchor="middle" fill="#0f172a" font-size="22">·</text>
+
+        <!-- Séparateurs bits -->
+        <text x="320" y="140" text-anchor="middle" fill="#475569" font-size="13">
+          32 bits = 4 octets (chaque octet = 8 bits)
+        </text>
+        <text x="320" y="180" text-anchor="middle" fill="#0f172a" font-size="15" font-family="monospace">
+          11000000.10101000.00000001.00001010
+        </text>
+        <text x="320" y="212" text-anchor="middle" fill="#475569" font-size="13">
+          Format pointé (dotted decimal) : 192.168.1.10
+        </text>
+        <!-- Paquet animé -->
+        <circle r="5" fill="#facc15">
+          <animateMotion dur="2.4s" repeatCount="indefinite" path="M20,180 L620,180"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">
+        شكل 2: عنوان IPv4 — 32 بت تُكتب على شكل 4 أعداد عشرية مفصولة بنقاط،
+        وكل عدد يمثّل بايتًا واحدًا (8 بتات) في الترميز الثنائي.
+      </div>
+    </div>
+
+    <h3>2.3 تحويل العشري إلى ثنائي (خطوة بخطوة)</h3>
+
+    <p>
+      لتحويل عدد عشري بين 0 و 255 إلى ثنائي، نستعمل <strong>القسمة المتتالية
+      على 2</strong>: نكتب باقي كل قسمة، ثم نقرأ البواقي من الأسفل إلى الأعلى.
+    </p>
+
+    <p><strong>مثال: تحويل 192 إلى ثنائي</strong></p>
+
+<pre><code>192 ÷ 2 = 96   reste 0
+ 96 ÷ 2 = 48   reste 0
+ 48 ÷ 2 = 24   reste 0
+ 24 ÷ 2 = 12   reste 0
+ 12 ÷ 2 =  6   reste 0
+  6 ÷ 2 =  3   reste 0
+  3 ÷ 2 =  1   reste 1
+  1 ÷ 2 =  0   reste 1
+
+Lecture du bas vers le haut :
+192 = 11000000</code></pre>
+
+    <p><strong>مثال: تحويل 168 إلى ثنائي</strong></p>
+
+<pre><code>168 ÷ 2 = 84   reste 0
+ 84 ÷ 2 = 42   reste 0
+ 42 ÷ 2 = 21   reste 0
+ 21 ÷ 2 = 10   reste 1
+ 10 ÷ 2 =  5   reste 0
+  5 ÷ 2 =  2   reste 1
+  2 ÷ 2 =  1   reste 0
+  1 ÷ 2 =  0   reste 1
+
+Lecture du bas vers le haut :
+168 = 10101000</code></pre>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      <code class="ltr">11000000</code> = 128 + 64 = <strong>192</strong> ✔️
+      <br><code class="ltr">10101000</code> = 128 + 32 + 8 = <strong>168</strong> ✔️
+    </div>
+
+    <h3>2.4 حدود IPv4</h3>
+    <p>
+      IPv4 يوفّر <strong>2<sup>32</sup></strong> عنوانًا = حوالي
+      <strong>4.3 مليار</strong> عنوان. هذا العدد بدأ ينفد مع ازدياد
+      الأجهزة المتصلة (هواتف، سيارات، إنترنت الأشياء…)، وهذا سبب ظهور IPv6.
+    </p>
+
+    <div class="warn">
+      <b>⚠️ انتبه</b>
+      IPv4 = 32 بت = 4 بايتات = 4.3 مليار عنوان فقط.
+      في عالم يوجد فيه 8 مليارات إنسان وعشرات المليارات من الأجهزة،
+      هذا العدد لم يعد كافيًا.
+    </div>
+  </section>
+
+  <!-- ================= SECTION 3 ================= -->
+  <section id="sec3" class="sec-teal">
+    <h2 class="sec-title"><span class="badge">3</span> العنونة IPv6</h2>
+
+    <h3>3.1 التعريف</h3>
+    <p>
+      <strong>IPv6 (Internet Protocol version 6)</strong> هو الإصدار السادس
+      من بروتوكول الإنترنت، صُمّم لتعويض نفاد عناوين IPv4. عنوان IPv6
+      يتكوّن من <strong>128 بت</strong> = <strong>16 بايتًا</strong>،
+      يُكتب على شكل <strong>8 مجموعات</strong> من 4 أرقام ست عشرية
+      (hexadécimal) مفصولة بنقطتين:
+      <code class="ltr">XXXX:XXXX:XXXX:XXXX:XXXX:XXXX:XXXX:XXXX</code>.
+    </p>
+
+    <h3>3.2 الحجم الهائل</h3>
+
+    <p>
+      IPv6 يوفّر <strong>2<sup>128</sup></strong> عنوانًا = تقريبًا
+      <strong>340 undécillion</strong> = 340 × 10<sup>36</sup> عنوان.
+      لو وُزّع على سكان الأرض، لكل إنسان
+      <strong>~4.3 × 10<sup>28</sup></strong> عنوان!
+    </p>
+
+    <!-- SVG 3 : IPv6 vs IPv4 -->
+    <div class="svg-wrap">
+      <svg class="net-svg" viewBox="0 0 660 260" role="img" aria-label="مقارنة IPv4 و IPv6">
+        <!-- IPv4 -->
+        <text x="160" y="30" text-anchor="middle" fill="#0f172a" font-size="15">IPv4 — 32 bits</text>
+        <rect x="20" y="50" width="280" height="70" rx="8" fill="#2563eb" class="node-rect"/>
+        <text x="160" y="78" text-anchor="middle" fill="#fff" font-size="14" font-family="monospace">192.168.1.10</text>
+        <text x="160" y="102" text-anchor="middle" fill="#fff" font-size="11">4 octets</text>
+        <text x="160" y="145" text-anchor="middle" fill="#475569" font-size="12">
+          ~4.3 × 10⁹ adresses
+        </text>
+
+        <!-- IPv6 -->
+        <text x="490" y="30" text-anchor="middle" fill="#0f172a" font-size="15">IPv6 — 128 bits</text>
+        <rect x="350" y="50" width="280" height="70" rx="8" fill="#0891b2" class="node-rect"/>
+        <text x="490" y="78" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">2001:db8::1</text>
+        <text x="490" y="102" text-anchor="middle" fill="#fff" font-size="11">16 octets</text>
+        <text x="490" y="145" text-anchor="middle" fill="#475569" font-size="12">
+          ~3.4 × 10³⁸ adresses
+        </text>
+
+        <!-- Flèche -->
+        <path d="M320,90 L350,90" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+        <defs>
+          <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L8,3 L0,6 Z" fill="#475569"/>
+          </marker>
+        </defs>
+
+        <!-- Paquets -->
+        <circle r="4" fill="#facc15">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M20,180 L640,180"/>
+        </circle>
+        <circle r="4" fill="#facc15">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="0.7s" path="M20,180 L640,180"/>
+        </circle>
+        <circle r="4" fill="#facc15">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="1.4s" path="M20,180 L640,180"/>
+        </circle>
+        <text x="330" y="215" text-anchor="middle" fill="#475569" font-size="12">
+          Passage d'IPv4 à IPv6 : plus d'adresses, plus de sécurité
+        </text>
+      </svg>
+      <div class="svg-caption">
+        شكل 3: IPv4 يوفّر 4.3 مليار عنوان فقط، بينما IPv6 يوفّر
+        340 سكستيليون عنوان — ما يكفي لقرون قادمة.
+      </div>
+    </div>
+
+    <h3>3.3 قواعد كتابة IPv6</h3>
+
+    <p>لكتابة عنوان IPv6 بشكل مبسّط، نستعمل قاعدتين:</p>
+    <ul>
+      <li><strong>حذف الأصفار البادئة</strong> في كل مجموعة:
+          <code class="ltr">0001</code> → <code class="ltr">1</code>،
+          <code class="ltr">0db8</code> → <code class="ltr">db8</code>.</li>
+      <li><strong>دمج المجموعات الصفرية المتتالية</strong> بـ
+          <code class="ltr">::</code> (مرة واحدة فقط في العنوان).</li>
+    </ul>
+
+    <p><strong>مثال:</strong></p>
+
+<pre><code>Forme complète :
+2001:0db8:0000:0000:0000:0000:0000:0001
+
+Après suppression des zéros en tête :
+2001:db8:0:0:0:0:0:1
+
+Après compression des groupes de zéros :
+2001:db8::1
+
+Forme finale (valide) : 2001:db8::1</code></pre>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      <code class="ltr">2001:db8::1</code> هو نفسه
+      <code class="ltr">2001:0db8:0000:0000:0000:0000:0000:0001</code>،
+      فقط كُتب بشكل مختصر. ✔️
+    </div>
+
+    <h3>3.4 مقارنة IPv4 / IPv6</h3>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>المعيار</th>
+            <th>IPv4</th>
+            <th>IPv6</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>عدد البتات</td><td>32</td><td>128</td></tr>
+          <tr><td>عدد البايتات</td><td>4</td><td>16</td></tr>
+          <tr><td>عدد العناوين</td><td>~4.3 × 10⁹</td><td>~3.4 × 10³⁸</td></tr>
+          <tr><td>الكتابة</td><td>4 أعداد عشرية</td><td>8 مجموعات ست عشرية</td></tr>
+          <tr><td>الفاصل</td><td>نقطة (.)</td><td>نقطتان (:)</td></tr>
+          <tr><td>NAT</td><td>ضروري</td><td>غير ضروري</td></tr>
+          <tr><td>الأمان (IPsec)</td><td>اختياري</td><td>مدمج</td></tr>
+          <tr><td>التكوين التلقائي</td><td>DHCP</td><td>SLAAC + DHCPv6</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= SECTION 4 ================= -->
+  <section id="sec4" class="sec-orange">
+    <h2 class="sec-title"><span class="badge">4</span> فئات العناوين (Classes A→E)</h2>
+
+    <h3>4.1 التعريف</h3>
+    <p>
+      في IPv4، العناوين مصنّفة إلى <strong>5 فئات (classes)</strong>
+      حسب <strong>أوّل بايت</strong> من العنوان. الفئة هي التي تحدّد
+      <strong>حجم الشبكة</strong> (كم عدد الأجهزة التي يمكن أن تحتويها)
+      و<strong>عدد بتات الشبكة</strong>.
+    </p>
+
+    <h3>4.2 جدول الفئات</h3>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>الفئة</th>
+            <th>أوّل بايت</th>
+            <th>الترميز الثنائي للبتات الأولى</th>
+            <th>القناع الافتراضي</th>
+            <th>عدد الشبكات</th>
+            <th>عدد الأجهزة/شبكة</th>
+            <th>الاستعمال</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>A</strong></td>
+            <td><code class="ltr">0 – 127</code></td>
+            <td><code class="ltr">0xxxxxxx</code></td>
+            <td><code class="ltr">/8</code></td>
+            <td>128</td>
+            <td>16 777 214</td>
+            <td>شبكات ضخمة</td>
+          </tr>
+          <tr>
+            <td><strong>B</strong></td>
+            <td><code class="ltr">128 – 191</code></td>
+            <td><code class="ltr">10xxxxxx</code></td>
+            <td><code class="ltr">/16</code></td>
+            <td>16 384</td>
+            <td>65 534</td>
+            <td>شبكات متوسطة</td>
+          </tr>
+          <tr>
+            <td><strong>C</strong></td>
+            <td><code class="ltr">192 – 223</code></td>
+            <td><code class="ltr">110xxxxx</code></td>
+            <td><code class="ltr">/24</code></td>
+            <td>2 097 152</td>
+            <td>254</td>
+            <td>شبكات صغيرة</td>
+          </tr>
+          <tr>
+            <td><strong>D</strong></td>
+            <td><code class="ltr">224 – 239</code></td>
+            <td><code class="ltr">1110xxxx</code></td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>Multicast</td>
+          </tr>
+          <tr>
+            <td><strong>E</strong></td>
+            <td><code class="ltr">240 – 255</code></td>
+            <td><code class="ltr">1111xxxx</code></td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>احتياطي/تجريبي</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SVG 4 : classes A/B/C visuellement -->
+    <div class="svg-wrap">
+      <svg class="net-svg" viewBox="0 0 660 280" role="img" aria-label="الفئات A/B/C">
+        <!-- Classe A -->
+        <text x="80" y="30" text-anchor="middle" fill="#0f172a" font-size="14">Classe A</text>
+        <rect x="20" y="50" width="60" height="40" rx="6" fill="#16a34a"/>
+        <text x="50" y="76" text-anchor="middle" fill="#fff" font-size="11">Réseau</text>
+        <rect x="80" y="50" width="180" height="40" rx="6" fill="#86efac"/>
+        <text x="170" y="76" text-anchor="middle" fill="#0f172a" font-size="11">Hôtes (24 bits)</text>
+        <text x="290" y="76" text-anchor="start" fill="#475569" font-size="11">/8</text>
+
+        <!-- Classe B -->
+        <text x="80" y="120" text-anchor="middle" fill="#0f172a" font-size="14">Classe B</text>
+        <rect x="20" y="140" width="120" height="40" rx="6" fill="#ea580c"/>
+        <text x="80" y="166" text-anchor="middle" fill="#fff" font-size="11">Réseau</text>
+        <rect x="140" y="140" width="120" height="40" rx="6" fill="#fdba74"/>
+        <text x="200" y="166" text-anchor="middle" fill="#0f172a" font-size="11">Hôtes (16 bits)</text>
+        <text x="290" y="166" text-anchor="start" fill="#475569" font-size="11">/16</text>
+
+        <!-- Classe C -->
+        <text x="80" y="210" text-anchor="middle" fill="#0f172a" font-size="14">Classe C</text>
+        <rect x="20" y="230" width="180" height="40" rx="6" fill="#2563eb"/>
+        <text x="110" y="256" text-anchor="middle" fill="#fff" font-size="11">Réseau (24 bits)</text>
+        <rect x="200" y="230" width="60" height="40" rx="6" fill="#93c5fd"/>
+        <text x="230" y="256" text-anchor="middle" fill="#0f172a" font-size="11">Hôtes</text>
+        <text x="290" y="256" text-anchor="start" fill="#475569" font-size="11">/24</text>
+
+        <!-- Légende -->
+        <text x="500" y="70" text-anchor="middle" fill="#16a34a" font-size="13">A : 16 M hôtes</text>
+        <text x="500" y="160" text-anchor="middle" fill="#ea580c" font-size="13">B : 65 534 hôtes</text>
+        <text x="500" y="250" text-anchor="middle" fill="#2563eb" font-size="13">C : 254 hôtes</text>
+      </svg>
+      <div class="svg-caption">
+        شكل 4: الفئات A/B/C — كلّما ارتفعت الفئة، صغر حجم الشبكة وكبر عدد الشبكات.
+        الفئة A لشبكات ضخمة، C لشبكات صغيرة (مثل شبكة منزلية).
+      </div>
+    </div>
+
+    <h3>4.3 كيف نعرف فئة عنوان؟</h3>
+
+    <p>
+      ننظر إلى <strong>أوّل بايت</strong> من العنوان ونقارنه بالجدول:
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>العنوان</th><th>أوّل بايت</th><th>الفئة</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="ltr">10.0.0.1</code></td><td>10</td><td><strong>A</strong></td></tr>
+          <tr><td><code class="ltr">172.16.5.4</code></td><td>172</td><td><strong>B</strong></td></tr>
+          <tr><td><code class="ltr">192.168.1.1</code></td><td>192</td><td><strong>C</strong></td></tr>
+          <tr><td><code class="ltr">224.0.0.1</code></td><td>224</td><td><strong>D</strong> (multicast)</td></tr>
+          <tr><td><code class="ltr">250.1.2.3</code></td><td>250</td><td><strong>E</strong> (réservé)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      <code class="ltr">192.168.1.1</code>: أوّل بايت = 192، يقع بين 192 و 223 ← الفئة <strong>C</strong>. ✔️
+    </div>
+
+    <div class="box">
+      <b>💡 ملاحظة مهمّة</b>
+      اليوم، نظام الفئات (classful) أصبح قديمًا، ونستعمل بدلًا منه
+      <strong>CIDR</strong> (Classless Inter-Domain Routing) الذي يسمح
+      بتقسيم مرن للعناوين. لكن فهم الفئات يبقى ضروريًا لفهم الأساسيات
+      وللأسئلة الامتحانية.
+    </div>
+  </section>
+
+  <!-- ================= SECTION 5 ================= -->
+  <section id="sec5" class="sec-violet">
+    <h2 class="sec-title"><span class="badge">5</span> قناع الشبكة الفرعية (Masque)</h2>
+
+    <h3>5.1 التعريف</h3>
+    <p>
+      <strong>قناع الشبكة الفرعية (Masque sous-réseau / Subnet Mask)</strong>
+      هو عدد من 32 بت (في IPv4) يتكوّن من <strong>سلسلة من الـ 1</strong>
+      متبوعة بـ <strong>سلسلة من الـ 0</strong>. وظيفته:
+      <strong>الفصل بين جزء الشبكة وجزء الجهاز</strong> في عنوان IP.
+    </p>
+
+    <p>
+      عند كتابته بالترميز العشري، يأخذ شكلًا مثل:
+      <code class="ltr">255.255.255.0</code>، وهذه تعادل
+      <code class="ltr">/24</code> (24 بت من 1).
+    </p>
+
+    <h3>5.2 القاعدة الذهبية</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>البادئة</th>
+            <th>القناع العشري</th>
+            <th>عدد بتات الشبكة</th>
+            <th>عدد بتات الجهاز</th>
+            <th>عدد الأجهزة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="ltr">/8</code></td><td><code class="ltr">255.0.0.0</code></td><td>8</td><td>24</td><td>16 777 214</td></tr>
+          <tr><td><code class="ltr">/16</code></td><td><code class="ltr">255.255.0.0</code></td><td>16</td><td>16</td><td>65 534</td></tr>
+          <tr><td><code class="ltr">/24</code></td><td><code class="ltr">255.255.255.0</code></td><td>24</td><td>8</td><td>254</td></tr>
+          <tr><td><code class="ltr">/25</code></td><td><code class="ltr">255.255.255.128</code></td><td>25</td><td>7</td><td>126</td></tr>
+          <tr><td><code class="ltr">/26</code></td><td><code class="ltr">255.255.255.192</code></td><td>26</td><td>6</td><td>62</td></tr>
+          <tr><td><code class="ltr">/27</code></td><td><code class="ltr">255.255.255.224</code></td><td>27</td><td>5</td><td>30</td></tr>
+          <tr><td><code class="ltr">/30</code></td><td><code class="ltr">255.255.255.252</code></td><td>30</td><td>2</td><td>2</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      <strong>لماذا 254 وليس 256 في /24؟</strong>
+      لأنّ عنوانين محجوزان دائمًا: <strong>عنوان الشبكة</strong> (أول عنوان،
+      كل بتات الجهاز = 0) و<strong>عنوان البث</strong> (آخر عنوان،
+      كل بتات الجهاز = 1).
+      إذن: <code class="ltr">2<sup>8</sup> − 2 = 256 − 2 = 254</code>.
+    </p>
+
+    <h3>5.3 كيف نستخرج عنوان الشبكة والبث؟</h3>
+
+    <!-- SVG 5 : opération AND -->
+    <div class="svg-wrap">
+      <svg class="net-svg" viewBox="0 0 660 240" role="img" aria-label="عملية AND لاستخراج عنوان الشبكة">
+        <text x="330" y="30" text-anchor="middle" fill="#0f172a" font-size="14">IP : 192.168.1.10 · Masque : /24</text>
+
+        <!-- IP -->
+        <text x="60" y="80" text-anchor="start" fill="#0f172a" font-size="12" font-family="monospace">IP      192.168.1.10</text>
+        <text x="60" y="105" text-anchor="start" fill="#0f172a" font-size="12" font-family="monospace">Binaire 11000000.10101000.00000001.00001010</text>
+        <text x="60" y="130" text-anchor="start" fill="#0f172a" font-size="12" font-family="monospace">Masque  11111111.11111111.11111111.00000000</text>
+
+        <!-- AND result -->
+        <text x="60" y="170" text-anchor="start" fill="#16a34a" font-size="12" font-family="monospace">AND     11000000.10101000.00000001.00000000</text>
+        <text x="60" y="195" text-anchor="start" fill="#16a34a" font-size="13" font-family="monospace">Réseau  192.168.1.0</text>
+
+        <!-- Paquets -->
+        <circle r="4" fill="#facc15">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M600,150 L40,150"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">
+        شكل 5: لاستخراج عنوان الشبكة، نطبّق العملية المنطقية AND (و) بين
+        عنوان IP والقناع. النتيجة هي عنوان الشبكة.
+      </div>
+    </div>
+
+    <h3>5.4 مثال كامل خطوة بخطوة</h3>
+
+    <p><strong>المعطى:</strong> IP = <code class="ltr">192.168.1.10/24</code></p>
+
+    <p><strong>الخطوة 1: نكتب IP والقناع بالثنائي</strong></p>
+
+<pre><code>IP      : 192.168.1.10
+Binaire : 11000000.10101000.00000001.00001010
+
+Masque  : /24 = 255.255.255.0
+Binaire : 11111111.11111111.11111111.00000000</code></pre>
+
+    <p><strong>الخطوة 2: نطبّق AND بتًا ببت</strong></p>
+
+<pre><code>IP      : 11000000.10101000.00000001.00001010
+Masque  : 11111111.11111111.11111111.00000000
+AND     : 11000000.10101000.00000001.00000000
+
+= 192.168.1.0</code></pre>
+
+    <p><strong>الخطوة 3: نستخرج عنوان البث</strong></p>
+
+<pre><code>عنوان البث = عنوان الشبكة + (عدد الأجهزة + 1)
+            = 192.168.1.0 + 255
+            = 192.168.1.255</code></pre>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>العنوان</th><th>القيمة</th><th>الاستعمال</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>عنوان الشبكة</td><td><code class="ltr">192.168.1.0</code></td><td>معرّف الشبكة (غير قابل للإسناد)</td></tr>
+          <tr><td>عنوان البث</td><td><code class="ltr">192.168.1.255</code></td><td>بثّ لكل الأجهزة (غير قابل للإسناد)</td></tr>
+          <tr><td>أوّل جهاز</td><td><code class="ltr">192.168.1.1</code></td><td>غالبًا الموجّه</td></tr>
+          <tr><td>آخر جهاز</td><td><code class="ltr">192.168.1.254</code></td><td>آخر جهاز يمكن إسناده</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      عدد الأجهزة القابلة للإسناد = 254.
+      المجموع الكلي = 256 عنوانًا (0..255).
+      256 − 2 (شبكة + بث) = <strong>254</strong>. ✔️
+    </div>
+
+    <div class="warn">
+      <b>⚠️ انتبه</b>
+      <code class="ltr">192.168.1.0</code> و <code class="ltr">192.168.1.255</code>
+      <strong>لا يمكن إسنادهما لجهاز</strong> — الأوّل عنوان الشبكة،
+      والثاني عنوان البث.
+    </div>
+  </section>
+
+  <!-- ================= SECTION 6 ================= -->
+  <section id="sec6" class="sec-red">
+    <h2 class="sec-title"><span class="badge">6</span> أنواع العناوين: خاصة وعامة</h2>
+
+    <h3>6.1 العنوان الخاص (IP Privée)</h3>
+    <p>
+      <strong>العنوان الخاص</strong> هو عنوان يُستعمل <strong>داخل شبكة
+      محلية</strong> فقط (LAN). لا يمكن توجيهه على الإنترنت.
+      كل شبكة منزلية أو مؤسسية تستعمل هذه العناوين داخليًا.
+    </p>
+
+    <p>المجالات المحجوزة (RFC 1918):</p>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr><th>الفئة</th><th>المجال الخاص</th><th>عدد العناوين</th><th>الاستعمال</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>A</strong></td>
+            <td><code class="ltr">10.0.0.0 – 10.255.255.255</code></td>
+            <td>16 777 216</td>
+            <td>شبكات ضخمة</td>
+          </tr>
+          <tr>
+            <td><strong>B</strong></td>
+            <td><code class="ltr">172.16.0.0 – 172.31.255.255</code></td>
+            <td>1 048 576</td>
+            <td>شبكات متوسطة</td>
+          </tr>
+          <tr>
+            <td><strong>C</strong></td>
+            <td><code class="ltr">192.168.0.0 – 192.168.255.255</code></td>
+            <td>65 536</td>
+            <td>شبكات صغيرة (منازل)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>6.2 العنوان العام (IP Publique)</h3>
+    <p>
+      <strong>العنوان العام</strong> هو عنوان <strong>فريد عالميًا</strong>
+      وقابل للتوجيه على الإنترنت. توزّعه هيئات مختصّة (IANA / RIR)
+      على مشغّلي الخدمة (FAI) الذين يوزّعونه على الزبائن.
+    </p>
+
+    <ul>
+      <li><strong>أمثلة:</strong> <code class="ltr">8.8.8.8</code>
+          (Google DNS)، <code class="ltr">1.1.1.1</code> (Cloudflare DNS).</li>
+      <li><strong>خاصية:</strong> لا يمكن أن يتكرّر على الإنترنت.</li>
+      <li><strong>التكلفة:</strong> غالبًا مدفوعة (اشتراك عند FAI).</li>
+    </ul>
+
+    <h3>6.3 كيف يعمل NAT؟</h3>
+
+    <p>
+      <strong>NAT (Network Address Translation)</strong> هو تقنية تسمح
+      لعدة أجهزة داخلية (بعناوين خاصة) بمشاركة <strong>عنوان عام واحد</strong>
+      للخروج إلى الإنترنت. الموجّه المنزلي يقوم بهذا الدور.
+    </p>
+
+    <!-- SVG 6 : NAT -->
+    <div class="svg-wrap">
+      <svg class="net-svg" viewBox="0 0 660 280" role="img" aria-label="ترجمة NAT بين شبكة داخلية والإنترنت">
+        <!-- LAN -->
+        <rect x="10" y="60" width="230" height="160" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="125" y="85" text-anchor="middle" fill="#15803d" font-size="13">Réseau local (LAN)</text>
+        <text x="125" y="100" text-anchor="middle" fill="#15803d" font-size="10">IP privées</text>
+
+        <rect x="30" y="120" width="70" height="35" rx="6" fill="#16a34a"/>
+        <text x="65" y="142" text-anchor="middle" fill="#fff" font-size="10">PC1</text>
+        <text x="65" y="160" text-anchor="middle" fill="#15803d" font-size="9" font-family="monospace">192.168.1.10</text>
+
+        <rect x="110" y="120" width="70" height="35" rx="6" fill="#16a34a"/>
+        <text x="145" y="142" text-anchor="middle" fill="#fff" font-size="10">PC2</text>
+        <text x="145" y="160" text-anchor="middle" fill="#15803d" font-size="9" font-family="monospace">192.168.1.11</text>
+
+        <rect x="70" y="180" width="110" height="30" rx="6" fill="#16a34a"/>
+        <text x="125" y="200" text-anchor="middle" fill="#fff" font-size="10">Laptop</text>
+        <text x="125" y="216" text-anchor="middle" fill="#15803d" font-size="9" font-family="monospace">192.168.1.12</text>
+
+        <!-- Routeur (NAT) -->
+        <rect x="280" y="100" width="100" height="70" rx="10" fill="#dc2626" class="node-rect"/>
+        <text x="330" y="128" text-anchor="middle" fill="#fff" font-size="13">Routeur</text>
+        <text x="330" y="146" text-anchor="middle" fill="#fff" font-size="11">(NAT)</text>
+        <circle cx="380" cy="100" r="6" fill="#22c55e" class="pulse-dot"/>
+
+        <!-- Lien LAN-routier -->
+        <line x1="240" y1="140" x2="280" y2="140" stroke="#94a3b8" stroke-width="3" class="flow-line"/>
+        <!-- Lien routeur-Internet -->
+        <line x1="380" y1="140" x2="420" y2="140" stroke="#94a3b8" stroke-width="3" class="flow-line"/>
+
+        <!-- Internet -->
+        <rect x="420" y="60" width="230" height="160" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="535" y="85" text-anchor="middle" fill="#b91c1c" font-size="13">Internet</text>
+        <text x="535" y="100" text-anchor="middle" fill="#b91c1c" font-size="10">IP publique</text>
+
+        <rect x="450" y="120" width="80" height="40" rx="6" fill="#dc2626"/>
+        <text x="490" y="144" text-anchor="middle" fill="#fff" font-size="11">Web</text>
+
+        <rect x="560" y="120" width="80" height="40" rx="6" fill="#dc2626"/>
+        <text x="600" y="144" text-anchor="middle" fill="#fff" font-size="11">Serveur</text>
+
+        <!-- Paquet animé -->
+        <circle r="5" fill="#facc15">
+          <animateMotion dur="2.4s" repeatCount="indefinite" path="M240,140 L280,140 L380,140 L420,140 L490,140"/>
+        </circle>
+        <circle r="5" fill="#facc15">
+          <animateMotion dur="2.4s" repeatCount="indefinite" begin="1.2s" path="M490,140 L420,140 L380,140 L280,140 L240,140"/>
+        </circle>
+
+        <text x="330" y="250" text-anchor="middle" fill="#475569" font-size="11">
+          NAT : 192.168.1.10 → 41.102.5.7 (IP publique)
+        </text>
+      </svg>
+      <div class="svg-caption">
+        شكل 6: تقنية NAT — الموجّه يترجم العناوين الخاصة (192.168.x.x) إلى
+        عنوان عام واحد للخروج إلى الإنترنت، والعكس عند العودة.
+      </div>
+    </div>
+
+    <h3>6.4 جدول مقارنة خاص / عام</h3>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>المعيار</th>
+            <th>IP Privée</th>
+            <th>IP Publique</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>النطاق</td><td>محلي (LAN)</td><td>عالمي (Internet)</td></tr>
+          <tr><td>التفرّد</td><td>يجب أن يكون فريدًا داخل الشبكة فقط</td><td>فريد عالميًا</td></tr>
+          <tr><td>التوجيه</td><td>غير قابل للتوجيه على الإنترنت</td><td>قابل للتوجيه</td></tr>
+          <tr><td>الاستعمال</td><td>الأجهزة الداخلية</td><td>الخوادم، الأجهزة الموجّهة للعموم</td></tr>
+          <tr><td>التكلفة</td><td>مجاني</td><td>مدفوع (عند FAI)</td></tr>
+          <tr><td>أمثلة</td><td><code class="ltr">192.168.1.10</code></td><td><code class="ltr">8.8.8.8</code></td></tr>
+          <tr><td>الوصول للإنترنت</td><td>عبر NAT فقط</td><td>مباشر</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= SECTION 7 ================= -->
+  <section id="sec7" class="sec-pink">
+    <h2 class="sec-title"><span class="badge">7</span> الأخطاء الشائعة</h2>
+
+    <h3>الخطأ 1: الخلط بين عنوان الشبكة وعنوان الجهاز</h3>
+    <p>
+      في الشبكة <code class="ltr">192.168.1.0/24</code>، العنوان
+      <code class="ltr">192.168.1.0</code> هو <strong>عنوان الشبكة</strong>
+      ولا يمكن إسناده لجهاز. وكذلك <code class="ltr">192.168.1.255</code>
+      هو <strong>عنوان البث</strong>. الأجهزة تُسند عناوين من
+      <code class="ltr">192.168.1.1</code> إلى <code class="ltr">192.168.1.254</code>.
+    </p>
+
+    <div class="warn">
+      <b>⚠️ القاعدة</b>
+      الأوّل والأخير في كل شبكة محجوزان: الأوّل للشبكة، الأخير للبث.
+      عدد الأجهزة = 2<sup>n</sup> − 2 (حيث n = عدد بتات الجهاز).
+    </div>
+
+    <h3>الخطأ 2: نسيان القناع عند كتابة عنوان IP</h3>
+    <p>
+      كتابة <code class="ltr">192.168.1.10</code> دون قناع لا معنى لها.
+      لا يمكن معرفة إن كان الجهاز في نفس الشبكة أم لا دون معرفة القناع.
+      دائمًا اكتب العنوان مع بادئته: <code class="ltr">192.168.1.10/24</code>.
+    </p>
+
+    <div class="warn">
+      <b>⚠️ القاعدة</b>
+      IP + Masque = وحدة واحدة لا تتجزّأ. القناع هو الذي يحدّد حدود الشبكة.
+    </div>
+
+    <h3>الخطأ 3: الخلط بين الفئات (Classful) والعنونة الحديثة (CIDR)</h3>
+    <p>
+      في النظام القديم (classful)، كل فئة لها قناع افتراضي ثابت
+      (A=/8، B=/16، C=/24). لكن اليوم نستعمل <strong>CIDR</strong> الذي
+      يسمح بأي بادئة (مثل /26، /27، /30…).
+      الخلط بين الاثنين يؤدّي إلى حسابات خاطئة.
+    </p>
+
+    <div class="warn">
+      <b>⚠️ القاعدة</b>
+      الفئات (A/B/C) هي للفهم التاريخي. في الواقع العملي، استعمل
+      CIDR: <code class="ltr">192.168.1.10/26</code> له قناع
+      <code class="ltr">255.255.255.192</code> وليس /24.
+    </div>
+  </section>
+
+  <!-- ================= SECTION 8 ================= -->
+  <section id="sec8" class="sec-teal">
+    <h2 class="sec-title"><span class="badge">8</span> جدول التلخيص النهائي</h2>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>المفهوم</th>
+            <th>التعريف المختصر</th>
+            <th>مثال / قيمة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>العنوان IP</strong></td>
+            <td>معرّف رقمي فريد لكل جهاز على الشبكة.</td>
+            <td><code class="ltr">192.168.1.10</code></td>
+          </tr>
+          <tr>
+            <td><strong>IPv4</strong></td>
+            <td>32 بت = 4 بايتات = 4.3 مليار عنوان.</td>
+            <td><code class="ltr">192.168.1.10</code></td>
+          </tr>
+          <tr>
+            <td><strong>IPv6</strong></td>
+            <td>128 بت = 16 بايتًا = 3.4 × 10³⁸ عنوان.</td>
+            <td><code class="ltr">2001:db8::1</code></td>
+          </tr>
+          <tr>
+            <td><strong>الفئة A</strong></td>
+            <td>أوّل بايت 0–127، قناع /8، 16 M جهاز.</td>
+            <td><code class="ltr">10.0.0.1</code></td>
+          </tr>
+          <tr>
+            <td><strong>الفئة B</strong></td>
+            <td>أوّل بايت 128–191، قناع /16، 65 534 جهاز.</td>
+            <td><code class="ltr">172.16.5.4</code></td>
+          </tr>
+          <tr>
+            <td><strong>الفئة C</strong></td>
+            <td>أوّل بايت 192–223، قناع /24، 254 جهاز.</td>
+            <td><code class="ltr">192.168.1.1</code></td>
+          </tr>
+          <tr>
+            <td><strong>الفئة D</strong></td>
+            <td>Multicast (224–239).</td>
+            <td><code class="ltr">224.0.0.1</code></td>
+          </tr>
+          <tr>
+            <td><strong>الفئة E</strong></td>
+            <td>احتياطي/تجريبي (240–255).</td>
+            <td><code class="ltr">250.1.2.3</code></td>
+          </tr>
+          <tr>
+            <td><strong>Masque /24</strong></td>
+            <td>255.255.255.0 — 24 بت شبكة، 8 بتات جهاز.</td>
+            <td>254 أجهزة</td>
+          </tr>
+          <tr>
+            <td><strong>عنوان الشبكة</strong></td>
+            <td>أوّل عنوان، كل بتات الجهاز = 0.</td>
+            <td><code class="ltr">192.168.1.0</code></td>
+          </tr>
+          <tr>
+            <td><strong>عنوان البث</strong></td>
+            <td>آخر عنوان، كل بتات الجهاز = 1.</td>
+            <td><code class="ltr">192.168.1.255</code></td>
+          </tr>
+          <tr>
+            <td><strong>IP Privée</strong></td>
+            <td>محلي، غير قابل للتوجيه على الإنترنت.</td>
+            <td><code class="ltr">192.168.x.x</code>، <code class="ltr">10.x.x.x</code></td>
+          </tr>
+          <tr>
+            <td><strong>IP Publique</strong></td>
+            <td>فريد عالميًا، قابل للتوجيه.</td>
+            <td><code class="ltr">8.8.8.8</code></td>
+          </tr>
+          <tr>
+            <td><strong>NAT</strong></td>
+            <td>ترجمة العناوين الخاصة إلى عامة.</td>
+            <td>Routeur منزلي</td>
+          </tr>
+          <tr>
+            <td><strong>CIDR</strong></td>
+            <td>عنونة مرنة ببادئة (تتجاوز الفئات).</td>
+            <td><code class="ltr">192.168.1.10/26</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= SECTION 9 ================= -->
+  <section id="sec9" class="sec-violet">
+    <h2 class="sec-title"><span class="badge">9</span> تمارين محلولة</h2>
+
+    <!-- EXO 1 -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين 1 — تحويل عشري ↔ ثنائي</div>
+      <p>
+        حوّل الأعداد التالية إلى الترميز الثنائي (8 بتات):
+        (أ) 10 &nbsp;&nbsp; (ب) 172 &nbsp;&nbsp; (ج) 255
+      </p>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <p><strong>(أ) 10</strong></p>
+<pre><code>10 ÷ 2 = 5  reste 0
+ 5 ÷ 2 = 2  reste 1
+ 2 ÷ 2 = 1  reste 0
+ 1 ÷ 2 = 0  reste 1
+10 = 00001010</code></pre>
+        <p><strong>(ب) 172</strong></p>
+<pre><code>172 ÷ 2 = 86  reste 0
+ 86 ÷ 2 = 43  reste 0
+ 43 ÷ 2 = 21  reste 1
+ 21 ÷ 2 = 10  reste 1
+ 10 ÷ 2 =  5  reste 0
+  5 ÷ 2 =  2  reste 1
+  2 ÷ 2 =  1  reste 0
+  1 ÷ 2 =  0  reste 1
+172 = 10101100</code></pre>
+        <p><strong>(ج) 255</strong></p>
+<pre><code>255 = 11111111 (كل البتات = 1)</code></pre>
+        <p><strong>التحقّق:</strong>
+        <code class="ltr">172 = 128+32+8+4 = 172</code> ✔️
+        <code class="ltr">255 = 128+64+32+16+8+4+2+1 = 255</code> ✔️</p>
+      </div>
+    </div>
+
+    <!-- EXO 2 -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين 2 — حدّد الفئة</div>
+      <p>
+        حدّد الفئة (A، B، C، D، E) لكل عنوان IP التالي:
+        (أ) <code class="ltr">10.5.3.2</code>
+        (ب) <code class="ltr">172.20.1.1</code>
+        (ج) <code class="ltr">192.168.0.5</code>
+        (د) <code class="ltr">224.0.0.1</code>
+        (هـ) <code class="ltr">245.1.2.3</code>
+      </p>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <ul>
+          <li>(أ) <code class="ltr">10.5.3.2</code> — أوّل بايت = 10 (0–127) → <strong>A</strong></li>
+          <li>(ب) <code class="ltr">172.20.1.1</code> — أوّل بايت = 172 (128–191) → <strong>B</strong></li>
+          <li>(ج) <code class="ltr">192.168.0.5</code> — أوّل بايت = 192 (192–223) → <strong>C</strong></li>
+          <li>(د) <code class="ltr">224.0.0.1</code> — أوّل بايت = 224 (224–239) → <strong>D</strong> (multicast)</li>
+          <li>(هـ) <code class="ltr">245.1.2.3</code> — أوّل بايت = 245 (240–255) → <strong>E</strong> (réservé)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- EXO 3 -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين 3 — عنوان الشبكة والبث</div>
+      <p>
+        أعط عنوان الشبكة، عنوان البث، وعدد الأجهزة الممكنة
+        للعنوان <code class="ltr">192.168.10.55/24</code>.
+      </p>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <p><strong>القناع /24 = 255.255.255.0</strong></p>
+        <p>نكتب IP والقناع بالثنائي:</p>
+<pre><code>IP      : 11000000.10101000.00001010.00110111
+Masque  : 11111111.11111111.11111111.00000000
+AND     : 11000000.10101000.00001010.00000000
+        = 192.168.10.0 (adresse réseau)
+
+Broadcast = 192.168.10.255
+
+Hôtes = 2^8 − 2 = 256 − 2 = 254</code></pre>
+        <p><strong>التحقّق:</strong>
+        الشبكة = <code class="ltr">192.168.10.0</code>,
+        البث = <code class="ltr">192.168.10.255</code>,
+        الأجهزة = 254 (من <code class="ltr">.1</code> إلى <code class="ltr">.254</code>). ✔️</p>
+      </div>
+    </div>
+
+    <!-- EXO 4 -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين 4 — خاص أم عام؟</div>
+      <p>حدّد إن كان كل عنوان خاصًا أم عامًا، مع التبرير:</p>
+      <ol>
+        <li><code class="ltr">192.168.1.1</code></li>
+        <li><code class="ltr">8.8.8.8</code></li>
+        <li><code class="ltr">10.0.0.5</code></li>
+        <li><code class="ltr">172.20.3.4</code></li>
+        <li><code class="ltr">41.102.5.7</code></li>
+      </ol>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <ul>
+          <li>1 ← <strong>خاص</strong> (في مجال <code class="ltr">192.168.0.0–192.168.255.255</code>).</li>
+          <li>2 ← <strong>عام</strong> (Google DNS، لا يقع في أيّ مجال خاص).</li>
+          <li>3 ← <strong>خاص</strong> (في مجال <code class="ltr">10.0.0.0–10.255.255.255</code>).</li>
+          <li>4 ← <strong>خاص</strong> (في مجال <code class="ltr">172.16.0.0–172.31.255.255</code>).</li>
+          <li>5 ← <strong>عام</strong> (عنوان عمومي، يمكن أن يكون لموزّع خدمة).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- EXO 5 -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين 5 — IPv4 أم IPv6؟</div>
+      <p>
+        صنّف العناوين التالية إلى IPv4 أو IPv6:
+        (أ) <code class="ltr">192.168.1.1</code>
+        (ب) <code class="ltr">2001:db8::1</code>
+        (ج) <code class="ltr">10.0.0.1</code>
+        (د) <code class="ltr">fe80::1</code>
+        (هـ) <code class="ltr">172.16.0.1</code>
+      </p>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <ul>
+          <li>(أ) <code class="ltr">192.168.1.1</code> — <strong>IPv4</strong> (4 أعداد عشرية مفصولة بنقاط).</li>
+          <li>(ب) <code class="ltr">2001:db8::1</code> — <strong>IPv6</strong> (مجموعات ست عشرية مفصولة بنقطتين).</li>
+          <li>(ج) <code class="ltr">10.0.0.1</code> — <strong>IPv4</strong>.</li>
+          <li>(د) <code class="ltr">fe80::1</code> — <strong>IPv6</strong> (عنوان link-local).</li>
+          <li>(هـ) <code class="ltr">172.16.0.1</code> — <strong>IPv4</strong>.</li>
+        </ul>
+        <p><strong>القاعدة:</strong> إن رأيت نقاطًا (.) ← IPv4. إن رأيت نقطتين (:) ← IPv6.</p>
+      </div>
+    </div>
+
+    <!-- EXO BONUS -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين إضافي — صحيح أم خطأ؟</div>
+      <p>أجب بصحيح أو خطأ مع التبرير:</p>
+      <ol>
+        <li>«IPv4 = 32 بت = 4 بايتات.»</li>
+        <li>«العنوان 192.168.1.0 يمكن إسناده لجهاز.»</li>
+        <li>«القناع /24 يعني 254 جهازًا قابلًا للإسناد.»</li>
+        <li>«IPv6 = 128 بت = 3.4 × 10³⁸ عنوان.»</li>
+        <li>«العنوان 8.8.8.8 عنوان خاص.»</li>
+      </ol>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <ul>
+          <li>1 ← <strong>صحيح</strong>: 32 بت = 4 × 8 = 4 بايتات.</li>
+          <li>2 ← <strong>خطأ</strong>: هو عنوان الشبكة (محجوز).</li>
+          <li>3 ← <strong>صحيح</strong>: 2<sup>8</sup> − 2 = 254.</li>
+          <li>4 ← <strong>صحيح</strong>: 128 بت، 2<sup>128</sup> ≈ 3.4 × 10³⁸.</li>
+          <li>5 ← <strong>خطأ</strong>: 8.8.8.8 عنوان <strong>عام</strong> (Google DNS)، لا يقع في أي مجال خاص.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    📄 صفحة جاهزة للطباعة وحفظها بصيغة PDF — درس « دراسة العنونة IP »
+  </footer>
+
+</div>
+
+</body>
+</html>

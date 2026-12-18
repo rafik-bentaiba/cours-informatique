@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تعريف المفاهيم الأساسية لأمن الشبكات</title>
+<style>
+  :root{
+    --c-green:#16a34a;
+    --c-orange:#ea580c;
+    --c-violet:#7c3aed;
+    --c-blue:#2563eb;
+    --c-red:#dc2626;
+    --c-teal:#0891b2;
+    --c-pink:#db2777;
+    --c-slate:#475569;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+
+  body{
+    font-family:"Segoe UI","Tahoma","Arial",sans-serif;
+    direction:rtl;
+    background:#f4f6fb;
+    color:#1f2937;
+    line-height:1.9;
+    font-size:16px;
+    padding-bottom:40px;
+  }
+
+  .wrap{ max-width:1000px; margin:0 auto; padding:0 14px; }
+
+  /* ====== Bouton d'impression ====== */
+  .print-btn{
+    position:fixed; top:14px; left:14px; z-index:999;
+    background:#0f172a; color:#fff; border:none;
+    border-radius:10px; padding:10px 16px;
+    font-size:15px; font-family:inherit; cursor:pointer;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);
+    transition:background .15s, transform .15s;
+  }
+  .print-btn:hover{ background:#1e293b; transform:translateY(-1px); }
+
+  /* ====== Animations ====== */
+  @keyframes fadeInUp{
+    from{ opacity:0; transform:translateY(18px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes flowDash{ to{ stroke-dashoffset:-18; } }
+  @keyframes pulseDot{
+    0%,100%{ opacity:1; }
+    50%{ opacity:.35; }
+  }
+  @keyframes heroShift{
+    0%,100%{ background-position:0% 50%; }
+    50%{ background-position:100% 50%; }
+  }
+  @keyframes floatY{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-4px); }
+  }
+  @keyframes ringExpand{
+    0%{ transform:scale(.7); opacity:.9; }
+    100%{ transform:scale(1.6); opacity:0; }
+  }
+
+  /* ====== Hero ====== */
+  .hero{
+    background:linear-gradient(135deg,#0b3b8c 0%,#1e5fd0 45%,#2b8ae0 100%);
+    background-size:200% 200%;
+    animation:heroShift 14s ease-in-out infinite;
+    color:#fff; padding:34px 18px 30px;
+    border-radius:0 0 26px 26px; text-align:center;
+    box-shadow:0 10px 30px rgba(11,59,140,.25);
+    position:relative; overflow:hidden;
+  }
+  .hero::before{
+    content:""; position:absolute; inset:0;
+    background:radial-gradient(circle at 20% 30%, rgba(255,255,255,.08), transparent 55%),
+               radial-gradient(circle at 80% 70%, rgba(255,255,255,.06), transparent 55%);
+    pointer-events:none;
+  }
+  .hero h1{
+    margin:0 0 8px;
+    font-size:clamp(22px,4.6vw,36px);
+    letter-spacing:.3px; line-height:1.4;
+    animation:fadeInUp .7s ease both;
+    position:relative;
+  }
+  .hero .sub{
+    margin:0 0 18px;
+    font-size:clamp(13px,2.4vw,17px);
+    opacity:.93;
+    animation:fadeInUp .7s ease .12s both;
+    position:relative;
+  }
+  .chips{
+    display:flex; flex-wrap:wrap; gap:8px; justify-content:center;
+    position:relative; animation:fadeInUp .7s ease .24s both;
+  }
+  .chip{
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.35);
+    padding:6px 13px; border-radius:999px;
+    font-size:13px; white-space:nowrap;
+    transition:background .2s, transform .2s;
+  }
+  .chip:hover{ background:rgba(255,255,255,.28); transform:translateY(-2px); }
+
+  /* ====== TOC ====== */
+  .toc{
+    background:#fff; border-radius:16px;
+    padding:16px 20px; margin:22px 0;
+    box-shadow:0 4px 16px rgba(15,23,42,.07);
+    animation:fadeInUp .6s ease .3s both;
+  }
+  .toc h2{ margin:0 0 12px; font-size:19px; color:#0b3b8c; }
+  .toc ol{
+    list-style:none; padding:0; margin:0;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:7px;
+  }
+  .toc a{
+    display:block; padding:7px 12px; border-radius:8px;
+    text-decoration:none; color:#1f2937;
+    border-right:4px solid #cbd5e1;
+    background:#f8fafc; font-size:14.5px;
+    transition:all .15s;
+  }
+  .toc a:hover{
+    background:#eef2ff; border-right-color:#2563eb;
+    transform:translateX(-3px);
+  }
+
+  /* ====== Sections ====== */
+  section{
+    background:#fff; border-radius:16px;
+    padding:20px 22px; margin:22px 0;
+    box-shadow:0 4px 16px rgba(15,23,42,.07);
+    --sc:#2563eb;
+  }
+  .sec-green{ --sc:var(--c-green); }
+  .sec-orange{ --sc:var(--c-orange); }
+  .sec-violet{ --sc:var(--c-violet); }
+  .sec-blue{ --sc:var(--c-blue); }
+  .sec-red{ --sc:var(--c-red); }
+  .sec-teal{ --sc:var(--c-teal); }
+  .sec-pink{ --sc:var(--c-pink); }
+  .sec-slate{ --sc:var(--c-slate); }
+
+  h2.sec-title{
+    display:flex; align-items:center; gap:12px;
+    font-size:clamp(18px,3vw,23px);
+    margin:0 0 8px; color:var(--sc); line-height:1.5;
+  }
+  .badge{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:38px; height:38px; flex:0 0 38px;
+    border-radius:50%; background:var(--sc); color:#fff;
+    font-size:17px; font-weight:700;
+  }
+  h3{
+    font-size:clamp(15.5px,2.6vw,18px);
+    color:#0f172a; margin:22px 0 8px;
+    padding-right:12px; border-right:5px solid var(--sc);
+    line-height:1.6;
+  }
+
+  p{ margin:10px 0; }
+  ul,ol{ padding-right:22px; }
+  li{ margin:5px 0; }
+
+  .table-wrap{ overflow-x:auto; margin:14px 0; }
+  table{
+    width:100%; border-collapse:collapse;
+    margin:0 auto; font-size:14.5px; background:#fff;
+  }
+  th{
+    background:var(--sc,#2563eb); color:#fff;
+    padding:9px 10px; border:1px solid #dbe2ee;
+    font-weight:600; text-align:center;
+  }
+  td{
+    padding:8px 10px; border:1px solid #dbe2ee;
+    text-align:center; vertical-align:middle;
+  }
+  tbody tr:nth-child(even){ background:#f7f9fc; }
+  .t-right td{ text-align:right; }
+
+  .box,.warn,.ok{
+    border-radius:12px; padding:12px 16px;
+    margin:14px 0; border-right:6px solid;
+    font-size:14.6px;
+  }
+  .box{ background:#eff6ff; border-right-color:#2563eb; }
+  .warn{ background:#fef9c3; border-right-color:#eab308; }
+  .ok{ background:#dcfce7; border-right-color:#16a34a; }
+  .box b:first-child,.warn b:first-child,.ok b:first-child{
+    display:block; margin-bottom:3px; font-size:15px;
+  }
+  .box b:first-child{ color:#1d4ed8; }
+  .warn b:first-child{ color:#a16207; }
+  .ok b:first-child{ color:#15803d; }
+
+  pre{
+    background:#0f172a; color:#e2e8f0;
+    direction:ltr; unicode-bidi:embed; text-align:left;
+    padding:14px 16px; border-radius:12px;
+    overflow-x:auto;
+    border-right:6px solid var(--sc,#2563eb);
+    font-size:13.5px; line-height:1.7;
+    font-family:"Consolas","Courier New",monospace;
+    margin:14px 0; white-space:pre;
+  }
+  pre code{ background:transparent; color:inherit; padding:0; }
+  code.ltr{
+    direction:ltr; unicode-bidi:embed;
+    display:inline-block;
+    background:#eef2f7; color:#0b3b8c;
+    padding:1px 6px; border-radius:5px;
+    font-family:"Consolas","Courier New",monospace;
+    font-size:.93em;
+  }
+
+  .svg-wrap{
+    margin:20px 0; text-align:center;
+    padding:10px 6px;
+    background:#fafcff;
+    border:1px dashed #cbd5e1;
+    border-radius:14px;
+  }
+  .net-svg{
+    width:100%; max-width:640px;
+    height:auto; display:block; margin:0 auto;
+  }
+  .net-svg text{
+    font-family:"Segoe UI","Tahoma",sans-serif;
+    font-weight:600;
+  }
+  .net-svg .flow-line{
+    stroke-dasharray:10 8;
+    animation:flowDash 1.2s linear infinite;
+  }
+  .net-svg .flow-line.slow{ animation-duration:2.2s; }
+  .net-svg .flow-line.fast{ animation-duration:.8s; }
+  .net-svg .pulse-dot{ animation:pulseDot 1.5s ease-in-out infinite; }
+  .net-svg .float{ animation:floatY 2.4s ease-in-out infinite; }
+  .net-svg .node-rect{ filter:drop-shadow(0 2px 4px rgba(15,23,42,.18)); }
+  .net-svg .ring{
+    animation:ringExpand 1.8s ease-out infinite;
+    transform-origin:center; transform-box:fill-box;
+  }
+  .svg-caption{
+    font-size:12.5px; color:#64748b;
+    margin-top:8px; font-style:italic;
+  }
+
+  .exo-card{
+    border:2px solid #e2e8f0;
+    border-right:6px solid #7c3aed;
+    border-radius:12px; padding:14px 16px;
+    margin:16px 0; background:#fcfcff;
+  }
+  .exo-card .exo-title{
+    font-weight:700; color:#7c3aed;
+    margin-bottom:6px; font-size:15.5px;
+  }
+  .sol{
+    background:#f0fdf4;
+    border-right:5px solid #16a34a;
+    border-radius:10px; padding:10px 14px;
+    margin-top:12px; font-size:14.3px;
+  }
+  .sol b:first-child{ color:#15803d; }
+
+  footer{
+    text-align:center; color:#64748b;
+    font-size:13px; margin:26px 0 10px;
+    padding:14px; border-top:1px dashed #cbd5e1;
+  }
+
+  /* ====== Responsive ====== */
+  @media (max-width:640px){
+    body{ font-size:15px; }
+    .wrap{ padding:0 8px; }
+    section{ padding:14px 12px; margin:14px 0; border-radius:12px; }
+    .hero{ padding:24px 12px; border-radius:0 0 18px 18px; }
+    .toc{ padding:12px 12px; }
+    .toc ol{ grid-template-columns:1fr; }
+    table{ font-size:13px; }
+    th,td{ padding:6px 5px; }
+    pre{ font-size:12px; padding:10px 12px; }
+    h2.sec-title{ gap:8px; }
+    .badge{ width:32px; height:32px; flex:0 0 32px; font-size:15px; }
+    .print-btn{ top:8px; left:8px; padding:8px 12px; font-size:13px; }
+  }
+
+  /* ====== Impression ====== */
+  @page{ margin:1.4cm; }
+
+  @media print{
+    *{
+      -webkit-print-color-adjust:exact !important;
+      print-color-adjust:exact !important;
+      animation:none !important;
+    }
+    body{ background:#fff; font-size:12px; padding:0; line-height:1.65; }
+    .print-btn{ display:none !important; }
+    .wrap{ max-width:100%; padding:0; }
+    .hero{
+      border-radius:0;
+      padding:16px 10px 14px;
+      box-shadow:none;
+      background:#1e5fd0 !important;
+    }
+    .hero h1{ font-size:20px; }
+    .hero .sub{ font-size:12px; margin-bottom:10px; }
+    .chip{ font-size:10.5px; padding:3px 8px; }
+    section{
+      box-shadow:none;
+      border:1px solid #dbe2ee;
+      padding:12px 14px; margin:12px 0; border-radius:10px;
+    }
+    h2.sec-title{ font-size:16px; }
+    h3{ font-size:13.5px; margin:14px 0 6px; }
+    h2,h3{ page-break-after:avoid; }
+    table{ font-size:11px; }
+    th,td{ padding:5px 6px; }
+    pre{ font-size:11px; padding:9px 11px; }
+    .box,.warn,.ok{ font-size:11.5px; padding:9px 12px; }
+    .exo-card{ font-size:11.5px; padding:10px 12px; }
+    .sol{ font-size:11px; }
+    .badge{ width:28px; height:28px; flex:0 0 28px; font-size:13px; }
+    table,pre,.box,.warn,.ok,.exo-card,.toc,.svg-wrap{ page-break-inside:avoid; }
+    .table-wrap{ overflow:visible; }
+    footer{ font-size:11px; }
+    .net-svg .flow-line{ stroke-dasharray:4 4 !important; }
+    .svg-wrap{ background:#fff; border:1px solid #dbe2ee; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wrap">
+    <h1>تعريف المفاهيم الأساسية لأمن الشبكات</h1>
+    <p class="sub">Définir les notions de base sur la sécurité réseau</p>
+    <div class="chips">
+      <span class="chip">Sécurité informatique</span>
+      <span class="chip">CIA Triad</span>
+      <span class="chip">Sauvegarde</span>
+      <span class="chip">Cryptographie</span>
+      <span class="chip">Proxy</span>
+      <span class="chip">Pare-feu</span>
+      <span class="chip">DMZ</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ================= TOC ================= -->
+  <nav class="toc">
+    <h2>📑 فهرس الدرس</h2>
+    <ol>
+      <li><a href="#sec0">0. تمهيد: المصطلحات الأساسية</a></li>
+      <li><a href="#sec1">1. تعريف أمن المعلومات</a></li>
+      <li><a href="#sec2">2. أهداف أمن المعلومات</a></li>
+      <li><a href="#sec3">3. سياسات الأمن: النسخ الاحتياطي</a></li>
+      <li><a href="#sec4">4. التشفير (Cryptographie)</a></li>
+      <li><a href="#sec5">5. الوسيط (Proxy)</a></li>
+      <li><a href="#sec6">6. الجدار الناري (Pare-feu)</a></li>
+      <li><a href="#sec7">7. المنطقة المنزوعة (DMZ)</a></li>
+      <li><a href="#sec8">8. الأخطاء الشائعة</a></li>
+      <li><a href="#sec9">9. جدول التلخيص النهائي</a></li>
+      <li><a href="#sec10">10. تمارين محلولة</a></li>
+    </ol>
+  </nav>
+
+  <!-- ================= SECTION 0 ================= -->
+  <section id="sec0" class="sec-slate">
+    <h2 class="sec-title"><span class="badge">0</span> تمهيد: المصطلحات الأساسية</h2>
+
+    <p>
+      قبل الدخول في عالم أمن الشبكات، لا بدّ من معرفة المصطلحات التالية
+      التي ستُستعمل في كل الدرس.
+    </p>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>المصطلح</th>
+            <th>التعريف المبسّط</th>
+            <th>مثال</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>الأمن المعلوماتي (Sécurité informatique)</strong></td>
+            <td>مجموعة الإجراءات لحماية الأنظمة والبيانات.</td>
+            <td>كلمات السر، التشفير…</td>
+          </tr>
+          <tr>
+            <td><strong>التهديد (Menace)</strong></td>
+            <td>كل ما يمكن أن يُلحق الضرر بالنظام.</td>
+            <td>فيروس، اختراق، فيضان</td>
+          </tr>
+          <tr>
+            <td><strong>الثغرة (Vulnérabilité)</strong></td>
+            <td>نقطة ضعف يمكن استغلالها.</td>
+            <td>نظام غير محدّث</td>
+          </tr>
+          <tr>
+            <td><strong>الهجوم (Attaque)</strong></td>
+            <td>استغلال فعلي لثغرة.</td>
+            <td>DDoS، SQL Injection</td>
+          </tr>
+          <tr>
+            <td><strong>المخاطر (Risque)</strong></td>
+            <td>احتمال وقوع هجوم × الضرر الناتج.</td>
+            <td>خسارة البيانات</td>
+          </tr>
+          <tr>
+            <td><strong>المصادقة (Authentification)</strong></td>
+            <td>التحقّق من هويّة المستخدم.</td>
+            <td>اسم مستخدم + كلمة سر</td>
+          </tr>
+          <tr>
+            <td><strong>التصريح (Autorisation)</strong></td>
+            <td>تحديد ما يمكن للمستخدم فعله.</td>
+            <td>صلاحيات القراءة/الكتابة</td>
+          </tr>
+          <tr>
+            <td><strong>التشفير (Chiffrement)</strong></td>
+            <td>تحويل البيانات إلى شكل غير مفهوم.</td>
+            <td>AES، RSA</td>
+          </tr>
+          <tr>
+            <td><strong>جدار الحماية (Pare-feu)</strong></td>
+            <td>جهاز/برنامج يصفّي حركة الشبكة.</td>
+            <td>Firewall Windows</td>
+          </tr>
+          <tr>
+            <td><strong>المنطقة المنزوعة (DMZ)</strong></td>
+            <td>شبكة فرعية معزولة للخوادم العامة.</td>
+            <td>خادم ويب</td>
+          </tr>
+          <tr>
+            <td><strong>VPN</strong></td>
+            <td>نفق مشفّر للاتصال الآمن عبر الإنترنت.</td>
+            <td>WireGuard، OpenVPN</td>
+          </tr>
+          <tr>
+            <td><strong>البرمجيات الخبيثة (Malware)</strong></td>
+            <td>برامج ضارّة (فيروسات، أحصنة طروادة…).</td>
+            <td>Ransomware</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn">
+      <b>⚠️ انتبه للفرق</b>
+      <strong>التهديد</strong> هو الخطر المحتمل،
+      <strong>الثغرة</strong> هي الضعف،
+      <strong>الهجوم</strong> هو التنفيذ الفعلي،
+      <strong>المخاطرة</strong> هي الاحتمال × الأثر.
+    </div>
+  </section>
+
+  <!-- ================= SECTION 1 ================= -->
+  <section id="sec1" class="sec-green">
+    <h2 class="sec-title"><span class="badge">1</span> تعريف أمن المعلومات</h2>
+
+    <h3>1.1 التعريف</h3>
+    <p>
+      <strong>أمن المعلومات (Sécurité informatique)</strong> هو مجموعة
+      <strong>الإجراءات التقنية والتنظيمية</strong> التي تهدف إلى
+      <strong>حماية</strong> الأنظمة المعلوماتية والبيانات من
+      <strong>الوصول غير المصرّح به</strong>، <strong>التعديل</strong>،
+      <strong>التدمير</strong>، أو <strong>التعطيل</strong>.
+    </p>
+
+    <h3>1.2 لماذا الأمن ضروري؟</h3>
+    <ul>
+      <li><strong>حماية البيانات الشخصية</strong>: صور، رسائل، حسابات بنكية.</li>
+      <li><strong>حماية بيانات المؤسسة</strong>: أسرار تجارية، قوائم زبائن.</li>
+      <li><strong>ضمان استمرارية الخدمة</strong>: المواقع، التطبيقات، الشبكات.</li>
+      <li><strong>احترام القوانين</strong>: قوانين حماية المعطيات الشخصية.</li>
+      <li><strong>الثقة</strong>: الزبائن يثقون في المؤسسة التي تحمي بياناتهم.</li>
+    </ul>
+
+    <!-- SVG 1 : bouclier de sécurité -->
+    <div class="svg-wrap">
+      <svg class="net-svg" viewBox="0 0 640 260" role="img" aria-label="درع الحماية">
+        <!-- Bouclier -->
+        <path d="M320,30 L440,70 L440,150 Q440,220 320,250 Q200,220 200,150 L200,70 Z"
+              fill="#16a34a" stroke="#0f172a" stroke-width="3" class="node-rect"/>
+        <path d="M320,55 L415,88 L415,150 Q415,205 320,230 Q225,205 225,150 L225,88 Z"
+              fill="#22c55e"/>
+        <!-- Cadenas -->
+        <rect x="290" y="130" width="60" height="50" rx="6" fill="#facc15"/>
+        <path d="M300,130 Q300,100 320,100 Q340,100 340,130" fill="none" stroke="#facc15" stroke-width="6"/>
+        <circle cx="320" cy="155" r="6" fill="#0f172a"/>
+        <rect x="318" y="158" width="4" height="12" fill="#0f172a"/>
+        <!-- Menaces autour -->
+        <text x="100" y="80" fill="#dc2626" font-size="13">🦠 Virus</text>
+        <text x="520" y="80" fill="#dc2626" font-size="13">🕵️ Hackers</text>
+        <text x="100" y="220" fill="#dc2626" font-size="13">💥 DDoS</text>
+        <text x="520" y="220" fill="#dc2626" font-size="13">📡 Phishing</text>
+        <!-- Points pulsants -->
+        <circle cx="200" cy="70" r="6" fill="#22c55e" class="pulse-dot"/>
+        <circle cx="440" cy="70" r="6" fill="#22c55e" class="pulse-dot"/>
+        <circle cx="320" cy="30" r="6" fill="#22c55e" class="pulse-dot"/>
+        <circle cx="320" cy="30" r="12" fill="none" stroke="#22c55e" stroke-width="2" class="ring"/>
+      </svg>
+      <div class="svg-caption">
+        شكل 1: الأمن المعلوماتي = درع يحمي البيانات من التهديدات المختلفة
+        (فيروسات، قراصنة، هجمات حجب الخدمة، تصيّد…).
+      </div>
+    </div>
+
+    <div class="box">
+      <b>💡 فكرة</b>
+      الأمن ليس منتجًا واحدًا، بل <strong>عملية مستمرة</strong>:
+      تحديد المخاطر ← اختيار الإجراءات ← التطبيق ← المراقبة ← التحسين.
+    </div>
+  </section>
+
+  <!-- ================= SECTION 2 ================= -->
+  <section id="sec2" class="sec-blue">
+    <h2 class="sec-title"><span class="badge">2</span> أهداف أمن المعلومات</h2>
+
+    <h3>2.1 الثلاثي الشهير: CIA Triad</h3>
+    <p>
+      أهداف الأمن المعلوماتي تُلخَّص في ثلاث كلمات إنجليزية:
+      <strong>CIA</strong> — وهي حجر الأساس في كل سياسات الأمن.
+    </p>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>الهدف</th>
+            <th>المعنى</th>
+            <th>مثال</th>
+            <th>عند الإخلال به</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>السرّية<br>(Confidentiality)</strong></td>
+            <td>فقط الأشخاص المصرّح لهم يمكنهم الوصول إلى البيانات.</td>
+            <td>كلمة سر لحسابك البنكي</td>
+            <td>تسريب بيانات</td>
+          </tr>
+          <tr>
+            <td><strong>السلامة<br>(Integrity)</strong></td>
+            <td>البيانات دقيقة وكاملة ولم تُعدَّل دون إذن.</td>
+            <td>عدم تعديل فاتورة</td>
+            <td>تزوير بيانات</td>
+          </tr>
+          <tr>
+            <td><strong>التوفّر<br>(Availability)</strong></td>
+            <td>الخدمة متاحة للمستخدمين الشرعيين عند الحاجة.</td>
+            <td>موقع يعمل 24/7</td>
+            <td>DDoS، عطل</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SVG 2 : CIA triad -->
+    <div class="svg-wrap">
+      <svg class="net-svg" viewBox="0 0 640 320" role="img" aria-label="ثلاثي CIA">
+        <!-- Triangle -->
+        <line x1="320" y1="60" x2="160" y2="260" stroke="#94a3b8" stroke-width="3" class="flow-line"/>
+        <line x1="320" y1="60" x2="480" y2="260" stroke="#94a3b8" stroke-width="3" class="flow-line"/>
+        <line x1="160" y1="260" x2="480" y2="260" stroke="#94a3b8" stroke-width="3" class="flow-line"/>
+
+        <!-- Confidentiality -->
+        <circle cx="320" cy="60" r="55" fill="#2563eb" class="node-rect"/>
+        <text x="320" y="55" text-anchor="middle" fill="#fff" font-size="14">Confidentialité</text>
+        <text x="320" y="74" text-anchor="middle" fill="#fff" font-size="11">السرّية</text>
+        <text x="320" y="20" text-anchor="middle" fill="#1d4ed8" font-size="20">🔒</text>
+
+        <!-- Integrity -->
+        <circle cx="160" cy="260" r="55" fill="#16a34a" class="node-rect"/>
+        <text x="160" y="255" text-anchor="middle" fill="#fff" font-size="14">Intégrité</text>
+        <text x="160" y="274" text-anchor="middle" fill="#fff" font-size="11">السلامة</text>
+        <text x="160" y="220" text-anchor="middle" fill="#15803d" font-size="20">✔️</text>
+
+        <!-- Availability -->
+        <circle cx="480" cy="260" r="55" fill="#ea580c" class="node-rect"/>
+        <text x="480" y="255" text-anchor="middle" fill="#fff" font-size="14">Disponibilité</text>
+        <text x="480" y="274" text-anchor="middle" fill="#fff" font-size="11">التوفّر</text>
+        <text x="480" y="220" text-anchor="middle" fill="#c2410c" font-size="20">⚡</text>
+
+        <!-- Point central -->
+        <circle cx="320" cy="195" r="10" fill="#7c3aed"/>
+        <circle cx="320" cy="195" r="16" fill="none" stroke="#7c3aed" stroke-width="2" class="ring"/>
+      </svg>
+      <div class="svg-caption">
+        شكل 2: ثلاثي CIA — السرّية (لا يقرأ البيانات إلا المصرّح له)،
+        السلامة (البيانات صحيحة)، التوفّر (الخدمة متاحة).
+        اختلال أيّ ركن يُضعف الأمن.
+      </div>
+    </div>
+
+    <h3>2.2 أهداف إضافية</h3>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>الهدف</th>
+            <th>المعنى</th>
+            <th>مثال</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>المصادقة (Authentification)</strong></td>
+            <td>التحقّق من هوية المستخدم.</td>
+            <td>كلمة سر + رمز OTP</td>
+          </tr>
+          <tr>
+            <td><strong>عدم الإنكار (Non-répudiation)</strong></td>
+            <td>لا يمكن للمستخدم إنكار فعل قام به.</td>
+            <td>التوقيع الرقمي</td>
+          </tr>
+          <tr>
+            <td><strong>التحكّم في الوصول (Contrôle d'accès)</strong></td>
+            <td>تحديد ما يمكن لكل مستخدم فعله.</td>
+            <td>صلاحيات القراءة/الكتابة</td>
+          </tr>
+          <tr>
+            <td><strong>التدقيق (Audit)</strong></td>
+            <td>تسجيل كل العمليات لتتبّعها.</td>
+            <td>سجلات (logs)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <b>✅ خلاصة</b>
+      الأمن الجيد يحقّق <strong>CIA</strong> + <strong>المصادقة</strong> +
+      <strong>عدم الإنكار</strong> + <strong>التحكّم في الوصول</strong>.
+      إذا اختلّ واحد، فالثغرة موجودة.
+    </div>
+  </section>
+
+  <!-- ================= SECTION 3 ================= -->
+  <section id="sec3" class="sec-orange">
+    <h2 class="sec-title"><span class="badge">3</span> سياسات الأمن: النسخ الاحتياطي (Sauvegarde)</h2>
+
+    <h3>3.1 التعريف</h3>
+    <p>
+      <strong>النسخ الاحتياطي (Sauvegarde / Backup)</strong> هو عملية
+      <strong>نسخ البيانات</strong> إلى وسيط آخر (قرص خارجي، سحابة، شريط…)
+      من أجل <strong>استعادتها</strong> في حال فقدان الأصلية
+      (عطل، حذف، هجوم فدية…).
+    </p>
+
+    <h3>3.2 لماذا النسخ الاحتياطي ضروري؟</h3>
+    <ul>
+      <li><strong>عطل القرص الصلب</strong>: الأقراص تفشل يومًا ما.</li>
+      <li><strong>الفيروسات والفدية (Ransomware)</strong>: تشفّر بياناتك وتطلب فدية.</li>
+      <li><strong>الخطأ البشري</strong>: حذف ملف بالخطأ، تعديل غير مقصود.</li>
+      <li><strong>الكوارث الطبيعية</strong>: حريق، فيضان، زلزال.</li>
+      <li><strong>السرقة</strong>: سرقة الحاسوب أو القرص.</li>
+    </ul>
+
+    <!-- SVG 3 : sauvegarde -->
+    <div class="svg-wrap">
+      <svg class="net-svg" viewBox="0 0 640 240" role="img" aria-label="عملية النسخ الاحتياطي">
+        <!-- Source -->
+        <rect x="30" y="60" width="140" height="100" rx="10" fill="#ea580c" class="node-rect"/>
+        <text x="100" y="90" text-anchor="middle" fill="#fff" font-size="14">Source</text>
+        <text x="100" y="112" text-anchor="middle" fill="#fff" font-size="11">Données</text>
+        <text x="100" y="132" text-anchor="middle" fill="#fff" font-size="11">originales</text>
+
+        <!-- Flèche -->
+        <line x1="170" y1="110" x2="240" y2="110" stroke="#94a3b8" stroke-width="3" class="flow-line"/>
+
+        <!-- Boîtier copie -->
+        <rect x="240" y="60" width="160" height="100" rx="10" fill="#facc15" class="node-rect"/>
+        <text x="320" y="95" text-anchor="middle" fill="#0f172a" font-size="14">Copie</text>
+        <text x="320" y="118" text-anchor="middle" fill="#0f172a" font-size="11">Sauvegarde</text>
+        <text x="320" y="138" text-anchor="middle" fill="#0f172a" font-size="11">(backup)</text>
+
+        <!-- Flèche -->
+        <line x1="400" y1="110" x2="470" y2="110" stroke="#94a3b8" stroke-width="3" class="flow-line"/>
+
+        <!-- Support -->
+        <rect x="470" y="60" width="150" height="100" rx="10" fill="#16a34a" class="node-rect"/>
+        <text x="545" y="90" text-anchor="middle" fill="#fff" font-size="14">Support</text>
+        <text x="545" y="112" text-anchor="middle" fill="#fff" font-size="11">Disque externe</text>
+        <text x="545" y="132" text-anchor="middle" fill="#fff" font-size="11">Cloud / NAS</text>
+
+        <!-- Paquets animés -->
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M170,110 L240,110"/>
+        </circle>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="1s" path="M400,110 L470,110"/>
+        </circle>
+
+        <!-- Règle 3-2-1 -->
+        <text x="320" y="200" text-anchor="middle" fill="#0f172a" font-size="13">
+          Règle 3-2-1 : 3 copies · 2 supports différents · 1 hors site
+        </text>
+      </svg>
+      <div class="svg-caption">
+        شكل 3: النسخ الاحتياطي — ننسخ البيانات الأصلية إلى وسيط منفصل
+        (قرص خارجي، خادم NAS، سحابة) لاستعادتها عند الحاجة.
+        القاعدة الذهبية: <strong>3-2-1</strong>.
+      </div>
+    </div>
+
+    <h3>3.3 أنواع النسخ الاحتياطي</h3>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>النوع</th>
+            <th>المبدأ</th>
+            <th>الميزة</th>
+            <th>العيب</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>كامل (Complète)</strong></td>
+            <td>نسخ كل البيانات كل مرة.</td>
+            <td>استعادة سريعة</td>
+            <td>يستهلك وقتًا ومساحة</td>
+          </tr>
+          <tr>
+            <td><strong>تفاضلي (Différentielle)</strong></td>
+            <td>نسخ ما تغيّر منذ آخر نسخة كاملة.</td>
+            <td>توازن بين السرعة والمساحة</td>
+            <td>الاستعادة تحتاج نسخة كاملة + تفاضلية</td>
+          </tr>
+          <tr>
+            <td><strong>تزايدي (Incrémentale)</strong></td>
+            <td>نسخ ما تغيّر منذ آخر نسخة (أيًّا كان نوعها).</td>
+            <td>الأسرع والأصغر</td>
+            <td>الاستعادة تحتاج كل النسخ</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <b>✅ القاعدة الذهبية: 3-2-1</b>
+      <ul>
+        <li><strong>3</strong> نسخ من البيانات على الأقل.</li>
+        <li><strong>2</strong> وسائط مختلفة (قرص + سحابة مثلًا).</li>
+        <li><strong>1</strong> نسخة في مكان خارجي (خارج المبنى).</li>
+      </ul>
+      بهذه القاعدة، حتى لو احترق المبنى، بياناتك في مكان آخر. ✔️
+    </div>
+  </section>
+
+  <!-- ================= SECTION 4 ================= -->
+  <section id="sec4" class="sec-violet">
+    <h2 class="sec-title"><span class="badge">4</span> التشفير (Cryptographie)</h2>
+
+    <h3>4.1 التعريف</h3>
+    <p>
+      <strong>التشفير (Cryptographie)</strong> هو تحويل البيانات من شكلها
+      <strong>الواضح (clair)</strong> إلى شكل <strong>غير مفهوم (chiffré)</strong>
+      بواسطة <strong>خوارزمية</strong> و<strong>مفتاح (clé)</strong>،
+      بحيث لا يمكن قراءتها إلا من يملك المفتاح الصحيح.
+    </p>
+
+    <h3>4.2 المصطلحات</h3>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>المصطلح</th>
+            <th>المعنى</th>
+            <th>مثال</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>النص الواضح (Plaintext)</strong></td>
+            <td>البيانات الأصلية.</td>
+            <td><code class="ltr">"HELLO"</code></td>
+          </tr>
+          <tr>
+            <td><strong>النص المشفّر (Ciphertext)</strong></td>
+            <td>البيانات بعد التشفير.</td>
+            <td><code class="ltr">"KHOOR"</code></td>
+          </tr>
+          <tr>
+            <td><strong>المفتاح (Clé)</strong></td>
+            <td>معلومة سرية تُستعمل في التشفير/فكّه.</td>
+            <td><code class="ltr">K = 3</code> (César)</td>
+          </tr>
+          <tr>
+            <td><strong>التشفير (Chiffrement)</strong></td>
+            <td>تحويل الواضح إلى مشفّر.</td>
+            <td>Caesar: +3</td>
+          </tr>
+          <tr>
+            <td><strong>فكّ التشفير (Déchiffrement)</strong></td>
+            <td>تحويل المشفّر إلى واضح.</td>
+            <td>Caesar: −3</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SVG 4 : chiffrement symétrique -->
+    <div class="svg-wrap">
+      <svg class="net-svg" viewBox="0 0 660 260" role="img" aria-label="التشفير وفكّ التشفير">
+        <!-- Plaintext -->
+        <rect x="20" y="90" width="130" height="70" rx="10" fill="#16a34a" class="node-rect"/>
+        <text x="85" y="120" text-anchor="middle" fill="#fff" font-size="13">Plaintext</text>
+        <text x="85" y="140" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">"HELLO"</text>
+
+        <!-- Chiffrement -->
+        <rect x="200" y="70" width="120" height="110" rx="10" fill="#7c3aed" class="node-rect"/>
+        <text x="260" y="100" text-anchor="middle" fill="#fff" font-size="13">Chiffrement</text>
+        <text x="260" y="125" text-anchor="middle" fill="#fff" font-size="11">(encrypt)</text>
+        <text x="260" y="150" text-anchor="middle" fill="#facc15" font-size="12">🔑 Key</text>
+
+        <!-- Ciphertext -->
+        <rect x="370" y="90" width="130" height="70" rx="10" fill="#dc2626" class="node-rect"/>
+        <text x="435" y="120" text-anchor="middle" fill="#fff" font-size="13">Ciphertext</text>
+        <text x="435" y="140" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">"KHOOR"</text>
+
+        <!-- Déchiffrement -->
+        <rect x="545" y="70" width="100" height="110" rx="10" fill="#0891b2" class="node-rect"/>
+        <text x="595" y="100" text-anchor="middle" fill="#fff" font-size="13">Déchiffr.</text>
+        <text x="595" y="125" text-anchor="middle" fill="#fff" font-size="11">(decrypt)</text>
+        <text x="595" y="150" text-anchor="middle" fill="#facc15" font-size="12">🔑 Key</text>
+
+        <!-- Flèches -->
+        <line x1="150" y1="125" x2="200" y2="125" stroke="#94a3b8" stroke-width="3" class="flow-line"/>
+        <line x1="320" y1="125" x2="370" y2="125" stroke="#94a3b8" stroke-width="3" class="flow-line"/>
+        <line x1="500" y1="125" x2="545" y2="125" stroke="#94a3b8" stroke-width="3" class="flow-line"/>
+
+        <!-- Paquets -->
+        <circle r="5" fill="#facc15">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M150,125 L200,125"/>
+        </circle>
+        <circle r="5" fill="#facc15">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="0.6s" path="M320,125 L370,125"/>
+        </circle>
+        <circle r="5" fill="#facc15">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="1.2s" path="M500,125 L545,125"/>
+        </circle>
+
+        <text x="330" y="230" text-anchor="middle" fill="#475569" font-size="12">
+          Chiffrement avec clé (ici César +3 : H→K, E→H, L→O…)
+        </text>
+      </svg>
+      <div class="svg-caption">
+        شكل 4: التشفير يحوّل النص الواضح إلى نص مشفّر بمفتاح،
+        ولا يمكن استرجاع الأصل إلا بالمفتاح الصحيح.
+      </div>
+    </div>
+
+    <h3>4.3 مثال: تشفير قيصر (Caesar)</h3>
+
+    <p>
+      أقدم أنواع التشفير: نُزحف كل حرف بعدد ثابت من المواضع (المفتاح).
+      هنا المفتاح = 3.
+    </p>
+
+<pre><code>Alphabet  : A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+Décalage +3 : D E F G H I J K L M N O P Q R S T U V W X Y Z A B C
+
+Plaintext  : H E L L O
+Ciphertext : K H O O R
+
+Vérification : H+3=K, E+3=H, L+3=O, O+3=R</code></pre>
+
+    <h3>4.4 التشفير المتماثل وغير المتماثل</h3>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>النوع</th>
+            <th>المبدأ</th>
+            <th>الميزة</th>
+            <th>العيب</th>
+            <th>أمثلة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>متماثل (Symétrique)</strong></td>
+            <td>نفس المفتاح للتشفير وفكّه.</td>
+            <td>سريع</td>
+            <td>مشكلة توزيع المفتاح</td>
+            <td>AES, DES</td>
+          </tr>
+          <tr>
+            <td><strong>غير متماثل (Asymétrique)</strong></td>
+            <td>مفتاح عام للتشفير + مفتاح خاص لفكّه.</td>
+            <td>يحلّ مشكلة توزيع المفتاح</td>
+            <td>أبطأ</td>
+            <td>RSA, ECC</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <b>✅ تحقّق</b>
+      Caesar مع مفتاح 3: <code class="ltr">"HELLO"</code> ← <code class="ltr">"KHOOR"</code>.
+      والعكس: <code class="ltr">"KHOOR"</code> − 3 = <code class="ltr">"HELLO"</code>. ✔️
+    </div>
+
+    <div class="warn">
+      <b>⚠️ انتبه</b>
+      تشفير قيصر <strong>ضعيف جدًا</strong> (26 مفتاحًا فقط). لا تستعمله في
+      التطبيقات الحقيقية! استعمل AES أو RSA.
+    </div>
+  </section>
+
+  <!-- ================= SECTION 5 ================= -->
+  <section id="sec5" class="sec-teal">
+    <h2 class="sec-title"><span class="badge">5</span> الوسيط (Proxy)</h2>
+
+    <h3>5.1 التعريف</h3>
+    <p>
+      <strong>الوسيط (Proxy)</strong> هو <strong>خادم وسيط</strong> يقع
+      بين الأجهزة الداخلية والإنترنت. كل طلبات المستخدمين تمرّ عبره،
+      فيقوم بـ <strong>تصفيتها</strong>، <strong>تسجيلها</strong>،
+      و<strong>إخفاء</strong> هويّة الأجهزة الداخلية.
+    </p>
+
+    <h3>5.2 كيف يعمل؟</h3>
+    <ol>
+      <li>المستخدم يطلب موقعًا (مثلًا <code class="ltr">google.com</code>).</li>
+      <li>الطلب يذهب إلى <strong>Proxy</strong> (وليس مباشرة إلى Google).</li>
+      <li>الـ Proxy يفحص الطلب (هل مسموح؟ هل هو موقع محظور؟).</li>
+      <li>إذا كان مسموحًا، يرسل الطلب إلى Google <strong>باسمه هو</strong>.</li>
+      <li>الرد يعود إلى Proxy ثم إلى المستخدم.</li>
+    </ol>
+
+    <!-- SVG 5 : proxy -->
+    <div class="svg-wrap">
+      <svg class="net-svg" viewBox="0 0 660 280" role="img" aria-label="عمل الوسيط">
+        <!-- Client -->
+        <rect x="20" y="100" width="110" height="60" rx="10" fill="#0891b2" class="node-rect"/>
+        <text x="75" y="130" text-anchor="middle" fill="#fff" font-size="13">Client</text>
+        <text x="75" y="150" text-anchor="middle" fill="#fff" font-size="10">192.168.1.10</text>
+
+        <!-- Flèche client → proxy -->
+        <line x1="130" y1="130" x2="250" y2="130" stroke="#94a3b8" stroke-width="3" class="flow-line"/>
+        <text x="190" y="120" text-anchor="middle" fill="#475569" font-size="11">Requête</text>
+
+        <!-- Proxy -->
+        <rect x="250" y="80" width="160" height="100" rx="10" fill="#7c3aed" class="node-rect"/>
+        <text x="330" y="112" text-anchor="middle" fill="#fff" font-size="15">Proxy</text>
+        <text x="330" y="132" text-anchor="middle" fill="#fff" font-size="11">filtre · cache · log</text>
+        <text x="330" y="152" text-anchor="middle" fill="#facc15" font-size="11">41.102.5.7</text>
+        <circle cx="410" cy="80" r="6" fill="#22c55e" class="pulse-dot"/>
+        <circle cx="410" cy="80" r="12" fill="none" stroke="#22c55e" stroke-width="2" class="ring"/>
+
+        <!-- Flèche proxy → serveur -->
+        <line x1="410" y1="130" x2="530" y2="130" stroke="#94a3b8" stroke-width="3" class="flow-line"/>
+        <text x="470" y="120" text-anchor="middle" fill="#475569" font-size="11">Requête</text>
+
+        <!-- Serveur -->
+        <rect x="530" y="100" width="110" height="60" rx="10" fill="#dc2626" class="node-rect"/>
+        <text x="585" y="130" text-anchor="middle" fill="#fff" font-size="13">Serveur</text>
+        <text x="585" y="150" text-anchor="middle" fill="#fff" font-size="10">google.com</text>
+
+        <!-- Paquets animés -->
+        <circle r="5" fill="#facc15">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M130,130 L250,130 L410,130 L530,130"/>
+        </circle>
+        <circle r="5" fill="#facc15">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="1s" path="M530,130 L410,130 L250,130 L130,130"/>
+        </circle>
+
+        <!-- Étiquettes -->
+        <text x="330" y="220" text-anchor="middle" fill="#475569" font-size="11">
+          Le serveur voit l'IP du proxy (41.102.5.7), pas celle du client
+        </text>
+      </svg>
+      <div class="svg-caption">
+        شكل 5: الوسيط (Proxy) يقع بين العملاء والإنترنت — يفحص الطلبات،
+        يسجّل العمليات، ويخفي عناوين الأجهزة الداخلية.
+      </div>
+    </div>
+
+    <h3>5.3 وظائف Proxy</h3>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>الوظيفة</th>
+            <th>الوصف</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>الترشيح (Filtrage)</strong></td>
+            <td>حجب المواقع غير اللائقة (مواقع إباحية، ألعاب…).</td>
+          </tr>
+          <tr>
+            <td><strong>التخزين المؤقت (Cache)</strong></td>
+            <td>تخزين الصفحات المتكرّرة لتسريع التصفّح.</td>
+          </tr>
+          <tr>
+            <td><strong>إخفاء الهوية (Anonymisation)</strong></td>
+            <td>المواقع الخارجية ترى عنوان الـ Proxy فقط.</td>
+          </tr>
+          <tr>
+            <td><strong>تسجيل السجلات (Logging)</strong></td>
+            <td>تسجيل من زار ماذا ومتى.</td>
+          </tr>
+          <tr>
+            <td><strong>التحكم في النطاق (Bande passante)</strong></td>
+            <td>تحديد سرعة معيّنة لكل مستخدم.</td>
+          </tr>
+          <tr>
+            <td><strong>الأمان</strong></td>
+            <td>حماية الأجهزة الداخلية من الاتصال المباشر بالإنترنت.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box">
+      <b>💡 مثال</b>
+      في مؤسسة، جميع الحواسيب لا تتصل بالإنترنت مباشرة، بل عبر Proxy.
+      الموظف الذي يحاول فتح موقع محظور يُرفض طلبه. والمواقع الخارجية
+      ترى عنوان المؤسسة فقط، لا عناوين الحواسيب الداخلية.
+    </div>
+  </section>
+
+  <!-- ================= SECTION 6 ================= -->
+  <section id="sec6" class="sec-red">
+    <h2 class="sec-title"><span class="badge">6</span> الجدار الناري (Pare-feu)</h2>
+
+    <h3>6.1 التعريف</h3>
+    <p>
+      <strong>جدار الحماية (Pare-feu / Firewall)</strong> هو جهاز أو برنامج
+      يقوم <strong>بتصفية حركة الشبكة</strong> بناءً على قواعد
+      <strong>محدّدة مسبقًا</strong>. يسمح بالاتصالات المصرّح بها
+      ويمنع الاتصالات الخطرة.
+    </p>
+
+    <h3>6.2 كيف يعمل؟</h3>
+    <p>
+      الجدار الناري يفحص كل حزمة (paquet) واردة أو صادرة، ويقارنها بقواعد:
+    </p>
+    <ul>
+      <li><strong>عنوان IP المصدر والهدف</strong>.</li>
+      <li><strong>المنفذ (port)</strong>: HTTP=80, HTTPS=443, SSH=22…</li>
+      <li><strong>البروتوكول</strong>: TCP، UDP، ICMP…</li>
+      <li><strong>اتجاه الاتصال</strong>: داخل ← خارج، أو خارج ← داخل.</li>
+    </ul>
+
+    <!-- SVG 6 : firewall -->
+    <div class="svg-wrap">
+      <svg class="net-svg" viewBox="0 0 660 280" role="img" aria-label="الجدار الناري">
+        <!-- LAN -->
+        <rect x="20" y="60" width="160" height="160" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="100" y="85" text-anchor="middle" fill="#15803d" font-size="13">Réseau interne</text>
+        <rect x="50" y="110" width="100" height="30" rx="6" fill="#16a34a"/>
+        <text x="100" y="130" text-anchor="middle" fill="#fff" font-size="11">PC 1</text>
+        <rect x="50" y="150" width="100" height="30" rx="6" fill="#16a34a"/>
+        <text x="100" y="170" text-anchor="middle" fill="#fff" font-size="11">PC 2</text>
+
+        <!-- Firewall (mur) -->
+        <rect x="250" y="40" width="160" height="200" rx="10" fill="#dc2626" class="node-rect"/>
+        <text x="330" y="120" text-anchor="middle" fill="#fff" font-size="15">Pare-feu</text>
+        <text x="330" y="140" text-anchor="middle" fill="#fff" font-size="12">Firewall</text>
+        <text x="330" y="165" text-anchor="middle" fill="#facc15" font-size="11">🛡️</text>
+        <!-- Briques -->
+        <rect x="260" y="55" width="30" height="14" fill="#b91c1c"/>
+        <rect x="296" y="55" width="30" height="14" fill="#b91c1c"/>
+        <rect x="332" y="55" width="30" height="14" fill="#b91c1c"/>
+        <rect x="368" y="55" width="30" height="14" fill="#b91c1c"/>
+        <rect x="260" y="210" width="30" height="14" fill="#b91c1c"/>
+        <rect x="296" y="210" width="30" height="14" fill="#b91c1c"/>
+        <rect x="332" y="210" width="30" height="14" fill="#b91c1c"/>
+        <rect x="368" y="210" width="30" height="14" fill="#b91c1c"/>
+
+        <!-- Internet -->
+        <rect x="480" y="60" width="160" height="160" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="560" y="85" text-anchor="middle" fill="#b91c1c" font-size="13">Internet</text>
+        <rect x="510" y="110" width="100" height="30" rx="6" fill="#dc2626"/>
+        <text x="560" y="130" text-anchor="middle" fill="#fff" font-size="11">Site web</text>
+        <rect x="510" y="150" width="100" height="30" rx="6" fill="#dc2626"/>
+        <text x="560" y="170" text-anchor="middle" fill="#fff" font-size="11">Attaquant</text>
+
+        <!-- Flux autorisé (vert) -->
+        <line x1="180" y1="100" x2="480" y2="100" stroke="#16a34a" stroke-width="3" class="flow-line"/>
+        <text x="330" y="30" text-anchor="middle" fill="#16a34a" font-size="12">✅ Autorisé (HTTP/HTTPS)</text>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M180,100 L480,100"/>
+        </circle>
+
+        <!-- Flux bloqué (rouge) -->
+        <line x1="180" y1="200" x2="240" y2="200" stroke="#dc2626" stroke-width="3" class="flow-line"/>
+        <line x1="420" y1="200" x2="480" y2="200" stroke="#dc2626" stroke-width="3" class="flow-line"/>
+        <text x="330" y="240" text-anchor="middle" fill="#dc2626" font-size="12">❌ Bloqué (port suspect)</text>
+        <text x="330" y="195" text-anchor="middle" fill="#dc2626" font-size="18">⛔</text>
+      </svg>
+      <div class="svg-caption">
+        شكل 6: الجدار الناري (Pare-feu) يصفّي حركة الشبكة — يسمح
+        بالاتصالات المصرّح بها (HTTP/HTTPS) ويحجب المشبوهة.
+      </div>
+    </div>
+
+    <h3>6.3 أنواع الجدران النارية</h3>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>النوع</th>
+            <th>المبدأ</th>
+            <th>الميزة</th>
+            <th>العيب</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>تصفية الحزم<br>(Packet Filter)</strong></td>
+            <td>يفحص كل حزمة على حدة (IP, port, protocole).</td>
+            <td>سريع وبسيط</td>
+            <td>لا يفهم سياق الاتصال</td>
+          </tr>
+          <tr>
+            <td><strong>جدار حالة<br>(Stateful Firewall)</strong></td>
+            <td>يتذكّر حالة الاتصالات.</td>
+            <td>أذكى، يكتشف الشذوذ</td>
+            <td>أبطأ قليلًا</td>
+          </tr>
+          <tr>
+            <td><strong>جدار تطبيقي<br>(Application Firewall)</strong></td>
+            <td>يفحص محتوى الحزم (HTTP, SQL…).</td>
+            <td>حماية من هجمات الويب</td>
+            <td>أبطأ، معقّد</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box">
+      <b>💡 قاعدة شائعة</b>
+      «<strong>كل شيء محظور إلا ما هو مصرّح به</strong>» — هذا مبدأ
+      <strong>Default Deny</strong>، أكثر أمانًا من «كل شيء مسموح إلا المحظور».
+    </div>
+  </section>
+
+  <!-- ================= SECTION 7 ================= -->
+  <section id="sec7" class="sec-pink">
+    <h2 class="sec-title"><span class="badge">7</span> المنطقة المنزوعة (DMZ)</h2>
+
+    <h3>7.1 التعريف</h3>
+    <p>
+      <strong>DMZ (Demilitarized Zone)</strong> هي <strong>شبكة فرعية
+      معزولة</strong> تقع بين الشبكة الداخلية (LAN) والإنترنت. تُوضع فيها
+      الخوادم التي يجب أن تكون <strong>متاحة للعموم</strong>
+      (خادم ويب، بريد، FTP) — دون تعريض الشبكة الداخلية للخطر.
+    </p>
+
+    <h3>7.2 لماذا DMZ؟</h3>
+    <ul>
+      <li><strong>عزل الخوادم العامة</strong>: إذا اختُرق خادم ويب،
+          لا يستطيع المهاجم الوصول مباشرة إلى الشبكة الداخلية.</li>
+      <li><strong>تنظيم القواعد</strong>: الجدار الناري يسمح بالوصول إلى DMZ
+          فقط من الخارج، وليس إلى LAN.</li>
+      <li><strong>الامتثال</strong>: مطلوب في معايير مثل PCI-DSS.</li>
+    </ul>
+
+    <!-- SVG 7 : DMZ -->
+    <div class="svg-wrap">
+      <svg class="net-svg" viewBox="0 0 660 300" role="img" aria-label="المنطقة المنزوعة DMZ">
+        <!-- Internet -->
+        <rect x="10" y="40" width="140" height="220" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="80" y="65" text-anchor="middle" fill="#b91c1c" font-size="13">Internet</text>
+        <rect x="30" y="100" width="100" height="35" rx="6" fill="#dc2626"/>
+        <text x="80" y="123" text-anchor="middle" fill="#fff" font-size="11">Client</text>
+        <rect x="30" y="150" width="100" height="35" rx="6" fill="#dc2626"/>
+        <text x="80" y="173" text-anchor="middle" fill="#fff" font-size="11">Attaquant</text>
+
+        <!-- Pare-feu externe -->
+        <rect x="180" y="90" width="40" height="120" rx="6" fill="#dc2626"/>
+        <text x="200" y="150" text-anchor="middle" fill="#fff" font-size="10">PF</text>
+
+        <!-- DMZ -->
+        <rect x="250" y="40" width="180" height="220" rx="14" fill="#fef3c7" stroke="#ea580c" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="340" y="65" text-anchor="middle" fill="#c2410c" font-size="14">DMZ</text>
+        <rect x="270" y="100" width="140" height="35" rx="6" fill="#ea580c"/>
+        <text x="340" y="123" text-anchor="middle" fill="#fff" font-size="11">Serveur Web</text>
+        <rect x="270" y="150" width="140" height="35" rx="6" fill="#ea580c"/>
+        <text x="340" y="173" text-anchor="middle" fill="#fff" font-size="11">Serveur Mail</text>
+        <rect x="270" y="200" width="140" height="35" rx="6" fill="#ea580c"/>
+        <text x="340" y="223" text-anchor="middle" fill="#fff" font-size="11">Serveur FTP</text>
+
+        <!-- Pare-feu interne -->
+        <rect x="460" y="90" width="40" height="120" rx="6" fill="#dc2626"/>
+        <text x="480" y="150" text-anchor="middle" fill="#fff" font-size="10">PF</text>
+
+        <!-- LAN -->
+        <rect x="530" y="40" width="120" height="220" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="590" y="65" text-anchor="middle" fill="#15803d" font-size="13">LAN</text>
+        <rect x="550" y="100" width="80" height="35" rx="6" fill="#16a34a"/>
+        <text x="590" y="123" text-anchor="middle" fill="#fff" font-size="11">PC</text>
+        <rect x="550" y="150" width="80" height="35" rx="6" fill="#16a34a"/>
+        <text x="590" y="173" text-anchor="middle" fill="#fff" font-size="11">Serveur</text>
+
+        <!-- Flux -->
+        <line x1="150" y1="120" x2="180" y2="120" stroke="#94a3b8" stroke-width="2" class="flow-line"/>
+        <line x1="220" y1="120" x2="250" y2="120" stroke="#16a34a" stroke-width="2" class="flow-line"/>
+        <line x1="430" y1="120" x2="460" y2="120" stroke="#dc2626" stroke-width="2" class="flow-line" stroke-dasharray="4 4"/>
+        <line x1="500" y1="120" x2="530" y2="120" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 4"/>
+
+        <!-- Point vert -->
+        <circle cx="270" cy="100" r="5" fill="#22c55e" class="pulse-dot"/>
+
+        <text x="340" y="285" text-anchor="middle" fill="#475569" font-size="11">
+          Internet → DMZ (autorisé) · Internet → LAN (bloqué)
+        </text>
+      </svg>
+      <div class="svg-caption">
+        شكل 7: المنطقة المنزوعة (DMZ) — شبكة وسيطة تستضيف الخوادم العامة
+        بين الإنترنت والشبكة الداخلية. إن اختُرق خادم في DMZ،
+        لا يصل المهاجم إلى LAN.
+      </div>
+    </div>
+
+    <h3>7.3 ما الذي يُوضع في DMZ؟</h3>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>الخدمة</th>
+            <th>لماذا في DMZ؟</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>خادم ويب (Web)</strong></td>
+            <td>يجب أن يكون متاحًا للعموم (HTTP/HTTPS).</td>
+          </tr>
+          <tr>
+            <td><strong>خادم بريد (SMTP)</strong></td>
+            <td>يستقبل الرسائل من الإنترنت.</td>
+          </tr>
+          <tr>
+            <td><strong>خادم FTP</strong></td>
+            <td>لتبادل الملفات مع الخارج.</td>
+          </tr>
+          <tr>
+            <td><strong>VPN Gateway</strong></td>
+            <td>نقطة دخول المستخدمين عن بُعد.</td>
+          </tr>
+          <tr>
+            <td><strong>Proxy عكسي (Reverse Proxy)</strong></td>
+            <td>يحمي الخوادم الداخلية من الهجمات.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="warn">
+      <b>⚠️ انتبه</b>
+      DMZ <strong>ليست</strong> منطقة آمنة! هي منطقة <strong>معرّضة للخطر</strong>
+      لأنّها متاحة للإنترنت. لكنّها <strong>معزولة</strong> عن LAN —
+      هذا هو سرّ فائدتها.
+    </div>
+  </section>
+
+  <!-- ================= SECTION 8 ================= -->
+  <section id="sec8" class="sec-pink">
+    <h2 class="sec-title"><span class="badge">8</span> الأخطاء الشائعة</h2>
+
+    <h3>الخطأ 1: الخلط بين Proxy و Pare-feu</h3>
+    <p>
+      <strong>الـ Proxy</strong> يعمل على <strong>طبقة التطبيق</strong>
+      (HTTP, HTTPS) ويفحص المحتوى ويسجّل الطلبات.
+      <strong>الـ Pare-feu</strong> يعمل على <strong>طبقات أدنى</strong>
+      (IP, port) ويصفّي الحزم. كلاهما مكمّل للآخر، لا بديل.
+    </p>
+
+    <div class="warn">
+      <b>⚠️ القاعدة</b>
+      Proxy = فحص المحتوى + إخفاء الهوية + cache.
+      Pare-feu = تصفية الحزم + قواعد IP/port.
+    </div>
+
+    <h3>الخطأ 2: الاعتقاد أن التشفير يحلّ كل شيء</h3>
+    <p>
+      التشفير يحمي <strong>السرّية</strong> فقط، لكنّه لا يحمي من
+      <strong>حذف البيانات</strong> (تهديد للسلامة والتوفّر)،
+      ولا من <strong>فقدان المفتاح</strong>، ولا من <strong>الهندسة الاجتماعية</strong>.
+      الأمن يحتاج <strong>طبقات</strong> (Defense in Depth).
+    </p>
+
+    <div class="warn">
+      <b>⚠️ القاعدة</b>
+      التشفير = سرّية فقط. أضف: نسخ احتياطي (سلامة/توفّر) +
+      جدار ناري (توفّر) + تدريب المستخدمين (كل شيء).
+    </div>
+
+    <h3>الخطأ 3: نسيان النسخ الاحتياطي أو عدم اختباره</h3>
+    <p>
+      نسخة احتياطية لم تُختبر = <strong>لا نسخة احتياطية</strong>.
+      يجب <strong>اختبار الاستعادة</strong> دوريًا للتأكد من أن النسخ
+      سليمة وقابلة للاستعمال.
+    </p>
+
+    <div class="warn">
+      <b>⚠️ القاعدة</b>
+      النسخ الاحتياطي + اختبار الاستعادة = أمان حقيقي.
+      النسخ الاحتياطي بدون اختبار = وهم أمان.
+    </div>
+  </section>
+
+  <!-- ================= SECTION 9 ================= -->
+  <section id="sec9" class="sec-teal">
+    <h2 class="sec-title"><span class="badge">9</span> جدول التلخيص النهائي</h2>
+
+    <div class="table-wrap">
+      <table class="t-right">
+        <thead>
+          <tr>
+            <th>المفهوم</th>
+            <th>التعريف المختصر</th>
+            <th>الدور الأساسي</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>أمن المعلومات</strong></td>
+            <td>حماية الأنظمة والبيانات.</td>
+            <td>حماية شاملة</td>
+          </tr>
+          <tr>
+            <td><strong>CIA</strong></td>
+            <td>Confidentialité · Intégrité · Disponibilité.</td>
+            <td>أهداف الأمن</td>
+          </tr>
+          <tr>
+            <td><strong>النسخ الاحتياطي</strong></td>
+            <td>نسخ البيانات إلى وسيط آخر.</td>
+            <td>استعادة بعد الكارثة</td>
+          </tr>
+          <tr>
+            <td><strong>قاعدة 3-2-1</strong></td>
+            <td>3 نسخ، 2 وسائط، 1 خارج الموقع.</td>
+            <td>نسخ احتياطي فعّال</td>
+          </tr>
+          <tr>
+            <td><strong>التشفير</strong></td>
+            <td>تحويل البيانات إلى غير مفهومة بمفتاح.</td>
+            <td>السرّية</td>
+          </tr>
+          <tr>
+            <td><strong>تشفير متماثل</strong></td>
+            <td>نفس المفتاح للتشفير وفكّه.</td>
+            <td>AES · DES</td>
+          </tr>
+          <tr>
+            <td><strong>تشفير غير متماثل</strong></td>
+            <td>مفتاح عام + مفتاح خاص.</td>
+            <td>RSA · ECC</td>
+          </tr>
+          <tr>
+            <td><strong>Proxy</strong></td>
+            <td>خادم وسيط بين العميل والإنترنت.</td>
+            <td>ترشيح · cache · تسجيل</td>
+          </tr>
+          <tr>
+            <td><strong>Pare-feu</strong></td>
+            <td>يصفّي الحزم بناءً على قواعد.</td>
+            <td>حماية الحدود</td>
+          </tr>
+          <tr>
+            <td><strong>Default Deny</strong></td>
+            <td>كل شيء محظور إلا المصرّح.</td>
+            <td>سياسة الأمان</td>
+          </tr>
+          <tr>
+            <td><strong>DMZ</strong></td>
+            <td>شبكة فرعية للخوادم العامة.</td>
+            <td>عزل الخوادم العامة</td>
+          </tr>
+          <tr>
+            <td><strong>VPN</strong></td>
+            <td>نفق مشفّر عبر الإنترنت.</td>
+            <td>اتصال آمن عن بُعد</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= SECTION 10 ================= -->
+  <section id="sec10" class="sec-violet">
+    <h2 class="sec-title"><span class="badge">10</span> تمارين محلولة</h2>
+
+    <!-- EXO 1 -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين 1 — حدّد ركن CIA المخروق</div>
+      <p>
+        لكل حالة، حدّد أيّ ركن من CIA (Confidentialité / Intégrité / Disponibilité)
+        قد اختلّ:
+      </p>
+      <ol>
+        <li>قرصنة حساب بريد إلكتروني وقراءة الرسائل.</li>
+        <li>تعديل فاتورة في نظام المحاسبة.</li>
+        <li>هجوم DDoS يُعطّل الموقع.</li>
+        <li>سرقة حاسوب محمول يحتوي على بيانات العملاء.</li>
+      </ol>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <ul>
+          <li>1 ← <strong>السرّية (Confidentialité)</strong>: قراءة بيانات غير مصرّح بها.</li>
+          <li>2 ← <strong>السلامة (Intégrité)</strong>: تعديل بيانات دون إذن.</li>
+          <li>3 ← <strong>التوفّر (Disponibilité)</strong>: الخدمة غير متاحة.</li>
+          <li>4 ← <strong>السرّية + التوفّر</strong>: تسريب بيانات + فقدان الجهاز.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- EXO 2 -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين 2 — تشفير قيصر</div>
+      <p>
+        شفّر الكلمة <code class="ltr">"SECRET"</code> بمفتاح Caesar = 3.
+        ثم فُكّ تشفير الكلمة <code class="ltr">"PDQ"</code> بنفس المفتاح.
+      </p>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <p><strong>التشفير (S → V):</strong></p>
+<pre><code>S + 3 = V
+E + 3 = H
+C + 3 = F
+R + 3 = U
+E + 3 = H
+T + 3 = W
+
+"SECRET" → "VHFUHW"</code></pre>
+        <p><strong>فكّ التشفير (P → M):</strong></p>
+<pre><code>P − 3 = M
+D − 3 = A
+Q − 3 = N
+
+"PDQ" → "MAN"</code></pre>
+        <p><strong>التحقّق:</strong>
+        <code class="ltr">"SECRET" + 3 = "VHFUHW"</code>،
+        و<code class="ltr">"VHFUHW" − 3 = "SECRET"</code> ✔️</p>
+      </div>
+    </div>
+
+    <!-- EXO 3 -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين 3 — اختر السياسة المناسبة</div>
+      <p>
+        لكل مشكلة، اختر السياسة الأنسب (Sauvegarde / Cryptographie / Proxy /
+        Pare-feu / DMZ):
+      </p>
+      <ol>
+        <li>مؤسسة تريد حماية رسائل الموظفين أثناء انتقالها عبر الإنترنت.</li>
+        <li>شبكة منزلية تريد منع أطفالها من فتح مواقع محظورة.</li>
+        <li>خادم ويب يجب أن يكون متاحًا للعموم، لكن دون تعريض الشبكة الداخلية.</li>
+        <li>قرص صلب تعطّل وفقدنا كل الملفات.</li>
+        <li>يجب منع الاتصالات القادمة من عنوان IP مشبوه.</li>
+      </ol>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <ul>
+          <li>1 ← <strong>Cryptographie</strong> (تشفير الرسائل: TLS/HTTPS).</li>
+          <li>2 ← <strong>Proxy</strong> (ترشيح المواقع).</li>
+          <li>3 ← <strong>DMZ</strong> (عزل خادم الويب عن LAN).</li>
+          <li>4 ← <strong>Sauvegarde</strong> (استعادة الملفات).</li>
+          <li>5 ← <strong>Pare-feu</strong> (حجب IP على مستوى الحدود).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- EXO 4 -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين 4 — قاعدة 3-2-1</div>
+      <p>
+        مؤسسة لديها 3 خوادم وقاعدة بيانات. طبّق قاعدة 3-2-1 لتصميم خطة
+        نسخ احتياطي.
+      </p>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <p><strong>خطة النسخ الاحتياطي:</strong></p>
+        <div class="table-wrap">
+          <table class="t-right">
+            <thead>
+              <tr><th>النسخة</th><th>الوسيط</th><th>الموقع</th><th>التكرار</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>نسخة 1</td>
+                <td>قرص داخلي (NAS)</td>
+                <td>داخل المبنى</td>
+                <td>يوميًا</td>
+              </tr>
+              <tr>
+                <td>نسخة 2</td>
+                <td>سحابة (Cloud)</td>
+                <td>خارج المبنى</td>
+                <td>أسبوعيًا</td>
+              </tr>
+              <tr>
+                <td>نسخة 3</td>
+                <td>قرص خارجي</td>
+                <td>في خزنة خارج المبنى</td>
+                <td>شهريًا</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>التحقّق من 3-2-1:</strong></p>
+        <ul>
+          <li><strong>3</strong> نسخ: ✔️ (NAS + Cloud + قرص خارجي).</li>
+          <li><strong>2</strong> وسائط مختلفة: ✔️ (قرص + سحابة).</li>
+          <li><strong>1</strong> خارج الموقع: ✔️ (السحابة + الخزنة).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- EXO 5 -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين 5 — تصنيف التجهيزات</div>
+      <p>
+        صنّف كل حالة إلى: Proxy / Pare-feu / DMZ:
+      </p>
+      <ol>
+        <li>جهاز يتوسّط بين المتصفّح والإنترنت، يحجب المواقع الإباحية.</li>
+        <li>جهاز يفحص كل حزمة ويحجب المنافذ غير المصرّح بها.</li>
+        <li>شبكة فرعية تستضيف خادم البريد.</li>
+        <li>خدمة تخزّن الصفحات المتكرّرة لتسريع التصفّح.</li>
+        <li>منطقة بين الإنترنت والشبكة الداخلية فيها خادم ويب.</li>
+      </ol>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <ul>
+          <li>1 ← <strong>Proxy</strong> (فiltrage محتوى).</li>
+          <li>2 ← <strong>Pare-feu</strong> (تصفية حزم).</li>
+          <li>3 ← <strong>DMZ</strong> (خادم عام في منطقة معزولة).</li>
+          <li>4 ← <strong>Proxy</strong> (cache).</li>
+          <li>5 ← <strong>DMZ</strong>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- EXO BONUS -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين إضافي — صحيح أم خطأ؟</div>
+      <p>أجب بصحيح أو خطأ مع التبرير:</p>
+      <ol>
+        <li>«التشفير يحمي من كل التهديدات.»</li>
+        <li>«Proxy و Pare-feu نفس الشيء.»</li>
+        <li>«DMZ منطقة آمنة تمامًا.»</li>
+        <li>«قاعدة 3-2-1 تعني 3 نسخ، 2 وسائط، 1 خارج الموقع.»</li>
+        <li>«النسخ الاحتياطي بدون اختبار استعادة يكفي.»</li>
+      </ol>
+      <div class="sol">
+        <b>✅ الحل</b>
+        <ul>
+          <li>1 ← <strong>خطأ</strong>: التشفير يحمي السرّية فقط، لا يحمي من الحذف أو الفدية.</li>
+          <li>2 ← <strong>خطأ</strong>: Proxy = فحص محتوى/تطبيقات، Pare-feu = تصفية حزم.</li>
+          <li>3 ← <strong>خطأ</strong>: DMZ معرّضة للخطر (متاحة للإنترنت)، لكنّها معزولة عن LAN.</li>
+          <li>4 ← <strong>صحيح</strong>: هي القاعدة الذهبية للنسخ الاحتياطي.</li>
+          <li>5 ← <strong>خطأ</strong>: يجب اختبار الاستعادة دوريًا وإلا فالنسخ وهم أمان.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    📄 صفحة جاهزة للطباعة وحفظها بصيغة PDF — درس « تعريف المفاهيم الأساسية لأمن الشبكات »
+  </footer>
+
+</div>
+
+</body>
+</html>
