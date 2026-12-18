@@ -102,7 +102,8 @@
         </div>
 
         <!-- Sélecteur de langue flottant (Adapté aux écrans tactiles) -->
-        <div id="lang-switcher-container" class="glass-panel rounded-xl p-1 flex items-center gap-1 pointer-events-auto shrink-0">
+        <div class="flex flex-col items-end gap-2 shrink-0 pointer-events-none">
+        <div id="lang-switcher-container" class="glass-panel rounded-xl p-1 flex items-center gap-1 pointer-events-auto">
             <button data-lang="fr" class="lang-btn px-2.5 py-1.5 md:px-3 md:py-1.5 rounded-lg text-[11px] md:text-xs font-semibold transition cursor-pointer bg-sky-500 text-white shadow">
                 FR
             </button>
@@ -112,6 +113,12 @@
             <button data-lang="both" class="lang-btn px-2 py-1.5 md:px-3 md:py-1.5 rounded-lg text-[11px] md:text-xs font-semibold transition cursor-pointer text-slate-300 hover:text-white">
                 FR/ع
             </button>
+        </div>
+        <!-- Outils pédagogiques : flux de données et quiz -->
+        <div id="tools-panel" class="glass-panel rounded-xl p-1 flex items-center gap-1 pointer-events-auto">
+            <button id="flow-btn" class="px-2.5 py-1.5 rounded-lg text-[11px] md:text-xs font-semibold transition cursor-pointer text-slate-300 hover:text-white">Flux</button>
+            <button id="quiz-btn" class="px-2.5 py-1.5 rounded-lg text-[11px] md:text-xs font-semibold transition cursor-pointer text-slate-300 hover:text-white">Quiz</button>
+        </div>
         </div>
     </div>
 
@@ -136,8 +143,16 @@
         </div>
     </div>
 
+    <!-- Légende des flux de données -->
+    <div id="flow-legend" class="hidden absolute bottom-28 right-3 md:bottom-4 md:right-4 z-10 glass-panel rounded-xl p-2.5 text-[10px] md:text-xs text-slate-200 space-y-1 max-w-[70vw] md:max-w-xs pointer-events-none"></div>
+
+    <!-- Panneau du quiz (affiché uniquement en mode quiz) -->
+    <div id="quiz-panel" class="hidden fixed md:absolute inset-x-3 bottom-3 md:inset-x-auto md:bottom-auto md:top-28 md:right-4 z-30 glass-panel rounded-2xl p-4 md:p-5 w-auto md:w-[26rem] max-h-[68vh] md:max-h-[74vh] overflow-y-auto pointer-events-auto shadow-2xl">
+        <div id="quiz-body" class="text-sm text-slate-200 space-y-3"></div>
+    </div>
+
     <!-- Panneau d'information détaillé : Tiroir inférieur (Bottom Sheet) sur Mobile, Panneau latéral droit sur Desktop -->
-    <div id="info-panel" class="fixed md:absolute inset-x-3 bottom-3 md:inset-x-auto md:bottom-auto md:top-20 md:right-4 z-30 glass-panel rounded-2xl p-4 md:p-5 w-auto md:w-[26rem] max-h-[68vh] md:max-h-[80vh] overflow-y-auto transform translate-y-[120%] md:translate-y-0 md:translate-x-[120%] transition-transform duration-300 ease-out pointer-events-auto shadow-2xl">
+    <div id="info-panel" class="fixed md:absolute inset-x-3 bottom-3 md:inset-x-auto md:bottom-auto md:top-28 md:right-4 z-30 glass-panel rounded-2xl p-4 md:p-5 w-auto md:w-[26rem] max-h-[68vh] md:max-h-[74vh] overflow-y-auto transform translate-y-[120%] md:translate-y-0 md:translate-x-[120%] transition-transform duration-300 ease-out pointer-events-auto shadow-2xl">
         <!-- Poignée visuelle mobile -->
         <div class="w-10 h-1 bg-slate-600/70 rounded-full mx-auto mb-3 md:hidden"></div>
         <div class="flex items-start justify-between gap-2">
@@ -191,7 +206,7 @@ const UI_STRINGS = {
         hintClick: "👆 Clic composant : Inspecter",
         mobileHintRotate: "👆 1 doigt : Pivoter",
         mobileHintZoom: "🤏 2 doigts : Zoomer",
-        componentsLabel: "Composants (9)",
+        componentsLabel: "Composants",
         resetText: "Vue globale",
         roleLabel: "Rôle principal",
         detailsLabel: "Fonctionnement et détails techniques"
@@ -204,7 +219,7 @@ const UI_STRINGS = {
         hintClick: "👆 النقر على مكون: فحص",
         mobileHintRotate: "👆 إصبع واحد: تدوير",
         mobileHintZoom: "🤏 إصبعان: تكبير",
-        componentsLabel: "المكونات (9)",
+        componentsLabel: "المكونات",
         resetText: "نظرة شاملة",
         roleLabel: "الدور الرئيسي",
         detailsLabel: "آلية العمل والتفاصيل التقنية"
@@ -217,7 +232,7 @@ const UI_STRINGS = {
         hintClick: "👆 Inspecter / فحص",
         mobileHintRotate: "👆 Pivoter / تدوير",
         mobileHintZoom: "🤏 Zoom / تكبير",
-        componentsLabel: "Composants / المكونات (9)",
+        componentsLabel: "Composants / المكونات",
         resetText: "Vue globale / نظرة شاملة",
         roleLabel: "Rôle principal / الدور الرئيسي",
         detailsLabel: "Détails techniques / التفاصيل التقنية"
@@ -362,6 +377,81 @@ const COMPONENTS_DATA = [
         },
         cameraOffset: new THREE.Vector3(-6.5, 5.5, 2.0),
         targetPos: new THREE.Vector3(-3.6, 0.6, -1.8)
+    },
+    {
+        id: "eps_power",
+        category: { fr: "Alimentation Électrique", ar: "التزويد بالطاقة" },
+        name: { fr: "Connecteur CPU 8 broches (EPS12V)", ar: "موصل طاقة المعالج (EPS 8-Pin)" },
+        role: {
+            fr: "Alimente spécifiquement le processeur en +12V, en complément du connecteur ATX 24 broches.",
+            ar: "يزوّد المعالج بالطاقة (+12 فولت) بشكل مخصص، ويكمل عمل موصل ATX الرئيسي ذي 24 دبوساً."
+        },
+        details: {
+            fr: "Le courant 12V passe par le VRM, qui le convertit en tension basse (environ 1 V) et à fort ampérage pour le CPU. Certaines cartes ont 4+4 broches ou deux connecteurs pour les processeurs gourmands.",
+            ar: "يمر تيار 12 فولت عبر وحدة VRM التي تحوّله إلى جهد منخفض (حوالي 1 فولت) وتيار عالٍ للمعالج. بعض اللوحات تضم 4+4 دبابيس أو موصلين للمعالجات كثيرة الاستهلاك."
+        },
+        cameraOffset: new THREE.Vector3(2.0, 5.5, 4.5),
+        targetPos: new THREE.Vector3(0.9, 0.3, -4.3)
+    },
+    {
+        id: "vrm",
+        category: { fr: "Régulation de Tension", ar: "تنظيم الجهد" },
+        name: { fr: "VRM (Module de régulation de tension)", ar: "وحدة تنظيم الجهد (VRM)" },
+        role: {
+            fr: "Convertit le 12V de l'alimentation en une tension stable et précise pour le processeur.",
+            ar: "تحوّل جهد 12 فولت القادم من مصدر الطاقة إلى جهد مستقر ودقيق يناسب المعالج."
+        },
+        details: {
+            fr: "Composé de phases (MOSFET, bobines, condensateurs). Plus il y a de phases, plus l'alimentation du CPU est stable, surtout en overclocking. Les dissipateurs évacuent la chaleur des MOSFET.",
+            ar: "يتكون من مراحل (ترانزستورات MOSFET، ملفات، مكثفات). كلما زاد عدد المراحل ازداد استقرار تغذية المعالج، خاصة عند رفع التردد. تبدد المشتتات الحرارية حرارة الترانزستورات."
+        },
+        cameraOffset: new THREE.Vector3(-3.5, 5.5, 4.5),
+        targetPos: new THREE.Vector3(-2.0, 0.4, -2.8)
+    },
+    {
+        id: "bios_chip",
+        category: { fr: "Firmware", ar: "البرنامج الثابت" },
+        name: { fr: "Puce BIOS / UEFI (SPI Flash)", ar: "شريحة BIOS / UEFI" },
+        role: {
+            fr: "Contient le firmware qui initialise le matériel au démarrage et lance le système d'exploitation.",
+            ar: "تحتوي على البرنامج الثابت الذي يهيّئ العتاد عند التشغيل ثم يطلق نظام التشغيل."
+        },
+        details: {
+            fr: "Mémoire flash non volatile : elle garde le firmware sans courant. À ne pas confondre avec la pile CMOS, qui ne sert qu'à conserver les réglages et l'horloge. Le POST (auto-test) est exécuté depuis cette puce.",
+            ar: "ذاكرة فلاش غير متطايرة تحفظ البرنامج دون كهرباء. لا تُخلط مع بطارية CMOS التي تحفظ الإعدادات والساعة فقط. يُنفَّذ اختبار POST انطلاقاً من هذه الشريحة."
+        },
+        cameraOffset: new THREE.Vector3(0, 4.5, 4.0),
+        targetPos: new THREE.Vector3(-0.7, 0.2, 3.9)
+    },
+    {
+        id: "fan_headers",
+        category: { fr: "Refroidissement", ar: "التبريد" },
+        name: { fr: "Connecteurs de ventilateurs (CPU_FAN / SYS_FAN)", ar: "موصلات المراوح (CPU_FAN / SYS_FAN)" },
+        role: {
+            fr: "Alimentent et pilotent les ventilateurs du processeur et du boîtier.",
+            ar: "تغذّي وتتحكم بمراوح المعالج وصندوق الحاسوب."
+        },
+        details: {
+            fr: "Connecteurs à 3 broches (régulation par tension) ou 4 broches (signal PWM). La carte lit la vitesse via le signal tachymètre et l'ajuste selon la température.",
+            ar: "موصلات ذات 3 دبابيس (تحكم بالجهد) أو 4 دبابيس (إشارة PWM). تقرأ اللوحة سرعة المروحة عبر إشارة التاكومتر وتعدّلها حسب درجة الحرارة."
+        },
+        cameraOffset: new THREE.Vector3(2.0, 5.5, 4.5),
+        targetPos: new THREE.Vector3(1.0, 0.2, -3.5)
+    },
+    {
+        id: "front_panel",
+        category: { fr: "Connectique Interne", ar: "التوصيلات الداخلية" },
+        name: { fr: "Connecteur de façade (F_PANEL)", ar: "موصل الواجهة الأمامية (F_PANEL)" },
+        role: {
+            fr: "Relie le bouton Power, le bouton Reset et les LED du boîtier à la carte mère.",
+            ar: "يربط زر التشغيل وزر إعادة التشغيل ومؤشرات LED في صندوق الحاسوب باللوحة الأم."
+        },
+        details: {
+            fr: "Rangée de broches (PWR_SW, RESET_SW, PWR_LED, HDD_LED). La polarité compte pour les LED (+/-), pas pour les boutons. À côté, des en-têtes séparés servent aux USB et à l'audio de façade.",
+            ar: "صف من الدبابيس (PWR_SW و RESET_SW و PWR_LED و HDD_LED). القطبية مهمة لمؤشرات LED (+/-) وليست مهمة للأزرار. بجانبها موصلات منفصلة لمنافذ USB والصوت الأمامية."
+        },
+        cameraOffset: new THREE.Vector3(1.5, 4.5, 3.5),
+        targetPos: new THREE.Vector3(3.0, 0.15, 4.35)
     }
 ];
 
@@ -449,6 +539,7 @@ function initScene() {
 
     // Construction complète de la carte mère 3D
     buildMotherboard();
+    buildDataFlows();
 
     // Écouteurs d'événements (Souris, Tactile et Redimensionnement)
     renderer.domElement.addEventListener('pointermove', onPointerMove);
@@ -482,7 +573,10 @@ function updateComponentsHighlight() {
 
         componentMeshes[compId].forEach((mesh) => {
             if (!mesh.material.emissive) return;
-            if (isSelected) {
+            if (quizFeedback && quizFeedback[compId] !== undefined) {
+                mesh.material.emissive.setHex(quizFeedback[compId]);
+                mesh.material.emissiveIntensity = 0.85;
+            } else if (isSelected) {
                 mesh.material.emissive.setHex(0x38bdf8);
                 mesh.material.emissiveIntensity = 0.65;
             } else if (isHovered) {
@@ -539,17 +633,56 @@ function buildMotherboard() {
         boardGroup.add(ring);
     });
 
-    // Dissipateurs VRM décoratifs autour du CPU
+    // Dissipateurs VRM autour du CPU (cliquables)
     const vrmMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 });
     const vrmTop = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.65, 0.65), vrmMat);
     vrmTop.position.set(-1.2, 0.4, -3.5);
     vrmTop.castShadow = true;
     boardGroup.add(vrmTop);
+    registerInteractiveMesh(vrmTop, "vrm");
 
     const vrmLeft = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 2.4), vrmMat);
     vrmLeft.position.set(-2.9, 0.4, -1.6);
     vrmLeft.castShadow = true;
     boardGroup.add(vrmLeft);
+    registerInteractiveMesh(vrmLeft, "vrm");
+
+    // Connecteur CPU 8 broches EPS12V (eps_power)
+    const epsConnector = new THREE.Mesh(
+        new THREE.BoxGeometry(1.3, 0.42, 0.5),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.2 })
+    );
+    epsConnector.position.set(0.9, 0.29, -4.3);
+    epsConnector.castShadow = true;
+    boardGroup.add(epsConnector);
+    registerInteractiveMesh(epsConnector, "eps_power");
+
+    // Connecteurs de ventilateurs CPU_FAN et SYS_FAN (fan_headers)
+    const fanMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 });
+    [[1.0, -3.5], [-3.3, 4.35]].forEach(([fx, fz]) => {
+        const fan = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.22, 0.3), fanMat);
+        fan.position.set(fx, 0.17, fz);
+        boardGroup.add(fan);
+        registerInteractiveMesh(fan, "fan_headers");
+    });
+
+    // Puce BIOS / UEFI SPI Flash (bios_chip)
+    const biosChip = new THREE.Mesh(
+        new THREE.BoxGeometry(0.75, 0.1, 0.5),
+        new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3, metalness: 0.3 })
+    );
+    biosChip.position.set(-0.7, 0.13, 3.9);
+    boardGroup.add(biosChip);
+    registerInteractiveMesh(biosChip, "bios_chip");
+
+    // Connecteur de façade F_PANEL (front_panel)
+    const fpanel = new THREE.Mesh(
+        new THREE.BoxGeometry(1.6, 0.2, 0.34),
+        new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.5, metalness: 0.3 })
+    );
+    fpanel.position.set(3.0, 0.17, 4.35);
+    boardGroup.add(fpanel);
+    registerInteractiveMesh(fpanel, "front_panel");
 
     // 2. SOCKET CPU (cpu_socket)
     const socketGroup = new THREE.Group();
@@ -737,7 +870,7 @@ function onPointerMove(event) {
         renderer.domElement.style.cursor = 'pointer';
 
         const compData = COMPONENTS_DATA.find(c => c.id === compId);
-        if (compData) {
+        if (compData && !quizActive) {
             if (currentLang === 'fr') {
                 tooltip.innerHTML = compData.name.fr;
             } else if (currentLang === 'ar') {
@@ -884,7 +1017,11 @@ function onPointerDown(event) {
 
             if (intersects.length > 0) {
                 const compId = intersects[0].object.userData.componentId;
-                selectComponent(compId);
+                if (quizActive) {
+                    answerQuiz(compId);
+                } else {
+                    selectComponent(compId);
+                }
             }
         }
     };
@@ -969,7 +1106,7 @@ function setLanguage(lang) {
     document.getElementById('ui-hint-click').textContent = strings.hintClick;
     document.getElementById('ui-mobile-hint-rotate').textContent = strings.mobileHintRotate;
     document.getElementById('ui-mobile-hint-zoom').textContent = strings.mobileHintZoom;
-    document.getElementById('ui-components-label').textContent = strings.componentsLabel;
+    document.getElementById('ui-components-label').textContent = `${strings.componentsLabel} (${COMPONENTS_DATA.length})`;
     document.getElementById('ui-reset-text').textContent = strings.resetText;
     document.getElementById('ui-role-label').textContent = strings.roleLabel;
     document.getElementById('ui-details-label').textContent = strings.detailsLabel;
@@ -988,6 +1125,7 @@ function setLanguage(lang) {
     // Reconstruire la liste et mettre à jour le panneau d'information ouvert
     renderComponentList();
     renderSelectedComponentInfo();
+    refreshToolTexts();
 }
 
 /**
@@ -1000,6 +1138,9 @@ function buildUI() {
 
     document.getElementById('close-info-btn').addEventListener('click', resetView);
     document.getElementById('reset-camera-btn').addEventListener('click', resetView);
+    document.getElementById('flow-btn').addEventListener('click', toggleFlows);
+    document.getElementById('quiz-btn').addEventListener('click', () => (quizActive ? stopQuiz() : startQuiz()));
+    document.getElementById('quiz-body').addEventListener('click', onQuizBodyClick);
 
     // Initialiser l'affichage en français par défaut
     setLanguage('fr');
@@ -1021,8 +1162,275 @@ function animate() {
         }
     }
 
+    if (flowGroup && flowGroup.visible) updateFlows(clock.getElapsedTime());
+
     controls.update();
     renderer.render(scene, camera);
+}
+
+/* ==========================================================
+ *  OUTILS PÉDAGOGIQUES : FLUX DE DONNÉES + QUIZ
+ * ========================================================== */
+const clock = new THREE.Clock();
+let flowGroup = null;
+let flowParticles = [];
+let quizActive = false;
+let quizOrder = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizResult = null;      // null | { ok: boolean, id: string }
+let quizHintShown = false;
+let quizFeedback = null;    // { componentId: couleurHex }
+const QUIZ_LENGTH = 10;
+
+const TOOL_STRINGS = {
+    flow: { fr: "Flux", ar: "التدفق" },
+    quiz: { fr: "Quiz", ar: "اختبار" },
+    legend: { fr: "Flux de données", ar: "تدفق البيانات" }
+};
+
+const QUIZ_STRINGS = {
+    find: { fr: "Clique sur le composant :", ar: "انقر على المكوّن:" },
+    hint: { fr: "Indice", ar: "تلميح" },
+    next: { fr: "Question suivante", ar: "السؤال التالي" },
+    finish: { fr: "Voir le résultat", ar: "عرض النتيجة" },
+    correct: { fr: "Bravo, bonne réponse !", ar: "أحسنت، إجابة صحيحة!" },
+    wrong: { fr: "Raté. Le bon composant est en vert :", ar: "خطأ. المكوّن الصحيح باللون الأخضر:" },
+    score: { fr: "Score", ar: "النتيجة" },
+    question: { fr: "Question", ar: "السؤال" },
+    restart: { fr: "Recommencer", ar: "إعادة المحاولة" },
+    quit: { fr: "Quitter", ar: "خروج" },
+    end: { fr: "Quiz terminé !", ar: "انتهى الاختبار!" },
+    excellent: { fr: "Excellent, tu maîtrises la carte mère.", ar: "ممتاز، أنت تتقن اللوحة الأم." },
+    good: { fr: "Bien, quelques révisions et ce sera parfait.", ar: "جيد، بعض المراجعة وسيكون الأداء مثالياً." },
+    retry: { fr: "À réviser : explore les composants puis réessaie.", ar: "تحتاج إلى مراجعة: استكشف المكونات ثم أعد المحاولة." }
+};
+
+// Flux de données (points de la courbe en coordonnées de la carte)
+const FLOWS = [
+    { color: 0x22d3ee, bidir: true,  label: { fr: "CPU ↔ RAM (canaux mémoire)", ar: "المعالج ↔ الذاكرة العشوائية" },
+      pts: [[-0.3, 0.4, -1.5], [0.8, 1.0, -1.5], [1.9, 0.55, -1.5]] },
+    { color: 0xa78bfa, bidir: true,  label: { fr: "CPU ↔ GPU (PCIe x16)", ar: "المعالج ↔ بطاقة الرسوميات (PCIe)" },
+      pts: [[-1.2, 0.4, -0.7], [-1.6, 1.1, 0.6], [-1.1, 0.5, 1.85]] },
+    { color: 0x60a5fa, bidir: true,  label: { fr: "CPU ↔ SSD M.2 (PCIe direct)", ar: "المعالج ↔ قرص M.2 (PCIe مباشر)" },
+      pts: [[-1.8, 0.4, -0.7], [-2.1, 0.7, 0.0], [-2.0, 0.25, 0.85]] },
+    { color: 0xfbbf24, bidir: true,  label: { fr: "CPU ↔ Chipset (liaison DMI)", ar: "المعالج ↔ الشرائح (رابط DMI)" },
+      pts: [[-0.3, 0.4, -1.0], [1.2, 1.2, 0.5], [2.0, 0.7, 2.2]] },
+    { color: 0x34d399, bidir: true,  label: { fr: "Chipset ↔ Ports SATA", ar: "الشرائح ↔ منافذ SATA" },
+      pts: [[3.3, 0.6, 2.6], [3.7, 0.9, 2.3], [3.95, 0.5, 2.0]] },
+    { color: 0xf87171, bidir: false, label: { fr: "Alimentation 12V → VRM → CPU", ar: "طاقة 12 فولت ← VRM ← المعالج" },
+      pts: [[0.5, 0.5, -4.3], [-1.0, 1.1, -3.5], [-1.2, 0.6, -2.4]] }
+];
+
+function buildDataFlows() {
+    flowGroup = new THREE.Group();
+    flowGroup.visible = false;
+    scene.add(flowGroup);
+
+    FLOWS.forEach((flow, i) => {
+        const curve = new THREE.CatmullRomCurve3(flow.pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+        const lineGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(48));
+        flowGroup.add(new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: flow.color, transparent: true, opacity: 0.55 })));
+
+        for (let k = 0; k < 4; k++) {
+            const dot = new THREE.Mesh(
+                new THREE.SphereGeometry(0.075, 12, 12),
+                new THREE.MeshBasicMaterial({ color: flow.color })
+            );
+            flowGroup.add(dot);
+            flowParticles.push({
+                dot,
+                curve,
+                offset: k / 4,
+                speed: 0.22 + (i % 3) * 0.05,
+                reverse: flow.bidir && k % 2 === 1
+            });
+        }
+    });
+}
+
+function updateFlows(t) {
+    flowParticles.forEach((p) => {
+        let u = (t * p.speed + p.offset) % 1;
+        if (p.reverse) u = 1 - u;
+        p.dot.position.copy(p.curve.getPoint(u));
+    });
+}
+
+function toggleFlows() {
+    flowGroup.visible = !flowGroup.visible;
+    refreshToolTexts();
+}
+
+function langText(obj) {
+    if (currentLang === 'fr') return obj.fr;
+    if (currentLang === 'ar') return obj.ar;
+    return `${obj.fr} / ${obj.ar}`;
+}
+
+function setToolButtonState(btn, active) {
+    btn.classList.toggle('bg-sky-500', active);
+    btn.classList.toggle('text-white', active);
+    btn.classList.toggle('shadow', active);
+    btn.classList.toggle('text-slate-300', !active);
+}
+
+function renderFlowLegend() {
+    const legend = document.getElementById('flow-legend');
+    const visible = flowGroup && flowGroup.visible;
+    legend.classList.toggle('hidden', !visible);
+    if (!visible) return;
+    const hex = (c) => '#' + c.toString(16).padStart(6, '0');
+    let html = `<div class="font-semibold uppercase tracking-wider text-sky-400 mb-1">${langText(TOOL_STRINGS.legend)}</div>`;
+    FLOWS.forEach((f) => {
+        const arrow = f.bidir ? '↔' : '→';
+        html += `<div class="flex items-center gap-2"><span class="inline-block w-2.5 h-2.5 rounded-full shrink-0" style="background:${hex(f.color)}"></span><span>${arrow} ${langText(f.label)}</span></div>`;
+    });
+    legend.innerHTML = html;
+}
+
+/** Met à jour les textes et états des boutons Flux / Quiz et leurs panneaux */
+function refreshToolTexts() {
+    const isRTL = currentLang === 'ar';
+    document.getElementById('flow-btn').textContent = langText(TOOL_STRINGS.flow);
+    document.getElementById('quiz-btn').textContent = langText(TOOL_STRINGS.quiz);
+    setToolButtonState(document.getElementById('flow-btn'), !!(flowGroup && flowGroup.visible));
+    setToolButtonState(document.getElementById('quiz-btn'), quizActive);
+    document.getElementById('quiz-panel').setAttribute('dir', isRTL ? 'rtl' : 'ltr');
+    document.getElementById('flow-legend').setAttribute('dir', isRTL ? 'rtl' : 'ltr');
+    renderFlowLegend();
+    if (quizActive) renderQuiz();
+}
+
+/* ---------------- QUIZ ---------------- */
+function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function startQuiz() {
+    quizActive = true;
+    quizOrder = shuffle(COMPONENTS_DATA.map(c => c.id)).slice(0, Math.min(QUIZ_LENGTH, COMPONENTS_DATA.length));
+    quizIndex = 0;
+    quizScore = 0;
+    quizResult = null;
+    quizHintShown = false;
+    quizFeedback = null;
+    hoveredComponentId = null;
+
+    document.getElementById('hover-tooltip').classList.add('opacity-0');
+    document.getElementById('list-panel').classList.add('hidden');
+    document.getElementById('quiz-panel').classList.remove('hidden');
+    resetView();
+    refreshToolTexts();
+}
+
+function stopQuiz() {
+    quizActive = false;
+    quizFeedback = null;
+    document.getElementById('quiz-panel').classList.add('hidden');
+    document.getElementById('list-panel').classList.remove('hidden');
+    resetView();
+    refreshToolTexts();
+}
+
+function answerQuiz(chosenId) {
+    if (quizResult) return; // déjà répondu à cette question
+    const targetId = quizOrder[quizIndex];
+    const ok = chosenId === targetId;
+    if (ok) quizScore++;
+    quizResult = { ok, id: targetId };
+
+    quizFeedback = { [targetId]: 0x22c55e };
+    if (!ok) quizFeedback[chosenId] = 0xef4444;
+    updateComponentsHighlight();
+
+    // En cas d'erreur, la caméra montre le bon composant
+    if (!ok) {
+        const compData = COMPONENTS_DATA.find(c => c.id === targetId);
+        targetControlsLookAt.copy(compData.targetPos);
+        targetCameraPos.copy(compData.targetPos).add(compData.cameraOffset);
+        isCameraTransitioning = true;
+    }
+    renderQuiz();
+}
+
+function nextQuizQuestion() {
+    quizIndex++;
+    quizResult = null;
+    quizHintShown = false;
+    quizFeedback = null;
+    updateComponentsHighlight();
+    resetView();
+    renderQuiz();
+}
+
+function onQuizBodyClick(event) {
+    const btn = event.target.closest('[data-quiz-action]');
+    if (!btn) return;
+    const action = btn.dataset.quizAction;
+    if (action === 'hint') { quizHintShown = true; renderQuiz(); }
+    else if (action === 'next') nextQuizQuestion();
+    else if (action === 'restart') startQuiz();
+    else if (action === 'quit') stopQuiz();
+}
+
+function renderQuiz() {
+    const body = document.getElementById('quiz-body');
+    const total = quizOrder.length;
+    const btnBase = 'px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer border ';
+    const btnPrimary = btnBase + 'bg-sky-500 hover:bg-sky-400 text-white border-sky-400/50';
+    const btnGhost = btnBase + 'bg-slate-800/80 hover:bg-slate-700 text-slate-200 border-slate-700';
+
+    if (quizIndex >= total) {
+        const pct = Math.round((quizScore / total) * 100);
+        const msg = pct >= 80 ? QUIZ_STRINGS.excellent : pct >= 50 ? QUIZ_STRINGS.good : QUIZ_STRINGS.retry;
+        body.innerHTML = `
+            <div class="text-lg font-bold text-white">${langText(QUIZ_STRINGS.end)}</div>
+            <div class="text-3xl font-bold text-sky-300">${quizScore} / ${total} <span class="text-base text-slate-400">(${pct}%)</span></div>
+            <p class="text-slate-300 text-xs">${langText(msg)}</p>
+            <div class="flex gap-2">
+                <button data-quiz-action="restart" class="${btnPrimary}">${langText(QUIZ_STRINGS.restart)}</button>
+                <button data-quiz-action="quit" class="${btnGhost}">${langText(QUIZ_STRINGS.quit)}</button>
+            </div>`;
+        return;
+    }
+
+    const comp = COMPONENTS_DATA.find(c => c.id === quizOrder[quizIndex]);
+    const isLast = quizIndex === total - 1;
+
+    let feedbackHtml = '';
+    if (quizResult) {
+        feedbackHtml = quizResult.ok
+            ? `<div class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 p-3 text-xs font-semibold">${langText(QUIZ_STRINGS.correct)}</div>`
+            : `<div class="rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-200 p-3 text-xs font-semibold">${langText(QUIZ_STRINGS.wrong)} ${langText(comp.name)}</div>`;
+    }
+
+    const hintHtml = quizHintShown
+        ? `<div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3 text-xs text-slate-300 space-y-1">${currentLang !== 'ar' ? `<p>${comp.role.fr}</p>` : ''}${currentLang !== 'fr' ? `<p dir="rtl">${comp.role.ar}</p>` : ''}</div>`
+        : '';
+
+    const actionsHtml = quizResult
+        ? `<button data-quiz-action="next" class="${btnPrimary}">${langText(isLast ? QUIZ_STRINGS.finish : QUIZ_STRINGS.next)}</button>`
+        : (quizHintShown ? '' : `<button data-quiz-action="hint" class="${btnGhost}">${langText(QUIZ_STRINGS.hint)}</button>`);
+
+    body.innerHTML = `
+        <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-slate-400">
+            <span>${langText(QUIZ_STRINGS.question)} ${quizIndex + 1}/${total}</span>
+            <span class="text-sky-300">${langText(QUIZ_STRINGS.score)} : ${quizScore}</span>
+        </div>
+        <div class="text-xs text-slate-400">${langText(QUIZ_STRINGS.find)}</div>
+        <div class="text-base font-bold text-white leading-snug">${currentLang !== 'ar' ? comp.name.fr : ''}${currentLang === 'both' ? '<br>' : ''}${currentLang !== 'fr' ? `<span dir="rtl" class="${currentLang === 'both' ? 'text-sky-300 text-sm' : ''}">${comp.name.ar}</span>` : ''}</div>
+        ${hintHtml}
+        ${feedbackHtml}
+        <div class="flex gap-2">
+            ${actionsHtml}
+            <button data-quiz-action="quit" class="${btnGhost}">${langText(QUIZ_STRINGS.quit)}</button>
+        </div>`;
 }
 
 // Démarrage au chargement complet de la page
