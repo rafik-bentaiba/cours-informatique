@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة قاعدة البيانات باستخدام MS Access</title>
+<style>
+  :root {
+    --blue: #1a73e8;
+    --blue-dark: #0d47a1;
+    --green: #2e7d32;
+    --orange: #e65100;
+    --purple: #6a1b9a;
+    --teal: #00796b;
+    --pink: #c2185b;
+    --slate: #455a64;
+    --red: #c62828;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: #f4f7fb;
+    color: #1f2937;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    background: linear-gradient(120deg, #0d47a1, #1a73e8, #29b6f6, #1565c0, #0d47a1);
+    background-size: 200% 200%;
+    animation: heroShift 12s ease-in-out infinite, fadeInUp 0.9s ease both;
+    color: #fff;
+    padding: 44px 28px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(13, 71, 161, 0.35);
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @keyframes heroShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: 2rem;
+    letter-spacing: 0.5px;
+  }
+
+  .hero p.sub {
+    margin: 0 0 18px;
+    font-size: 1.05rem;
+    opacity: 0.95;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  .chip {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    backdrop-filter: blur(2px);
+    animation: floatY 4s ease-in-out infinite;
+  }
+
+  .chip:nth-child(2) { animation-delay: 0.4s; }
+  .chip:nth-child(3) { animation-delay: 0.8s; }
+  .chip:nth-child(4) { animation-delay: 1.2s; }
+  .chip:nth-child(5) { animation-delay: 1.6s; }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px); }
+  }
+
+  /* ============ PRINT BUTTON ============ */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 999;
+    background: linear-gradient(135deg, #1a73e8, #0d47a1);
+    color: #fff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(13, 71, 161, 0.4);
+    font-family: inherit;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(13, 71, 161, 0.5);
+  }
+
+  /* ============ TOC ============ */
+  .toc {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    animation: fadeInUp 1s ease both;
+    animation-delay: 0.15s;
+  }
+
+  .toc h2 {
+    margin-top: 0;
+    color: var(--blue-dark);
+    font-size: 1.25rem;
+    border-bottom: 2px dashed #cbd5e1;
+    padding-bottom: 10px;
+  }
+
+  .toc ol {
+    margin: 0;
+    padding-inline-start: 20px;
+  }
+
+  .toc li {
+    margin: 6px 0;
+  }
+
+  .toc a {
+    color: var(--blue-dark);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .toc a:hover {
+    text-decoration: underline;
+    color: var(--blue);
+  }
+
+  /* ============ SECTIONS ============ */
+  section {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px 26px;
+    margin-bottom: 26px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    animation: fadeInUp 0.9s ease both;
+  }
+
+  section:nth-of-type(1) { animation-delay: 0.2s; }
+  section:nth-of-type(2) { animation-delay: 0.3s; }
+  section:nth-of-type(3) { animation-delay: 0.4s; }
+  section:nth-of-type(4) { animation-delay: 0.5s; }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.4rem;
+    margin: 0 0 18px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h2 .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+  }
+
+  .c-green  .badge { background: var(--green); }
+  .c-orange .badge { background: var(--orange); }
+  .c-purple .badge { background: var(--purple); }
+  .c-blue   .badge { background: var(--blue); }
+  .c-red    .badge { background: var(--red); }
+  .c-teal   .badge { background: var(--teal); }
+  .c-pink   .badge { background: var(--pink); }
+  .c-slate  .badge { background: var(--slate); }
+
+  .c-green  h2 { color: var(--green); }
+  .c-orange h2 { color: var(--orange); }
+  .c-purple h2 { color: var(--purple); }
+  .c-blue   h2 { color: var(--blue); }
+  .c-red    h2 { color: var(--red); }
+  .c-teal   h2 { color: var(--teal); }
+  .c-pink   h2 { color: var(--pink); }
+  .c-slate  h2 { color: var(--slate); }
+
+  h3 {
+    font-size: 1.1rem;
+    margin: 20px 0 10px;
+    padding-inline-start: 12px;
+    border-inline-start: 5px solid var(--blue);
+    color: #1f2937;
+  }
+
+  .c-green  h3 { border-color: var(--green); }
+  .c-orange h3 { border-color: var(--orange); }
+  .c-purple h3 { border-color: var(--purple); }
+  .c-blue   h3 { border-color: var(--blue); }
+  .c-red    h3 { border-color: var(--red); }
+  .c-teal   h3 { border-color: var(--teal); }
+  .c-pink   h3 { border-color: var(--pink); }
+  .c-slate  h3 { border-color: var(--slate); }
+
+  p { margin: 8px 0; }
+
+  /* ============ TABLE ============ */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px auto;
+    font-size: 0.95rem;
+    background: #fff;
+  }
+
+  table th,
+  table td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 12px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  table thead th {
+    background: linear-gradient(135deg, #1a73e8, #0d47a1);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  table tbody tr:nth-child(even) {
+    background: #f1f5f9;
+  }
+
+  table tbody tr:hover {
+    background: #e3f2fd;
+  }
+
+  /* ============ BOXES ============ */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 14px 0;
+    border-inline-start: 5px solid;
+    font-size: 0.96rem;
+  }
+
+  .box {
+    background: #e3f2fd;
+    border-color: var(--blue);
+    color: #0d47a1;
+  }
+
+  .warn {
+    background: #fff8e1;
+    border-color: #f9a825;
+    color: #6d4c00;
+  }
+
+  .ok {
+    background: #e8f5e9;
+    border-color: var(--green);
+    color: #1b5e20;
+  }
+
+  .box b, .warn b, .ok b {
+    display: inline-block;
+    margin-inline-end: 6px;
+  }
+
+  /* ============ CODE ============ */
+  code.ltr, pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    font-family: "Consolas", "Courier New", monospace;
+    text-align: left;
+  }
+
+  code.ltr {
+    background: #eef2ff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #3730a3;
+    font-size: 0.9rem;
+  }
+
+  pre {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-inline-start: 5px solid var(--blue);
+    overflow-x: auto;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin: 14px 0;
+  }
+
+  /* ============ SVG ============ */
+  .svg-wrap {
+    max-width: 640px;
+    margin: 20px auto;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .svg-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    max-width: 640px;
+  }
+
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 0.88rem;
+    color: #475569;
+    font-style: italic;
+  }
+
+  /* SVG animations */
+  @keyframes flowDash {
+    to { stroke-dashoffset: -100; }
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.35; }
+  }
+
+  @keyframes ringExpand {
+    0%   { transform: scale(0.6); opacity: 0.9; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.6s linear infinite;
+  }
+
+  .flow-line.slow {
+    animation-duration: 3s;
+  }
+
+  .flow-line.fast {
+    animation-duration: 1s;
+  }
+
+  .pulse-dot {
+    animation: pulseDot 1.4s ease-in-out infinite;
+  }
+
+  .ring {
+    transform-origin: center;
+    animation: ringExpand 2.2s ease-out infinite;
+  }
+
+  .shimmer {
+    animation: shimmer 2.6s linear infinite;
+  }
+
+  @keyframes shimmer {
+    0%   { opacity: 0.6; }
+    50%  { opacity: 1; }
+    100% { opacity: 0.6; }
+  }
+
+  /* ============ EXERCISES ============ */
+  .exo-card {
+    border: 1px solid #cbd5e1;
+    border-inline-start: 6px solid var(--purple);
+    background: #faf5ff;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+
+  .exo-card h4 {
+    margin: 0 0 8px;
+    color: var(--purple);
+    font-size: 1.02rem;
+  }
+
+  .sol {
+    background: #ecfdf5;
+    border-inline-start: 5px solid var(--green);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 0.94rem;
+    color: #14532d;
+  }
+
+  .sol b {
+    color: var(--green);
+  }
+
+  ul, ol {
+    padding-inline-start: 22px;
+    margin: 8px 0;
+  }
+
+  li {
+    margin: 4px 0;
+  }
+
+  /* ============ FOOTER ============ */
+  footer {
+    text-align: center;
+    padding: 24px 10px;
+    color: #64748b;
+    font-size: 0.9rem;
+    border-top: 2px dashed #cbd5e1;
+    margin-top: 20px;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 640px) {
+    .container { padding: 12px; }
+    .hero { padding: 30px 16px; }
+    .hero h1 { font-size: 1.4rem; }
+    section { padding: 18px 14px; }
+    h2 { font-size: 1.15rem; }
+    table { font-size: 0.85rem; }
+    table th, table td { padding: 6px 8px; }
+    .print-btn { font-size: 0.82rem; padding: 8px 12px; }
+  }
+
+  /* ============ PRINT ============ */
+  @page { margin: 1.4cm; }
+
+  @media print {
+    .print-btn { display: none !important; }
+
+    html, body {
+      background: #fff !important;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .container { padding: 0; max-width: 100%; }
+
+    .hero {
+      background: #0d47a1 !important;
+      animation: none !important;
+      box-shadow: none;
+      padding: 22px 18px;
+      border-radius: 10px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .hero h1 { font-size: 1.35rem; }
+    .hero p.sub { font-size: 0.95rem; }
+
+    .chip {
+      animation: none !important;
+      background: rgba(255,255,255,0.25) !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    section, .toc {
+      box-shadow: none !important;
+      border: 1px solid #cbd5e1;
+      animation: none !important;
+      padding: 14px 16px;
+      page-break-inside: auto;
+    }
+
+    h2 {
+      font-size: 1.1rem !important;
+      page-break-after: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    h2 .badge {
+      width: 30px;
+      height: 30px;
+      font-size: 0.85rem;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    h3 {
+      font-size: 0.98rem !important;
+      page-break-after: avoid;
+    }
+
+    table {
+      font-size: 11px !important;
+      page-break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    table thead th {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    pre {
+      font-size: 11px !important;
+      page-break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .box, .warn, .ok {
+      font-size: 11.5px !important;
+      page-break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .exo-card {
+      font-size: 11.5px !important;
+      page-break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .sol {
+      font-size: 11px !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .toc {
+      page-break-inside: avoid;
+    }
+
+    .svg-wrap {
+      page-break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    svg, svg * {
+      animation: none !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .flow-line, .pulse-dot, .ring, .shimmer {
+      animation: none !important;
+    }
+
+    * {
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <h1>إدارة قاعدة البيانات باستخدام MS Access</h1>
+    <p class="sub">درس شامل للمبتدئين: الجداول، النماذج، الاستعلامات، والتقارير</p>
+    <div class="chips">
+      <span class="chip">🗄️ قاعدة البيانات</span>
+      <span class="chip">📋 الجداول (Tables)</span>
+      <span class="chip">🔍 الاستعلامات (Queries)</span>
+      <span class="chip">💾 الحفظ والتنفيذ</span>
+      <span class="chip">🧭 SQL</span>
+    </div>
+  </header>
+
+  <!-- ============ TOC ============ -->
+  <nav class="toc">
+    <h2>📑 فهرس المحتويات</h2>
+    <ol>
+      <li><a href="#intro">مقدمة حول Access</a></li>
+      <li><a href="#menu">قائمة Access (Menu d'Accès)</a></li>
+      <li><a href="#create">إنشاء الهيكل (Création de la structure)</a></li>
+      <li><a href="#modify">تعديل الهيكل (Modification de la structure)</a></li>
+      <li><a href="#saisie">إدخال البيانات (Saisie)</a></li>
+      <li><a href="#edit">التحرير (Edition)</a></li>
+      <li><a href="#query">إعداد استعلام بسيط (Sélection / Mise à jour)</a></li>
+      <li><a href="#save">حفظ الاستعلامات وتنفيذها</a></li>
+      <li><a href="#errors">الأخطاء الشائعة</a></li>
+      <li><a href="#summary">جدول ملخّص</a></li>
+      <li><a href="#exercises">تمارين محلولة</a></li>
+    </ol>
+  </nav>
+
+  <!-- ============ SECTION 1: INTRO ============ -->
+  <section id="intro" class="c-blue">
+    <h2><span class="badge">1</span> مقدمة حول Access</h2>
+
+    <p>
+      <b>MS Access</b> هو برنامج لإدارة قواعد البيانات العلائقية (قواعد بيانات من نوع
+      <i>SGBDR</i>) طوّرته شركة <b>Microsoft</b>. يُستخدم لإنشاء قواعد بيانات صغيرة ومتوسطة الحجم
+      داخل الشركات والمؤسسات، ويُتيح تخزين البيانات وتنظيمها واسترجاعها من خلال واجهات رسومية بسيطة.
+    </p>
+
+    <h3>المفاهيم الأساسية</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>المصطلح</th>
+          <th>الشرح</th>
+          <th>مثال</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>قاعدة البيانات (Base de données)</td>
+          <td>ملف واحد يجمع كل الجداول والاستعلامات والنماذج والتقارير.</td>
+          <td><code class="ltr">Gestion_École.accdb</code></td>
+        </tr>
+        <tr>
+          <td>الجدول (Table)</td>
+          <td>بنية تخزّن البيانات في صفوف وأعمدة.</td>
+          <td>جدول الطلبة</td>
+        </tr>
+        <tr>
+          <td>السجل (Enregistrement)</td>
+          <td>صف واحد داخل الجدول يمثّل عنصرًا واحدًا.</td>
+          <td>طالب واحد</td>
+        </tr>
+        <tr>
+          <td>الحقل (Champ)</td>
+          <td>عمود يمثّل خاصية معيّنة.</td>
+          <td>الاسم، اللقب، العمر</td>
+        </tr>
+        <tr>
+          <td>المفتاح الأساسي (Clé primaire)</td>
+          <td>حقل يُميّز كل سجل تمييزًا فريدًا.</td>
+          <td>رقم التسجيل</td>
+        </tr>
+        <tr>
+          <td>الاستعلام (Requête)</td>
+          <td>أداة لاستخراج البيانات حسب شروط معيّنة.</td>
+          <td>الطلبة الذين أعمارهم &gt; 15</td>
+        </tr>
+        <tr>
+          <td>النموذج (Formulaire)</td>
+          <td>واجهة لإدخال البيانات وتحريرها بشكل مريح.</td>
+          <td>نموذج إضافة طالب</td>
+        </tr>
+        <tr>
+          <td>التقرير (État / Rapport)</td>
+          <td>عرض منظّم للبيانات قصد الطباعة أو النشر.</td>
+          <td>قائمة طلبة القسم</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box">
+      <b>💡 ملاحظة:</b> كل قاعدة بيانات Access تُحفظ في ملف واحد بامتداد
+      <code class="ltr">.accdb</code> (أو <code class="ltr">.mdb</code> في الإصدارات القديمة).
+      هذا يختلف عن باقي أنظمة قواعد البيانات التي تخزّن كل جدول في ملف مستقل.
+    </div>
+
+    <h3>المكوّنات الرئيسية لواجهة Access</h3>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 620 300" role="img" aria-label="مخطط يوضح مكونات Access: الجداول والنماذج والاستعلامات والتقارير">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1a73e8"/>
+            <stop offset="100%" stop-color="#0d47a1"/>
+          </linearGradient>
+          <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2e7d32"/>
+            <stop offset="100%" stop-color="#1b5e20"/>
+          </linearGradient>
+          <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6a1b9a"/>
+            <stop offset="100%" stop-color="#4a148c"/>
+          </linearGradient>
+          <linearGradient id="g4" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#e65100"/>
+            <stop offset="100%" stop-color="#bf360c"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Centre: base -->
+        <circle cx="310" cy="150" r="52" fill="url(#g1)" opacity="0.95"/>
+        <circle cx="310" cy="150" r="52" fill="none" stroke="#fff" stroke-width="2" opacity="0.6"/>
+        <circle cx="310" cy="150" r="68" fill="none" stroke="#1a73e8" stroke-width="1.5" opacity="0.35" class="ring"/>
+        <text x="310" y="146" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">قاعدة</text>
+        <text x="310" y="164" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">البيانات</text>
+
+        <!-- Tables (top) -->
+        <rect x="60" y="30" width="150" height="60" rx="12" fill="url(#g2)"/>
+        <text x="135" y="55" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">📋 جداول</text>
+        <text x="135" y="74" text-anchor="middle" fill="#e8f5e9" font-size="11">Tables</text>
+
+        <!-- Forms (right) -->
+        <rect x="410" y="120" width="160" height="60" rx="12" fill="url(#g3)"/>
+        <text x="490" y="145" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">📝 نماذج</text>
+        <text x="490" y="164" text-anchor="middle" fill="#f3e5f5" font-size="11">Formulaires</text>
+
+        <!-- Queries (left) -->
+        <rect x="50" y="120" width="160" height="60" rx="12" fill="url(#g4)"/>
+        <text x="130" y="145" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">🔍 استعلامات</text>
+        <text x="130" y="164" text-anchor="middle" fill="#fff3e0" font-size="11">Requêtes</text>
+
+        <!-- Reports (bottom) -->
+        <rect x="230" y="220" width="160" height="60" rx="12" fill="url(#g2)"/>
+        <text x="310" y="245" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">📄 تقارير</text>
+        <text x="310" y="264" text-anchor="middle" fill="#e8f5e9" font-size="11">États</text>
+
+        <!-- Connections -->
+        <path d="M 210 60 L 270 120" stroke="#2e7d32" stroke-width="2.5" fill="none" class="flow-line"/>
+        <path d="M 210 150 L 258 150" stroke="#e65100" stroke-width="2.5" fill="none" class="flow-line slow"/>
+        <path d="M 362 150 L 410 150" stroke="#6a1b9a" stroke-width="2.5" fill="none" class="flow-line"/>
+        <path d="M 310 202 L 310 220" stroke="#2e7d32" stroke-width="2.5" fill="none" class="flow-line fast"/>
+
+        <!-- Packets -->
+        <circle r="5" fill="#fff" stroke="#2e7d32" stroke-width="2">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M 210 60 L 270 120"/>
+        </circle>
+        <circle r="5" fill="#fff" stroke="#e65100" stroke-width="2">
+          <animateMotion dur="2.4s" begin="0.6s" repeatCount="indefinite" path="M 210 150 L 258 150"/>
+        </circle>
+        <circle r="5" fill="#fff" stroke="#6a1b9a" stroke-width="2">
+          <animateMotion dur="2s" begin="0.3s" repeatCount="indefinite" path="M 362 150 L 410 150"/>
+        </circle>
+        <circle r="5" fill="#fff" stroke="#2e7d32" stroke-width="2">
+          <animateMotion dur="1.8s" begin="0.9s" repeatCount="indefinite" path="M 310 202 L 310 220"/>
+        </circle>
+
+        <!-- live dots -->
+        <circle cx="135" cy="30" r="4" fill="#4caf50" class="pulse-dot"/>
+        <circle cx="490" cy="120" r="4" fill="#4caf50" class="pulse-dot" style="animation-delay:0.4s"/>
+        <circle cx="130" cy="120" r="4" fill="#4caf50" class="pulse-dot" style="animation-delay:0.8s"/>
+        <circle cx="310" cy="220" r="4" fill="#4caf50" class="pulse-dot" style="animation-delay:1.2s"/>
+      </svg>
+      <div class="svg-caption">شكل 1: المكوّنات الرئيسية لواجهة MS Access وعلاقتها بقاعدة البيانات</div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2: MENU ============ -->
+  <section id="menu" class="c-orange">
+    <h2><span class="badge">2</span> قائمة Access (Menu d'Accès)</h2>
+
+    <p>
+      عند فتح برنامج Access تظهر واجهة تحتوي على <b>شريط القوائم (Ruban / Ribbon)</b>
+      وأزرار سريعة للوصول إلى الوظائف الأساسية. تنقسم القائمة إلى عدّة تبويبات:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>التبويب</th>
+          <th>الوظيفة الأساسية</th>
+          <th>أمثلة على الأزرار</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>ملف (Fichier)</b></td>
+          <td>فتح، حفظ، طباعة، خيارات عامة.</td>
+          <td>Ouvrir، Enregistrer، Imprimer</td>
+        </tr>
+        <tr>
+          <td><b>الصفحة الرئيسية (Accueil)</b></td>
+          <td>طريقة عرض البيانات، فرز، تصفية.</td>
+          <td>Affichage، Tri، Filtre</td>
+        </tr>
+        <tr>
+          <td><b>إنشاء (Créer)</b></td>
+          <td>إنشاء جداول، نماذج، استعلامات، تقارير.</td>
+          <td>Table، Formulaire، Requête</td>
+        </tr>
+        <tr>
+          <td><b>بيانات خارجية (Données externes)</b></td>
+          <td>استيراد وتصدير البيانات.</td>
+          <td>Importer، Exporter</td>
+        </tr>
+        <tr>
+          <td><b>أدوات قاعدة البيانات (Outils)</b></td>
+          <td>تحليل، ضغط وإصلاح، أمان.</td>
+          <td>Compacter، Analyser</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>خطوات إنشاء قاعدة بيانات جديدة</h3>
+    <ol>
+      <li>افتح Access ← اختر <b>قاعدة بيانات فارغة (Base de données vide)</b>.</li>
+      <li>اكتب اسم الملف (مثال: <code class="ltr">Gestion_École</code>).</li>
+      <li>اختر مكان الحفظ ← اضغط <b>إنشاء (Créer)</b>.</li>
+      <li>يظهر جدول فارغ باسم <code class="ltr">Table1</code> جاهز للتعديل.</li>
+    </ol>
+
+    <div class="box">
+      <b>💡 تذكير:</b> في Access، يجب أن يكون اسم الجدول فريدًا داخل قاعدة البيانات،
+      ويمكن أن يحتوي على أحرف وأرقام وشرطة سفلية، لكن يُفضّل تجنّب المسافات.
+    </div>
+  </section>
+
+  <!-- ============ SECTION 3: CREATE ============ -->
+  <section id="create" class="c-green">
+    <h2><span class="badge">3</span> إنشاء الهيكل (Création de la structure)</h2>
+
+    <p>
+      إنشاء الهيكل يعني تحديد <b>الجداول</b> و<b>الحقول</b> و<b>أنواع البيانات</b>
+      و<b>المفاتيح الأساسية</b>. هذه الخطوة أهم خطوة في تصميم قاعدة البيانات.
+    </p>
+
+    <h3>أنواع البيانات الأساسية في Access</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>نوع البيانات</th>
+          <th>الاستعمال</th>
+          <th>مثال</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">Texte court</code></td>
+          <td>نصوص قصيرة (≤ 255 حرف)</td>
+          <td>الاسم، اللقب</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">Texte long</code></td>
+          <td>نصوص طويلة</td>
+          <td>ملاحظات</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">Nombre</code></td>
+          <td>أعداد صحيحة أو عشرية</td>
+          <td>العمر، المعدّل</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">Date/Heure</code></td>
+          <td>تواريخ وأوقات</td>
+          <td>تاريخ الميلاد</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">Oui/Non</code></td>
+          <td>قيمة منطقية</td>
+          <td>مسجّل؟</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">NuméroAuto</code></td>
+          <td>ترقيم تلقائي (مفتاح أساسي)</td>
+          <td>رقم التسجيل</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>مثال كامل: إنشاء جدول "الطلبة"</h3>
+    <p>نفترض أننا نريد تخزين معلومات الطلبة في جدول واحد:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>اسم الحقل</th>
+          <th>نوع البيانات</th>
+          <th>الحجم / ملاحظة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Num_Etud</b></td>
+          <td>NuméroAuto</td>
+          <td>مفتاح أساسي</td>
+        </tr>
+        <tr>
+          <td><b>Nom</b></td>
+          <td>Texte court</td>
+          <td>حجم 30</td>
+        </tr>
+        <tr>
+          <td><b>Prenom</b></td>
+          <td>Texte court</td>
+          <td>حجم 30</td>
+        </tr>
+        <tr>
+          <td><b>Date_Naissance</b></td>
+          <td>Date/Heure</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><b>Moyenne</b></td>
+          <td>Nombre</td>
+          <td>حجم مزدوج</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>خطوات الإنشاء</h3>
+    <ol>
+      <li>تبويب <b>إنشاء (Créer)</b> ← <b>تصميم الجدول (Création de table)</b>.</li>
+      <li>اكتب أسماء الحقول وأنواع البيانات في جدول التصميم.</li>
+      <li>اختر الحقل <code class="ltr">Num_Etud</code> ← اضغط <b>مفتاح أساسي (Clé primaire)</b>.</li>
+      <li>احفظ الجدول باسم <code class="ltr">Étudiants</code>.</li>
+    </ol>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 620 300" role="img" aria-label="مخطط يوضح خطوات إنشاء جدول: التصميم ثم الحقول ثم المفتاح الأساسي ثم الحفظ">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#2e7d32"/>
+          </marker>
+        </defs>
+
+        <!-- Step 1 -->
+        <rect x="20" y="40" width="140" height="70" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+        <text x="90" y="68" text-anchor="middle" fill="#1b5e20" font-size="13" font-weight="700">1) تصميم</text>
+        <text x="90" y="88" text-anchor="middle" fill="#2e7d32" font-size="11">Création de table</text>
+        <text x="90" y="102" text-anchor="middle" fill="#2e7d32" font-size="10">Design View</text>
+
+        <!-- Step 2 -->
+        <rect x="180" y="40" width="140" height="70" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+        <text x="250" y="68" text-anchor="middle" fill="#1b5e20" font-size="13" font-weight="700">2) إضافة الحقول</text>
+        <text x="250" y="88" text-anchor="middle" fill="#2e7d32" font-size="11">Nom / Prénom / ...</text>
+        <text x="250" y="102" text-anchor="middle" fill="#2e7d32" font-size="10">Types de données</text>
+
+        <!-- Step 3 -->
+        <rect x="340" y="40" width="140" height="70" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+        <text x="410" y="68" text-anchor="middle" fill="#1b5e20" font-size="13" font-weight="700">3) مفتاح أساسي</text>
+        <text x="410" y="88" text-anchor="middle" fill="#2e7d32" font-size="11">Clé primaire</text>
+        <text x="410" y="102" text-anchor="middle" fill="#2e7d32" font-size="10">🔑</text>
+
+        <!-- Step 4 -->
+        <rect x="500" y="40" width="105" height="70" rx="10" fill="#c8e6c9" stroke="#1b5e20" stroke-width="2"/>
+        <text x="552" y="68" text-anchor="middle" fill="#1b5e20" font-size="13" font-weight="700">4) حفظ</text>
+        <text x="552" y="88" text-anchor="middle" fill="#2e7d32" font-size="11">Enregistrer</text>
+        <text x="552" y="102" text-anchor="middle" fill="#2e7d32" font-size="10">💾</text>
+
+        <!-- Arrows -->
+        <path d="M 160 75 L 178 75" stroke="#2e7d32" stroke-width="2" marker-end="url(#arr)" fill="none" class="flow-line"/>
+        <path d="M 320 75 L 338 75" stroke="#2e7d32" stroke-width="2" marker-end="url(#arr)" fill="none" class="flow-line"/>
+        <path d="M 480 75 L 498 75" stroke="#2e7d32" stroke-width="2" marker-end="url(#arr)" fill="none" class="flow-line"/>
+
+        <!-- Packets -->
+        <circle r="4" fill="#fff" stroke="#2e7d32" stroke-width="2">
+          <animateMotion dur="1.6s" repeatCount="indefinite" path="M 160 75 L 178 75"/>
+        </circle>
+        <circle r="4" fill="#fff" stroke="#2e7d32" stroke-width="2">
+          <animateMotion dur="1.6s" begin="0.4s" repeatCount="indefinite" path="M 320 75 L 338 75"/>
+        </circle>
+        <circle r="4" fill="#fff" stroke="#2e7d32" stroke-width="2">
+          <animateMotion dur="1.6s" begin="0.8s" repeatCount="indefinite" path="M 480 75 L 498 75"/>
+        </circle>
+
+        <!-- Representation of design view (bottom) -->
+        <rect x="60" y="150" width="500" height="130" rx="10" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect x="60" y="150" width="500" height="28" rx="10" fill="#1a73e8"/>
+        <text x="310" y="170" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Étudiants : Table Design</text>
+
+        <!-- Column headers -->
+        <line x1="60" y1="195" x2="560" y2="195" stroke="#cbd5e1"/>
+        <text x="120" y="188" text-anchor="middle" fill="#334155" font-size="11" font-weight="700">Nom du champ</text>
+        <text x="270" y="188" text-anchor="middle" fill="#334155" font-size="11" font-weight="700">Type de données</text>
+        <text x="430" y="188" text-anchor="middle" fill="#334155" font-size="11" font-weight="700">Description</text>
+
+        <!-- Rows -->
+        <text x="120" y="212" text-anchor="middle" fill="#0d47a1" font-size="11" font-weight="700">🔑 Num_Etud</text>
+        <text x="270" y="212" text-anchor="middle" fill="#334155" font-size="11">NuméroAuto</text>
+        <text x="430" y="212" text-anchor="middle" fill="#64748b" font-size="10">Clé primaire</text>
+
+        <text x="120" y="232" text-anchor="middle" fill="#334155" font-size="11">Nom</text>
+        <text x="270" y="232" text-anchor="middle" fill="#334155" font-size="11">Texte court (30)</text>
+        <text x="430" y="232" text-anchor="middle" fill="#64748b" font-size="10">—</text>
+
+        <text x="120" y="252" text-anchor="middle" fill="#334155" font-size="11">Prenom</text>
+        <text x="270" y="252" text-anchor="middle" fill="#334155" font-size="11">Texte court (30)</text>
+        <text x="430" y="252" text-anchor="middle" fill="#64748b" font-size="10">—</text>
+
+        <text x="120" y="270" text-anchor="middle" fill="#334155" font-size="11">Moyenne</text>
+        <text x="270" y="270" text-anchor="middle" fill="#334155" font-size="11">Nombre</text>
+        <text x="430" y="270" text-anchor="middle" fill="#64748b" font-size="10">0 à 20</text>
+      </svg>
+      <div class="svg-caption">شكل 2: خطوات إنشاء جدول Étudiants في وضع التصميم</div>
+    </div>
+
+    <div class="ok">
+      <b>✅ تحقّق:</b> بعد الحفظ، افتح الجدول في <b>وضع العرض (Feuille de données)</b>
+      وتأكّد من ظهور الأعمدة الخمسة بالترتيب الصحيح، وأن حقل <code class="ltr">Num_Etud</code>
+      يتعبّأ تلقائيًا بالأرقام 1، 2، 3...
+    </div>
+  </section>
+
+  <!-- ============ SECTION 4: MODIFY ============ -->
+  <section id="modify" class="c-purple">
+    <h2><span class="badge">4</span> تعديل الهيكل (Modification de la structure)</h2>
+
+    <p>
+      بعد إنشاء الجدول، قد نحتاج إلى <b>تعديل بنيته</b>: إضافة حقل، حذف حقل،
+      تغيير نوع بيانات، أو تغيير المفتاح الأساسي. كل ذلك يتم من
+      <b>وضع التصميم (Design View)</b>.
+    </p>
+
+    <h3>العمليات المتاحة</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>العملية</th>
+          <th>الطريقة</th>
+          <th>ملاحظة مهمة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>إضافة حقل جديد</td>
+          <td>اكتب في أول سطر فارغ في وضع التصميم.</td>
+          <td>يُضاف في آخر الجدول.</td>
+        </tr>
+        <tr>
+          <td>حذف حقل</td>
+          <td>حدّد الحقل ← زر <b>حذف الصفوف (Supprimer les lignes)</b>.</td>
+          <td>⚠️ تُفقد كل البيانات الموجودة في هذا الحقل!</td>
+        </tr>
+        <tr>
+          <td>تغيير نوع البيانات</td>
+          <td>اختر الحقل ← غيّر النوع في العمود الثاني.</td>
+          <td>قد تُفقد بعض البيانات عند التحويل.</td>
+        </tr>
+        <tr>
+          <td>تغيير المفتاح الأساسي</td>
+          <td>احذف المفتاح القديم ثم عيّن حقلًا جديدًا.</td>
+          <td>لا يمكن وجود مفتاحين أساسيين في جدول واحد.</td>
+        </tr>
+        <tr>
+          <td>إعادة ترتيب الحقول</td>
+          <td>اسحب الحقل بالفأرة لأعلى أو أسفل.</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="warn">
+      <b>⚠️ تحذير:</b> قبل أي تعديل على بنية جدول يحتوي على بيانات،
+      قم دائمًا بـ<b>نسخة احتياطية (Sauvegarde)</b> من ملف قاعدة البيانات،
+      لأن بعض التعديلات لا يمكن التراجع عنها.
+    </div>
+
+    <h3>مثال: إضافة حقل "Adresse" إلى جدول Étudiants</h3>
+    <ol>
+      <li>انقر بزر الفأرة الأيمن على اسم الجدول ← <b>تصميم (Design View)</b>.</li>
+      <li>في أول سطر فارغ اكتب <code class="ltr">Adresse</code>.</li>
+      <li>اختر النوع <code class="ltr">Texte court</code>.</li>
+      <li>احفظ بـ <code class="ltr">Ctrl + S</code>.</li>
+      <li>النتيجة: أصبح الجدول يحتوي على 6 حقول بدل 5.</li>
+    </ol>
+  </section>
+
+  <!-- ============ SECTION 5: SAISIE ============ -->
+  <section id="saisie" class="c-teal">
+    <h2><span class="badge">5</span> إدخال البيانات (Saisie)</h2>
+
+    <p>
+      <b>الإدخال (Saisie)</b> هو عملية كتابة السجلات داخل الجدول. يمكن أن يتم
+      بطريقتين:
+    </p>
+
+    <ul>
+      <li>مباشرة في <b>وضع العرض (Feuille de données)</b>.</li>
+      <li>عبر <b>نموذج (Formulaire)</b> مصمَّم خصيصًا للإدخال.</li>
+    </ul>
+
+    <h3>الإدخال مباشرةً في الجدول</h3>
+    <ol>
+      <li>افتح الجدول بالنقر المزدوج عليه.</li>
+      <li>ضع المؤشر في أول خانة فارغة.</li>
+      <li>اكتب قيمة ثم اضغط <b>Tab</b> للانتقال إلى الحقل التالي.</li>
+      <li>عند الانتهاء من السجل الأخير، يظهر سجل جديد فارغ تلقائيًا (بعلامة *).</li>
+    </ol>
+
+    <h3>مثال تطبيقي</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Num_Etud</th>
+          <th>Nom</th>
+          <th>Prenom</th>
+          <th>Date_Naissance</th>
+          <th>Moyenne</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Benali</td>
+          <td>Ahmed</td>
+          <td>12/03/2005</td>
+          <td>15.25</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Alaoui</td>
+          <td>Fatima</td>
+          <td>25/07/2004</td>
+          <td>17.80</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Tazi</td>
+          <td>Youssef</td>
+          <td>08/11/2005</td>
+          <td>13.40</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box">
+      <b>💡 نصيحة:</b> استخدم <b>النماذج (Formulaires)</b> عند إدخال كميات كبيرة من
+      البيانات، لأنها تسمح بتنظيم الحقول في شاشة واحدة مريحة، مع إمكانية
+      إضافة أزرار تحقّق (Boutons de validation).
+    </div>
+
+    <h3>مثال على نموذج (Formulaire)</h3>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 620 260" role="img" aria-label="نموذج إدخال طالب بحقول الاسم واللقب والمعدل">
+        <!-- Form window -->
+        <rect x="100" y="20" width="420" height="220" rx="12" fill="#fff" stroke="#00796b" stroke-width="2"/>
+        <rect x="100" y="20" width="420" height="34" rx="12" fill="#00796b"/>
+        <text x="310" y="42" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">نموذج: إضافة طالب جديد</text>
+
+        <!-- Field 1: Nom -->
+        <text x="490" y="90" text-anchor="end" direction="ltr" fill="#0f766e" font-size="12" font-weight="700">Nom :</text>
+        <rect x="150" y="72" width="270" height="28" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+        <text x="162" y="90" direction="ltr" fill="#334155" font-size="12">Benali</text>
+
+        <!-- Field 2: Prénom -->
+        <text x="490" y="132" text-anchor="end" direction="ltr" fill="#0f766e" font-size="12" font-weight="700">Prénom :</text>
+        <rect x="150" y="114" width="270" height="28" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+        <text x="162" y="132" direction="ltr" fill="#334155" font-size="12">Ahmed</text>
+
+        <!-- Field 3: Moyenne -->
+        <text x="490" y="174" text-anchor="end" direction="ltr" fill="#0f766e" font-size="12" font-weight="700">Moyenne :</text>
+        <rect x="150" y="156" width="270" height="28" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+        <text x="162" y="174" direction="ltr" fill="#334155" font-size="12">15.25</text>
+
+        <!-- Buttons -->
+        <rect x="160" y="200" width="120" height="30" rx="8" fill="#2e7d32"/>
+        <text x="220" y="220" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">✅ حفظ</text>
+
+        <rect x="290" y="200" width="120" height="30" rx="8" fill="#c62828"/>
+        <text x="350" y="220" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">✖ إلغاء</text>
+
+        <!-- Live dot -->
+        <circle cx="115" cy="32" r="4" fill="#4caf50" class="pulse-dot"/>
+      </svg>
+      <div class="svg-caption">شكل 3: نموذج (Formulaire) لإدخال بيانات طالب</div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 6: EDIT ============ -->
+  <section id="edit" class="c-pink">
+    <h2><span class="badge">6</span> التحرير (Edition)</h2>
+
+    <p>
+      <b>التحرير (Edition)</b> هو عملية تعديل السجلات الموجودة مسبقًا:
+      تغيير قيمة، إضافة سجل جديد، حذف سجل، أو تحديث عدة سجلات دفعة واحدة.
+    </p>
+
+    <h3>العمليات الأساسية</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>العملية</th>
+          <th>الطريقة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>تعديل قيمة</td>
+          <td>انقر داخل الخانة، عدّل النص، ثم اضغط Enter.</td>
+        </tr>
+        <tr>
+          <td>حذف سجل</td>
+          <td>حدّد الصف كاملًا (بالزر الأيسر على الهامش) ← زر <b>حذف (Supprimer)</b>.</td>
+        </tr>
+        <tr>
+          <td>إضافة سجل</td>
+          <td>انتقل إلى آخر سجل (زر <code class="ltr">▶|</code>) ← اكتب بياناتك.</td>
+        </tr>
+        <tr>
+          <td>تحديث عدة سجلات</td>
+          <td>استعمل <b>استعلام تحديث (Requête Mise à jour)</b> (سنراها في القسم 7).</td>
+        </tr>
+        <tr>
+          <td>تراجع عن آخر عملية</td>
+          <td><code class="ltr">Ctrl + Z</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>مثال: تغيير معدّل الطالب رقم 3</h3>
+    <ol>
+      <li>افتح جدول <code class="ltr">Étudiants</code>.</li>
+      <li>ابحث عن السجل <code class="ltr">Num_Etud = 3</code>.</li>
+      <li>انقر داخل خانة <code class="ltr">Moyenne</code>.</li>
+      <li>امسح القيمة القديمة <code class="ltr">13.40</code> واكتب <code class="ltr">14.60</code>.</li>
+      <li>اضغط <b>Enter</b> ← الحفظ تلقائي.</li>
+    </ol>
+
+    <div class="warn">
+      <b>⚠️ انتبه:</b> لا يمكن التراجع عن حذف سجل بعد إغلاق الجدول. لذلك
+      يُستحسن تأكيد الحذف قبل الضغط على <b>نعم (Oui)</b>.
+    </div>
+  </section>
+
+  <!-- ============ SECTION 7: QUERY ============ -->
+  <section id="query" class="c-red">
+    <h2><span class="badge">7</span> إعداد استعلام بسيط (Sélection / Mise à jour)</h2>
+
+    <p>
+      <b>الاستعلام (Requête)</b> أداة لاستخراج بيانات من جدول واحد أو أكثر حسب
+      شروط محدّدة. نوعان رئيسيان:
+    </p>
+
+    <ul>
+      <li><b>استعلام تحديد (Requête Sélection)</b>: يعرض بيانات دون تعديلها.</li>
+      <li><b>استعلام تحديث (Requête Mise à jour)</b>: يعدّل بيانات الجدول فعليًا.</li>
+    </ul>
+
+    <h3>أ) استعلام التحديد (Requête Sélection)</h3>
+    <p>
+      نريد عرض الطلبة الذين معدّلهم أكبر من أو يساوي <b>15</b>.
+    </p>
+
+    <ol>
+      <li>تبويب <b>إنشاء (Créer)</b> ← <b>تصميم الاستعلام (Création de requête)</b>.</li>
+      <li>أضف جدول <code class="ltr">Étudiants</code>.</li>
+      <li>اسحب الحقول <code class="ltr">Nom</code> و<code class="ltr">Prenom</code> و<code class="ltr">Moyenne</code>.</li>
+      <li>في سطر <b>المعيار (Critère)</b> تحت <code class="ltr">Moyenne</code> اكتب: <code class="ltr">&gt;=15</code>.</li>
+      <li>اضغط <b>تشغيل (Exécuter)</b>.</li>
+    </ol>
+
+    <div class="ok">
+      <b>✅ النتيجة:</b> يعرض الاستعلام الطلبة الذين معدّلهم ≥ 15 (أي بن علي أحمد وعلوي فاطمة).
+    </div>
+
+    <h4>ما يعادله في SQL</h4>
+    <pre>SELECT Nom, Prenom, Moyenne
+FROM Étudiants
+WHERE Moyenne &gt;= 15;</pre>
+
+    <h3>ب) استعلام التحديث (Requête Mise à jour)</h3>
+    <p>
+      نريد زيادة معدّل كل الطلبة بـ <b>0.5</b> نقطة (مثلًا بسبب نقطة المراقبة المستمرة).
+    </p>
+
+    <ol>
+      <li>تبويب <b>إنشاء (Créer)</b> ← <b>تصميم الاستعلام (Création de requête)</b>.</li>
+      <li>أضف جدول <code class="ltr">Étudiants</code>.</li>
+      <li>في تبويب <b>نوع الاستعلام (Type de requête)</b> اختر <b>تحديث (Mise à jour)</b>.</li>
+      <li>في سطر <b>تحديث إلى (Mettre à jour)</b> تحت الحقل <code class="ltr">Moyenne</code> اكتب:</li>
+      <li>الصيغة: <code class="ltr">[Moyenne] + 0.5</code>.</li>
+      <li>اضغط <b>تشغيل (Exécuter)</b> ← ستظهر رسالة تأكيد ← اضغط <b>نعم (Oui)</b>.</li>
+    </ol>
+
+    <h4>ما يعادله في SQL</h4>
+    <pre>UPDATE Étudiants
+SET Moyenne = Moyenne + 0.5;</pre>
+
+    <div class="warn">
+      <b>⚠️ مهم جدًّا:</b> استعلام التحديث <u>يعدّل البيانات فعليًا</u> في الجدول
+      ولا يمكن التراجع بسهولة. احفظ نسخة احتياطية قبل التنفيذ، أو استعمل
+      <b>معايير (Critères)</b> دقيقة لتحديد السجلات المستهدفة فقط.
+    </div>
+
+    <h3>مخطط توضيحي: الفرق بين الاستعلامين</h3>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 300" role="img" aria-label="مقارنة بين استعلام التحديد واستعلام التحديث">
+        <defs>
+          <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#c62828"/>
+          </marker>
+        </defs>
+
+        <!-- Selection -->
+        <rect x="20" y="30" width="280" height="240" rx="12" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+        <text x="160" y="55" text-anchor="middle" fill="#1b5e20" font-size="13" font-weight="700">🔍 استعلام تحديد</text>
+        <text x="160" y="72" text-anchor="middle" fill="#2e7d32" font-size="11">Requête Sélection</text>
+
+        <rect x="40" y="90" width="120" height="50" rx="8" fill="#fff" stroke="#2e7d32" stroke-width="1.5"/>
+        <text x="100" y="112" text-anchor="middle" fill="#1b5e20" font-size="11" font-weight="700">الجدول</text>
+        <text x="100" y="128" text-anchor="middle" fill="#334155" font-size="10">Étudiants</text>
+
+        <path d="M 160 115 L 200 115" stroke="#2e7d32" stroke-width="2" fill="none" class="flow-line"/>
+        <circle r="4" fill="#fff" stroke="#2e7d32" stroke-width="2">
+          <animateMotion dur="1.4s" repeatCount="indefinite" path="M 160 115 L 200 115"/>
+        </circle>
+
+        <rect x="200" y="90" width="90" height="50" rx="8" fill="#c8e6c9" stroke="#2e7d32" stroke-width="1.5"/>
+        <text x="245" y="112" text-anchor="middle" fill="#1b5e20" font-size="11" font-weight="700">نتيجة</text>
+        <text x="245" y="128" text-anchor="middle" fill="#334155" font-size="10">عرض فقط</text>
+
+        <text x="160" y="170" text-anchor="middle" fill="#334155" font-size="11">✔️ لا تغيير في الجدول</text>
+        <text x="160" y="192" text-anchor="middle" fill="#334155" font-size="11">✔️ آمن تمامًا</text>
+        <text x="160" y="214" text-anchor="middle" fill="#334155" font-size="11">✔️ يمكن حفظه وتشغيله</text>
+        <text x="160" y="236" text-anchor="middle" fill="#334155" font-size="11">✔️ أمثلة: WHERE, ORDER BY</text>
+
+        <text x="160" y="262" text-anchor="middle" fill="#2e7d32" font-size="11" font-weight="700">SELECT ... FROM ... WHERE ...</text>
+
+        <!-- Update -->
+        <rect x="340" y="30" width="280" height="240" rx="12" fill="#ffebee" stroke="#c62828" stroke-width="2"/>
+        <text x="480" y="55" text-anchor="middle" fill="#b71c1c" font-size="13" font-weight="700">✏️ استعلام تحديث</text>
+        <text x="480" y="72" text-anchor="middle" fill="#c62828" font-size="11">Requête Mise à jour</text>
+
+        <rect x="360" y="90" width="120" height="50" rx="8" fill="#fff" stroke="#c62828" stroke-width="1.5"/>
+        <text x="420" y="112" text-anchor="middle" fill="#b71c1c" font-size="11" font-weight="700">الجدول</text>
+        <text x="420" y="128" text-anchor="middle" fill="#334155" font-size="10">Étudiants</text>
+
+        <path d="M 480 115 L 520 115" stroke="#c62828" stroke-width="2" fill="none" class="flow-line"/>
+        <circle r="4" fill="#fff" stroke="#c62828" stroke-width="2">
+          <animateMotion dur="1.4s" repeatCount="indefinite" path="M 480 115 L 520 115"/>
+        </circle>
+
+        <rect x="520" y="90" width="90" height="50" rx="8" fill="#ffcdd2" stroke="#c62828" stroke-width="1.5"/>
+        <text x="565" y="112" text-anchor="middle" fill="#b71c1c" font-size="11" font-weight="700">تعديل</text>
+        <text x="565" y="128" text-anchor="middle" fill="#334155" font-size="10">فعلي</text>
+
+        <text x="480" y="170" text-anchor="middle" fill="#334155" font-size="11">⚠️ يعدّل البيانات فعليًا</text>
+        <text x="480" y="192" text-anchor="middle" fill="#334155" font-size="11">⚠️ يحتاج تأكيد قبل التنفيذ</text>
+        <text x="480" y="214" text-anchor="middle" fill="#334155" font-size="11">⚠️ يُستحسن نسخة احتياطية</text>
+        <text x="480" y="236" text-anchor="middle" fill="#334155" font-size="11">✔️ يوفّر الوقت على دفعات</text>
+
+        <text x="480" y="262" text-anchor="middle" fill="#c62828" font-size="11" font-weight="700">UPDATE ... SET ... WHERE ...</text>
+      </svg>
+      <div class="svg-caption">شكل 4: مقارنة بين استعلام التحديد واستعلام التحديث</div>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 8: SAVE & RUN ============ -->
+  <section id="save" class="c-slate">
+    <h2><span class="badge">8</span> حفظ الاستعلامات وتنفيذها</h2>
+
+    <p>
+      بعد إنشاء الاستعلام، يمكن <b>حفظه (Enregistrer)</b> ليصبح كائنًا دائمًا
+      داخل قاعدة البيانات، ثم <b>تنفيذه (Exécuter)</b> في أي وقت.
+    </p>
+
+    <h3>خطوات الحفظ</h3>
+    <ol>
+      <li>بعد إعداد الاستعلام، اضغط <code class="ltr">Ctrl + S</code>.</li>
+      <li>اكتب اسمًا واضحًا مثل: <code class="ltr">Q_Étudiants_Moy15</code>.</li>
+      <li>اضغط <b>موافق (OK)</b>.</li>
+      <li>يظهر الاستعلام في <b>جزء التنقل (Volet de navigation)</b> بأيقونة مميزة.</li>
+    </ol>
+
+    <h3>تنفيذ استعلام محفوظ</h3>
+    <ul>
+      <li>انقر نقرًا مزدوجًا على اسم الاستعلام في جزء التنقل.</li>
+      <li>أو: انقر بالزر الأيمن ← <b>فتح (Ouvrir)</b> / <b>عرض التصميم (Mode Création)</b>.</li>
+      <li>زر <b>تشغيل (Exécuter)</b> (<code class="ltr">!</code>) يُعيد تنفيذ الاستعلام.</li>
+    </ul>
+
+    <h3>أفضل الممارسات</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>الممارسة</th>
+          <th>السبب</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>تسمية الاستعلامات بأسماء واضحة</td>
+          <td>تسهيل الصيانة والبحث.</td>
+        </tr>
+        <tr>
+          <td>استخدام بادئة <code class="ltr">Q_</code></td>
+          <td>التمييز بينها وبين الجداول.</td>
+        </tr>
+        <tr>
+          <td>حفظ نسخة من الاستعلام قبل التعديل</td>
+          <td>الرجوع للنسخة القديمة عند الحاجة.</td>
+        </tr>
+        <tr>
+          <td>اختبار استعلام التحديث على بيانات تجريبية</td>
+          <td>تجنّب فقدان بيانات حقيقية.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box">
+      <b>💡 فكرة:</b> يمكن ربط الاستعلام بنموذج أو تقرير. مثلًا:
+      استعلام التحديد <code class="ltr">Q_Étudiants_Moy15</code> يمكن أن يكون
+      مصدرًا لتقرير (État) يعرض قائمة الطلبة المتميّزين.
+    </div>
+  </section>
+
+  <!-- ============ SECTION 9: ERRORS ============ -->
+  <section id="errors" class="c-red">
+    <h2><span class="badge">9</span> الأخطاء الشائعة</h2>
+
+    <div class="warn">
+      <b>⚠️ خطأ 1: نسيان المفتاح الأساسي</b><br>
+      إذا أنشأت جدولًا بدون <code class="ltr">Clé primaire</code>، لا يمكنك لاحقًا
+      الربط مع جدول آخر بشكل موثوق، وقد يفشل Access في التعرّف على السجلات.
+      <br><b>الحل:</b> عيّن دائمًا حقلًا فريدًا (مثل رقم التسجيل) كمفتاح أساسي.
+    </div>
+
+    <div class="warn">
+      <b>⚠️ خطأ 2: تشغيل استعلام تحديث بدون معيار</b><br>
+      تشغيل <code class="ltr">UPDATE Étudiants SET Moyenne = Moyenne + 0.5;</code>
+      بدون <code class="ltr">WHERE</code> يعدّل <u>جميع</u> السجلات. إذا كنت تريد
+      طالبًا واحدًا فقط، انسَ <code class="ltr">WHERE Num_Etud = 3</code>.
+      <br><b>الحل:</b> استخدم دائمًا جملة <code class="ltr">WHERE</code> دقيقة،
+      واحفظ نسخة احتياطية قبل التنفيذ.
+    </div>
+
+    <div class="warn">
+      <b>⚠️ خطأ 3: خلط بين الحفظ التلقائي والحفظ اليدوي</b><br>
+      في وضع <b>العرض (Feuille de données)</b>، التعديلات تُحفظ تلقائيًا عند
+      الانتقال إلى سجل آخر، أمّا في وضع <b>التصميم (Design View)</b> فيجب
+      الضغط على <code class="ltr">Ctrl + S</code>.
+      <br><b>الحل:</b> احفظ دائمًا بعد أي تعديل على البنية.
+    </div>
+  </section>
+
+  <!-- ============ SECTION 10: SUMMARY ============ -->
+  <section id="summary" class="c-blue">
+    <h2><span class="badge">10</span> جدول ملخّص</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>المفهوم</th>
+          <th>التعريف</th>
+          <th>المكان في Access</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>قاعدة البيانات</td>
+          <td>ملف <code class="ltr">.accdb</code> يجمع كل الكائنات</td>
+          <td>ملف واحد</td>
+        </tr>
+        <tr>
+          <td>الجدول (Table)</td>
+          <td>تخزين البيانات في صفوف وأعمدة</td>
+          <td>تبويب إنشاء ← Table</td>
+        </tr>
+        <tr>
+          <td>الحقل (Champ)</td>
+          <td>عمود له اسم ونوع بيانات</td>
+          <td>وضع التصميم</td>
+        </tr>
+        <tr>
+          <td>المفتاح الأساسي</td>
+          <td>حقل يميّز كل سجل</td>
+          <td>Design View 🔑</td>
+        </tr>
+        <tr>
+          <td>الإدخال (Saisie)</td>
+          <td>كتابة السجلات</td>
+          <td>Feuille de données / Formulaire</td>
+        </tr>
+        <tr>
+          <td>التحرير (Edition)</td>
+          <td>تعديل / حذف السجلات</td>
+          <td>Feuille de données</td>
+        </tr>
+        <tr>
+          <td>الاستعلام (Requête)</td>
+          <td>استخراج / تحديث البيانات</td>
+          <td>Créer ← Requête</td>
+        </tr>
+        <tr>
+          <td>استعلام تحديد</td>
+          <td>عرض فقط دون تعديل</td>
+          <td><code class="ltr">SELECT ... WHERE</code></td>
+        </tr>
+        <tr>
+          <td>استعلام تحديث</td>
+          <td>تعديل البيانات فعليًا</td>
+          <td><code class="ltr">UPDATE ... SET ... WHERE</code></td>
+        </tr>
+        <tr>
+          <td>حفظ الاستعلام</td>
+          <td>تخزينه في جزء التنقل</td>
+          <td><code class="ltr">Ctrl + S</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============ SECTION 11: EXERCISES ============ -->
+  <section id="exercises" class="c-purple">
+    <h2><span class="badge">11</span> تمارين محلولة</h2>
+
+    <div class="exo-card">
+      <h4>تمرين 1</h4>
+      <p>
+        أنشئ جدولًا باسم <code class="ltr">Produits</code> يحتوي على الحقول التالية:
+        <code class="ltr">Code_Produit</code> (NuméroAuto)،
+        <code class="ltr">Désignation</code> (Texte court)،
+        <code class="ltr">Prix</code> (Nombre)،
+        <code class="ltr">Quantité</code> (Nombre).
+        ما هو المفتاح الأساسي المناسب؟
+      </p>
+      <div class="sol">
+        <b>الحل:</b> المفتاح الأساسي هو <code class="ltr">Code_Produit</code> لأنه
+        فريد وقابل للترقيم التلقائي. الحقول الأربعة تُملأ كما يلي:
+        <pre>Code_Produit  | NuméroAuto      | 🔑 Clé primaire
+Désignation   | Texte court (50)
+Prix          | Nombre (Double)
+Quantité      | Nombre (Entier long)</pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 2</h4>
+      <p>
+        أنشئ استعلام تحديد يعرض <code class="ltr">Désignation</code> و<code class="ltr">Prix</code>
+        للمنتجات التي يزيد سعرها عن <b>100</b>.
+      </p>
+      <div class="sol">
+        <b>الحل:</b> في وضع تصميم الاستعلام:
+        <pre>SELECT Désignation, Prix
+FROM Produits
+WHERE Prix &gt; 100;</pre>
+        أو من خلال سطر <b>Critère</b> تحت الحقل <code class="ltr">Prix</code>:
+        <code class="ltr">&gt;100</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 3</h4>
+      <p>
+        أضف حقل <code class="ltr">Fournisseur</code> من نوع <code class="ltr">Texte court</code>
+        إلى جدول <code class="ltr">Produits</code>. كم يصبح عدد الحقول؟
+      </p>
+      <div class="sol">
+        <b>الحل:</b> عدد الحقول الأصلي = 4. نضيف حقلًا واحدًا = 5.
+        العملية: <br>
+        <code class="ltr">4 + 1 = 5</code> حقول.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 4</h4>
+      <p>
+        اكتب استعلام تحديث يزيد سعر كل المنتجات التي كميتها أقل من <b>5</b>
+        بنسبة <b>10%</b>. ثم اشرح كيف تحفظه وتنفّذه.
+      </p>
+      <div class="sol">
+        <b>الحل:</b>
+        <pre>UPDATE Produits
+SET Prix = Prix * 1.10
+WHERE Quantité &lt; 5;</pre>
+        <b>الحفظ:</b> اضغط <code class="ltr">Ctrl + S</code> وسمّه <code class="ltr">Q_AugmenterPrix</code>.<br>
+        <b>التنفيذ:</b> نقر مزدوج على اسم الاستعلام في جزء التنقل ← Access يسأل عن
+        تأكيد ← اضغط <b>نعم (Oui)</b>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 5</h4>
+      <p>
+        عند فتح جدول <code class="ltr">Produits</code> تظهر الأعمدة بترتيب غير مناسب.
+        كيف تعيد ترتيبها؟ وهل يؤثر ذلك على البيانات؟
+      </p>
+      <div class="sol">
+        <b>الحل:</b> في <b>Design View</b>، اسحب اسم الحقل بالفأرة إلى الموضع
+        المطلوب، ثم احفظ. <br>
+        لا يؤثر الترتيب على البيانات المخزنة، لأن كل حقل يبقى مرتبطًا بقيمه.
+      </div>
+    </div>
+
+    <div class="exo-card" style="border-color:#f9a825; background:#fffde7;">
+      <h4 style="color:#bf6f00;">⭐ تمرين إضافي: صحيح أم خطأ</h4>
+      <ol>
+        <li>في Access، يمكن حفظ أكثر من مفتاح أساسي في جدول واحد. <b>( )</b></li>
+        <li>استعلام التحديث يمكن التراجع عنه تلقائيًا بعد تنفيذه. <b>( )</b></li>
+        <li>ملف قاعدة البيانات في Access يحمل امتداد <code class="ltr">.accdb</code>. <b>( )</b></li>
+        <li>يمكن تنفيذ استعلام تحديد أكثر من مرة دون تغيير البيانات. <b>( )</b></li>
+      </ol>
+      <div class="sol">
+        <b>الحلول:</b><br>
+        1. ❌ خطأ — مفتاح أساسي واحد فقط لكل جدول.<br>
+        2. ❌ خطأ — لا يمكن التراجع إلا إذا لم يُغلق الجدول؛ يُستحسن النسخ الاحتياطي.<br>
+        3. ✅ صحيح.<br>
+        4. ✅ صحيح — SELECT لا يعدّل البيانات.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    📘 صفحة الدرس جاهزة للطباعة أو الحفظ بصيغة PDF — «Gérer une base de données avec MS Access»
+  </footer>
+
+</div>
+
+</body>
+</html>

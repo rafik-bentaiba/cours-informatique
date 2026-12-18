@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اكتساب مفاهيم حول أنظمة إدارة قواعد البيانات (SGBD)</title>
+<style>
+/* ============ BASE ============ */
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:"Segoe UI","Tahoma","Arial",sans-serif;
+  margin:0;
+  background:#f4f7fb;
+  color:#1f2937;
+  font-size:15px;
+  line-height:1.95;
+  -webkit-text-size-adjust:100%;
+}
+
+/* ============ PRINT BUTTON ============ */
+.print-btn{
+  position:fixed;
+  top:14px;left:14px;
+  z-index:9999;
+  background:linear-gradient(135deg,#2563eb,#06b6d4);
+  color:#fff;
+  border:none;
+  padding:12px 20px;
+  border-radius:12px;
+  font-size:15px;
+  font-weight:700;
+  font-family:inherit;
+  cursor:pointer;
+  box-shadow:0 8px 22px rgba(37,99,235,.38);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.print-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(37,99,235,.48);}
+.print-btn:active{transform:translateY(0);}
+
+/* ============ HERO ============ */
+.hero{
+  background:linear-gradient(120deg,#1e3a8a,#2563eb,#0ea5e9,#1e40af);
+  background-size:200% 200%;
+  color:#fff;
+  padding:52px 20px 44px;
+  text-align:center;
+  border-radius:0 0 28px 28px;
+  box-shadow:0 10px 30px rgba(30,58,138,.25);
+  animation:fadeInUp .9s ease both, heroShift 9s ease-in-out infinite;
+}
+.hero h1{
+  margin:0 0 10px;
+  font-size:clamp(21px,4.2vw,32px);
+  font-weight:800;
+  line-height:1.5;
+  text-shadow:0 3px 14px rgba(0,0,0,.22);
+}
+.hero .sub{
+  margin:0;
+  font-size:clamp(13px,2.4vw,17px);
+  opacity:.94;
+  font-weight:500;
+}
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:center;
+  margin-top:20px;
+}
+.chip{
+  background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.4);
+  color:#fff;
+  padding:6px 15px;
+  border-radius:999px;
+  font-size:13.5px;
+  font-weight:600;
+  backdrop-filter:blur(4px);
+}
+
+/* ============ TABLE OF CONTENTS ============ */
+.toc{
+  max-width:1000px;
+  margin:26px auto;
+  background:#fff;
+  border-radius:18px;
+  padding:20px 22px 24px;
+  box-shadow:0 6px 24px rgba(15,23,42,.08);
+  animation:fadeInUp .8s .12s ease both;
+  page-break-inside:avoid;
+}
+.toc-title{
+  font-size:18px;
+  font-weight:800;
+  color:#1e3a8a;
+  margin:0 0 14px;
+  padding-right:12px;
+  border-right:5px solid #2563eb;
+}
+.toc ol{
+  list-style:none;
+  padding:0;margin:0;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:8px;
+}
+.toc a{
+  display:block;
+  text-decoration:none;
+  color:#1e293b;
+  background:#f1f5f9;
+  padding:10px 14px;
+  border-radius:10px;
+  font-size:14.5px;
+  font-weight:600;
+  border-right:4px solid #2563eb;
+  transition:background .2s ease, transform .2s ease;
+}
+.toc a:hover{background:#dbeafe;transform:translateX(-5px);}
+
+/* ============ SECTIONS ============ */
+.section{
+  max-width:1000px;
+  margin:26px auto;
+  background:#fff;
+  border-radius:18px;
+  padding:24px 24px 28px;
+  box-shadow:0 6px 24px rgba(15,23,42,.08);
+  animation:fadeInUp .75s ease both;
+}
+h2{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:21px;
+  font-weight:800;
+  margin:0 0 16px;
+  color:var(--c,#2563eb);
+  border-bottom:2px solid rgba(15,23,42,.07);
+  padding-bottom:10px;
+  page-break-after:avoid;
+}
+h2 .badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:38px;height:38px;
+  flex:0 0 auto;
+  border-radius:50%;
+  background:var(--c,#2563eb);
+  color:#fff;
+  font-size:17px;
+  font-weight:800;
+  box-shadow:0 4px 12px rgba(0,0,0,.18);
+}
+h3{
+  position:relative;
+  font-size:16.5px;
+  font-weight:700;
+  color:#0f172a;
+  margin:22px 0 10px;
+  padding-right:15px;
+  page-break-after:avoid;
+}
+h3::before{
+  content:"";
+  position:absolute;
+  right:0;top:5px;bottom:5px;
+  width:5px;
+  border-radius:4px;
+  background:var(--c,#2563eb);
+}
+p{margin:9px 0;}
+ul,ol{margin:8px 0;padding-right:22px;}
+li{margin:5px 0;}
+
+/* ============ SECTION COLORS ============ */
+.sec-blue{--c:#2563eb;}
+.sec-teal{--c:#0d9488;}
+.sec-green{--c:#16a34a;}
+.sec-orange{--c:#ea580c;}
+.sec-purple{--c:#7c3aed;}
+.sec-red{--c:#dc2626;}
+.sec-pink{--c:#db2777;}
+.sec-slate{--c:#475569;}
+
+/* ============ TABLES ============ */
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin:16px auto;
+  font-size:14px;
+  page-break-inside:avoid;
+  background:#fff;
+}
+th{
+  background:var(--c,#2563eb);
+  color:#fff;
+  padding:10px 10px;
+  font-size:14px;
+  font-weight:700;
+  border:1px solid var(--c,#2563eb);
+}
+td{
+  border:1px solid #e2e8f0;
+  padding:9px 10px;
+  text-align:center;
+  vertical-align:middle;
+}
+tbody tr:nth-child(even){background:#f8fafc;}
+tbody tr:hover{background:#f1f5f9;}
+
+/* ============ INFO BOXES ============ */
+.box,.warn,.ok{
+  border-radius:12px;
+  padding:13px 17px;
+  margin:15px 0;
+  font-size:14.5px;
+  border-right:6px solid;
+  page-break-inside:avoid;
+  line-height:1.85;
+}
+.box{background:#eff6ff;border-color:#2563eb;}
+.box b{color:#1d4ed8;}
+.warn{background:#fef9c3;border-color:#eab308;}
+.warn b{color:#a16207;}
+.ok{background:#dcfce7;border-color:#16a34a;}
+.ok b{color:#15803d;}
+
+/* ============ CODE ============ */
+pre{
+  direction:ltr;
+  unicode-bidi:embed;
+  text-align:left;
+  background:#0f172a;
+  color:#e2e8f0;
+  border-radius:12px;
+  padding:15px 17px;
+  border-right:6px solid var(--c,#2563eb);
+  font-family:"Consolas","Courier New",monospace;
+  font-size:13px;
+  line-height:1.75;
+  overflow-x:auto;
+  page-break-inside:avoid;
+  margin:14px 0;
+}
+code.ltr{
+  direction:ltr;
+  unicode-bidi:embed;
+  display:inline-block;
+  font-family:"Consolas","Courier New",monospace;
+  background:#f1f5f9;
+  color:#0f172a;
+  padding:1px 6px;
+  border-radius:5px;
+  font-size:.93em;
+}
+
+/* ============ SVG ============ */
+.svg-wrap{
+  margin:20px auto;
+  max-width:640px;
+  page-break-inside:avoid;
+}
+svg{
+  width:100%;
+  height:auto;
+  display:block;
+  margin:0 auto;
+  max-width:640px;
+}
+.svg-caption{
+  font-size:13px;
+  color:#64748b;
+  margin-top:8px;
+  text-align:center;
+  font-weight:600;
+}
+
+/* ============ EXERCISES ============ */
+.exo-card{
+  --c:#7c3aed;
+  border:2px solid var(--c);
+  border-radius:14px;
+  padding:15px 17px;
+  margin:18px 0;
+  background:#fff;
+  page-break-inside:avoid;
+}
+.exo-card .q{
+  font-weight:800;
+  color:#0f172a;
+  margin-bottom:6px;
+  font-size:15px;
+}
+.exo-card .q span.num{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:26px;height:26px;
+  border-radius:50%;
+  background:var(--c);
+  color:#fff;
+  font-size:13px;
+  margin-left:8px;
+}
+.sol{
+  background:#f0fdf4;
+  border-right:5px solid #16a34a;
+  border-radius:10px;
+  padding:11px 15px;
+  margin-top:12px;
+  font-size:14px;
+  line-height:1.85;
+}
+.sol b{color:#15803d;}
+
+/* ============ FOOTER ============ */
+.footer{
+  text-align:center;
+  padding:26px 16px 40px;
+  color:#64748b;
+  font-size:13.5px;
+}
+.footer p{margin:0;}
+
+/* ============ ANIMATIONS ============ */
+@keyframes fadeInUp{
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes heroShift{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+@keyframes flowDash{
+  to{stroke-dashoffset:-40;}
+}
+.flow-line{
+  stroke-dasharray:10 8;
+  animation:flowDash 1.4s linear infinite;
+  fill:none;
+}
+.flow-line.slow{animation-duration:2.6s;}
+.flow-line.fast{animation-duration:.9s;}
+@keyframes pulseDot{
+  0%,100%{opacity:1;}
+  50%{opacity:.35;}
+}
+.pulse{animation:pulseDot 1.4s ease-in-out infinite;}
+@keyframes ringExpand{
+  0%{transform:scale(.3);opacity:.9;}
+  100%{transform:scale(1.9);opacity:0;}
+}
+.ring{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:ringExpand 1.8s ease-out infinite;
+}
+@keyframes floatY{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-6px);}
+}
+.float{animation:floatY 3s ease-in-out infinite;}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:640px){
+  body{font-size:14px;}
+  .section{padding:18px 15px 22px;margin:18px 12px;}
+  .toc{margin:18px 12px;padding:16px;}
+  .hero{padding:40px 16px 34px;}
+  h2{font-size:18px;}
+  h2 .badge{width:32px;height:32px;font-size:15px;}
+  h3{font-size:15px;}
+  table{font-size:12.5px;}
+  th,td{padding:7px 6px;}
+  .print-btn{padding:10px 14px;font-size:13.5px;top:10px;left:10px;}
+  .toc ol{grid-template-columns:1fr;}
+}
+
+/* ============ PRINT ============ */
+@page{margin:1.4cm;}
+
+@media print{
+  *{animation:none !important;transition:none !important;}
+  html,body{background:#fff !important;}
+  .print-btn{display:none !important;}
+  body{font-size:12px;line-height:1.75;}
+
+  .hero{
+    background:#1e3a8a !important;
+    border-radius:0;
+    padding:26px 16px 22px;
+    box-shadow:none;
+    color:#fff !important;
+  }
+  .hero h1{font-size:19px;}
+  .hero .sub{font-size:12px;}
+  .chip{font-size:10.5px;background:rgba(255,255,255,.22);}
+
+  .section{
+    box-shadow:none;
+    border:1px solid #e2e8f0;
+    margin:14px 0;
+    padding:14px 16px 16px;
+    page-break-inside:auto;
+  }
+  .toc{box-shadow:none;border:1px solid #e2e8f0;margin:14px 0;padding:14px;}
+  .toc a{font-size:11px;padding:7px 10px;}
+
+  h2{font-size:16px;page-break-after:avoid;}
+  h2 .badge{width:28px;height:28px;font-size:13px;}
+  h3{font-size:13.5px;page-break-after:avoid;}
+
+  table{font-size:11px;page-break-inside:avoid;}
+  th{font-size:11px;padding:6px;}
+  td{padding:6px;}
+
+  pre{font-size:11px;padding:10px 12px;page-break-inside:avoid;}
+  code.ltr{font-size:.9em;}
+
+  .box,.warn,.ok{font-size:11.5px;padding:10px 13px;page-break-inside:avoid;}
+
+  .exo-card{font-size:11.5px;padding:11px 13px;page-break-inside:avoid;}
+  .exo-card .q{font-size:12px;}
+  .sol{font-size:11px;padding:9px 12px;}
+
+  .svg-wrap{page-break-inside:avoid;max-width:100%;}
+  svg{max-width:100%;}
+  .svg-caption{font-size:10.5px;}
+
+  .footer{padding:16px 10px;font-size:11px;}
+
+  h2, th, .box, .warn, .ok, pre, svg, .exo-card, .badge, .chip,
+  .toc a, .sol, .svg-caption{
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+}
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <h1>اكتساب مفاهيم حول أنظمة إدارة قواعد البيانات</h1>
+  <p class="sub">Système de Gestion de Base de Données — SGBD</p>
+  <div class="chips">
+    <span class="chip">قاعدة البيانات</span>
+    <span class="chip">SGBD</span>
+    <span class="chip">الجداول</span>
+    <span class="chip">المفاتيح</span>
+    <span class="chip">SQL</span>
+    <span class="chip">النماذج الأربعة</span>
+  </div>
+</header>
+
+<!-- ================= TABLE OF CONTENTS ================= -->
+<nav class="toc">
+  <div class="toc-title">📑 فهرس الدرس</div>
+  <ol>
+    <li><a href="#s1">1. مقدمة</a></li>
+    <li><a href="#s2">2. تعريف نظام إدارة قواعد البيانات</a></li>
+    <li><a href="#s3">3. دور نظام إدارة قواعد البيانات</a></li>
+    <li><a href="#s4">4. وظائف نظام إدارة قواعد البيانات</a></li>
+    <li><a href="#s5">5. أنواع أنظمة إدارة قواعد البيانات</a></li>
+    <li><a href="#s6">6. نماذج قواعد البيانات</a></li>
+    <li><a href="#s7">7. الأخطاء الشائعة</a></li>
+    <li><a href="#s8">8. جدول تلخيصي</a></li>
+    <li><a href="#s9">9. تمارين محلولة</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ================= SECTION 1 ================= -->
+<section class="section sec-blue" id="s1">
+  <h2><span class="badge">1</span> مقدمة</h2>
+
+  <p>
+    تُعتبر <b>البيانات</b> المادة الخام لأي نظام معلوماتي: أسماء التلاميذ، أرقام الهاتف،
+    الفواتير، المخزون، النتائج المدرسية… وكل يوم تُنتج المؤسسات كميات هائلة من هذه البيانات.
+  </p>
+
+  <p>
+    في البداية كانت البيانات تُحفظ في <b>ملفات ورقية</b>، ثم في <b>ملفات نصية</b> على الحاسوب.
+    لكن هذه الطريقة سرعان ما أظهرت عيوبًا كبيرة:
+  </p>
+
+  <ul>
+    <li>تكرار البيانات (نفس المعلومة تُكتب عدة مرات).</li>
+    <li>صعوبة البحث والاسترجاع.</li>
+    <li>غياب الأمن: أي شخص يستطيع فتح الملف وتعديله.</li>
+    <li>فقدان البيانات عند حدوث عطل أو انقطاع.</li>
+    <li>تعارض البيانات عند عمل عدة مستخدمين في نفس الوقت.</li>
+  </ul>
+
+  <div class="box">
+    <b>💡 لماذا نحتاج إلى SGBD؟</b><br>
+    لأن حجم البيانات وتشابكها وتعدد المستخدمين جعل حفظها في ملفات بسيطة غير كافٍ.
+    الحل هو برنامج متخصص ينظّم هذه البيانات ويحميها ويسمح بالوصول إليها بسرعة وبأمان:
+    إنه <b>نظام إدارة قواعد البيانات (SGBD)</b>.
+  </div>
+
+  <h3>الفكرة العامة للدرس</h3>
+  <p>
+    سنتعرّف في هذا الدرس على معنى <b>قاعدة البيانات</b>، ومعنى <b>نظام إدارة قواعد البيانات</b>،
+    ودوره، ووظائفه، وأنواعه، ثم على أهم <b>النماذج</b> التي تُبنى عليها قواعد البيانات:
+    النموذج الهرمي، والشبكي، والعلائقي، والكائني.
+  </p>
+</section>
+
+<!-- ================= SECTION 2 ================= -->
+<section class="section sec-teal" id="s2" style="animation-delay:.06s">
+  <h2><span class="badge">2</span> تعريف نظام إدارة قواعد البيانات</h2>
+
+  <h3>أولًا: ما هي قاعدة البيانات (Base de données)؟</h3>
+  <p>
+    <b>قاعدة البيانات</b> هي مجموعة منظمة من البيانات المترابطة، المخزّنة إلكترونيًا،
+    والتي يمكن استرجاعها وتعديلها بسهولة. كلمة «منظمة» مهمة جدًا: البيانات ليست مبعثرة،
+    بل محفوظة في <b>جداول</b> لها بنية واضحة.
+  </p>
+
+  <div class="box">
+    <b>مثال ملموس:</b> قاعدة بيانات مدرسة تحتوي على جدول «التلاميذ»، وجدول «الأقسام»،
+    وجدول «النقاط». هذه الجداول مترابطة فيما بينها (كل تلميذ ينتمي إلى قسم).
+  </div>
+
+  <h3>ثانيًا: ما هو SGBD؟</h3>
+  <p>
+    <b>نظام إدارة قواعد البيانات (SGBD)</b> هو <b>برنامج</b> يتيح للمستخدم:
+    إنشاء قاعدة بيانات، وتخزين البيانات فيها، وتعديلها وحذفها، والبحث فيها،
+    وحمايتها من الوصول غير المصرّح به.
+  </p>
+
+  <div class="warn">
+    <b>⚠️ انتبه:</b> <b>قاعدة البيانات</b> هي «المكان الذي تُخزَّن فيه البيانات»،
+    أما <b>SGBD</b> فهو «البرنامج الذي يدير هذا المكان».
+    قاعدة البيانات ≠ SGBD!
+  </div>
+
+  <h3>ثالثًا: المصطلحات الأساسية</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>المصطلح</th>
+        <th>التعريف المبسّط</th>
+        <th>مثال</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>قاعدة البيانات<br>(Base de données)</td>
+        <td>مجموعة من الجداول المترابطة</td>
+        <td>قاعدة بيانات مدرسة</td>
+      </tr>
+      <tr>
+        <td>الجدول<br>(Table)</td>
+        <td>تنظيم البيانات في صفوف وأعمدة</td>
+        <td>جدول التلاميذ</td>
+      </tr>
+      <tr>
+        <td>السجل<br>(Enregistrement / Ligne)</td>
+        <td>سطر واحد في الجدول يمثل عنصرًا واحدًا</td>
+        <td>سطر تلميذ واحد</td>
+      </tr>
+      <tr>
+        <td>الحقل<br>(Champ / Colonne)</td>
+        <td>عمود واحد في الجدول يمثل خاصية واحدة</td>
+        <td>الاسم، السن، القسم</td>
+      </tr>
+      <tr>
+        <td>المفتاح الأساسي<br>(Clé primaire)</td>
+        <td>حقل يميّز كل سجل تمييزًا فريدًا</td>
+        <td>رقم التسجيل</td>
+      </tr>
+      <tr>
+        <td>المفتاح الأجنبي<br>(Clé étrangère)</td>
+        <td>حقل يربط جدولًا بجدول آخر</td>
+        <td>رقم القسم في جدول التلاميذ</td>
+      </tr>
+      <tr>
+        <td>الاستعلام<br>(Requête)</td>
+        <td>طلب استرجاع أو تعديل بيانات</td>
+        <td><code class="ltr">SELECT * FROM Eleve</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SVG 1 -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 260" role="img" aria-label="مخطط عام يوضح أن نظام إدارة قواعد البيانات هو الوسيط بين المستخدم وقاعدة البيانات">
+      <!-- User box -->
+      <rect x="20" y="90" width="150" height="80" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="95" y="128" text-anchor="middle" font-size="16" fill="#1e3a8a" font-weight="700">المستخدم</text>
+      <text x="95" y="152" text-anchor="middle" font-size="12.5" fill="#334155">تطبيقات / واجهات</text>
+
+      <!-- Line 1 -->
+      <line x1="170" y1="130" x2="240" y2="130" stroke="#2563eb" stroke-width="3" class="flow-line"/>
+      <circle r="5" fill="#2563eb">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M170 130 L240 130"/>
+      </circle>
+      <circle r="5" fill="#0ea5e9">
+        <animateMotion dur="2s" begin="0.7s" repeatCount="indefinite" path="M170 130 L240 130"/>
+      </circle>
+      <circle r="5" fill="#22c55e">
+        <animateMotion dur="2s" begin="1.4s" repeatCount="indefinite" path="M170 130 L240 130"/>
+      </circle>
+
+      <!-- SGBD box -->
+      <rect x="240" y="65" width="160" height="130" rx="16" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2.5"/>
+      <text x="320" y="106" text-anchor="middle" font-size="16.5" fill="#1e3a8a" font-weight="800">نظام إدارة</text>
+      <text x="320" y="130" text-anchor="middle" font-size="16.5" fill="#1e3a8a" font-weight="800">قواعد البيانات</text>
+      <text x="320" y="163" text-anchor="middle" font-size="15" fill="#1d4ed8" font-weight="800" font-family="Consolas, monospace" direction="ltr">SGBD</text>
+      <circle cx="372" cy="82" r="6" fill="#22c55e" class="pulse"/>
+      <circle cx="372" cy="82" r="6" fill="#22c55e" class="ring"/>
+
+      <!-- Line 2 -->
+      <line x1="400" y1="130" x2="470" y2="130" stroke="#0ea5e9" stroke-width="3" class="flow-line slow"/>
+      <circle r="5" fill="#0ea5e9">
+        <animateMotion dur="2.4s" repeatCount="indefinite" path="M400 130 L470 130"/>
+      </circle>
+      <circle r="5" fill="#22c55e">
+        <animateMotion dur="2.4s" begin="0.8s" repeatCount="indefinite" path="M400 130 L470 130"/>
+      </circle>
+      <circle r="5" fill="#2563eb">
+        <animateMotion dur="2.4s" begin="1.6s" repeatCount="indefinite" path="M400 130 L470 130"/>
+      </circle>
+
+      <!-- Database box -->
+      <rect x="470" y="90" width="150" height="80" rx="14" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2"/>
+      <text x="545" y="128" text-anchor="middle" font-size="15.5" fill="#0c4a6e" font-weight="700">قاعدة البيانات</text>
+      <text x="545" y="152" text-anchor="middle" font-size="12.5" fill="#334155">جداول + بيانات</text>
+    </svg>
+    <div class="svg-caption">شكل 1: المخطط العام — SGBD وسيط بين المستخدم وقاعدة البيانات</div>
+  </div>
+</section>
+
+<!-- ================= SECTION 3 ================= -->
+<section class="section sec-green" id="s3" style="animation-delay:.12s">
+  <h2><span class="badge">3</span> دور نظام إدارة قواعد البيانات</h2>
+
+  <h3>الدور الأساسي: الوسيط</h3>
+  <p>
+    يقوم <b>SGBD</b> بدور <b>الطبقة الوسطى</b> بين المستخدم وقاعدة البيانات.
+    فالمستخدم لا يتعامل مباشرة مع الملفات المخزّنة على القرص، بل يوجّه أوامره إلى SGBD
+    الذي يتولّى ترجمتها إلى عمليات على البيانات.
+  </p>
+
+  <ul>
+    <li><b>إخفاء التعقيد:</b> المستخدم يكتب أمرًا بسيطًا، وSGBD يتكفّل بالتفاصيل التقنية.</li>
+    <li><b>تشارك البيانات:</b> عدة مستخدمين يستطيعون الوصول إلى نفس البيانات في نفس الوقت.</li>
+    <li><b>الحماية والأمن:</b> تحديد من يقرأ ومن يكتب ومن يُمنع.</li>
+    <li><b>الاستقلالية:</b> يمكن تغيير تنظيم الملفات دون تغيير البرامج التي تستعملها.</li>
+    <li><b>ضمان التماسك:</b> التأكد من أن البيانات تبقى صحيحة ومترابطة.</li>
+  </ul>
+
+  <div class="box">
+    <b>💡 صورة تقريبية:</b> تخيّل <b>أمين المكتبة</b>. الكتب هي «قاعدة البيانات»،
+    وأمين المكتبة هو «SGBD». أنت لا تدخل إلى المخزن بنفسك، بل تطلب من الأمين
+    فيذهب ويُحضر لك الكتاب المطلوب، ويمنعك من أخذ كتب لا يحقّ لك أخذها.
+  </div>
+
+  <h3>من يستفيد من SGBD؟</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>الفئة</th>
+        <th>الاستعمال</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>المستخدم النهائي</td>
+        <td>يستعمل تطبيقًا جاهزًا (بنك، مدرسة، متجر إلكتروني)</td>
+      </tr>
+      <tr>
+        <td>المبرمج / المطوّر</td>
+        <td>يكتب استعلامات SQL لبناء التطبيقات</td>
+      </tr>
+      <tr>
+        <td>مدير قاعدة البيانات (DBA)</td>
+        <td>ينظّم الصلاحيات، النسخ الاحتياطي، الأداء</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================= SECTION 4 ================= -->
+<section class="section sec-orange" id="s4" style="animation-delay:.18s">
+  <h2><span class="badge">4</span> وظائف نظام إدارة قواعد البيانات</h2>
+
+  <h3>1) تعريف البيانات (DDL)</h3>
+  <p>
+    إنشاء الجداول وتحديد بنيتها (الأعمدة، الأنواع، المفاتيح) وتعديلها أو حذفها.
+  </p>
+
+  <h3>2) معالجة البيانات (DML)</h3>
+  <p>
+    إدخال البيانات، وتعديلها، وحذفها، والاستعلام عنها.
+  </p>
+
+  <h3>3) التحكم في الصلاحيات (DCL)</h3>
+  <p>
+    منح حق القراءة أو الكتابة لمستخدم معيّن، أو سحبه منه.
+  </p>
+
+  <h3>4) سلامة البيانات (Intégrité)</h3>
+  <p>
+    فرض قواعد تمنع إدخال بيانات خاطئة، مثل: منع تكرار رقم التسجيل،
+    ومنع إدخال تلميذ في قسم غير موجود.
+  </p>
+
+  <h3>5) التحكم في التزامن (Concurrence)</h3>
+  <p>
+    تنظيم عمل عدة مستخدمين في نفس الوقت حتى لا يُفسد أحدهم عمل الآخر.
+  </p>
+
+  <h3>6) الاسترجاع بعد الأعطال (Récupération)</h3>
+  <p>
+    إمكانية إرجاع قاعدة البيانات إلى حالة سليمة بعد انقطاع الكهرباء أو عطل مفاجئ.
+  </p>
+
+  <h3>7) الفهرسة (Indexation)</h3>
+  <p>
+    بناء فهارس تُسرّع البحث في الجداول الكبيرة جدًا.
+  </p>
+
+  <h3>مثال شامل بأوامر SQL</h3>
+  <pre>
+-- 1) تعريف البيانات (DDL) : إنشاء جدول
+CREATE TABLE Eleve (
+  id    INT PRIMARY KEY,
+  nom   VARCHAR(50),
+  age   INT,
+  id_classe INT
+);
+
+-- 2) معالجة البيانات (DML) : إدخال
+INSERT INTO Eleve VALUES (1, 'Ahmed', 15, 10);
+
+-- 3) استعلام : البحث
+SELECT nom FROM Eleve WHERE age &gt; 14;
+
+-- 4) تعديل
+UPDATE Eleve SET age = 16 WHERE id = 1;
+
+-- 5) حذف
+DELETE FROM Eleve WHERE id = 1;
+  </pre>
+
+  <!-- SVG 2 -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 210" role="img" aria-label="مخطط يوضح مراحل تنفيذ استعلام من المستخدم إلى قاعدة البيانات ثم عودة النتيجة">
+      <!-- Step 1 -->
+      <circle cx="75" cy="38" r="16" fill="#ea580c"/>
+      <text x="75" y="44" text-anchor="middle" font-size="15" fill="#fff" font-weight="800">1</text>
+      <rect x="5" y="70" width="140" height="80" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+      <text x="75" y="104" text-anchor="middle" font-size="13.5" fill="#9a3412" font-weight="700">كتابة الطلب</text>
+      <text x="75" y="128" text-anchor="middle" font-size="11.5" fill="#334155">استعلام SQL</text>
+
+      <!-- link 1-2 -->
+      <line x1="145" y1="110" x2="165" y2="110" stroke="#ea580c" stroke-width="3" class="flow-line"/>
+      <circle r="4.5" fill="#ea580c">
+        <animateMotion dur="1.8s" repeatCount="indefinite" path="M145 110 L165 110"/>
+      </circle>
+      <circle r="4.5" fill="#f97316">
+        <animateMotion dur="1.8s" begin="0.6s" repeatCount="indefinite" path="M145 110 L165 110"/>
+      </circle>
+
+      <!-- Step 2 -->
+      <circle cx="235" cy="38" r="16" fill="#ea580c"/>
+      <text x="235" y="44" text-anchor="middle" font-size="15" fill="#fff" font-weight="800">2</text>
+      <rect x="165" y="70" width="140" height="80" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+      <text x="235" y="104" text-anchor="middle" font-size="13.5" fill="#9a3412" font-weight="700">التحقق من الصلاحيات</text>
+      <text x="235" y="128" text-anchor="middle" font-size="11.5" fill="#334155">هل المستخدم مسموح؟</text>
+
+      <!-- link 2-3 -->
+      <line x1="305" y1="110" x2="325" y2="110" stroke="#ea580c" stroke-width="3" class="flow-line"/>
+      <circle r="4.5" fill="#ea580c">
+        <animateMotion dur="1.8s" repeatCount="indefinite" path="M305 110 L325 110"/>
+      </circle>
+      <circle r="4.5" fill="#f97316">
+        <animateMotion dur="1.8s" begin="0.6s" repeatCount="indefinite" path="M305 110 L325 110"/>
+      </circle>
+
+      <!-- Step 3 -->
+      <circle cx="395" cy="38" r="16" fill="#ea580c"/>
+      <text x="395" y="44" text-anchor="middle" font-size="15" fill="#fff" font-weight="800">3</text>
+      <rect x="325" y="70" width="140" height="80" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+      <text x="395" y="104" text-anchor="middle" font-size="13.5" fill="#9a3412" font-weight="700">تنفيذ الطلب</text>
+      <text x="395" y="128" text-anchor="middle" font-size="11.5" fill="#334155">قراءة / تعديل البيانات</text>
+
+      <!-- link 3-4 -->
+      <line x1="465" y1="110" x2="485" y2="110" stroke="#16a34a" stroke-width="3" class="flow-line slow"/>
+      <circle r="4.5" fill="#16a34a">
+        <animateMotion dur="1.8s" repeatCount="indefinite" path="M465 110 L485 110"/>
+      </circle>
+      <circle r="4.5" fill="#22c55e">
+        <animateMotion dur="1.8s" begin="0.6s" repeatCount="indefinite" path="M465 110 L485 110"/>
+      </circle>
+
+      <!-- Step 4 -->
+      <circle cx="555" cy="38" r="16" fill="#16a34a"/>
+      <text x="555" y="44" text-anchor="middle" font-size="15" fill="#fff" font-weight="800">4</text>
+      <rect x="485" y="70" width="140" height="80" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+      <text x="555" y="104" text-anchor="middle" font-size="13.5" fill="#166534" font-weight="700">عرض النتيجة</text>
+      <text x="555" y="128" text-anchor="middle" font-size="11.5" fill="#334155">جدول النتائج</text>
+      <circle cx="600" cy="86" r="5" fill="#22c55e" class="pulse"/>
+      <circle cx="600" cy="86" r="5" fill="#22c55e" class="ring"/>
+
+      <text x="320" y="185" text-anchor="middle" font-size="12.5" fill="#64748b">مسار الاستعلام: من المستخدم ➜ إلى قاعدة البيانات ➜ ثم تعود النتيجة</text>
+    </svg>
+    <div class="svg-caption">شكل 2: مراحل تنفيذ استعلام خطوة بخطوة</div>
+  </div>
+
+  <div class="ok">
+    <b>✅ تحقّق سريع:</b> لو حذفنا SGBD من هذا المسار، سيصبح على المستخدم
+    أن يعرف بنفسه مكان البيانات على القرص وكيفية قراءتها… وهو أمر مستحيل عمليًا.
+  </div>
+</section>
+
+<!-- ================= SECTION 5 ================= -->
+<section class="section sec-purple" id="s5" style="animation-delay:.24s">
+  <h2><span class="badge">5</span> أنواع أنظمة إدارة قواعد البيانات</h2>
+
+  <h3>أ) حسب النموذج (Modèle)</h3>
+  <ul>
+    <li><b>هرمي (Hiérarchique)</b>: البيانات في شكل شجرة (أب / ابن).</li>
+    <li><b>شبكي (Réseau)</b>: البيانات في شكل رسم بياني، السجل يمكن أن يكون له عدة آباء.</li>
+    <li><b>علائقي (Relationnel)</b>: البيانات في جداول مترابطة بالمفاتيح.</li>
+    <li><b>كائني (Objet)</b>: البيانات في شكل كائنات (Objets).</li>
+    <li><b>NoSQL</b>: أنظمة حديثة للبيانات الضخمة (مستندات، أعمدة، رسوم بيانية).</li>
+  </ul>
+
+  <h3>ب) حسب الحجم</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>النوع</th>
+        <th>الوصف</th>
+        <th>مثال</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>شخصي</td>
+        <td>يعمل على جهاز واحد ومستخدم واحد</td>
+        <td>Access</td>
+      </tr>
+      <tr>
+        <td>مركزي</td>
+        <td>يعمل على خادم واحد ويخدم عدة مستخدمين</td>
+        <td>MySQL Server</td>
+      </tr>
+      <tr>
+        <td>موزّع</td>
+        <td>البيانات موزعة على عدة خوادم في أماكن مختلفة</td>
+        <td>Oracle RAC</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>ج) حسب الترخيص</h3>
+  <ul>
+    <li><b>مفتوح المصدر (Open Source)</b>: MySQL، PostgreSQL، SQLite.</li>
+    <li><b>تجاري (Propriétaire)</b>: Oracle، SQL Server، Access.</li>
+  </ul>
+
+  <!-- SVG 3 -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 300" role="img" aria-label="شجرة تصنيف لأنواع أنظمة إدارة قواعد البيانات حسب النموذج والحجم والترخيص">
+      <!-- Root -->
+      <rect x="230" y="14" width="180" height="50" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+      <text x="320" y="45" text-anchor="middle" font-size="14" fill="#5b21b6" font-weight="800">أنظمة إدارة قواعد البيانات</text>
+
+      <!-- Links root -> branches -->
+      <line x1="320" y1="64" x2="110" y2="118" stroke="#7c3aed" stroke-width="2.5" class="flow-line"/>
+      <line x1="320" y1="64" x2="320" y2="118" stroke="#7c3aed" stroke-width="2.5" class="flow-line slow"/>
+      <line x1="320" y1="64" x2="530" y2="118" stroke="#7c3aed" stroke-width="2.5" class="flow-line fast"/>
+
+      <circle r="4.5" fill="#7c3aed">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M320 64 L110 118"/>
+      </circle>
+      <circle r="4.5" fill="#a78bfa">
+        <animateMotion dur="2s" begin="0.7s" repeatCount="indefinite" path="M320 64 L320 118"/>
+      </circle>
+      <circle r="4.5" fill="#c4b5fd">
+        <animateMotion dur="2s" begin="1.4s" repeatCount="indefinite" path="M320 64 L530 118"/>
+      </circle>
+
+      <!-- Branch 1 -->
+      <rect x="30" y="118" width="160" height="50" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+      <text x="110" y="149" text-anchor="middle" font-size="13.5" fill="#5b21b6" font-weight="700">حسب النموذج</text>
+
+      <!-- Branch 2 -->
+      <rect x="240" y="118" width="160" height="50" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+      <text x="320" y="149" text-anchor="middle" font-size="13.5" fill="#5b21b6" font-weight="700">حسب الحجم</text>
+
+      <!-- Branch 3 -->
+      <rect x="450" y="118" width="160" height="50" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+      <text x="530" y="149" text-anchor="middle" font-size="13.5" fill="#5b21b6" font-weight="700">حسب الترخيص</text>
+
+      <!-- Links branches -> leaves -->
+      <line x1="110" y1="168" x2="110" y2="212" stroke="#7c3aed" stroke-width="2.5" class="flow-line"/>
+      <line x1="320" y1="168" x2="320" y2="212" stroke="#7c3aed" stroke-width="2.5" class="flow-line slow"/>
+      <line x1="530" y1="168" x2="530" y2="212" stroke="#7c3aed" stroke-width="2.5" class="flow-line fast"/>
+
+      <!-- Leaves -->
+      <rect x="20" y="212" width="180" height="66" rx="12" fill="#fff" stroke="#7c3aed" stroke-width="1.6"/>
+      <text x="110" y="236" text-anchor="middle" font-size="12" fill="#334155">هرمي • شبكي</text>
+      <text x="110" y="256" text-anchor="middle" font-size="12" fill="#334155">علائقي • كائني • NoSQL</text>
+
+      <rect x="230" y="212" width="180" height="66" rx="12" fill="#fff" stroke="#7c3aed" stroke-width="1.6"/>
+      <text x="320" y="236" text-anchor="middle" font-size="12" fill="#334155">شخصي • مركزي</text>
+      <text x="320" y="256" text-anchor="middle" font-size="12" fill="#334155">موزّع</text>
+
+      <rect x="440" y="212" width="180" height="66" rx="12" fill="#fff" stroke="#7c3aed" stroke-width="1.6"/>
+      <text x="530" y="236" text-anchor="middle" font-size="12" fill="#334155">مفتوح المصدر</text>
+      <text x="530" y="256" text-anchor="middle" font-size="12" fill="#334155">تجاري</text>
+    </svg>
+    <div class="svg-caption">شكل 3: تصنيف أنظمة إدارة قواعد البيانات</div>
+  </div>
+</section>
+
+<!-- ================= SECTION 6 ================= -->
+<section class="section sec-red" id="s6" style="animation-delay:.30s">
+  <h2><span class="badge">6</span> نماذج قواعد البيانات</h2>
+
+  <h3>1) النموذج الهرمي (Modèle hiérarchique)</h3>
+  <p>
+    تُنظَّم البيانات في شكل <b>شجرة</b>: لكل سجل <b>أب واحد فقط</b>، ويمكن أن يكون له
+    عدة أبناء. العلاقة دائمًا من <b>واحد إلى متعدد</b> (1..N).
+  </p>
+  <ul>
+    <li>✅ بسيط وسريع في الاستعلامات الثابتة.</li>
+    <li>❌ لا يسمح بعلاقة متعدد-إلى-متعدد، وصعب التعديل.</li>
+    <li>مثال: نظام <code class="ltr">IMS</code> من IBM.</li>
+  </ul>
+
+  <h3>2) النموذج الشبكي (Modèle réseau)</h3>
+  <p>
+    تُنظَّم البيانات في شكل <b>رسم بياني</b>: يمكن للسجل أن يكون له <b>عدة آباء</b>
+    و<b>عدة أبناء</b>. العلاقات من نوع <b>متعدد إلى متعدد</b> (N..N).
+  </p>
+  <ul>
+    <li>✅ أكثر مرونة من الهرمي.</li>
+    <li>❌ معقّد في التصميم والتعديل.</li>
+    <li>مثال: <code class="ltr">CODASYL</code>، <code class="ltr">IDMS</code>.</li>
+  </ul>
+
+  <h3>3) النموذج العلائقي (Modèle relationnel)</h3>
+  <p>
+    تُنظَّم البيانات في <b>جداول (علاقات)</b>. كل جدول يتكوّن من <b>صفوف</b> و<b>أعمدة</b>،
+    والربط بين الجداول يتم بواسطة <b>المفاتيح</b>.
+    هذا هو النموذج الأكثر انتشارًا اليوم، ويعتمد على اللغة <b>SQL</b>.
+  </p>
+  <ul>
+    <li>✅ بسيط ومفهوم، مرن، أساسه رياضي متين.</li>
+    <li>مثال: <code class="ltr">MySQL</code>، <code class="ltr">Oracle</code>، <code class="ltr">PostgreSQL</code>، <code class="ltr">SQL Server</code>.</li>
+  </ul>
+
+  <h3>4) النموذج الكائني (Modèle objet)</h3>
+  <p>
+    تُخزَّن البيانات في شكل <b>كائنات (Objets)</b> تجمع بين <b>البيانات</b> و<b>العمليات</b>
+    التي تُجرى عليها، مع دعم <b>التغليف</b> و<b>التوريث</b>.
+  </p>
+  <ul>
+    <li>✅ مناسب للتطبيقات المعقّدة (صور، صوت، هندسة).</li>
+    <li>❌ أقل انتشارًا وأكثر تعقيدًا.</li>
+    <li>مثال: <code class="ltr">ObjectDB</code>، <code class="ltr">db4o</code>.</li>
+  </ul>
+
+  <!-- SVG 4 -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 300" role="img" aria-label="مقارنة بين النماذج الأربعة لقواعد البيانات: الهرمي والشبكي والعلائقي والكائني">
+      <!-- ===== Panel 1 : hiérarchique ===== -->
+      <rect x="5" y="25" width="150" height="255" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+      <text x="80" y="50" text-anchor="middle" font-size="14" fill="#166534" font-weight="800">هرمي</text>
+
+      <circle cx="80" cy="88" r="14" fill="#16a34a"/>
+      <line x1="80" y1="102" x2="45" y2="145" stroke="#16a34a" stroke-width="2"/>
+      <line x1="80" y1="102" x2="115" y2="145" stroke="#16a34a" stroke-width="2"/>
+      <circle cx="45" cy="155" r="12" fill="#4ade80"/>
+      <circle cx="115" cy="155" r="12" fill="#4ade80"/>
+
+      <line x1="45" y1="167" x2="25" y2="215" stroke="#16a34a" stroke-width="2"/>
+      <line x1="45" y1="167" x2="65" y2="215" stroke="#16a34a" stroke-width="2"/>
+      <line x1="115" y1="167" x2="95" y2="215" stroke="#16a34a" stroke-width="2"/>
+      <line x1="115" y1="167" x2="135" y2="215" stroke="#16a34a" stroke-width="2"/>
+
+      <circle cx="25" cy="225" r="10" fill="#86efac"/>
+      <circle cx="65" cy="225" r="10" fill="#86efac"/>
+      <circle cx="95" cy="225" r="10" fill="#86efac"/>
+      <circle cx="135" cy="225" r="10" fill="#86efac"/>
+
+      <text x="80" y="266" text-anchor="middle" font-size="11" fill="#166534">أب واحد لكل سجل</text>
+
+      <!-- ===== Panel 2 : réseau ===== -->
+      <rect x="165" y="25" width="150" height="255" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+      <text x="240" y="50" text-anchor="middle" font-size="14" fill="#9a3412" font-weight="800">شبكي</text>
+
+      <line x1="200" y1="100" x2="270" y2="100" stroke="#ea580c" stroke-width="2"/>
+      <line x1="200" y1="100" x2="235" y2="170" stroke="#ea580c" stroke-width="2"/>
+      <line x1="270" y1="100" x2="235" y2="170" stroke="#ea580c" stroke-width="2"/>
+      <line x1="235" y1="170" x2="200" y2="240" stroke="#ea580c" stroke-width="2"/>
+      <line x1="235" y1="170" x2="270" y2="240" stroke="#ea580c" stroke-width="2"/>
+      <line x1="200" y1="240" x2="270" y2="240" stroke="#ea580c" stroke-width="2"/>
+
+      <circle cx="200" cy="90" r="12" fill="#fb923c"/>
+      <circle cx="270" cy="90" r="12" fill="#fb923c"/>
+      <circle cx="235" cy="170" r="12" fill="#f97316"/>
+      <circle cx="200" cy="240" r="12" fill="#fb923c"/>
+      <circle cx="270" cy="240" r="12" fill="#fb923c"/>
+
+      <text x="240" y="268" text-anchor="middle" font-size="11" fill="#9a3412">عدة آباء / عدة أبناء</text>
+
+      <!-- ===== Panel 3 : relationnel ===== -->
+      <rect x="325" y="25" width="150" height="255" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+      <text x="400" y="50" text-anchor="middle" font-size="14" fill="#1e3a8a" font-weight="800">علائقي</text>
+
+      <!-- Table A -->
+      <rect x="340" y="72" width="120" height="64" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+      <rect x="340" y="72" width="120" height="21" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.6"/>
+      <line x1="340" y1="114" x2="460" y2="114" stroke="#2563eb" stroke-width="1"/>
+      <line x1="400" y1="72" x2="400" y2="136" stroke="#2563eb" stroke-width="1"/>
+      <text x="370" y="87" text-anchor="middle" font-size="10.5" fill="#1e3a8a" font-weight="700" direction="ltr">id</text>
+      <text x="430" y="87" text-anchor="middle" font-size="10.5" fill="#1e3a8a" font-weight="700">الاسم</text>
+      <text x="370" y="108" text-anchor="middle" font-size="10.5" fill="#334155" direction="ltr">1</text>
+      <text x="430" y="108" text-anchor="middle" font-size="10.5" fill="#334155">أحمد</text>
+      <text x="370" y="130" text-anchor="middle" font-size="10.5" fill="#334155" direction="ltr">2</text>
+      <text x="430" y="130" text-anchor="middle" font-size="10.5" fill="#334155">سعاد</text>
+      <text x="400" y="66" text-anchor="middle" font-size="10" fill="#2563eb">جدول التلميذ</text>
+
+      <!-- Link between tables -->
+      <line x1="400" y1="138" x2="400" y2="170" stroke="#2563eb" stroke-width="2.5" class="flow-line"/>
+      <circle r="4" fill="#2563eb">
+        <animateMotion dur="1.8s" repeatCount="indefinite" path="M400 138 L400 170"/>
+      </circle>
+      <circle r="4" fill="#60a5fa">
+        <animateMotion dur="1.8s" begin="0.6s" repeatCount="indefinite" path="M400 138 L400 170"/>
+      </circle>
+
+      <!-- Table B -->
+      <rect x="340" y="172" width="120" height="64" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+      <rect x="340" y="172" width="120" height="21" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.6"/>
+      <line x1="340" y1="214" x2="460" y2="214" stroke="#2563eb" stroke-width="1"/>
+      <line x1="400" y1="172" x2="400" y2="236" stroke="#2563eb" stroke-width="1"/>
+      <text x="370" y="187" text-anchor="middle" font-size="10.5" fill="#1e3a8a" font-weight="700" direction="ltr">id</text>
+      <text x="430" y="187" text-anchor="middle" font-size="10.5" fill="#1e3a8a" font-weight="700">القسم</text>
+      <text x="370" y="208" text-anchor="middle" font-size="10.5" fill="#334155" direction="ltr">10</text>
+      <text x="430" y="208" text-anchor="middle" font-size="10.5" fill="#334155">الأولى</text>
+      <text x="370" y="230" text-anchor="middle" font-size="10.5" fill="#334155" direction="ltr">11</text>
+      <text x="430" y="230" text-anchor="middle" font-size="10.5" fill="#334155">الثانية</text>
+
+      <text x="400" y="266" text-anchor="middle" font-size="11" fill="#1e3a8a">جداول + مفاتيح</text>
+
+      <!-- ===== Panel 4 : objet ===== -->
+      <rect x="485" y="25" width="150" height="255" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+      <text x="560" y="50" text-anchor="middle" font-size="14" fill="#5b21b6" font-weight="800">كائني</text>
+
+      <rect x="520" y="72" width="80" height="46" rx="10" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.6"/>
+      <text x="560" y="100" text-anchor="middle" font-size="12" fill="#4c1d95" font-weight="700">الشخص</text>
+
+      <rect x="505" y="160" width="110" height="46" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/>
+      <text x="560" y="188" text-anchor="middle" font-size="12" fill="#4c1d95" font-weight="700">التلميذ</text>
+
+      <line x1="560" y1="118" x2="560" y2="160" stroke="#7c3aed" stroke-width="2.2" class="flow-line"/>
+      <polygon points="560,158 553,146 567,146" fill="#7c3aed"/>
+      <circle r="4" fill="#7c3aed">
+        <animateMotion dur="1.8s" repeatCount="indefinite" path="M560 118 L560 160"/>
+      </circle>
+
+      <rect x="520" y="216" width="80" height="38" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/>
+      <text x="560" y="240" text-anchor="middle" font-size="11.5" fill="#4c1d95">الأستاذ</text>
+      <line x1="560" y1="206" x2="560" y2="216" stroke="#7c3aed" stroke-width="2" stroke-dasharray="4 4"/>
+
+      <text x="560" y="270" text-anchor="middle" font-size="11" fill="#5b21b6">كائنات + توريث</text>
+    </svg>
+    <div class="svg-caption">شكل 4: مقارنة بين النماذج الأربعة لقواعد البيانات</div>
+  </div>
+
+  <h3>جدول المقارنة بين النماذج</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>المعيار</th>
+        <th>هرمي</th>
+        <th>شبكي</th>
+        <th>علائقي</th>
+        <th>كائني</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>شكل التنظيم</td>
+        <td>شجرة</td>
+        <td>رسم بياني</td>
+        <td>جداول</td>
+        <td>كائنات</td>
+      </tr>
+      <tr>
+        <td>نوع العلاقة</td>
+        <td>1 إلى N</td>
+        <td>N إلى N</td>
+        <td>حرّ (بالمفاتيح)</td>
+        <td>حرّ (بالمراجع)</td>
+      </tr>
+      <tr>
+        <td>السهولة</td>
+        <td>متوسطة</td>
+        <td>صعبة</td>
+        <td>سهلة</td>
+        <td>صعبة</td>
+      </tr>
+      <tr>
+        <td>اللغة</td>
+        <td>خاصة</td>
+        <td>خاصة</td>
+        <td>SQL</td>
+        <td>OQL / ODL</td>
+      </tr>
+      <tr>
+        <td>الانتشار</td>
+        <td>ضعيف</td>
+        <td>ضعيف</td>
+        <td>واسع جدًا</td>
+        <td>محدود</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================= SECTION 7 ================= -->
+<section class="section sec-pink" id="s7" style="animation-delay:.36s">
+  <h2><span class="badge">7</span> الأخطاء الشائعة</h2>
+
+  <div class="warn">
+    <b>⚠️ الخطأ 1: الخلط بين قاعدة البيانات و SGBD</b><br>
+    يقول بعض الطلبة: «قاعدة البيانات هي MySQL». هذا خطأ!
+    <b>MySQL</b> هو <b>برنامج SGBD</b>، أما <b>قاعدة البيانات</b> فهي الجداول والبيانات
+    التي أنشأتها بهذا البرنامج (مثل قاعدة بيانات مدرسة).
+    <br>✅ الصواب: <code class="ltr">MySQL</code> = SGBD &nbsp;|&nbsp; «مدرسة» = قاعدة بيانات.
+  </div>
+
+  <div class="warn">
+    <b>⚠️ الخطأ 2: اعتبار الجدول قاعدة بيانات كاملة</b><br>
+    الجدول هو <b>جزء</b> من قاعدة البيانات. قاعدة البيانات تحتوي على <b>عدة جداول مترابطة</b>
+    (تلاميذ، أقسام، نقاط…). جدول واحد بمفرده لا يُشكّل قاعدة بيانات.
+  </div>
+
+  <div class="warn">
+    <b>⚠️ الخطأ 3: الخلط بين المفتاح الأساسي والمفتاح الأجنبي</b><br>
+    <b>المفتاح الأساسي</b> موجود في الجدول نفسه ويميّز كل سجل فيه (مثل رقم التسجيل).
+    أما <b>المفتاح الأجنبي</b> فهو حقل موجود في جدول، لكنه يشير إلى المفتاح الأساسي
+    في <b>جدول آخر</b> (مثل رقم القسم في جدول التلاميذ، فهو يشير إلى جدول الأقسام).
+    <br>✅ الصواب: المفتاح الأساسي = «هويّة السجل داخل جدوله»، المفتاح الأجنبي = «جسر نحو جدول آخر».
+  </div>
+</section>
+
+<!-- ================= SECTION 8 ================= -->
+<section class="section sec-slate" id="s8" style="animation-delay:.42s">
+  <h2><span class="badge">8</span> جدول تلخيصي</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>المفهوم</th>
+        <th>التعريف المختصر</th>
+        <th>كلمة مفتاحية</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>قاعدة البيانات</td>
+        <td>مجموعة منظمة من البيانات المترابطة</td>
+        <td>تخزين</td>
+      </tr>
+      <tr>
+        <td>SGBD</td>
+        <td>برنامج يدير قاعدة البيانات</td>
+        <td>إدارة</td>
+      </tr>
+      <tr>
+        <td>الجدول</td>
+        <td>صفوف وأعمدة</td>
+        <td>بنية</td>
+      </tr>
+      <tr>
+        <td>المفتاح الأساسي</td>
+        <td>يميّز السجل تمييزًا فريدًا</td>
+        <td>تفرّد</td>
+      </tr>
+      <tr>
+        <td>المفتاح الأجنبي</td>
+        <td>يربط جدولًا بجدول آخر</td>
+        <td>ربط</td>
+      </tr>
+      <tr>
+        <td>DDL</td>
+        <td>أوامر تعريف البنية</td>
+        <td>CREATE</td>
+      </tr>
+      <tr>
+        <td>DML</td>
+        <td>أوامر معالجة البيانات</td>
+        <td>SELECT / INSERT</td>
+      </tr>
+      <tr>
+        <td>DCL</td>
+        <td>أوامر الصلاحيات</td>
+        <td>GRANT / REVOKE</td>
+      </tr>
+      <tr>
+        <td>النموذج العلائقي</td>
+        <td>تنظيم البيانات في جداول</td>
+        <td>SQL</td>
+      </tr>
+      <tr>
+        <td>النموذج الهرمي</td>
+        <td>تنظيم البيانات في شجرة</td>
+        <td>أب / ابن</td>
+      </tr>
+      <tr>
+        <td>النموذج الشبكي</td>
+        <td>تنظيم البيانات في رسم بياني</td>
+        <td>N..N</td>
+      </tr>
+      <tr>
+        <td>النموذج الكائني</td>
+        <td>تنظيم البيانات في كائنات</td>
+        <td>Objet</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="ok">
+    <b>✅ خلاصة الدرس:</b> قاعدة البيانات = أين تُخزَّن البيانات.
+    SGBD = من يديرها. النموذج = كيف نُنظّمها. المفاتيح = كيف نربطها.
+  </div>
+</section>
+
+<!-- ================= SECTION 9 ================= -->
+<section class="section sec-blue" id="s9" style="animation-delay:.48s">
+  <h2><span class="badge">9</span> تمارين محلولة</h2>
+
+  <!-- EXO 1 -->
+  <div class="exo-card">
+    <div class="q"><span class="num">1</span> عرّف بإيجاز: قاعدة البيانات، نظام إدارة قواعد البيانات، المفتاح الأساسي.</div>
+    <div class="sol">
+      <b>الحل:</b><br>
+      • <b>قاعدة البيانات:</b> مجموعة منظمة من البيانات المترابطة المخزّنة إلكترونيًا،
+      مثل قاعدة بيانات مدرسة تضم جداول التلاميذ والأقسام والنقاط.<br>
+      • <b>SGBD:</b> برنامج يتيح إنشاء قاعدة البيانات وتخزينها وتعديلها والبحث فيها وحمايتها،
+      مثل <code class="ltr">MySQL</code> أو <code class="ltr">Oracle</code>.<br>
+      • <b>المفتاح الأساسي:</b> حقل يميّز كل سجل في الجدول تمييزًا فريدًا،
+      مثل «رقم التسجيل» في جدول التلاميذ.
+    </div>
+  </div>
+
+  <!-- EXO 2 -->
+  <div class="exo-card">
+    <div class="q"><span class="num">2</span> صنّف العناصر التالية إلى «قاعدة بيانات» أو «SGBD»: MySQL، جدول التلاميذ، Oracle، قاعدة بيانات المكتبة، Access، ملف المبيعات.</div>
+    <div class="sol">
+      <b>الحل:</b>
+      <table>
+        <thead>
+          <tr><th>العنصر</th><th>التصنيف</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="ltr">MySQL</code></td><td>SGBD</td></tr>
+          <tr><td>جدول التلاميذ</td><td>جزء من قاعدة بيانات</td></tr>
+          <tr><td><code class="ltr">Oracle</code></td><td>SGBD</td></tr>
+          <tr><td>قاعدة بيانات المكتبة</td><td>قاعدة بيانات</td></tr>
+          <tr><td><code class="ltr">Access</code></td><td>SGBD</td></tr>
+          <tr><td>ملف المبيعات</td><td>جزء من قاعدة بيانات (جدول)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- EXO 3 -->
+  <div class="exo-card">
+    <div class="q"><span class="num">3</span> لدينا الجدولان: <b>القسم</b>(id, اسم_القسم) و<b>التلميذ</b>(رقم_التسجيل, الاسم, السن, id_القسم). حدّد المفتاح الأساسي في كل جدول والمفتاح الأجنبي.</div>
+    <div class="sol">
+      <b>الحل:</b><br>
+      • في جدول <b>القسم</b>: المفتاح الأساسي هو <code class="ltr">id</code> لأنه يميّز كل قسم.<br>
+      • في جدول <b>التلميذ</b>: المفتاح الأساسي هو <code class="ltr">رقم_التسجيل</code> لأنه يميّز كل تلميذ.<br>
+      • المفتاح الأجنبي في جدول <b>التلميذ</b> هو <code class="ltr">id_القسم</code>،
+      لأنه يشير إلى المفتاح الأساسي <code class="ltr">id</code> في جدول <b>القسم</b>.<br>
+      وبذلك تُنشأ العلاقة: <b>قسم واحد ← عدة تلاميذ</b> (علاقة 1 إلى N).
+    </div>
+  </div>
+
+  <!-- EXO 4 -->
+  <div class="exo-card">
+    <div class="q"><span class="num">4</span> اكتب استعلام SQL يعرض أسماء التلاميذ الذين يتجاوز سنّهم 14 سنة.</div>
+    <div class="sol">
+      <b>الحل:</b>
+      <pre>
+SELECT nom
+FROM Eleve
+WHERE age &gt; 14;
+      </pre>
+      الشرح: <code class="ltr">SELECT nom</code> تختار العمود المطلوب،
+      <code class="ltr">FROM Eleve</code> تحدّد الجدول،
+      و<code class="ltr">WHERE age &gt; 14</code> تضع شرط التصفية.
+    </div>
+  </div>
+
+  <!-- EXO 5 -->
+  <div class="exo-card">
+    <div class="q"><span class="num">5</span> قارن بين النموذج الهرمي والنموذج العلائقي في جدول من سطرين.</div>
+    <div class="sol">
+      <b>الحل:</b>
+      <table>
+        <thead>
+          <tr><th>المعيار</th><th>هرمي</th><th>علائقي</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>شكل التنظيم</td>
+            <td>شجرة (أب واحد لكل سجل)</td>
+            <td>جداول مترابطة بالمفاتيح</td>
+          </tr>
+          <tr>
+            <td>المرونة والانتشار</td>
+            <td>ضعيف، لا يدعم N..N</td>
+            <td>كبير جدًا، يعتمد SQL</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- EXO BONUS -->
+  <div class="exo-card">
+    <div class="q"><span class="num">★</span> تمرين إضافي: صحيح أم خطأ؟ مع التصحيح.</div>
+    <div class="sol">
+      <b>1.</b> قاعدة البيانات هي نفسها SGBD. → <b>خطأ</b>، قاعدة البيانات تخزّن البيانات،
+      أما SGBD فهو البرنامج الذي يديرها.<br>
+      <b>2.</b> النموذج العلائقي يعتمد على الجداول والمفاتيح. → <b>صحيح</b>.<br>
+      <b>3.</b> في النموذج الهرمي يمكن للسجل أن يكون له عدة آباء. → <b>خطأ</b>،
+      له أب واحد فقط (هذا خاص بالنموذج الشبكي).<br>
+      <b>4.</b> الأمر <code class="ltr">CREATE TABLE</code> ينتمي إلى DDL. → <b>صحيح</b>.<br>
+      <b>5.</b> المفتاح الأجنبي يميّز السجل تمييزًا فريدًا داخل جدوله. → <b>خطأ</b>،
+      هذا دور المفتاح الأساسي، أما المفتاح الأجنبي فيربط بجدول آخر.<br>
+      <b>6.</b> <code class="ltr">MySQL</code> هو نظام إدارة قواعد بيانات علائقي. → <b>صحيح</b>.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <p>📄 صفحة جاهزة للطباعة بصيغة PDF — درس: اكتساب مفاهيم حول أنظمة إدارة قواعد البيانات (SGBD)</p>
+</footer>
+
+</body>
+</html>
