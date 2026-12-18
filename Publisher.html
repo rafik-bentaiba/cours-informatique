@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درس: Microsoft Publisher — النشر المكتبي</title>
+<style>
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    direction: rtl;
+    background: #f5f7fb;
+    color: #1f2937;
+    line-height: 1.75;
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+  }
+
+  /* ============ BOUTON IMPRESSION ============ */
+  .print-btn {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 999;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .print-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(37,99,235,0.6); }
+
+  /* ============ HERO ============ */
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb, #3b82f6, #1e40af, #2563eb);
+    background-size: 200% 200%;
+    animation: heroShift 9s ease infinite;
+    color: #fff;
+    padding: 52px 20px 42px;
+    text-align: center;
+    border-radius: 0 0 26px 26px;
+    box-shadow: 0 8px 26px rgba(30, 58, 138, 0.28);
+  }
+
+  @keyframes heroShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .hero h1 {
+    font-size: 34px;
+    margin: 0 0 8px;
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    animation: fadeInUp 0.9s ease both;
+  }
+
+  .hero .subtitle {
+    font-size: 16px;
+    opacity: 0.95;
+    margin: 0 0 20px;
+    animation: fadeInUp 1.1s ease both;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    animation: fadeInUp 1.3s ease both;
+  }
+
+  .chip {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    backdrop-filter: blur(4px);
+  }
+
+  /* ============ TOC ============ */
+  .toc {
+    max-width: 920px;
+    margin: 22px auto;
+    background: #fff;
+    padding: 18px 24px;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+    animation: fadeInUp 0.9s ease both;
+  }
+  .toc h2 {
+    margin: 0 0 14px;
+    color: #1e40af;
+    font-size: 20px;
+  }
+  .toc ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .toc a {
+    display: block;
+    padding: 9px 14px;
+    background: #f1f5f9;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #1f2937;
+    border-right: 4px solid #2563eb;
+    transition: transform 0.2s, background 0.2s;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .toc a:hover { background: #e0e7ff; transform: translateX(-4px); }
+
+  /* ============ SECTIONS ============ */
+  section {
+    max-width: 920px;
+    margin: 26px auto;
+    background: #fff;
+    padding: 26px 28px;
+    border-radius: 18px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+    animation: fadeInUp 0.7s ease both;
+    --accent: #2563eb;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  #s1 { --accent: #2563eb; }
+  #s2 { --accent: #10b981; }
+  #s3 { --accent: #f97316; }
+  #s4 { --accent: #8b5cf6; }
+  #s5 { --accent: #14b8a6; }
+  #s6 { --accent: #ef4444; }
+  #s7 { --accent: #64748b; }
+  #s8 { --accent: #ec4899; }
+
+  h2.sec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    margin: 0 0 18px;
+    color: var(--accent);
+    border-bottom: 2px dashed #e2e8f0;
+    padding-bottom: 10px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: bold;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+  }
+
+  h3 {
+    color: var(--accent);
+    border-right: 5px solid var(--accent);
+    padding-right: 10px;
+    margin-top: 24px;
+    margin-bottom: 10px;
+    font-size: 17px;
+  }
+
+  p { margin: 8px 0; }
+
+  /* ============ TABLES ============ */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  th, td {
+    border: 1px solid #d1d5db;
+    padding: 9px 12px;
+    text-align: right;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody tr:hover { background: #eff6ff; }
+
+  /* ============ BOÎTES INFO ============ */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin: 14px 0;
+    font-size: 14px;
+    border-right: 5px solid;
+    line-height: 1.7;
+  }
+  .box { background: #eff6ff; border-color: #2563eb; color: #1e3a8a; }
+  .warn { background: #fef9c3; border-color: #eab308; color: #713f12; }
+  .ok   { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+
+  /* ============ CODE ============ */
+  code.ltr, pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    font-family: "Consolas", "Courier New", monospace;
+  }
+  code.ltr {
+    display: inline-block;
+    background: #f1f5f9;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: 0.92em;
+    color: #1e40af;
+    border: 1px solid #e2e8f0;
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 18px;
+    border-radius: 10px;
+    border-right: 5px solid var(--accent);
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 14px 0;
+  }
+
+  /* ============ SVG ============ */
+  .svg-wrap {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    padding: 14px;
+    margin: 18px auto;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: auto;
+  }
+  .svg-caption {
+    font-size: 12.5px;
+    color: #475569;
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  /* ============ ANIMATIONS SVG/CSS ============ */
+  @keyframes flowDash {
+    to { stroke-dashoffset: -36; }
+  }
+  .flow-line {
+    stroke-dasharray: 10 8;
+    animation: flowDash 1.5s linear infinite;
+  }
+  .flow-line.slow { animation-duration: 2.4s; }
+  .flow-line.fast { animation-duration: 0.9s; }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  .pulse { animation: pulseDot 1.6s ease-in-out infinite; }
+
+  @keyframes ringExpand {
+    0%   { transform: scale(1); opacity: 0.9; }
+    100% { transform: scale(3); opacity: 0; }
+  }
+  .ring {
+    animation: ringExpand 2.2s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .float { animation: floatY 3s ease-in-out infinite; }
+
+  @keyframes shimmer {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* ============ EXERCICES ============ */
+  .exo-card {
+    border: 2px solid var(--accent);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin: 14px 0;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .exo-card h4 {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: 16px;
+  }
+  .sol {
+    background: #f0fdf4;
+    border-right: 4px solid #16a34a;
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-top: 12px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #14532d;
+  }
+  .sol::before {
+    content: "✅ الحل: ";
+    font-weight: bold;
+    color: #16a34a;
+  }
+
+  .steps {
+    counter-reset: step;
+    list-style: none;
+    padding: 0;
+  }
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 6px 40px 6px 0;
+    margin: 4px 0;
+    font-size: 14.5px;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    right: 0;
+    top: 6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: bold;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ============ FOOTER ============ */
+  footer {
+    text-align: center;
+    padding: 24px 16px 40px;
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 20px;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 680px) {
+    .hero h1 { font-size: 24px; }
+    .hero .subtitle { font-size: 14px; }
+    section { padding: 18px 16px; margin: 16px 8px; }
+    .toc ol { grid-template-columns: 1fr; }
+    .toc { margin: 16px 8px; padding: 14px 16px; }
+    h2.sec-title { font-size: 18px; }
+    .print-btn { padding: 8px 12px; font-size: 12px; }
+    table { font-size: 12.5px; }
+    th, td { padding: 6px 8px; }
+    body { font-size: 14px; }
+  }
+
+  /* ============ IMPRESSION ============ */
+  @page { margin: 1.4cm; }
+
+  @media print {
+    * { animation: none !important; transition: none !important; }
+
+    body {
+      background: #fff;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .print-btn { display: none !important; }
+
+    .hero {
+      background: #1e40af !important;
+      border-radius: 0;
+      padding: 22px 16px;
+      box-shadow: none;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .hero h1 { font-size: 24px; }
+    .hero .subtitle { font-size: 12px; }
+    .chip { font-size: 10px; padding: 3px 8px; }
+
+    section {
+      box-shadow: none;
+      padding: 12px 14px;
+      margin: 10px 0;
+      page-break-inside: auto;
+    }
+    h2, h3 { page-break-after: avoid; }
+    h2.sec-title { font-size: 16px; padding-bottom: 6px; }
+    h3 { font-size: 13.5px; margin-top: 14px; }
+    .badge { width: 28px; height: 28px; font-size: 14px; }
+
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+    }
+
+    table { font-size: 11px; }
+    th, td { padding: 5px 7px; }
+    pre { font-size: 11px; padding: 10px 12px; }
+    .box, .warn, .ok { font-size: 11.5px; padding: 9px 12px; }
+    .exo-card { font-size: 11.5px; padding: 10px 12px; }
+    .sol { font-size: 11px; }
+    .steps li { font-size: 12px; padding: 4px 32px 4px 0; }
+    .steps li::before { width: 20px; height: 20px; font-size: 11px; }
+    .svg-caption { font-size: 10.5px; }
+    .toc a { font-size: 11.5px; padding: 6px 10px; }
+    .toc h2 { font-size: 15px; }
+
+    /* conserver les couleurs */
+    th, thead th, .badge, .box, .warn, .ok, pre, svg, .exo-card, .sol,
+    .chip, .hero, .toc a, .steps li::before {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* masquer les paquets animés en impression */
+    .packet { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <h1>Microsoft Publisher</h1>
+  <p class="subtitle">النشر المكتبي — تصميم البطاقات، التقاويم، بطاقات الزيارة والكتيّبات</p>
+  <div class="chips">
+    <span class="chip">📄 النشر المكتبي (DTP)</span>
+    <span class="chip">🎴 بطاقات الدعوة</span>
+    <span class="chip">📅 التقاويم</span>
+    <span class="chip">🪪 بطاقات الزيارة</span>
+    <span class="chip">📰 الكتيّبات (Brochures)</span>
+    <span class="chip">🖨️ الطباعة / PDF</span>
+  </div>
+</header>
+
+<!-- ================= TOC ================= -->
+<nav class="toc">
+  <h2>📑 فهرس الدرس</h2>
+  <ol>
+    <li><a href="#s1">1. تقديم برنامج Publisher</a></li>
+    <li><a href="#s2">2. إنشاء بطاقات الدعوة</a></li>
+    <li><a href="#s3">3. إنشاء التقاويم</a></li>
+    <li><a href="#s4">4. إنشاء بطاقات الزيارة</a></li>
+    <li><a href="#s5">5. إنشاء الكتيّبات</a></li>
+    <li><a href="#s6">6. الأخطاء الشائعة</a></li>
+    <li><a href="#s7">7. الجدول الملخّص</a></li>
+    <li><a href="#s8">8. تمارين محلولة</a></li>
+  </ol>
+</nav>
+
+<!-- ================= SECTION 1 ================= -->
+<section id="s1">
+  <h2 class="sec-title"><span class="badge">1</span> تقديم برنامج Publisher</h2>
+
+  <h3>ما هو Microsoft Publisher؟</h3>
+  <p>
+    <strong>Microsoft Publisher</strong> هو برنامج <strong>نشر مكتبي</strong>
+    (Desktop Publishing – DTP) من إنتاج شركة مايكروسوفت، موجّه لتصميم
+    <strong>المطبوعات</strong>: البطاقات، التقاويم، الكتيّبات، الملصقات، والنشرات.
+    يختلف عن <strong>Word</strong> في أنّه يهتمّ <em>بالتخطيط البصري للصفحة</em>
+    (Layout) أكثر من معالجة النصوص.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>المعيار</th><th>Publisher</th><th>Word</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>التخصص</td><td>تخطيط الصفحات والنشر المكتبي</td><td>معالجة النصوص</td></tr>
+      <tr><td>البداية</td><td>قوالب جاهزة (Templates)</td><td>صفحة بيضاء</td></tr>
+      <tr><td>الاستخدام</td><td>بطاقات، تقاويم، كتيّبات</td><td>رسائل، تقارير</td></tr>
+      <tr><td>وحدات القياس</td><td>ملم / بوصة / نقاط (pt)</td><td>سم / بوصة</td></tr>
+      <tr><td>الصيغة</td><td><code class="ltr">.pub</code> ثم <code class="ltr">.pdf</code></td><td><code class="ltr">.docx</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>فتح البرنامج</h3>
+  <ol class="steps">
+    <li>انقر زر <strong>ابدأ (Start)</strong> ثم اكتب <code class="ltr">Publisher</code>.</li>
+    <li>تظهر نافذة <strong>القوالب الجديدة (New Templates)</strong>.</li>
+    <li>اختر فئة من القائمة (بطاقات، تقاويم، كتيّبات...).</li>
+    <li>اختر نموذجاً محدداً ثم انقر <strong>إنشاء (Create)</strong>.</li>
+    <li>تفتح الصفحة في <strong>منطقة العمل (Workspace)</strong> جاهزة للتعديل.</li>
+  </ol>
+
+  <div class="box">
+    <strong>ملاحظة:</strong> Publisher متوفّر ضمن اشتراك <strong>Microsoft 365</strong>.
+    في الإصدارات الحديثة قد تجده ضمن حزمة Office المثبّتة على الجهاز.
+  </div>
+
+  <!-- SVG 1 : interface -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 320" role="img" aria-label="واجهة برنامج Publisher مع الشريط العلوي وكتالوج القوالب ومنطقة العمل">
+      <!-- window -->
+      <rect x="20" y="20" width="600" height="280" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <!-- title bar -->
+      <rect x="20" y="20" width="600" height="34" rx="12" fill="#1e40af"/>
+      <rect x="20" y="40" width="600" height="14" fill="#1e40af"/>
+      <circle cx="46" cy="37" r="5" fill="#ef4444"/>
+      <circle cx="62" cy="37" r="5" fill="#eab308"/>
+      <circle cx="78" cy="37" r="5" fill="#22c55e"/>
+      <text x="606" y="42" fill="#ffffff" font-size="13" text-anchor="end">Microsoft Publisher</text>
+      <!-- ribbon tabs -->
+      <rect x="20" y="54" width="600" height="30" fill="#e0e7ff"/>
+      <text x="90"  y="74" font-size="12" fill="#1e3a8a" text-anchor="middle">ملف</text>
+      <text x="160" y="74" font-size="12" fill="#1e3a8a" text-anchor="middle">الصفحة الرئيسية</text>
+      <text x="250" y="74" font-size="12" fill="#1e3a8a" text-anchor="middle">إدراج</text>
+      <text x="330" y="74" font-size="12" fill="#1e3a8a" text-anchor="middle">ترتيب الصفحة</text>
+      <!-- ribbon content -->
+      <rect x="20" y="84" width="600" height="60" fill="#f1f5f9"/>
+      <g fill="#ffffff" stroke="#cbd5e1">
+        <rect x="40"  y="94" width="60" height="40" rx="6"/>
+        <rect x="110" y="94" width="60" height="40" rx="6"/>
+        <rect x="180" y="94" width="60" height="40" rx="6"/>
+        <rect x="250" y="94" width="60" height="40" rx="6"/>
+      </g>
+      <text x="70"  y="119" font-size="10" text-anchor="middle" fill="#475569">لصق</text>
+      <text x="140" y="119" font-size="10" text-anchor="middle" fill="#475569">خط</text>
+      <text x="210" y="119" font-size="10" text-anchor="middle" fill="#475569">صورة</text>
+      <text x="280" y="119" font-size="10" text-anchor="middle" fill="#475569">نشر</text>
+      <!-- side panel -->
+      <rect x="20" y="144" width="140" height="136" fill="#f8fafc" stroke="#e2e8f0"/>
+      <text x="90" y="164" font-size="11" text-anchor="middle" fill="#475569">كتالوج القوالب</text>
+      <rect x="34" y="176" width="112" height="26" rx="4" fill="#dcfce7"/>
+      <text x="90" y="193" font-size="10" text-anchor="middle" fill="#166534">بطاقات</text>
+      <rect x="34" y="208" width="112" height="26" rx="4" fill="#fef3c7"/>
+      <text x="90" y="225" font-size="10" text-anchor="middle" fill="#92400e">تقويم</text>
+      <rect x="34" y="240" width="112" height="26" rx="4" fill="#ccfbf1"/>
+      <text x="90" y="257" font-size="10" text-anchor="middle" fill="#115e59">كتيّب</text>
+      <!-- work area -->
+      <rect x="160" y="144" width="460" height="156" fill="#e2e8f0"/>
+      <!-- page inside work area -->
+      <rect x="200" y="158" width="200" height="130" fill="#ffffff" stroke="#94a3b8" rx="3"/>
+      <rect x="216" y="176" width="168" height="10" fill="#cbd5e1" rx="2"/>
+      <rect x="216" y="194" width="140" height="8"  fill="#e2e8f0" rx="2"/>
+      <rect x="216" y="208" width="160" height="8"  fill="#e2e8f0" rx="2"/>
+      <rect x="216" y="222" width="120" height="8"  fill="#e2e8f0" rx="2"/>
+      <rect x="216" y="240" width="168" height="10" fill="#cbd5e1" rx="2"/>
+      <!-- pointer with pulse/ring -->
+      <g class="float">
+        <circle cx="470" cy="200" r="8" fill="#2563eb" opacity="0.9"/>
+        <circle cx="470" cy="200" r="8" fill="none" stroke="#2563eb" stroke-width="2" class="ring"/>
+      </g>
+      <!-- live dot -->
+      <circle cx="605" cy="270" r="5" fill="#22c55e" class="pulse"/>
+    </svg>
+    <div class="svg-caption">شكل 1: واجهة برنامج Publisher — شريط القوائم (Ribbon) + كتالوج القوالب + منطقة العمل.</div>
+  </div>
+
+  <h3>عناصر الواجهة</h3>
+  <table>
+    <thead>
+      <tr><th>العنصر</th><th>الوظيفة</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>شريط العنوان (Title Bar)</td><td>اسم الملف + أزرار التحكّم</td></tr>
+      <tr><td>الشريط (Ribbon)</td><td>الأدوات: إدراج، ترتيب، خط...</td></tr>
+      <tr><td>كتالوج القوالب</td><td>قائمة القوالب الجاهزة</td></tr>
+      <tr><td>منطقة العمل</td><td>الصفحة التي تُعدّلها</td></tr>
+      <tr><td>شريط الحالة</td><td>رقم الصفحة، التكبير/التصغير</td></tr>
+    </tbody>
+  </table>
+
+  <h3>المسار العام لإنشاء أي منشور</h3>
+  <p>كل منشور في Publisher يتبع نفس المسار:</p>
+  <p style="text-align:center; font-weight:bold; color:#1e40af; font-size:15px;">
+    القائمة ← اختيار النوع ← التخصيص ← الحفظ / الطباعة
+  </p>
+</section>
+
+<!-- ================= SECTION 2 ================= -->
+<section id="s2">
+  <h2 class="sec-title"><span class="badge">2</span> إنشاء بطاقات الدعوة</h2>
+
+  <h3>اختيار بطاقة الدعوة من القائمة</h3>
+  <ol class="steps">
+    <li>افتح Publisher ثم اختر <strong>ملف ← جديد (File → New)</strong>.</li>
+    <li>في قائمة الفئات، انقر <strong>بطاقات (Cards)</strong>.</li>
+    <li>اختر الفئة الفرعية <strong>بطاقات دعوة (Invitation Cards)</strong>.</li>
+  </ol>
+
+  <h3>اختيار نوع البطاقة</h3>
+  <ol class="steps">
+    <li>استعرض النماذج (Thumbnails) في الجهة المقابلة.</li>
+    <li>انقر على النموذج المناسب (زفاف، عيد ميلاد، مؤتمر...).</li>
+    <li>حدّد الحجم: <code class="ltr">A6</code> (105×148 ملم) أو <code class="ltr">A5</code> (148×210 ملم) أو مطوية.</li>
+    <li>انقر <strong>إنشاء (Create)</strong>.</li>
+  </ol>
+
+  <h3>الإنهاء (التخصيص والحفظ)</h3>
+  <ol class="steps">
+    <li>استبدل النصوص: انقر على أي مربع نص واكتب المحتوى.</li>
+    <li>أضف صوراً: <strong>إدراج ← صورة (Insert → Picture)</strong>.</li>
+    <li>غيّر الألوان: <strong>تنسيق ← نظام ألوان (Color Scheme)</strong>.</li>
+    <li>احفظ الملف: <code class="ltr">Ctrl + S</code> بصيغة <code class="ltr">.pub</code>.</li>
+    <li>للطباعة أو التصدير: <strong>ملف ← تصدير ← PDF</strong> أو <code class="ltr">Ctrl + P</code>.</li>
+  </ol>
+
+  <!-- SVG 2 : flow invitation -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 180" role="img" aria-label="مسار إنشاء بطاقة الدعوة: القائمة ثم النوع ثم الإنهاء">
+      <rect x="30"  y="55" width="150" height="70" rx="12" fill="#dcfce7" stroke="#10b981" stroke-width="2"/>
+      <circle cx="52" cy="74" r="11" fill="#10b981"/>
+      <text x="52" y="79" font-size="13" text-anchor="middle" fill="#ffffff" font-weight="bold">1</text>
+      <text x="105" y="90" font-size="13" text-anchor="middle" fill="#166534" font-weight="bold">القائمة</text>
+      <text x="105" y="110" font-size="11" text-anchor="middle" fill="#166534">بطاقات ← دعوة</text>
+
+      <rect x="245" y="55" width="150" height="70" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <circle cx="267" cy="74" r="11" fill="#2563eb"/>
+      <text x="267" y="79" font-size="13" text-anchor="middle" fill="#ffffff" font-weight="bold">2</text>
+      <text x="320" y="90" font-size="13" text-anchor="middle" fill="#1e40af" font-weight="bold">النوع</text>
+      <text x="320" y="110" font-size="11" text-anchor="middle" fill="#1e40af">A5 / A6 / مطوية</text>
+
+      <rect x="460" y="55" width="150" height="70" rx="12" fill="#fef3c7" stroke="#eab308" stroke-width="2"/>
+      <circle cx="482" cy="74" r="11" fill="#eab308"/>
+      <text x="482" y="79" font-size="13" text-anchor="middle" fill="#ffffff" font-weight="bold">3</text>
+      <text x="535" y="90" font-size="13" text-anchor="middle" fill="#92400e" font-weight="bold">الإنهاء</text>
+      <text x="535" y="110" font-size="11" text-anchor="middle" fill="#92400e">تخصيص + حفظ</text>
+
+      <line x1="180" y1="90" x2="245" y2="90" stroke="#10b981" stroke-width="3" class="flow-line"/>
+      <line x1="395" y1="90" x2="460" y2="90" stroke="#10b981" stroke-width="3" class="flow-line"/>
+
+      <circle r="5" fill="#10b981" class="packet">
+        <animateMotion dur="1.8s" repeatCount="indefinite" path="M180,90 L245,90"/>
+      </circle>
+      <circle r="5" fill="#10b981" class="packet">
+        <animateMotion dur="1.8s" begin="0.6s" repeatCount="indefinite" path="M180,90 L245,90"/>
+      </circle>
+      <circle r="5" fill="#10b981" class="packet">
+        <animateMotion dur="1.8s" begin="1.2s" repeatCount="indefinite" path="M180,90 L245,90"/>
+      </circle>
+      <circle r="5" fill="#2563eb" class="packet">
+        <animateMotion dur="1.8s" repeatCount="indefinite" path="M395,90 L460,90"/>
+      </circle>
+      <circle r="5" fill="#2563eb" class="packet">
+        <animateMotion dur="1.8s" begin="0.6s" repeatCount="indefinite" path="M395,90 L460,90"/>
+      </circle>
+      <circle r="5" fill="#2563eb" class="packet">
+        <animateMotion dur="1.8s" begin="1.2s" repeatCount="indefinite" path="M395,90 L460,90"/>
+      </circle>
+    </svg>
+    <div class="svg-caption">شكل 2: الخطوات الثلاث لإنشاء بطاقة دعوة في Publisher.</div>
+  </div>
+
+  <div class="ok">
+    <strong>تحقّق:</strong> بعد الإنهاء، افتح <em>معاينة الطباعة (Print Preview)</em>
+    وتأكّد أنّ البطاقة تظهر بحجمها الصحيح دون قصّ أو تجاوز للهوامش.
+  </div>
+</section>
+
+<!-- ================= SECTION 3 ================= -->
+<section id="s3">
+  <h2 class="sec-title"><span class="badge">3</span> إنشاء التقاويم</h2>
+
+  <h3>اختيار التقويم من القائمة</h3>
+  <ol class="steps">
+    <li><strong>ملف ← جديد (File → New)</strong>.</li>
+    <li>انقر فئة <strong>تقاويم (Calendars)</strong>.</li>
+    <li>اختر النمط: جدار، مكتب، جيب...</li>
+  </ol>
+
+  <h3>اختيار نوع التقويم</h3>
+  <ol class="steps">
+    <li>حدّد النطاق الزمني: سنة كاملة (12 شهراً) أو تقويم شهري.</li>
+    <li>حدّد الحجم: <code class="ltr">A4</code> (210×297 ملم) أو <code class="ltr">A3</code>.</li>
+    <li>اختر النموذج ثم انقر <strong>إنشاء (Create)</strong>.</li>
+  </ol>
+
+  <h3>الإنهاء</h3>
+  <ol class="steps">
+    <li>أدخل السنة: <strong>تغيير التاريخ (Change Dates)</strong>.</li>
+    <li>خصّص الصور والألوان.</li>
+    <li>احفظ الملف بصيغة <code class="ltr">.pub</code> ثم صدّره PDF.</li>
+  </ol>
+
+  <!-- SVG 3 : calendar grid -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 360" role="img" aria-label="تقويم سنوي مكوّن من 12 صفحة، كل صفحة تمثل شهراً">
+      <text x="320" y="22" font-size="14" text-anchor="middle" fill="#92400e" font-weight="bold">12 صفحة = 12 شهراً</text>
+
+      <!-- Row 1 -->
+      <g>
+        <rect x="30"  y="38" width="135" height="82" rx="6" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+        <text x="97"  y="58"  font-size="12" text-anchor="middle" fill="#9a3412" font-weight="bold">جانفي</text>
+        <text x="97"  y="78"  font-size="9"  text-anchor="middle" fill="#9a3412">1 2 3 4 5 6 7</text>
+        <text x="97"  y="94"  font-size="9"  text-anchor="middle" fill="#9a3412">8 9 10 11 12 13 14</text>
+        <text x="97"  y="110" font-size="9"  text-anchor="middle" fill="#9a3412">...</text>
+
+        <rect x="180" y="38" width="135" height="82" rx="6" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+        <text x="247" y="58"  font-size="12" text-anchor="middle" fill="#9a3412" font-weight="bold">فيفري</text>
+        <text x="247" y="78"  font-size="9"  text-anchor="middle" fill="#9a3412">1 2 3 4 5 6 7</text>
+        <text x="247" y="94"  font-size="9"  text-anchor="middle" fill="#9a3412">8 9 10 11 12 13 14</text>
+        <text x="247" y="110" font-size="9"  text-anchor="middle" fill="#9a3412">...</text>
+
+        <rect x="330" y="38" width="135" height="82" rx="6" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+        <text x="397" y="58"  font-size="12" text-anchor="middle" fill="#9a3412" font-weight="bold">مارس</text>
+        <text x="397" y="78"  font-size="9"  text-anchor="middle" fill="#9a3412">1 2 3 4 5 6 7</text>
+        <text x="397" y="94"  font-size="9"  text-anchor="middle" fill="#9a3412">8 9 10 11 12 13 14</text>
+        <text x="397" y="110" font-size="9"  text-anchor="middle" fill="#9a3412">...</text>
+
+        <rect x="480" y="38" width="135" height="82" rx="6" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+        <text x="547" y="58"  font-size="12" text-anchor="middle" fill="#9a3412" font-weight="bold">أفريل</text>
+        <text x="547" y="78"  font-size="9"  text-anchor="middle" fill="#9a3412">1 2 3 4 5 6 7</text>
+        <text x="547" y="94"  font-size="9"  text-anchor="middle" fill="#9a3412">8 9 10 11 12 13 14</text>
+        <text x="547" y="110" font-size="9"  text-anchor="middle" fill="#9a3412">...</text>
+      </g>
+
+      <!-- Row 2 -->
+      <g>
+        <rect x="30"  y="132" width="135" height="82" rx="6" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+        <text x="97"  y="152" font-size="12" text-anchor="middle" fill="#9a3412" font-weight="bold">ماي</text>
+        <text x="97"  y="172" font-size="9"  text-anchor="middle" fill="#9a3412">1 2 3 4 5 6 7</text>
+        <text x="97"  y="188" font-size="9"  text-anchor="middle" fill="#9a3412">8 9 10 11 12 13 14</text>
+
+        <rect x="180" y="132" width="135" height="82" rx="6" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+        <text x="247" y="152" font-size="12" text-anchor="middle" fill="#9a3412" font-weight="bold">جوان</text>
+        <text x="247" y="172" font-size="9"  text-anchor="middle" fill="#9a3412">1 2 3 4 5 6 7</text>
+        <text x="247" y="188" font-size="9"  text-anchor="middle" fill="#9a3412">8 9 10 11 12 13 14</text>
+
+        <rect x="330" y="132" width="135" height="82" rx="6" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+        <text x="397" y="152" font-size="12" text-anchor="middle" fill="#9a3412" font-weight="bold">جويلية</text>
+        <text x="397" y="172" font-size="9"  text-anchor="middle" fill="#9a3412">1 2 3 4 5 6 7</text>
+        <text x="397" y="188" font-size="9"  text-anchor="middle" fill="#9a3412">8 9 10 11 12 13 14</text>
+
+        <rect x="480" y="132" width="135" height="82" rx="6" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+        <text x="547" y="152" font-size="12" text-anchor="middle" fill="#9a3412" font-weight="bold">أوت</text>
+        <text x="547" y="172" font-size="9"  text-anchor="middle" fill="#9a3412">1 2 3 4 5 6 7</text>
+        <text x="547" y="188" font-size="9"  text-anchor="middle" fill="#9a3412">8 9 10 11 12 13 14</text>
+      </g>
+
+      <!-- Row 3 -->
+      <g>
+        <rect x="30"  y="226" width="135" height="82" rx="6" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+        <text x="97"  y="246" font-size="12" text-anchor="middle" fill="#9a3412" font-weight="bold">سبتمبر</text>
+        <text x="97"  y="266" font-size="9"  text-anchor="middle" fill="#9a3412">1 2 3 4 5 6 7</text>
+        <text x="97"  y="282" font-size="9"  text-anchor="middle" fill="#9a3412">8 9 10 11 12 13 14</text>
+
+        <rect x="180" y="226" width="135" height="82" rx="6" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+        <text x="247" y="246" font-size="12" text-anchor="middle" fill="#9a3412" font-weight="bold">أكتوبر</text>
+        <text x="247" y="266" font-size="9"  text-anchor="middle" fill="#9a3412">1 2 3 4 5 6 7</text>
+        <text x="247" y="282" font-size="9"  text-anchor="middle" fill="#9a3412">8 9 10 11 12 13 14</text>
+
+        <rect x="330" y="226" width="135" height="82" rx="6" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+        <text x="397" y="246" font-size="12" text-anchor="middle" fill="#9a3412" font-weight="bold">نوفمبر</text>
+        <text x="397" y="266" font-size="9"  text-anchor="middle" fill="#9a3412">1 2 3 4 5 6 7</text>
+        <text x="397" y="282" font-size="9"  text-anchor="middle" fill="#9a3412">8 9 10 11 12 13 14</text>
+
+        <rect x="480" y="226" width="135" height="82" rx="6" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+        <text x="547" y="246" font-size="12" text-anchor="middle" fill="#9a3412" font-weight="bold">ديسمبر</text>
+        <text x="547" y="266" font-size="9"  text-anchor="middle" fill="#9a3412">1 2 3 4 5 6 7</text>
+        <text x="547" y="282" font-size="9"  text-anchor="middle" fill="#9a3412">8 9 10 11 12 13 14</text>
+      </g>
+
+      <text x="320" y="345" font-size="11" text-anchor="middle" fill="#64748b">تقويم سنوي = 12 صفحة (شهر لكل صفحة)</text>
+    </svg>
+    <div class="svg-caption">شكل 3: التقويم السنوي في Publisher — 12 صفحة، صفحة لكل شهر.</div>
+  </div>
+
+  <div class="ok">
+    <strong>تحقّق:</strong> تقويم سنوي كامل = <strong>12 صفحة</strong>
+    (ويمكن إضافة صفحة غلاف لتصبح <strong>13 صفحة</strong>).
+  </div>
+</section>
+
+<!-- ================= SECTION 4 ================= -->
+<section id="s4">
+  <h2 class="sec-title"><span class="badge">4</span> إنشاء بطاقات الزيارة</h2>
+
+  <h3>اختيار بطاقة الزيارة من القائمة</h3>
+  <ol class="steps">
+    <li><strong>ملف ← جديد (File → New)</strong>.</li>
+    <li>انقر فئة <strong>بطاقات العمل (Business Cards)</strong>.</li>
+    <li>اختر النموذج المناسب (كلاسيكي، حديث، إبداعي...).</li>
+  </ol>
+
+  <h3>اختيار نوع البطاقة</h3>
+  <ol class="steps">
+    <li>حدّد المقاس القياسي: <code class="ltr">85 × 55 ملم</code> (أو <code class="ltr">90 × 50</code>).</li>
+    <li>اختر عدد البطاقات في الورقة (عادة 10 لكل A4).</li>
+    <li>انقر <strong>إنشاء (Create)</strong>.</li>
+  </ol>
+
+  <h3>الإنهاء</h3>
+  <ol class="steps">
+    <li>أدخل الاسم، المهنة، الهاتف، البريد الإلكتروني.</li>
+    <li>أضف الشعار (Logo) عبر <strong>إدراج ← صورة</strong>.</li>
+    <li>اضبط الهوامش للتأكّد من عدم قصّ المحتوى.</li>
+    <li>احفظ بصيغة <code class="ltr">.pub</code> ثم صدّر PDF.</li>
+  </ol>
+
+  <!-- SVG 4 : business cards grid -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 320" role="img" aria-label="ورقة A4 تحتوي على عشر بطاقات زيارة مرتبة في عمودين وخمسة صفوف">
+      <!-- A4 sheet -->
+      <rect x="200" y="26" width="240" height="260" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+      <text x="320" y="18" font-size="10" text-anchor="middle" fill="#64748b">210 ملم</text>
+      <text x="190" y="156" font-size="10" text-anchor="middle" fill="#64748b" transform="rotate(-90 190 156)">297 ملم</text>
+
+      <!-- 2 cols x 5 rows of cards -->
+      <g fill="#ede9fe" stroke="#8b5cf6" stroke-width="1">
+        <rect x="208" y="34"  width="106" height="42" rx="2"/>
+        <rect x="326" y="34"  width="106" height="42" rx="2"/>
+        <rect x="208" y="84"  width="106" height="42" rx="2"/>
+        <rect x="326" y="84"  width="106" height="42" rx="2"/>
+        <rect x="208" y="134" width="106" height="42" rx="2"/>
+        <rect x="326" y="134" width="106" height="42" rx="2"/>
+        <rect x="208" y="184" width="106" height="42" rx="2"/>
+        <rect x="326" y="184" width="106" height="42" rx="2"/>
+        <rect x="208" y="234" width="106" height="42" rx="2"/>
+        <rect x="326" y="234" width="106" height="42" rx="2"/>
+      </g>
+
+      <!-- labels on one card -->
+      <text x="261" y="52" font-size="8" text-anchor="middle" fill="#5b21b6" font-weight="bold">الاسم</text>
+      <text x="261" y="64" font-size="7" text-anchor="middle" fill="#5b21b6">الهاتف</text>
+
+      <text x="320" y="304" font-size="12" text-anchor="middle" fill="#5b21b6" font-weight="bold">2 × 5 = 10 بطاقات لكل ورقة A4</text>
+    </svg>
+    <div class="svg-caption">شكل 4: توزيع بطاقات الزيارة (85×55 ملم) على ورقة A4 — 10 بطاقات.</div>
+  </div>
+
+  <div class="box">
+    <strong>حساب:</strong> ورقة A4 = <code class="ltr">210 × 297 ملم</code>. مع هامش 5 ملم من كل جانب:
+    <br>العرض المتاح = 210 − 10 = <strong>200 ملم</strong> ← 200 ÷ 85 ≈ 2.35 ← <strong>عمودان</strong>.
+    <br>الارتفاع المتاح = 297 − 10 = <strong>287 ملم</strong> ← 287 ÷ 55 ≈ 5.22 ← <strong>5 صفوف</strong>.
+    <br>النتيجة: 2 × 5 = <strong>10 بطاقات لكل ورقة A4</strong>.
+  </div>
+
+  <div class="ok">
+    <strong>تحقّق:</strong> 10 بطاقات × 85 × 55 ملم = مساحة 46 750 ملم²،
+    وهي أقلّ من مساحة A4 (210×297 = 62 370 ملم²) — إذن التوزيع ممكن.
+  </div>
+</section>
+
+<!-- ================= SECTION 5 ================= -->
+<section id="s5">
+  <h2 class="sec-title"><span class="badge">5</span> إنشاء الكتيّبات (Brochures)</h2>
+
+  <h3>اختيار الكتيّب من القائمة</h3>
+  <ol class="steps">
+    <li><strong>ملف ← جديد (File → New)</strong>.</li>
+    <li>انقر فئة <strong>كتيّبات (Brochures)</strong>.</li>
+    <li>اختر النمط: ثلاثي الطيّ (Tri-fold)، نصف طيّة (Bi-fold)، إلخ.</li>
+  </ol>
+
+  <h3>اختيار نوع الكتيّب</h3>
+  <ol class="steps">
+    <li>حدّد عدد اللوحات (Panels): 3 لوحات في الوجه = 6 لوحات في الورقة.</li>
+    <li>حدّد حجم الورقة: <code class="ltr">A4</code> مطوي.</li>
+    <li>انقر <strong>إنشاء (Create)</strong>.</li>
+  </ol>
+
+  <h3>الإنهاء</h3>
+  <ol class="steps">
+    <li>املأ اللوحات الستّ: الغلاف، التعريف، الخدمات، الاتصال...</li>
+    <li>أضف الصور والرسوم.</li>
+    <li>تحقّق من ترتيب الطيّ (اللوحة 1 داخلية، اللوحة 3 غلاف...).</li>
+    <li>احفظ ثم صدّر PDF للطباعة على الوجهين (Recto-Verso).</li>
+  </ol>
+
+  <!-- SVG 5 : brochure fold -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 240" role="img" aria-label="طيّ ورقة A4 إلى ثلاث لوحات لصنع كتيّب">
+      <!-- flat A4 -->
+      <rect x="30" y="40" width="240" height="160" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="110" y1="40" x2="110" y2="200" stroke="#14b8a6" stroke-dasharray="6 4" stroke-width="2"/>
+      <line x1="190" y1="40" x2="190" y2="200" stroke="#14b8a6" stroke-dasharray="6 4" stroke-width="2"/>
+      <text x="70"  y="120" font-size="12" text-anchor="middle" fill="#115e59">لوحة 1</text>
+      <text x="150" y="120" font-size="12" text-anchor="middle" fill="#115e59">لوحة 2</text>
+      <text x="230" y="120" font-size="12" text-anchor="middle" fill="#115e59">لوحة 3</text>
+      <text x="150" y="220" font-size="11" text-anchor="middle" fill="#64748b">ورقة A4 مسطّحة</text>
+
+      <!-- arrow -->
+      <path d="M290 120 L350 120" stroke="#14b8a6" stroke-width="3" class="flow-line"/>
+      <polygon points="350,115 365,120 350,125" fill="#14b8a6"/>
+
+      <!-- folded -->
+      <g transform="translate(390, 30)">
+        <rect x="0"   y="0" width="70" height="160" fill="#ffffff" stroke="#14b8a6" stroke-width="2"/>
+        <rect x="70"  y="0" width="70" height="160" fill="#f0fdfa" stroke="#14b8a6" stroke-width="2"/>
+        <rect x="140" y="0" width="70" height="160" fill="#ffffff" stroke="#14b8a6" stroke-width="2"/>
+        <text x="35"  y="85" font-size="12" text-anchor="middle" fill="#115e59">2</text>
+        <text x="105" y="85" font-size="12" text-anchor="middle" fill="#115e59">1</text>
+        <text x="175" y="85" font-size="12" text-anchor="middle" fill="#115e59">3</text>
+        <text x="105" y="185" font-size="11" text-anchor="middle" fill="#64748b">كتيّب مطوي — 6 لوحات (وجهان)</text>
+      </g>
+    </svg>
+    <div class="svg-caption">شكل 5: طيّ ورقة A4 إلى 3 لوحات (Tri-fold) للحصول على كتيّب.</div>
+  </div>
+
+  <div class="box">
+    <strong>حساب:</strong> ورقة A4 = 297 ملم. بعد الطيّ الثلاثي:
+    <br>عرض كل لوحة = 297 ÷ 3 = <strong>99 ملم</strong>.
+    <br>عدد اللوحات = 3 لوحات × وجهان = <strong>6 لوحات</strong>.
+  </div>
+
+  <div class="ok">
+    <strong>تحقّق:</strong> الكتيّب الثلاثي يُطبع على وجهين (Recto-Verso) ليعطي 6 لوحات متساوية.
+  </div>
+</section>
+
+<!-- ================= SECTION 6 ================= -->
+<section id="s6">
+  <h2 class="sec-title"><span class="badge">6</span> الأخطاء الشائعة</h2>
+
+  <div class="warn">
+    <strong>⚠️ خطأ 1:</strong> اختيار قالب بحجم لا يناسب الورق المتوفّر (مثلاً قالب <code class="ltr">A5</code> على ورق <code class="ltr">A4</code>).
+    <br><strong>الحلّ:</strong> راجع <em>حجم الصفحة (Page Size)</em> في <strong>ترتيب الصفحة ← الحجم</strong> قبل الطباعة.
+  </div>
+
+  <div class="warn">
+    <strong>⚠️ خطأ 2:</strong> نسيان <em>الهوامش (Margins)</em> → قصّ المحتوى عند الطباعة، أو عدم ظهوره كاملاً.
+    <br><strong>الحلّ:</strong> استخدم <strong>معاينة الطباعة</strong> وتأكّد من بقاء النصوص داخل الإطار الآمن.
+  </div>
+
+  <div class="warn">
+    <strong>⚠️ خطأ 3:</strong> الطباعة مباشرة من <code class="ltr">.pub</code> على طابعة لا تدعم الألوان → تغيّر الألوان أو الخطوط.
+    <br><strong>الحلّ:</strong> صدّر أولاً إلى <strong>PDF</strong> (ملف ← تصدير ← PDF) ثم اطبع من الـ PDF.
+  </div>
+</section>
+
+<!-- ================= SECTION 7 ================= -->
+<section id="s7">
+  <h2 class="sec-title"><span class="badge">7</span> الجدول الملخّص</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>النوع</th>
+        <th>الحجم النموذجي</th>
+        <th>عدد الصفحات / اللوحات</th>
+        <th>الاستخدام</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>بطاقة دعوة</td>
+        <td><code class="ltr">A6</code> أو <code class="ltr">A5</code></td>
+        <td>1 صفحة</td>
+        <td>مناسبات، أعراس، مؤتمرات</td>
+      </tr>
+      <tr>
+        <td>تقويم</td>
+        <td><code class="ltr">A4</code> أو <code class="ltr">A3</code></td>
+        <td>12 صفحة (شهر لكل صفحة)</td>
+        <td>مكتب، هدية، ترويجي</td>
+      </tr>
+      <tr>
+        <td>بطاقة زيارة</td>
+        <td><code class="ltr">85 × 55 ملم</code></td>
+        <td>10 بطاقات لكل A4</td>
+        <td>تعريف مهني</td>
+      </tr>
+      <tr>
+        <td>كتيّب (Brochure)</td>
+        <td><code class="ltr">A4</code> مطوي</td>
+        <td>6 لوحات (3 × وجهان)</td>
+        <td>عرض منتجات، خدمات</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SVG 6 : comparative -->
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 260" role="img" aria-label="مقارنة بين أنواع المنشورات الأربعة: بطاقة دعوة، تقويم، بطاقة زيارة، كتيّب">
+      <!-- invitation -->
+      <rect x="20" y="20" width="140" height="200" rx="12" fill="#f0fdf4" stroke="#10b981" stroke-width="2"/>
+      <text x="90" y="44" font-size="13" text-anchor="middle" fill="#166534" font-weight="bold">بطاقة دعوة</text>
+      <rect x="45" y="60" width="90" height="60" fill="#ffffff" stroke="#94a3b8"/>
+      <text x="90" y="94" font-size="10" text-anchor="middle" fill="#475569">دعوة</text>
+      <text x="90" y="148" font-size="11" text-anchor="middle" fill="#166534">A5 / A6</text>
+      <text x="90" y="168" font-size="11" text-anchor="middle" fill="#166534">1 صفحة</text>
+      <text x="90" y="188" font-size="11" text-anchor="middle" fill="#166534">مناسبات</text>
+
+      <!-- calendar -->
+      <rect x="175" y="20" width="140" height="200" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+      <text x="245" y="44" font-size="13" text-anchor="middle" fill="#9a3412" font-weight="bold">تقويم</text>
+      <rect x="200" y="60" width="90" height="60" fill="#ffffff" stroke="#94a3b8"/>
+      <text x="245" y="94" font-size="10" text-anchor="middle" fill="#475569">12 شهراً</text>
+      <text x="245" y="148" font-size="11" text-anchor="middle" fill="#9a3412">A4 / A3</text>
+      <text x="245" y="168" font-size="11" text-anchor="middle" fill="#9a3412">12 صفحة</text>
+      <text x="245" y="188" font-size="11" text-anchor="middle" fill="#9a3412">مكتب/هدية</text>
+
+      <!-- business card -->
+      <rect x="330" y="20" width="140" height="200" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+      <text x="400" y="44" font-size="13" text-anchor="middle" fill="#5b21b6" font-weight="bold">بطاقة زيارة</text>
+      <rect x="355" y="60" width="90" height="60" fill="#ffffff" stroke="#94a3b8"/>
+      <text x="400" y="94" font-size="10" text-anchor="middle" fill="#475569">اسم + هاتف</text>
+      <text x="400" y="148" font-size="11" text-anchor="middle" fill="#5b21b6">85×55 ملم</text>
+      <text x="400" y="168" font-size="11" text-anchor="middle" fill="#5b21b6">10 لكل A4</text>
+      <text x="400" y="188" font-size="11" text-anchor="middle" fill="#5b21b6">تعريف مهني</text>
+
+      <!-- brochure -->
+      <rect x="485" y="20" width="140" height="200" rx="12" fill="#f0fdfa" stroke="#14b8a6" stroke-width="2"/>
+      <text x="555" y="44" font-size="13" text-anchor="middle" fill="#115e59" font-weight="bold">كتيّب</text>
+      <rect x="510" y="60" width="90" height="60" fill="#ffffff" stroke="#94a3b8"/>
+      <text x="555" y="94" font-size="10" text-anchor="middle" fill="#475569">3 طيّات</text>
+      <text x="555" y="148" font-size="11" text-anchor="middle" fill="#115e59">A4 مطوي</text>
+      <text x="555" y="168" font-size="11" text-anchor="middle" fill="#115e59">6 لوحات</text>
+      <text x="555" y="188" font-size="11" text-anchor="middle" fill="#115e59">عرض منتجات</text>
+    </svg>
+    <div class="svg-caption">شكل 6: مقارنة سريعة بين أنواع المنشورات الأربعة.</div>
+  </div>
+</section>
+
+<!-- ================= SECTION 8 ================= -->
+<section id="s8">
+  <h2 class="sec-title"><span class="badge">8</span> تمارين محلولة</h2>
+
+  <div class="exo-card">
+    <h4>تمرين 1 — مطابقة</h4>
+    <p>اربط كلّ منشور بالاستخدام المناسب له:</p>
+    <ul>
+      <li>بطاقة دعوة — (أ) عرض منتجات شركة</li>
+      <li>تقويم — (ب) حفل زفاف</li>
+      <li>بطاقة زيارة — (ج) مكتب / هدية</li>
+      <li>كتيّب — (د) تعريف مهني</li>
+    </ul>
+    <div class="sol">
+      بطاقة دعوة ← (ب) حفل زفاف &nbsp;|&nbsp;
+      تقويم ← (ج) مكتب / هدية &nbsp;|&nbsp;
+      بطاقة زيارة ← (د) تعريف مهني &nbsp;|&nbsp;
+      كتيّب ← (أ) عرض منتجات.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <h4>تمرين 2 — حساب عدد بطاقات الزيارة</h4>
+    <p>احسب عدد بطاقات الزيارة (<code class="ltr">85 × 55 ملم</code>) التي يمكن وضعها في ورقة <code class="ltr">A4</code> (<code class="ltr">210 × 297 ملم</code>) مع هامش 5 ملم من كل جانب.</p>
+    <div class="sol">
+      العرض المتاح: 210 − 10 = <strong>200 ملم</strong> ← 200 ÷ 85 = 2.35 ← <strong>2 عمودان</strong>.<br>
+      الارتفاع المتاح: 297 − 10 = <strong>287 ملم</strong> ← 287 ÷ 55 = 5.22 ← <strong>5 صفوف</strong>.<br>
+      العدد: 2 × 5 = <strong>10 بطاقات لكل ورقة A4</strong>.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <h4>تمرين 3 — عدد الصفحات لتقويم سنوي</h4>
+    <p>كم صفحة يحتاج تقويم سنوي كامل؟ وكم صفحة إذا أضفنا غلافاً؟</p>
+    <div class="sol">
+      12 شهراً = <strong>12 صفحة</strong>.<br>
+      مع غلاف = 12 + 1 = <strong>13 صفحة</strong>.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <h4>تمرين 4 — الكتيّب الثلاثي</h4>
+    <p>ورقة <code class="ltr">A4</code> (عرضها 297 ملم) نريد طيّها إلى 3 لوحات.
+    احسب عرض اللوحة الواحدة وعدد اللوحات الكلي.</p>
+    <div class="sol">
+      عرض اللوحة = 297 ÷ 3 = <strong>99 ملم</strong>.<br>
+      عدد اللوحات = 3 لوحات × وجهان = <strong>6 لوحات</strong>.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <h4>تمرين 5 — حساب عدد الأوراق المطلوبة</h4>
+    <p>لدينا 100 دعوة بحجم <code class="ltr">A5</code>. كم ورقة <code class="ltr">A4</code> نحتاج لطباعتها (بطاقتان في كل ورقة)؟</p>
+    <div class="sol">
+      A5 هو نصف A4 ← <strong>بطاقتان لكل ورقة A4</strong>.<br>
+      عدد الأوراق = 100 ÷ 2 = <strong>50 ورقة A4</strong>.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <h4>🎯 تمرين بونص — صح أو خطأ</h4>
+    <ul>
+      <li>1) Publisher هو برنامج لمعالجة النصوص. — <strong>خطأ</strong></li>
+      <li>2) الكتيّب الثلاثي يعطي 6 لوحات. — <strong>صح</strong></li>
+      <li>3) التقويم السنوي يتكوّن من 12 صفحة. — <strong>صح</strong></li>
+      <li>4) لا يمكن تغيير الألوان في Publisher. — <strong>خطأ</strong></li>
+      <li>5) يجب تصدير المنشور إلى PDF قبل الطباعة. — <strong>صح</strong></li>
+    </ul>
+    <div class="sol">
+      1) خطأ — Publisher برنامج <em>نشر مكتبي</em> (DTP).<br>
+      2) صح — 3 لوحات × وجهان = 6 لوحات.<br>
+      3) صح — صفحة لكل شهر.<br>
+      4) خطأ — يمكن تغيير الألوان عبر <strong>Color Scheme</strong>.<br>
+      5) صح — لضمان ثبات الألوان والخطوط.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>📘 درس: Microsoft Publisher — النشر المكتبي</p>
+  <p>✅ الصفحة جاهزة للطباعة على عدّة صفحات A4 — اضغط زرّ <strong>🖨️ طباعة / حفظ PDF</strong> لحفظها بصيغة PDF.</p>
+</footer>
+
+</body>
+</html>
