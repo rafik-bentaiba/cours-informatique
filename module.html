@@ -1,171 +1,515 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contenu du Module</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        :root {
-            --bg: #020617;
-            --card: #1e293b;
-            --primary: #0ea5e9;
-            --accent: #38bdf8;
-            --text-main: #f8fafc;
-            --text-dim: #94a3b8;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contenu du Module</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+/* ============ DESIGN TOKENS ============ */
+:root{
+  --bg:#060b18;
+  --bg-soft:#0b1224;
+  --surface:rgba(255,255,255,.04);
+  --surface-2:rgba(255,255,255,.08);
+  --border:rgba(255,255,255,.09);
+  --text:#e8eefc;
+  --text-dim:#8b9ac0;
+  --primary:#38bdf8;
+  --primary-2:#6366f1;
+  --topbar:rgba(6,11,24,.72);
+  --radius:18px;
+  --shadow:0 20px 40px -24px rgba(0,0,0,.75);
+  --aurora-op:.45;
+}
+[data-theme="light"]{
+  --bg:#f4f7fc;
+  --bg-soft:#ffffff;
+  --surface:rgba(255,255,255,.85);
+  --surface-2:#ffffff;
+  --border:rgba(15,23,42,.10);
+  --text:#0f172a;
+  --text-dim:#64748b;
+  --primary:#0284c7;
+  --primary-2:#4f46e5;
+  --topbar:rgba(244,247,252,.78);
+  --shadow:0 20px 40px -26px rgba(15,23,42,.30);
+  --aurora-op:.18;
+}
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background: var(--bg);
-            color: var(--text-main);
-            margin: 0;
-            line-height: 1.6;
-        }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  transition:background .35s ease, color .35s ease;
+}
+a{color:inherit}
+:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 45%, transparent);border-radius:12px}
 
-        header {
-            background: rgba(14, 165, 233, 0.1);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(14, 165, 233, 0.2);
-            padding: 20px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
+/* ============ DÉCOR DE FOND ============ */
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.aurora::before,.aurora::after{
+  content:'';position:absolute;border-radius:50%;filter:blur(90px);opacity:var(--aurora-op);
+  transition:opacity .35s ease;
+}
+.aurora::before{width:540px;height:540px;background:#0ea5e9;top:-200px;left:-140px}
+.aurora::after{width:500px;height:500px;background:#6366f1;bottom:-220px;right:-160px;opacity:calc(var(--aurora-op) * .8)}
 
-        .back-btn {
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            color: white;
-            padding: 8px 15px;
-            border-radius: 8px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            text-decoration: none;
-            font-size: 0.9rem;
-            transition: 0.2s;
-        }
+/* ============ TOPBAR ============ */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;gap:14px;
+  padding:12px 20px;
+  background:var(--topbar);
+  backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+  border-bottom:1px solid var(--border);
+}
+.back-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 14px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--border);
+  font-size:.875rem;font-weight:600;text-decoration:none;
+  transition:background .2s,transform .2s,border-color .2s;
+}
+.back-btn:hover{background:var(--surface-2);border-color:color-mix(in srgb,var(--primary) 40%,transparent);transform:translateX(-2px)}
+.back-btn svg{width:17px;height:17px}
 
-        .back-btn:hover { background: rgba(255,255,255,0.15); }
+.crumbs{
+  display:flex;align-items:center;gap:9px;
+  font-size:.85rem;color:var(--text-dim);
+  overflow:hidden;flex:1;
+}
+.crumbs__dot{width:7px;height:7px;border-radius:50%;background:var(--primary);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 18%,transparent)}
+#crumb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
 
-        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+.icon-btn{
+  display:grid;place-items:center;
+  width:38px;height:38px;flex:none;
+  border-radius:12px;cursor:pointer;
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--text);transition:background .2s,transform .2s;
+}
+.icon-btn:hover{background:var(--surface-2);transform:translateY(-1px)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn .i-moon{display:none}
+[data-theme="light"] .icon-btn .i-sun{display:none}
+[data-theme="light"] .icon-btn .i-moon{display:block}
 
-        .lesson-card {
-            background: var(--card);
-            border-radius: 16px;
-            padding: 25px;
-            margin-bottom: 25px;
-            border: 1px solid rgba(255,255,255,0.05);
-            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-        }
+/* ============ LAYOUT ============ */
+.container{max-width:920px;margin:0 auto;padding:0 20px 80px}
 
-        .lesson-card h3 {
-            margin-top: 0;
-            font-size: 1.4rem;
-            color: var(--accent);
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            padding-bottom: 15px;
-            margin-bottom: 20px;
-        }
+/* ============ HERO ============ */
+.hero{padding:44px 0 30px}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;border-radius:99px;
+  font-size:.78rem;font-weight:600;letter-spacing:.02em;
+  color:var(--primary);
+  background:color-mix(in srgb,var(--primary) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--primary) 28%,transparent);
+}
+.badge svg{width:15px;height:15px}
+.hero h1{
+  margin:.7rem 0 .35rem;
+  font-size:clamp(1.75rem,5vw,2.6rem);
+  font-weight:800;letter-spacing:-.03em;line-height:1.15;
+  background:linear-gradient(120deg,var(--text) 35%,var(--primary));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero__sub{margin:0;color:var(--text-dim);font-size:1rem;max-width:60ch}
 
-        .resource-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-        }
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.stat{
+  display:inline-flex;align-items:baseline;gap:6px;
+  padding:8px 15px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--border);
+  font-size:.85rem;color:var(--text-dim);
+}
+.stat strong{color:var(--text);font-size:1rem;font-weight:700}
 
-        .resource-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: rgba(15, 23, 42, 0.5);
-            padding: 12px 18px;
-            border-radius: 12px;
-            text-decoration: none;
-            color: var(--text-main);
-            font-weight: 600;
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
-            border: 1px solid transparent;
-        }
+/* ============ CARTES DE LEÇON ============ */
+.lessons{display:flex;flex-direction:column;gap:18px}
 
-        .resource-item:hover {
-            background: var(--primary);
-            transform: translateY(-3px);
-            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
-        }
+.lesson{
+  position:relative;
+  padding:22px;
+  border-radius:var(--radius);
+  background:linear-gradient(180deg,var(--surface),transparent);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+  transition:border-color .3s,transform .3s,box-shadow .3s;
+  animation:rise .55s cubic-bezier(.22,1,.36,1) backwards;
+  animation-delay:calc(var(--i,0) * 70ms);
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}}
+.lesson:hover{
+  transform:translateY(-3px);
+  border-color:color-mix(in srgb,var(--primary) 35%,transparent);
+  box-shadow:0 24px 50px -26px color-mix(in srgb,var(--primary) 45%,transparent);
+}
 
-        .resource-item i { width: 18px; height: 18px; }
+.lesson__head{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.lesson__num{
+  display:grid;place-items:center;
+  width:38px;height:38px;flex:none;
+  border-radius:12px;
+  font-size:.82rem;font-weight:800;letter-spacing:.02em;
+  color:var(--primary);
+  background:color-mix(in srgb,var(--primary) 13%,transparent);
+  border:1px solid color-mix(in srgb,var(--primary) 25%,transparent);
+}
+.lesson__title{
+  flex:1;min-width:180px;
+  margin:0;font-size:1.15rem;font-weight:700;letter-spacing:-.01em;
+}
+.lesson__count{
+  font-size:.75rem;font-weight:600;color:var(--text-dim);
+  padding:5px 11px;border-radius:99px;
+  background:var(--surface);border:1px solid var(--border);
+}
+.lesson__empty{margin:0;color:var(--text-dim);font-size:.9rem;font-style:italic}
 
-        #loader { text-align: center; margin-top: 100px; color: var(--text-dim); }
+/* ============ RESSOURCES ============ */
+.resources{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(238px,1fr));
+  gap:12px;
+}
+.resource{
+  display:flex;align-items:center;gap:13px;
+  padding:13px 14px;
+  border-radius:14px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  text-decoration:none;
+  transition:background .25s,border-color .25s,transform .25s;
+}
+.resource:hover{
+  background:var(--surface-2);
+  border-color:color-mix(in srgb,var(--c) 50%,transparent);
+  transform:translateY(-2px);
+}
+.resource__icon{
+  display:grid;place-items:center;
+  width:40px;height:40px;flex:none;
+  border-radius:12px;
+  background:color-mix(in srgb,var(--c) 16%,transparent);
+  color:var(--c);
+  transition:transform .25s;
+}
+.resource:hover .resource__icon{transform:scale(1.08)}
+.resource__icon svg{width:19px;height:19px}
+.resource__text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.resource__label{font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resource__meta{font-size:.75rem;color:var(--text-dim)}
+.resource__arrow{
+  width:16px;height:16px;margin-left:auto;flex:none;
+  color:var(--text-dim);
+  opacity:0;transform:translate(-4px,4px);
+  transition:opacity .25s,transform .25s,color .25s;
+}
+.resource:hover .resource__arrow{opacity:1;transform:translate(0,0);color:var(--c)}
 
-        @media (max-width: 600px) {
-            .resource-grid { grid-template-columns: 1fr; }
-        }
-    </style>
+/* ============ SKELETONS ============ */
+.skeleton{
+  position:relative;overflow:hidden;
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  background:var(--surface);
+  padding:22px;
+}
+.sk-line{height:14px;border-radius:8px;background:var(--surface-2);margin-bottom:12px}
+.sk-line.w40{width:40%}
+.sk-line.w70{width:70%}
+.sk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:12px;margin-top:20px}
+.sk-box{height:66px;border-radius:14px;background:var(--surface-2)}
+.skeleton::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--text) 7%,transparent),transparent);
+  transform:translateX(-100%);
+  animation:shimmer 1.4s infinite;
+}
+@keyframes shimmer{to{transform:translateX(100%)}}
+
+/* ============ ÉTATS ============ */
+.state{
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  text-align:center;
+  padding:56px 24px;
+  border-radius:var(--radius);
+  background:var(--surface);
+  border:1px dashed var(--border);
+  animation:rise .4s ease backwards;
+}
+.state__icon{
+  display:grid;place-items:center;
+  width:56px;height:56px;border-radius:16px;
+  background:color-mix(in srgb,var(--primary) 12%,transparent);
+  color:var(--primary);
+}
+.state__icon svg{width:26px;height:26px}
+.state h3{margin:0;font-size:1.05rem;font-weight:700}
+.state p{margin:0;color:var(--text-dim);font-size:.9rem;max-width:42ch}
+.btn{
+  margin-top:6px;
+  padding:10px 20px;border-radius:12px;cursor:pointer;
+  font:inherit;font-size:.88rem;font-weight:600;
+  color:#04121f;
+  background:linear-gradient(120deg,var(--primary),var(--primary-2));
+  border:none;
+  transition:transform .2s,box-shadow .2s;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px -12px var(--primary)}
+.btn--ghost{
+  color:var(--text);background:var(--surface);border:1px solid var(--border);
+}
+.btn--ghost:hover{box-shadow:none;background:var(--surface-2)}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:600px){
+  .container{padding:0 16px 60px}
+  .hero{padding:30px 0 22px}
+  .resources{grid-template-columns:1fr}
+  .lesson{padding:18px}
+  .topbar{padding:10px 16px}
+  .back-btn span{display:none}
+}
+
+/* ============ ACCESSIBILITÉ ============ */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
 </head>
 <body>
 
-<header>
-    <a href="index.html" class="back-btn"><i data-lucide="arrow-left"></i> Retour</a>
-    <h2 id="title" style="margin:0; font-size: 1.2rem;">Module</h2>
-    <div style="width: 80px;"></div> </header>
+<div class="aurora" aria-hidden="true"></div>
 
-<div class="container">
-    <div id="loader">Chargement du contenu...</div>
-    <div id="content"></div>
-</div>
+<header class="topbar">
+  <a href="index.html" class="back-btn" aria-label="Retour à l'accueil">
+    <i data-lucide="arrow-left"></i><span>Retour</span>
+  </a>
+
+  <div class="crumbs">
+    <span class="crumbs__dot" aria-hidden="true"></span>
+    <span id="crumb">Module</span>
+  </div>
+
+  <button class="icon-btn" id="themeBtn" type="button" aria-label="Basculer le thème clair / sombre">
+    <i data-lucide="sun" class="i-sun"></i>
+    <i data-lucide="moon" class="i-moon"></i>
+  </button>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <span class="badge"><i data-lucide="book-open"></i> Module de cours</span>
+    <h1 id="title">Module</h1>
+    <p class="hero__sub">Toutes les leçons et ressources pédagogiques de ce module, regroupées au même endroit.</p>
+
+    <div class="stats" id="stats" hidden>
+      <span class="stat"><strong id="statLessons">0</strong> leçons</span>
+      <span class="stat"><strong id="statRes">0</strong> ressources</span>
+    </div>
+  </section>
+
+  <div id="content" class="lessons"></div>
+  <div id="state"></div>
+</main>
 
 <script>
+/* ============================================================
+   1. RÉCUPÉRATION DES PARAMÈTRES D'URL
+   ============================================================ */
 const params = new URLSearchParams(location.search);
-const name = params.get("name");
-const titre = params.get("titre") || "Module";
+const moduleName = params.get("name") ?? "";
+const moduleTitle = params.get("titre") || "Module";
 
-document.getElementById("title").innerText = titre;
+document.title = `${moduleTitle} · Cours`;
+document.getElementById("title").textContent = moduleTitle;
+document.getElementById("crumb").textContent = moduleTitle;
 
-const API = "https://script.google.com/macros/s/AKfycbxSoWJFnf8-6bX8ht7AX93MneYvce1kn0X-he6kjCYVtYO0ZQURbhzoa7S_cpJM7BVb/exec?action=module&name=" + name;
+/* ============================================================
+   2. CONFIGURATION DES RESSOURCES
+   ============================================================ */
+const RESOURCES = [
+  { key: "video", label: "Vidéo du cours",   meta: "Cours filmé",        icon: "play-circle", color: "#f472b6" },
+  { key: "pdf",   label: "Support PDF",      meta: "À télécharger",      icon: "file-text",   color: "#fbbf24" },
+  { key: "image", label: "Schéma / Image",   meta: "Illustration",       icon: "image",       color: "#a78bfa" }
+];
 
-fetch(API)
-.then(r=>r.json())
-.then(data=>{
-    const container = document.getElementById("content");
-    document.getElementById("loader").style.display = "none";
+/* ============================================================
+   3. UTILITAIRES DE SÉCURITÉ
+   ============================================================ */
+const ESCAPE_MAP = { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" };
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ESCAPE_MAP[c]);
 
-    data.forEach(lesson=>{
-        const card = document.createElement("div");
-        card.className = "lesson-card";
-        
-        let resourcesHTML = "";
-        
-        if(lesson.video) 
-            resourcesHTML += `<a href="${lesson.video}" target="_blank" class="resource-item"><i data-lucide="play-circle"></i> Vidéo du cours</a>`;
-        
-        if(lesson.pdf) 
-            resourcesHTML += `<a href="${lesson.pdf}" target="_blank" class="resource-item"><i data-lucide="file-text"></i> Support PDF</a>`;
-        
-        if(lesson.image) 
-            resourcesHTML += `<a href="${lesson.image}" target="_blank" class="resource-item"><i data-lucide="image"></i> Schéma / Image</a>`;
+/** N'autorise que les URL http(s) — bloque javascript:, data:, etc. */
+function safeUrl(value){
+  if (!value) return null;
+  try {
+    const url = new URL(String(value).trim(), location.href);
+    return (url.protocol === "http:" || url.protocol === "https:") ? url.href : null;
+  } catch { return null; }
+}
 
-        card.innerHTML = `
-            <h3>${lesson.titre}</h3>
-            <div class="resource-grid">
-                ${resourcesHTML}
-            </div>
-        `;
-        container.appendChild(card);
-    });
-    lucide.createIcons();
-})
-.catch(err => {
-    document.getElementById("loader").innerHTML = "Erreur lors du chargement des leçons.";
-});
+const $ = (sel, root = document) => root.querySelector(sel);
+
+/* ============================================================
+   4. THÈME CLAIR / SOMBRE
+   ============================================================ */
+(function initTheme(){
+  const saved = localStorage.getItem("theme");
+  const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+  document.documentElement.dataset.theme = saved || (prefersLight ? "light" : "dark");
+
+  $("#themeBtn").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("theme", next);
+  });
+})();
+
+/* ============================================================
+   5. RENDU DES ÉTATS (chargement / erreur / vide)
+   ============================================================ */
+const contentEl = $("#content");
+const stateEl   = $("#state");
+
+function showSkeletons(count = 3){
+  stateEl.innerHTML = "";
+  contentEl.innerHTML = Array.from({ length: count }, () => `
+    <div class="skeleton">
+      <div class="sk-line w40"></div>
+      <div class="sk-line w70"></div>
+      <div class="sk-grid">
+        <div class="sk-box"></div><div class="sk-box"></div><div class="sk-box"></div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function showState(kind){
+  contentEl.innerHTML = "";
+
+  const states = {
+    error: {
+      icon: "wifi-off",
+      title: "Impossible de charger le module",
+      text: "Vérifie ta connexion internet puis réessaie.",
+      action: `<button class="btn" id="retryBtn">Réessayer</button>`
+    },
+    empty: {
+      icon: "inbox",
+      title: "Aucune leçon pour le moment",
+      text: "Ce module ne contient pas encore de contenu. Reviens un peu plus tard.",
+      action: `<a class="btn btn--ghost" href="index.html">Retour à l'accueil</a>`
+    }
+  };
+
+  const s = states[kind];
+  stateEl.innerHTML = `
+    <div class="state">
+      <span class="state__icon"><i data-lucide="${s.icon}"></i></span>
+      <h3>${s.title}</h3>
+      <p>${s.text}</p>
+      ${s.action}
+    </div>
+  `;
+  lucide.createIcons();
+
+  $("#retryBtn")?.addEventListener("click", loadModule);
+}
+
+/* ============================================================
+   6. RENDU DES LEÇONS
+   ============================================================ */
+function resourceHTML(r){
+  return `
+    <a class="resource" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" style="--c:${r.color}">
+      <span class="resource__icon"><i data-lucide="${r.icon}"></i></span>
+      <span class="resource__text">
+        <span class="resource__label">${r.label}</span>
+        <span class="resource__meta">${r.meta}</span>
+      </span>
+      <i data-lucide="arrow-up-right" class="resource__arrow"></i>
+    </a>`;
+}
+
+function renderLessons(lessons){
+  stateEl.innerHTML = "";
+
+  let totalResources = 0;
+
+  contentEl.innerHTML = lessons.map((lesson, i) => {
+    const items = RESOURCES
+      .map((r) => ({ ...r, url: safeUrl(lesson[r.key]) }))
+      .filter((r) => r.url);
+
+    totalResources += items.length;
+
+    const body = items.length
+      ? `<div class="resources">${items.map(resourceHTML).join("")}</div>`
+      : `<p class="lesson__empty">Aucune ressource disponible pour cette leçon.</p>`;
+
+    return `
+      <article class="lesson" style="--i:${i}">
+        <header class="lesson__head">
+          <span class="lesson__num">${String(i + 1).padStart(2, "0")}</span>
+          <h2 class="lesson__title">${esc(lesson.titre || "Leçon")}</h2>
+          <span class="lesson__count">${items.length} ressource${items.length > 1 ? "s" : ""}</span>
+        </header>
+        ${body}
+      </article>`;
+  }).join("");
+
+  // Statistiques du hero
+  $("#statLessons").textContent = lessons.length;
+  $("#statRes").textContent = totalResources;
+  $("#stats").hidden = false;
+
+  lucide.createIcons();
+}
+
+/* ============================================================
+   7. CHARGEMENT DES DONNÉES
+   ============================================================ */
+const API = "https://script.google.com/macros/s/AKfycbxSoWJFnf8-6bX8ht7AX93MneYvce1kn0X-he6kjCYVtYO0ZQURbhzoa7S_cpJM7BVb/exec"
+          + "?action=module&name=" + encodeURIComponent(moduleName);
+
+async function loadModule(){
+  showSkeletons(3);
+
+  try {
+    const response = await fetch(API);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    const data = await response.json();
+
+    // Tolérance : le backend peut renvoyer un tableau ou un objet enveloppé
+    const lessons = Array.isArray(data) ? data : (data.lessons || data.data || []);
+
+    if (!lessons.length) { showState("empty"); return; }
+
+    renderLessons(lessons);
+  } catch (error) {
+    console.error("[module] Erreur de chargement :", error);
+    showState("error");
+  }
+}
+
+loadModule();
 </script>
-
 </body>
 </html>
