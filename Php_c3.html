@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>معالجة النماذج في PHP : جلب وتأمين البيانات (GET و POST)</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #cbd5e1;
+
+    --c-blue: #2563eb;
+    --c-green: #16a34a;
+    --c-orange: #ea580c;
+    --c-purple: #7c3aed;
+    --c-red: #dc2626;
+    --c-teal: #0d9488;
+    --c-pink: #db2777;
+    --c-slate: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 16px;
+    padding: 20px 14px 50px;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 9999;
+    background: #1e40af;
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(30, 64, 175, 0.35);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .print-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -28; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.85); }
+  }
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.85; }
+    100% { r: 22; opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+  .flow-line.slow {
+    animation-duration: 2.2s;
+  }
+  .flow-line.fast {
+    animation-duration: 0.8s;
+  }
+  .live-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulseDot 1.4s ease-in-out infinite;
+  }
+  .ring-pulse {
+    animation: ringExpand 1.8s ease-out infinite;
+  }
+  .float-svg {
+    animation: floatY 3.5s ease-in-out infinite;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #0f172a, #1d4ed8, #0284c7, #2563eb);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.6s ease both;
+    color: #fff;
+    padding: 36px 28px;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    background-size: 200% 100%;
+    animation: shimmer 6s linear infinite;
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-size: 2rem;
+    line-height: 1.35;
+    margin-bottom: 10px;
+  }
+  .hero p {
+    font-size: 1.05rem;
+    color: #e2e8f0;
+    max-width: 760px;
+    margin-bottom: 18px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* TOC */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-right: 6px solid var(--c-blue);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    animation: fadeInUp 0.7s ease both;
+  }
+  .toc h2.toc-title {
+    font-size: 1.2rem;
+    color: var(--c-blue);
+    margin-bottom: 10px;
+    border: none;
+    padding: 0;
+  }
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 8px 16px;
+  }
+  .toc a {
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
+    display: block;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .toc a:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+    transform: translateX(-3px);
+  }
+
+  /* Sections */
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 26px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    animation: fadeInUp 0.8s ease both;
+  }
+
+  h2.sec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.45rem;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .sec-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: #fff;
+    font-weight: 800;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  /* Color Themes per Section */
+  .s-green h2.sec-title { color: var(--c-green); border-bottom-color: #bbf7d0; }
+  .s-green .sec-num { background: var(--c-green); }
+  .s-green h3 { border-right-color: var(--c-green); color: #166534; }
+
+  .s-orange h2.sec-title { color: var(--c-orange); border-bottom-color: #fed7aa; }
+  .s-orange .sec-num { background: var(--c-orange); }
+  .s-orange h3 { border-right-color: var(--c-orange); color: #9a3412; }
+
+  .s-purple h2.sec-title { color: var(--c-purple); border-bottom-color: #ddd6fe; }
+  .s-purple .sec-num { background: var(--c-purple); }
+  .s-purple h3 { border-right-color: var(--c-purple); color: #5b21b6; }
+
+  .s-blue h2.sec-title { color: var(--c-blue); border-bottom-color: #bfdbfe; }
+  .s-blue .sec-num { background: var(--c-blue); }
+  .s-blue h3 { border-right-color: var(--c-blue); color: #1e40af; }
+
+  .s-red h2.sec-title { color: var(--c-red); border-bottom-color: #fecaca; }
+  .s-red .sec-num { background: var(--c-red); }
+  .s-red h3 { border-right-color: var(--c-red); color: #991b1b; }
+
+  .s-teal h2.sec-title { color: var(--c-teal); border-bottom-color: #99f6e4; }
+  .s-teal .sec-num { background: var(--c-teal); }
+  .s-teal h3 { border-right-color: var(--c-teal); color: #115e59; }
+
+  .s-pink h2.sec-title { color: var(--c-pink); border-bottom-color: #fbcfe8; }
+  .s-pink .sec-num { background: var(--c-pink); }
+  .s-pink h3 { border-right-color: var(--c-pink); color: #9d174d; }
+
+  .s-slate h2.sec-title { color: var(--c-slate); border-bottom-color: #cbd5e1; }
+  .s-slate .sec-num { background: var(--c-slate); }
+  .s-slate h3 { border-right-color: var(--c-slate); color: #0f172a; }
+
+  h3 {
+    font-size: 1.15rem;
+    margin: 18px 0 10px;
+    padding: 4px 12px 4px 0;
+    border-right: 4px solid var(--c-blue);
+  }
+
+  p {
+    margin-bottom: 10px;
+  }
+
+  ul.clean-list, ol.clean-list {
+    margin: 8px 22px 14px 0;
+  }
+  ul.clean-list li, ol.clean-list li {
+    margin-bottom: 6px;
+  }
+
+  /* Inline code & pre (LTR) */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.9em;
+    font-weight: 600;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-right: 5px solid #38bdf8;
+    border-radius: 10px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    margin: 12px 0 16px;
+  }
+  pre .kw { color: #7dd3fc; font-weight: bold; }
+  pre .str { color: #86efac; }
+  pre .com { color: #94a3b8; font-style: italic; }
+  pre .var { color: #fde047; }
+  pre .fn { color: #c4b5fd; }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 0.95rem;
+    background: #fff;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 11px;
+    vertical-align: middle;
+  }
+  th {
+    background: #1e3a8a;
+    color: #fff;
+    font-weight: 700;
+  }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  .s-green th { background: #15803d; }
+  .s-orange th { background: #c2410c; }
+  .s-purple th { background: #6d28d9; }
+  .s-teal th { background: #0f766e; }
+  .s-slate th { background: #334155; }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 14px 0;
+    font-size: 0.96rem;
+  }
+  .box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-right: 5px solid #2563eb;
+    color: #1e3a8a;
+  }
+  .warn {
+    background: #fefce8;
+    border: 1px solid #fde047;
+    border-right: 5px solid #ca8a04;
+    color: #713f12;
+  }
+  .ok {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-right: 5px solid #16a34a;
+    color: #14532d;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 14px 12px 10px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* Exercises */
+  .exo-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-right: 5px solid var(--c-pink);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .exo-title {
+    font-weight: 800;
+    color: #9d174d;
+    margin-bottom: 8px;
+    font-size: 1.05rem;
+  }
+  .sol {
+    background: #f0fdf4;
+    border: 1px dashed #16a34a;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 0.95rem;
+  }
+  .sol strong {
+    color: #15803d;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 28px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Responsive */
+  @media (max-width: 680px) {
+    body { padding: 12px 8px 40px; font-size: 15px; }
+    .hero { padding: 26px 18px; }
+    .hero h1 { font-size: 1.5rem; }
+    section.card { padding: 18px 16px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 13px; }
+  }
+
+  /* Print / PDF */
+  @page {
+    margin: 1.4cm;
+  }
+  @media print {
+    body {
+      background: #fff;
+      font-size: 12px;
+      line-height: 1.55;
+      padding: 0;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    .container {
+      max-width: 100%;
+    }
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+    .hero {
+      background: #1d4ed8 !important;
+      box-shadow: none;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .hero::after {
+      display: none !important;
+    }
+    section.card {
+      box-shadow: none;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    table { font-size: 11px; }
+    pre { font-size: 11px; padding: 10px 12px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; }
+    .svg-wrap svg { max-width: 560px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-badge">درس تطبيقي شامل • تطوير الويب (PHP)</div>
+    <h1>معالجة النماذج في PHP : جلب وتأمين بيانات المستخدمين</h1>
+    <p>تعلّم كيف تنتقل البيانات من نموذج HTML في المتصفح إلى الخادم باستخدام الطريقتين <strong>GET</strong> و <strong>POST</strong>، وكيف تقوم بالتحقق منها وحمايتها من الثغرات الشائعة مثل XSS و الحقن.</p>
+    <div class="chips">
+      <span class="chip">النماذج (HTML Forms)</span>
+      <span class="chip">$_GET و $_POST</span>
+      <span class="chip">التحقق (Validation)</span>
+      <span class="chip">التأمين (htmlspecialchars)</span>
+      <span class="chip">حماية XSS</span>
+    </div>
+  </header>
+
+  <!-- TOC -->
+  <nav class="toc" aria-label="فهرس المحتويات">
+    <h2 class="toc-title">📑 فهرس الدرس</h2>
+    <ul>
+      <li><a href="#sec1">1. تذكير بالقواعد الأساسية والمفردات</a></li>
+      <li><a href="#sec2">2. طريقة الإرسال GET مقابل POST</a></li>
+      <li><a href="#sec3">3. دورة حياة البيانات (خطوة بخطوة)</a></li>
+      <li><a href="#sec4">4. جلب البيانات ومعالجتها في PHP</a></li>
+      <li><a href="#sec5">5. تأمين البيانات وحمايتها من الثغرات</a></li>
+      <li><a href="#sec6">6. الأخطاء الشائعة (3 فخاخ يجب تجنبها)</a></li>
+      <li><a href="#sec7">7. جدول الملخص النهائي</a></li>
+      <li><a href="#sec8">8. تمارين محلولة + تمرين إضافي</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="sec1" class="card s-green">
+    <h2 class="sec-title"><span class="sec-num">1</span>تذكير بالقواعد الأساسية والمفردات</h2>
+    <p>للتفاعل مع المستخدم في مواقع الويب (تسجيل الدخول، إنشاء حساب، البحث، إرسال رسالة)، نستخدم <strong>النماذج (Forms)</strong> المكتوبة بلغة HTML، ثم نقوم بمعالجة ما أدخله المستخدم على الخادم بلغة <strong>PHP</strong>.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح</th>
+            <th>الاسم التقني</th>
+            <th>الدور البسيط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>النموذج</strong></td>
+            <td><code class="ltr">&lt;form&gt;</code></td>
+            <td>حاوية تجمع حقول الإدخال وزر الإرسال.</td>
+          </tr>
+          <tr>
+            <td><strong>الوجهة</strong></td>
+            <td><code class="ltr">action</code></td>
+            <td>اسم ملف PHP الذي سيستقبل البيانات ويعالجها.</td>
+          </tr>
+          <tr>
+            <td><strong>طريقة الإرسال</strong></td>
+            <td><code class="ltr">method</code></td>
+            <td>تحدد كيف تُرسل البيانات: إما <code class="ltr">GET</code> أو <code class="ltr">POST</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>اسم الحقل</strong></td>
+            <td><code class="ltr">name</code></td>
+            <td>المفتاح الذي نستخدمه في PHP للوصول إلى قيمة الحقل.</td>
+          </tr>
+          <tr>
+            <td><strong>المصفوفات الفائقة</strong></td>
+            <td><code class="ltr">$_GET / $_POST</code></td>
+            <td>مصفوفات ترابطية جاهزة في PHP تخزن البيانات القادمة من النموذج.</td>
+          </tr>
+          <tr>
+            <td><strong>دالة الحماية</strong></td>
+            <td><code class="ltr">htmlspecialchars()</code></td>
+            <td>تحوّل الرموز الخطرة (مثل <code class="ltr">&lt;</code> و <code class="ltr">&gt;</code>) إلى نص آمن.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 210" role="img" aria-label="رسم عام لعملية إرسال نموذج من المتصفح إلى خادم PHP">
+        <defs>
+          <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L9,3 z" fill="#16a34a"/>
+          </marker>
+        </defs>
+        <!-- Client Box -->
+        <rect x="30" y="45" width="160" height="120" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+        <circle cx="52" cy="67" r="6" fill="#16a34a" class="live-dot"/>
+        <text x="110" y="72" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">المتصفح (HTML)</text>
+        <rect x="50" y="90" width="120" height="22" rx="4" fill="#fff" stroke="#86efac"/>
+        <text x="110" y="106" text-anchor="middle" font-size="11" fill="#166534">حقل الاسم (name)</text>
+        <rect x="50" y="120" width="120" height="26" rx="6" fill="#16a34a"/>
+        <text x="110" y="138" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">زر إرسال (Submit)</text>
+
+        <!-- Server Box -->
+        <rect x="450" y="45" width="160" height="120" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+        <circle cx="472" cy="67" r="6" fill="#2563eb" class="ring-pulse"/>
+        <circle cx="472" cy="67" r="5" fill="#2563eb"/>
+        <text x="530" y="72" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">الخادم (PHP)</text>
+        <text x="530" y="105" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4ed8">$_GET / $_POST</text>
+        <text x="530" y="128" text-anchor="middle" font-size="11" fill="#1e40af">1. تحقق (Validation)</text>
+        <text x="530" y="146" text-anchor="middle" font-size="11" fill="#1e40af">2. تأمين (Security)</text>
+
+        <!-- Flow Lines -->
+        <path d="M195 85 L442 85" stroke="#16a34a" stroke-width="3" fill="none" class="flow-line" marker-end="url(#arrowGreen)"/>
+        <text x="320" y="74" text-anchor="middle" font-size="12" font-weight="bold" fill="#15803d">طلب HTTP (بيانات النموذج)</text>
+
+        <path d="M445 130 L198 130" stroke="#2563eb" stroke-width="3" fill="none" class="flow-line slow"/>
+        <text x="320" y="152" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e40af">استجابة HTTP (صفحة HTML آمنة)</text>
+
+        <!-- Animated Packets -->
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="0s" path="M195,85 L442,85"/>
+        </circle>
+        <circle r="5" fill="#22c55e">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="0.6s" path="M195,85 L442,85"/>
+        </circle>
+        <circle r="5" fill="#15803d">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="1.2s" path="M195,85 L442,85"/>
+        </circle>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2.2s" repeatCount="indefinite" begin="0.3s" path="M445,130 L198,130"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 1: البنية العامة للتواصل بين نموذج HTML في المتصفح وسكريبت PHP في الخادم.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="sec2" class="card s-orange">
+    <h2 class="sec-title"><span class="sec-num">2</span>طريقة الإرسال GET مقابل POST</h2>
+    <p>تحدد الخاصية <code class="ltr">method</code> في وسم <code class="ltr">&lt;form&gt;</code> كيفية نقل البيانات من المتصفح إلى الخادم. هناك طريقتان أساسيتان:</p>
+
+    <h3>المقارنة العملية</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المعيار</th>
+            <th>الطريقة <code class="ltr">GET</code></th>
+            <th>الطريقة <code class="ltr">POST</code></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>مكان ظهور البيانات</strong></td>
+            <td>تظهر علناً في شريط العنوان (URL)</td>
+            <td>مخفية داخل جسم الطلب (HTTP Body)</td>
+          </tr>
+          <tr>
+            <td><strong>الأمان للبيانات الحساسة</strong></td>
+            <td>غير آمنة (لا تُستخدم لكلمات المرور)</td>
+            <td>أفضل بكثير للبيانات الحساسة</td>
+          </tr>
+          <tr>
+            <td><strong>حجم البيانات</strong></td>
+            <td>محدود (طول الرابط)</td>
+            <td>كبير جداً (يدعم رفع الملفات أيضاً)</td>
+          </tr>
+          <tr>
+            <td><strong>إمكانية الحفظ/المشاركة</strong></td>
+            <td>نعم (يمكن نسخ الرابط مع النتائج)</td>
+            <td>لا (الرابط لا يحتوي البيانات)</td>
+          </tr>
+          <tr>
+            <td><strong>الاستخدام المثالي</strong></td>
+            <td>محركات البحث، الفلاتر، التصفح</td>
+            <td>تسجيل الدخول، إنشاء حساب، إرسال رسائل</td>
+          </tr>
+          <tr>
+            <td><strong>المصفوفة في PHP</strong></td>
+            <td><code class="ltr">$_GET['key']</code></td>
+            <td><code class="ltr">$_POST['key']</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 220" role="img" aria-label="مقارنة مرئية بين GET و POST">
+        <!-- GET Lane -->
+        <rect x="20" y="20" width="600" height="80" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+        <text x="595" y="45" text-anchor="end" font-size="14" font-weight="bold" fill="#9a3412">الطريقة GET (مرئية في الرابط)</text>
+        <rect x="35" y="55" width="380" height="32" rx="6" fill="#fff" stroke="#fdba74"/>
+        <text x="225" y="76" text-anchor="middle" font-size="12" font-family="monospace" fill="#c2410c">search.php?q=php&amp;page=2</text>
+        <path d="M425 71 L540 71" stroke="#ea580c" stroke-width="3" class="flow-line fast"/>
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="1.8s" repeatCount="indefinite" begin="0s" path="M425,71 L540,71"/>
+        </circle>
+        <circle r="5" fill="#fb923c">
+          <animateMotion dur="1.8s" repeatCount="indefinite" begin="0.6s" path="M425,71 L540,71"/>
+        </circle>
+        <text x="575" y="76" text-anchor="middle" font-size="12" font-weight="bold" fill="#9a3412">$_GET</text>
+
+        <!-- POST Lane -->
+        <rect x="20" y="120" width="600" height="80" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="595" y="145" text-anchor="end" font-size="14" font-weight="bold" fill="#5b21b6">الطريقة POST (مخفية داخل جسم الطلب)</text>
+        <rect x="35" y="155" width="210" height="32" rx="6" fill="#fff" stroke="#c4b5fd"/>
+        <text x="140" y="176" text-anchor="middle" font-size="12" font-family="monospace" fill="#6d28d9">login.php (رابط نظيف)</text>
+        <rect x="260" y="155" width="155" height="32" rx="6" fill="#7c3aed"/>
+        <text x="337" y="176" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">HTTP Body (مخفي)</text>
+        <path d="M425 171 L540 171" stroke="#7c3aed" stroke-width="3" class="flow-line"/>
+        <circle r="5" fill="#7c3aed">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="0s" path="M425,171 L540,171"/>
+        </circle>
+        <circle r="5" fill="#a78bfa">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="0.6s" path="M425,171 L540,171"/>
+        </circle>
+        <text x="575" y="176" text-anchor="middle" font-size="12" font-weight="bold" fill="#5b21b6">$_POST</text>
+      </svg>
+      <div class="svg-caption">شكل 2: مقارنة بين إرسال البيانات عبر GET (ظاهرة في الرابط) و POST (مخفية داخل جسم الطلب).</div>
+    </div>
+
+    <div class="box">
+      <strong>قاعدة ذهبية للمبتدئين:</strong> استخدم <code class="ltr">GET</code> للقراءة والبحث فقط، واستخدم <code class="ltr">POST</code> دائماً عند إرسال كلمات مرور أو تعديل/حفظ بيانات في قاعدة البيانات.
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="sec3" class="card s-purple">
+    <h2 class="sec-title"><span class="sec-num">3</span>دورة حياة البيانات (خطوة بخطوة)</h2>
+    <p>قبل عرض أي بيانات أدخلها المستخدم أو حفظها، يجب أن تمر بأربع مراحل متتالية ومنظمة داخل ملف PHP:</p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 155" role="img" aria-label="خطوات معالجة البيانات من الإدخال إلى العرض الآمن">
+        <defs>
+          <marker id="arrP" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#7c3aed"/>
+          </marker>
+        </defs>
+        <!-- Step 1 -->
+        <rect x="20" y="38" width="120" height="72" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" class="float-svg"/>
+        <text x="80" y="65" text-anchor="middle" font-size="12" font-weight="bold" fill="#5b21b6">1. الإدخال</text>
+        <text x="80" y="88" text-anchor="middle" font-size="11" fill="#4c1d95">نموذج HTML</text>
+
+        <!-- Step 2 -->
+        <rect x="180" y="38" width="120" height="72" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="240" y="65" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e40af">2. الاستقبال</text>
+        <text x="240" y="88" text-anchor="middle" font-size="11" fill="#1e3a8a">$_POST / $_GET</text>
+
+        <!-- Step 3 -->
+        <rect x="340" y="38" width="120" height="72" rx="10" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+        <text x="400" y="65" text-anchor="middle" font-size="12" font-weight="bold" fill="#854d0e">3. التنظيف والتحقق</text>
+        <text x="400" y="88" text-anchor="middle" font-size="11" fill="#713f12">trim() / isset()</text>
+
+        <!-- Step 4 -->
+        <rect x="500" y="38" width="120" height="72" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="560" y="65" text-anchor="middle" font-size="12" font-weight="bold" fill="#14532d">4. التأمين والعرض</text>
+        <text x="560" y="88" text-anchor="middle" font-size="11" fill="#166534">htmlspecialchars()</text>
+
+        <!-- Connectors -->
+        <path d="M142 74 L174 74" stroke="#7c3aed" stroke-width="2.5" class="flow-line" marker-end="url(#arrP)"/>
+        <path d="M302 74 L334 74" stroke="#2563eb" stroke-width="2.5" class="flow-line" marker-end="url(#arrP)"/>
+        <path d="M462 74 L494 74" stroke="#16a34a" stroke-width="2.5" class="flow-line" marker-end="url(#arrP)"/>
+
+        <!-- Animated Data Packet across full path -->
+        <circle r="5" fill="#7c3aed">
+          <animateMotion dur="3.2s" repeatCount="indefinite" begin="0s" path="M80,128 L560,128"/>
+        </circle>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="3.2s" repeatCount="indefinite" begin="0.8s" path="M80,128 L560,128"/>
+        </circle>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="3.2s" repeatCount="indefinite" begin="1.6s" path="M80,128 L560,128"/>
+        </circle>
+        <line x1="80" y1="128" x2="560" y2="128" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5 5"/>
+      </svg>
+      <div class="svg-caption">شكل 3: المراحل الأربع الإلزامية لمعالجة أي بيان قادم من المستخدم بأمان.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="sec4" class="card s-blue">
+    <h2 class="sec-title"><span class="sec-num">4</span>جلب البيانات ومعالجتها في PHP (مثال كامل)</h2>
+    <p>لنبنِ نموذج تسجيل بسيطاً يطلب من المستخدم اسمه وبريده الإلكتروني باستخدام <code class="ltr">POST</code>، ثم نعالجه في ملف <code class="ltr">traitement.php</code>.</p>
+
+    <h3>الخطوة 1: إنشاء نموذج HTML (<code class="ltr">index.html</code>)</h3>
+<pre><span class="com">&lt;!-- نستخدم POST لأننا نرسل بيانات شخصية --&gt;</span>
+&lt;<span class="kw">form</span> action=<span class="str">"traitement.php"</span> method=<span class="str">"POST"</span>&gt;
+  &lt;<span class="kw">label</span>&gt;الاسم الكامل:&lt;/<span class="kw">label</span>&gt;
+  &lt;<span class="kw">input</span> type=<span class="str">"text"</span> name=<span class="str">"username"</span> required&gt;
+
+  &lt;<span class="kw">label</span>&gt;البريد الإلكتروني:&lt;/<span class="kw">label</span>&gt;
+  &lt;<span class="kw">input</span> type=<span class="str">"email"</span> name=<span class="str">"email"</span> required&gt;
+
+  &lt;<span class="kw">button</span> type=<span class="str">"submit"</span>&gt;إرسال&lt;/<span class="kw">button</span>&gt;
+&lt;/<span class="kw">form</span>&gt;</pre>
+
+    <h3>الخطوة 2: استقبال البيانات والتحقق منها (<code class="ltr">traitement.php</code>)</h3>
+<pre><span class="kw">&lt;?php</span>
+<span class="com">// 1. التأكد من أن الصفحة استُدعيت بطريقة POST</span>
+<span class="kw">if</span> (<span class="var">$_SERVER</span>[<span class="str">'REQUEST_METHOD'</span>] === <span class="str">'POST'</span>) {
+
+    <span class="com">// 2. جلب البيانات وتنظيف الفراغات الزائدة</span>
+    <span class="var">$username</span> = <span class="fn">trim</span>(<span class="var">$_POST</span>[<span class="str">'username'</span>] ?? <span class="str">''</span>);
+    <span class="var">$email</span>    = <span class="fn">trim</span>(<span class="var">$_POST</span>[<span class="str">'email'</span>] ?? <span class="str">''</span>);
+
+    <span class="com">// 3. التحقق من أن الحقول ليست فارغة وأن البريد صحيح</span>
+    <span class="kw">if</span> (<span class="fn">empty</span>(<span class="var">$username</span>) || <span class="fn">empty</span>(<span class="var">$email</span>)) {
+        <span class="kw">echo</span> <span class="str">"الرجاء ملء جميع الحقول."</span>;
+    } <span class="kw">elseif</span> (!<span class="fn">filter_var</span>(<span class="var">$email</span>, <span class="var">FILTER_VALIDATE_EMAIL</span>)) {
+        <span class="kw">echo</span> <span class="str">"صيغة البريد الإلكتروني غير صحيحة."</span>;
+    } <span class="kw">else</span> {
+        <span class="com">// 4. تأمين المخرجات قبل عرضها للمستخدم</span>
+        <span class="var">$safe_user</span>  = <span class="fn">htmlspecialchars</span>(<span class="var">$username</span>, <span class="var">ENT_QUOTES</span>, <span class="str">'UTF-8'</span>);
+        <span class="var">$safe_email</span> = <span class="fn">htmlspecialchars</span>(<span class="var">$email</span>, <span class="var">ENT_QUOTES</span>, <span class="str">'UTF-8'</span>);
+
+        <span class="kw">echo</span> <span class="str">"مرحباً "</span> . <span class="var">$safe_user</span> . <span class="str">"! بريدك: "</span> . <span class="var">$safe_email</span>;
+    }
+}
+<span class="kw">?&gt;</span></pre>
+
+    <div class="ok">
+      <strong>التحقق من النتيجة:</strong> إذا أدخل المستخدم <code class="ltr">"  أحمد  "</code> وبريده <code class="ltr">"ahmed@mail.com"</code>، تقوم <code class="ltr">trim()</code> بحذف الفراغات، وتتحقق <code class="ltr">filter_var()</code> من صحة البريد، ثم تطبع الصفحة بأمان: <em>مرحباً أحمد! بريدك: ahmed@mail.com</em>.
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="sec5" class="card s-teal">
+    <h2 class="sec-title"><span class="sec-num">5</span>تأمين البيانات وحمايتها من ثغرة XSS</h2>
+    <p>القاعدة الأمنية الأولى في تطوير الويب هي: <strong>لا تثق أبداً ببيانات المستخدم</strong>. قد يدخل شخص خبيث كود JavaScript بدلاً من اسمه، مثل:</p>
+<pre>&lt;<span class="kw">script</span>&gt;<span class="fn">alert</span>(<span class="str">'تم اختراق الصفحة!'</span>);&lt;/<span class="kw">script</span>&gt;</pre>
+    <p>إذا قمت بطباعة هذا المدخل مباشرة باستخدام <code class="ltr">echo $_POST['username'];</code>، فسينفذ المتصفح هذا الكود! يُسمى هذا الهجوم <strong>Cross-Site Scripting (XSS)</strong>.</p>
+
+    <h3>كيف تحمينا الدالة <code class="ltr">htmlspecialchars()</code>؟</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الرمز الخطر المدخل</th>
+            <th>التحويل بعد <code class="ltr">htmlspecialchars()</code></th>
+            <th>كيف يظهر للمستخدم؟</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="ltr">&lt;</code></td>
+            <td><code class="ltr">&amp;lt;</code></td>
+            <td><code class="ltr">&lt;</code> (كنص عادي)</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">&gt;</code></td>
+            <td><code class="ltr">&amp;gt;</code></td>
+            <td><code class="ltr">&gt;</code> (كنص عادي)</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">"</code></td>
+            <td><code class="ltr">&amp;quot;</code></td>
+            <td><code class="ltr">"</code> (كنص عادي)</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">&amp;</code></td>
+            <td><code class="ltr">&amp;amp;</code></td>
+            <td><code class="ltr">&amp;</code> (كنص عادي)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="sec6" class="card s-red">
+    <h2 class="sec-title"><span class="sec-num">6</span>الأخطاء الشائعة (3 فخاخ يجب تجنبها)</h2>
+
+    <div class="warn">
+      <strong>⚠️ الفخ 1: إرسال كلمة المرور بطريقة GET</strong><br>
+      إذا استخدمت <code class="ltr">method="GET"</code> في نموذج تسجيل الدخول، ستظهر كلمة المرور بوضوح في شريط العنوان وسجل المتصفح: <code class="ltr">login.php?pass=123456</code>. الحل: استخدم <code class="ltr">method="POST"</code> دائماً.
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ الفخ 2: الاعتماد على تحقق HTML فقط (مثل <code class="ltr">required</code>)</strong><br>
+      يمكن لأي مستخدم فتح أدوات المطور في المتصفح وحذف كلمة <code class="ltr">required</code> وإرسال حقل فارغ. الحل: كرر التحقق دائماً داخل PHP باستخدام <code class="ltr">empty()</code> و <code class="ltr">filter_var()</code>.
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ الفخ 3: طباعة <code class="ltr">$_GET</code> أو <code class="ltr">$_POST</code> مباشرة</strong><br>
+      كتابة <code class="ltr">echo $_POST['name'];</code> تفتح ثغرة XSS خطيرة وتسبب أخطاء إذا لم يكن المفتاح موجوداً. الحل: استخدم <code class="ltr">?? ''</code> مع <code class="ltr">htmlspecialchars()</code>.
+    </div>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="sec7" class="card s-slate">
+    <h2 class="sec-title"><span class="sec-num">7</span>جدول الملخص النهائي</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الهدف</th>
+            <th>الأداة في PHP</th>
+            <th>ملاحظة مهمة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>جلب بيانات البحث</td>
+            <td><code class="ltr">$_GET['q']</code></td>
+            <td>الرابط قابل للمشاركة والحفظ.</td>
+          </tr>
+          <tr>
+            <td>جلب بيانات حساسة / تسجيل</td>
+            <td><code class="ltr">$_POST['user']</code></td>
+            <td>البيانات مخفية في جسم الطلب.</td>
+          </tr>
+          <tr>
+            <td>التأكد من عدم وجود خطأ مفتاح</td>
+            <td><code class="ltr">isset()</code> أو <code class="ltr">?? ''</code></td>
+            <td>يمنع ظهور خطأ Undefined array key.</td>
+          </tr>
+          <tr>
+            <td>إزالة الفراغات</td>
+            <td><code class="ltr">trim($val)</code></td>
+            <td>ينظف بداية ونهاية النص.</td>
+          </tr>
+          <tr>
+            <td>التحقق من البريد الإلكتروني</td>
+            <td><code class="ltr">filter_var($email, FILTER_VALIDATE_EMAIL)</code></td>
+            <td>يتحقق من الصيغة الصحيحة للبريد.</td>
+          </tr>
+          <tr>
+            <td>منع ثغرة XSS عند العرض</td>
+            <td><code class="ltr">htmlspecialchars($val, ENT_QUOTES, 'UTF-8')</code></td>
+            <td>إلزامي قبل طباعة أي مدخل مستخدم.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 8 -->
+  <section id="sec8" class="card s-pink">
+    <h2 class="sec-title"><span class="sec-num">8</span>تمارين محلولة + تمرين إضافي</h2>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 1: اختيار الطريقة المناسبة</div>
+      <p>ما هي الطريقة الأفضل (<code class="ltr">GET</code> أم <code class="ltr">POST</code>) لكل حالة؟ (1) شريط بحث عن كتب. (2) نموذج تغيير كلمة المرور. (3) نموذج إرسال تعليق.</p>
+      <div class="sol">
+        <strong>الحل:</strong><br>
+        (1) <strong>GET</strong> لأن نتائج البحث لا تحتوي أسراراً ويمكن مشاركة رابطها.<br>
+        (2) <strong>POST</strong> لأن كلمة المرور بيانات حساسة.<br>
+        (3) <strong>POST</strong> لأنه يضيف/يحفظ بيانات جديدة على الخادم.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 2: استخراج البيانات من الرابط</div>
+      <p>لديك الرابط التالي: <code class="ltr">cours.php?module=php&amp;niveau=2</code>. ما هو الكود الذي يطبع قيمة <code class="ltr">module</code> بأمان؟</p>
+      <div class="sol">
+        <strong>الحل:</strong>
+<pre><span class="var">$module</span> = <span class="var">$_GET</span>[<span class="str">'module'</span>] ?? <span class="str">''</span>;
+<span class="kw">echo</span> <span class="fn">htmlspecialchars</span>(<span class="var">$module</span>, <span class="var">ENT_QUOTES</span>, <span class="str">'UTF-8'</span>);</pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 3: اكتشف الخطأ الأمني</div>
+      <p>ما المشكلة في السطر التالي: <code class="ltr">echo "مرحباً " . $_POST['nom'];</code>؟ وكيف نصلحه؟</p>
+      <div class="sol">
+        <strong>الحل:</strong> المشكلة هي قابلية الإصابة بهجوم <strong>XSS</strong> إذا أدخل المستخدم كود JavaScript. الإصلاح هو تمرير المتغير عبر <code class="ltr">htmlspecialchars()</code>:<br>
+        <code class="ltr">echo "مرحباً " . htmlspecialchars($_POST['nom'] ?? '', ENT_QUOTES, 'UTF-8');</code>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 4: التحقق من العمر</div>
+      <p>اكتب شرطاً في PHP يتأكد أن العمر المرسل عبر <code class="ltr">$_POST['age']</code> هو عدد صحيح أكبر أو يساوي 18.</p>
+      <div class="sol">
+        <strong>الحل:</strong>
+<pre><span class="var">$age</span> = <span class="fn">filter_var</span>(<span class="var">$_POST</span>[<span class="str">'age'</span>] ?? <span class="kw">null</span>, <span class="var">FILTER_VALIDATE_INT</span>);
+<span class="kw">if</span> (<span class="var">$age</span> !== <span class="kw">false</span> && <span class="var">$age</span> &gt;= 18) {
+    <span class="kw">echo</span> <span class="str">"مسموح بالدخول"</span>;
+} <span class="kw">else</span> {
+    <span class="kw">echo</span> <span class="str">"العمر غير صالح أو أقل من 18"</span>;
+}</pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">تمرين إضافي: صحيح أم خطأ؟</div>
+      <ul class="clean-list">
+        <li>(أ) الخاصية <code class="ltr">required</code> في HTML تغني تماماً عن التحقق في PHP.</li>
+        <li>(ب) الدالة <code class="ltr">trim()</code> تحذف الفراغات من بداية ونهاية النص فقط.</li>
+        <li>(ج) البيانات المرسلة عبر <code class="ltr">POST</code> لا تظهر في شريط العنوان.</li>
+      </ul>
+      <div class="sol">
+        <strong>الحل:</strong> (أ) <strong>خطأ</strong> (يجب التحقق في PHP أيضاً). — (ب) <strong>صحيح</strong>. — (ج) <strong>صحيح</strong>.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>تم إعداد هذه الصفحة التعليمية بملف HTML/CSS مستقل بالكامل • <strong>جاهزة للطباعة أو الحفظ بصيغة PDF</strong> عبر الزر العلوي.</p>
+  </footer>
+
+</div>
+</body>
+</html>
