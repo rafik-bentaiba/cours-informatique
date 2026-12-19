@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدرس: أساسيات Java (Les Fondamentaux)</title>
+<style>
+  @page { margin: 1.4cm; }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    margin: 0;
+    padding: 0 0 40px;
+    background: #f8fafc;
+    color: #1e293b;
+    line-height: 1.75;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============ BOUTON IMPRESSION ============ */
+  .print-btn {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 999;
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, .45);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, .55);
+  }
+  .print-btn:active { transform: translateY(0); }
+
+  /* ============ ANIMATIONS ============ */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -200; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .35; }
+  }
+  @keyframes ringExpand {
+    0%   { r: 6;  opacity: .9; }
+    100% { r: 26; opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+  @keyframes shimmer {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    background: linear-gradient(120deg, #1e3a8a, #2563eb, #0ea5e9, #1e40af);
+    background-size: 200% 200%;
+    animation: heroShift 9s ease infinite, fadeInUp .8s ease both;
+    color: #fff;
+    padding: 56px 24px 36px;
+    text-align: center;
+    border-radius: 0 0 28px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: .3px;
+  }
+  .hero h1::after {
+    content: "";
+    display: block;
+    height: 4px;
+    width: 130px;
+    margin: 14px auto 0;
+    border-radius: 3px;
+    background: linear-gradient(90deg, transparent, #ffffff, transparent);
+    background-size: 200% 100%;
+    animation: shimmer 2.6s linear infinite;
+  }
+  .hero .subtitle {
+    margin: 12px 0 0;
+    font-size: 16px;
+    opacity: .95;
+    font-weight: 500;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 18px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, .18);
+    border: 1px solid rgba(255, 255, 255, .4);
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    backdrop-filter: blur(2px);
+  }
+
+  /* ============ TABLE DES MATIÈRES ============ */
+  .toc {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-right: 5px solid #2563eb;
+    border-radius: 12px;
+    padding: 16px 22px;
+    margin: 22px auto;
+    max-width: 960px;
+    animation: fadeInUp .8s .12s ease both;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .05);
+  }
+  .toc h2 {
+    font-size: 17px;
+    border: none;
+    margin: 0 0 10px;
+    color: #1e40af;
+    display: block;
+    padding: 0;
+  }
+  .toc ol {
+    margin: 0;
+    padding-inline-start: 24px;
+  }
+  .toc li { margin: 7px 0; }
+  .toc a {
+    color: #1d4ed8;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color .15s;
+  }
+  .toc a:hover {
+    color: #1e3a8a;
+    text-decoration: underline;
+  }
+
+  /* ============ CONTENU ============ */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+  section {
+    animation: fadeInUp .7s ease both;
+    margin-bottom: 8px;
+  }
+
+  section[id] { --c: #2563eb; }
+  #sec1  { --c: #2563eb; }
+  #sec2  { --c: #16a34a; }
+  #sec3  { --c: #ea580c; }
+  #sec4  { --c: #7c3aed; }
+  #sec5  { --c: #dc2626; }
+  #sec6  { --c: #0d9488; }
+  #sec7  { --c: #db2777; }
+  #sec8  { --c: #475569; }
+  #sec9  { --c: #b45309; }
+  #sec10 { --c: #2563eb; }
+  #sec11 { --c: #16a34a; }
+  #sec12 { --c: #db2777; }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 20px;
+    margin: 32px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--c);
+    color: var(--c);
+    page-break-after: avoid;
+  }
+  h2 .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--c);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    flex: 0 0 auto;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, .18);
+  }
+
+  h3 {
+    border-right: 5px solid var(--c);
+    padding-right: 10px;
+    margin: 20px 0 10px;
+    font-size: 16px;
+    color: #0f172a;
+    page-break-after: avoid;
+  }
+
+  p { margin: 10px 0; }
+
+  ol, ul { padding-inline-start: 26px; }
+  li { margin: 5px 0; }
+
+  /* ============ BOÎTES ============ */
+  .box, .warn, .ok {
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin: 14px 0;
+    border-right: 5px solid;
+    page-break-inside: avoid;
+  }
+  .box  { background: #eff6ff; border-color: #2563eb; }
+  .warn { background: #fefce8; border-color: #eab308; }
+  .ok   { background: #f0fdf4; border-color: #16a34a; }
+  .box strong, .warn strong, .ok strong { display: inline-block; }
+
+  /* ============ CODE ============ */
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 18px;
+    border-radius: 10px;
+    border-right: 5px solid var(--c, #2563eb);
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    font-family: "Consolas", "Courier New", monospace;
+    background: #eef2ff;
+    color: #1e3a8a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  /* ============ TABLEAUX ============ */
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 14px 0;
+    max-width: 100%;
+    padding-bottom: 4px;
+  }
+  .table-wrap > table {
+    margin: 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px auto;
+    font-size: 14px;
+    background: #fff;
+    page-break-inside: avoid;
+  }
+  th {
+    background: var(--c, #2563eb);
+    color: #fff;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    font-weight: 700;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  td {
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    text-align: center;
+  }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody tr:hover { background: #f1f5f9; }
+
+  /* ============ SVG ============ */
+  .svg-wrap {
+    margin: 20px auto;
+    text-align: center;
+    max-width: 640px;
+    page-break-inside: avoid;
+  }
+  .svg-wrap svg {
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    direction: ltr;
+  }
+  .svg-caption {
+    font-size: 13px;
+    color: #475569;
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  .flow-line {
+    stroke-dasharray: 8 8;
+    animation: flowDash 1.4s linear infinite;
+  }
+  .flow-line.slow { animation-duration: 2.6s; }
+  .flow-line.fast { animation-duration: .9s; }
+
+  .pulse-dot { animation: pulseDot 1.4s ease-in-out infinite; }
+  .floaty    { animation: floatY 3s ease-in-out infinite; }
+  .ring      { animation: ringExpand 1.8s ease-out infinite; }
+
+  /* ============ EXERCICES ============ */
+  .exo-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-right: 5px solid #db2777;
+    border-radius: 12px;
+    padding: 15px 19px;
+    margin: 16px 0;
+    page-break-inside: avoid;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+  }
+  .exo-card .q {
+    font-weight: 700;
+    color: #be185d;
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+  .exo-card .sol {
+    background: #f0fdf4;
+    border-right: 4px solid #16a34a;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .exo-card .sol::before {
+    content: "✅ الحل:";
+    display: block;
+    font-weight: 700;
+    color: #15803d;
+    margin-bottom: 5px;
+  }
+
+  /* ============ PIED DE PAGE ============ */
+  footer {
+    max-width: 960px;
+    margin: 40px auto 0;
+    padding: 16px;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    border-top: 1px dashed #cbd5e1;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 640px) {
+    body { font-size: 14px; }
+    .hero { padding: 52px 16px 26px; border-radius: 0 0 20px 20px; }
+    .hero h1 { font-size: 22px; }
+    .hero .subtitle { font-size: 14px; }
+    .print-btn {
+      top: 6px;
+      left: 6px;
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+    h2 { font-size: 17px; }
+    h3 { font-size: 15px; }
+    table { font-size: 12.5px; }
+    th, td { padding: 6px 7px; }
+    th { font-size: 12px; }
+    pre { font-size: 12px; padding: 12px 14px; }
+    .toc { padding: 14px 16px; }
+  }
+
+  /* ============ IMPRESSION ============ */
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      font-size: 12px;
+      background: #fff;
+      line-height: 1.6;
+    }
+    .print-btn { display: none !important; }
+
+    .hero {
+      background: #1e3a8a !important;
+      animation: none !important;
+      border-radius: 0 !important;
+      padding: 22px 16px 18px !important;
+    }
+    .hero h1 { font-size: 20px !important; }
+    .hero h1::after { animation: none !important; background: #ffffff !important; }
+    .hero .subtitle { font-size: 12px !important; }
+    .chip { font-size: 10px !important; padding: 3px 9px !important; }
+
+    * { animation: none !important; transition: none !important; }
+
+    main, .toc { max-width: 100%; padding: 0; }
+    .toc { box-shadow: none; margin: 10px 0; padding: 10px 14px; }
+    .toc h2 { font-size: 13px; }
+    .toc li { margin: 3px 0; }
+
+    h2 { font-size: 14.5px; margin: 18px 0 8px; padding-bottom: 5px; }
+    h2 .badge { width: 26px; height: 26px; font-size: 12px; }
+    h3 { font-size: 12.5px; margin: 12px 0 6px; }
+
+    table { font-size: 11px; margin: 8px auto; }
+    th, td { padding: 4px 6px; }
+    pre { font-size: 11px; padding: 9px 12px; margin: 9px 0; }
+    code.ltr { font-size: 10.5px; padding: 0 4px; }
+
+    .table-wrap {
+      overflow: visible !important;
+      margin: 8px 0;
+    }
+    .table-wrap > table { margin: 0; }
+
+    .box, .warn, .ok { font-size: 11.5px; padding: 9px 12px; margin: 9px 0; }
+    .exo-card { font-size: 11.5px; padding: 10px 13px; margin: 10px 0; }
+    .exo-card .q { font-size: 12px; }
+    .exo-card .sol { font-size: 11.5px; padding: 8px 11px; }
+
+    .svg-wrap { margin: 10px auto; }
+    .svg-caption { font-size: 10.5px; }
+
+    h2, h3 { page-break-after: avoid; }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap, tr, .table-wrap {
+      page-break-inside: avoid;
+    }
+    footer { font-size: 10.5px; margin-top: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<!-- ==================== HERO ==================== -->
+<header class="hero">
+  <h1>أساسيات Java (Les Fondamentaux)</h1>
+  <p class="subtitle">بيئة العمل، المتغيرات، هياكل التحكم، المصفوفات، النصوص، والدوال</p>
+  <div class="chips">
+    <span class="chip">JDK / JRE / JVM</span>
+    <span class="chip">Eclipse / IntelliJ</span>
+    <span class="chip">Variables</span>
+    <span class="chip">Scanner</span>
+    <span class="chip">if / switch</span>
+    <span class="chip">for / while</span>
+    <span class="chip">Arrays</span>
+    <span class="chip">String</span>
+    <span class="chip">Methods</span>
+  </div>
+</header>
+
+<!-- ==================== TOC ==================== -->
+<nav class="toc">
+  <h2>📑 جدول المحتويات</h2>
+  <ol>
+    <li><a href="#sec1">مقدمة: ما هي Java وكيف تعمل؟</a></li>
+    <li><a href="#sec2">بيئة العمل: JDK و Eclipse / IntelliJ</a></li>
+    <li><a href="#sec3">المتغيرات والأنواع الأولية (Primitive Types)</a></li>
+    <li><a href="#sec4">المدخلات والمخرجات (Scanner)</a></li>
+    <li><a href="#sec5">هياكل التحكم: الشروط (if / switch)</a></li>
+    <li><a href="#sec6">هياكل التحكم: الحلقات (for / while / do-while)</a></li>
+    <li><a href="#sec7">المصفوفات (Tableaux 1D / 2D)</a></li>
+    <li><a href="#sec8">النصوص (String)</a></li>
+    <li><a href="#sec9">الدوال (Méthodes)</a></li>
+    <li><a href="#sec10">الأخطاء الشائعة</a></li>
+    <li><a href="#sec11">جدول ملخص نهائي</a></li>
+    <li><a href="#sec12">تمارين محلولة</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ==================== SECTION 1 ==================== -->
+<section id="sec1">
+  <h2><span class="badge">1</span> مقدمة: ما هي Java وكيف تعمل؟</h2>
+
+  <p><strong>Java</strong> هي لغة برمجة كائنية التوجه (Object-Oriented) أنشأتها شركة Sun Microsystems (ثم اشترتها Oracle). تتميّز بأنها <strong>لغة مُترجَمة إلى كود وسيط (bytecode)</strong> ثم تُنفَّذ على آلة افتراضية (JVM)، مما يجعلها تعمل على أي نظام تشغيل تقريباً بشعارها الشهير: <em>Write Once, Run Anywhere</em>.</p>
+
+  <h3>المصطلحات الأساسية</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>المصطلح</th>
+          <th>المعنى</th>
+          <th>مثال</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>الكود المصدري (Source Code)</td><td>ما نكتبه في ملف نصي بامتداد <code class="ltr">.java</code></td><td><code class="ltr">Hello.java</code></td></tr>
+        <tr><td>الكود الوسيط (Bytecode)</td><td>نتيجة الترجمة، ملف بامتداد <code class="ltr">.class</code></td><td><code class="ltr">Hello.class</code></td></tr>
+        <tr><td>JVM (Java Virtual Machine)</td><td>الآلة الافتراضية التي تُنفّذ الـ bytecode</td><td>تنفيذ البرنامج</td></tr>
+        <tr><td>JRE (Java Runtime Environment)</td><td>بيئة التشغيل = JVM + مكتبات قياسية</td><td>تشغيل برامج Java</td></tr>
+        <tr><td>JDK (Java Development Kit)</td><td>عدة التطوير = JRE + أدوات (javac, debugger…)</td><td>تطوير برامج Java</td></tr>
+        <tr><td>javac</td><td>المُصرِّف (Compiler): <code class="ltr">.java → .class</code></td><td><code class="ltr">javac Hello.java</code></td></tr>
+        <tr><td>java</td><td>أمر التشغيل: يُشغّل الـ bytecode على JVM</td><td><code class="ltr">java Hello</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <strong>ملاحظة:</strong> JAVA ليست اختصاراً — هي مجرد اسم. الفرق بين JDK و JRE و JVM يشبه الفرق بين: <em>ورشة كاملة</em> (JDK) / <em>سيارة جاهزة للقيادة</em> (JRE) / <em>المحرّك</em> (JVM).
+  </div>
+
+  <h3>مراحل تشغيل برنامج Java</h3>
+  <ol>
+    <li><strong>الكتابة:</strong> نكتب الكود في ملف <code class="ltr">Hello.java</code>.</li>
+    <li><strong>الترجمة:</strong> المُصرِّف <code class="ltr">javac</code> يحوّله إلى <code class="ltr">Hello.class</code> (bytecode).</li>
+    <li><strong>التحميل:</strong> الـ JVM تقرأ الـ bytecode.</li>
+    <li><strong>التنفيذ:</strong> الـ JVM تُشغّل التعليمات (إمّا تفسيراً أو بـ JIT).</li>
+    <li><strong>المخرجات:</strong> تظهر النتيجة على الشاشة.</li>
+  </ol>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 230" role="img" aria-label="مخطط يوضح مراحل تشغيل برنامج Java من الكود المصدري إلى المخرجات">
+      <defs>
+        <marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+        </marker>
+      </defs>
+
+      <!-- Box 1: source -->
+      <rect x="20" y="70" width="130" height="70" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="85" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">ملف المصدر</text>
+      <text x="85" y="120" text-anchor="middle" font-size="13" fill="#1e3a8a">Hello.java</text>
+      <text x="85" y="136" text-anchor="middle" font-size="11" fill="#64748b">source</text>
+
+      <!-- Box 2: compiler -->
+      <rect x="190" y="70" width="120" height="70" rx="10" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2"/>
+      <text x="250" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#0c4a6e">javac</text>
+      <text x="250" y="120" text-anchor="middle" font-size="12" fill="#0c4a6e">المُصرِّف</text>
+      <text x="250" y="136" text-anchor="middle" font-size="11" fill="#64748b">compile</text>
+
+      <!-- Box 3: bytecode -->
+      <rect x="350" y="70" width="130" height="70" rx="10" fill="#fef9c3" stroke="#eab308" stroke-width="2"/>
+      <text x="415" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#713f12">بايت كود</text>
+      <text x="415" y="120" text-anchor="middle" font-size="13" fill="#713f12">Hello.class</text>
+      <text x="415" y="136" text-anchor="middle" font-size="11" fill="#64748b">bytecode</text>
+
+      <!-- Box 4: JVM -->
+      <rect x="520" y="70" width="100" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="570" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">JVM</text>
+      <text x="570" y="120" text-anchor="middle" font-size="12" fill="#14532d">التنفيذ</text>
+      <text x="570" y="136" text-anchor="middle" font-size="11" fill="#64748b">run</text>
+
+      <!-- Arrows -->
+      <line class="flow-line" x1="150" y1="105" x2="190" y2="105" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr1)"/>
+      <line class="flow-line" x1="310" y1="105" x2="350" y2="105" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr1)"/>
+      <line class="flow-line" x1="480" y1="105" x2="520" y2="105" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr1)"/>
+
+      <!-- Moving packets -->
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0s" path="M150,105 L190,105"/>
+      </circle>
+      <circle r="5" fill="#eab308">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0.4s" path="M310,105 L350,105"/>
+      </circle>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0.8s" path="M480,105 L520,105"/>
+      </circle>
+
+      <!-- Output arrow -->
+      <line class="flow-line" x1="570" y1="140" x2="570" y2="180" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arr1)"/>
+      <text x="570" y="210" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">"Hello, World!"</text>
+      <text x="570" y="225" text-anchor="middle" font-size="11" fill="#64748b">مخرجات</text>
+    </svg>
+    <div class="svg-caption">شكل 1: مراحل تشغيل برنامج Java — من الكود المصدري إلى المخرجات.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 2 ==================== -->
+<section id="sec2">
+  <h2><span class="badge">2</span> بيئة العمل: JDK و Eclipse / IntelliJ</h2>
+
+  <h3>الفرق بين JDK و JRE و JVM</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>المكوّن</th>
+          <th>ماذا يحتوي؟</th>
+          <th>لمن؟</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>JDK</strong></td>
+          <td>JRE + المُصرِّف <code class="ltr">javac</code> + أدوات التطوير (debugger, javadoc…)</td>
+          <td>المبرمجين (مطلوب للتطوير)</td>
+        </tr>
+        <tr>
+          <td><strong>JRE</strong></td>
+          <td>JVM + المكتبات القياسية</td>
+          <td>المستخدم العادي (لتشغيل البرامج)</td>
+        </tr>
+        <tr>
+          <td><strong>JVM</strong></td>
+          <td>الآلة الافتراضية التي تُنفّذ الـ bytecode</td>
+          <td>مضمّنة داخل JRE</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 300" role="img" aria-label="مخطط يوضح العلاقة المتداخلة بين JDK و JRE و JVM">
+      <!-- JDK outer -->
+      <rect x="30" y="30" width="580" height="240" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+      <text x="320" y="58" text-anchor="middle" font-size="16" font-weight="700" fill="#14532d">JDK (Java Development Kit)</text>
+
+      <!-- JRE middle -->
+      <rect x="90" y="80" width="460" height="160" rx="14" fill="#e0f2fe" stroke="#2563eb" stroke-width="2.5"/>
+      <text x="320" y="106" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">JRE (Java Runtime Environment)</text>
+
+      <!-- JVM inner -->
+      <rect x="160" y="130" width="320" height="90" rx="12" fill="#fef9c3" stroke="#eab308" stroke-width="2.5"/>
+      <text x="320" y="160" text-anchor="middle" font-size="15" font-weight="700" fill="#713f12">JVM</text>
+      <text x="320" y="184" text-anchor="middle" font-size="12" fill="#713f12">الآلة الافتراضية</text>
+      <text x="320" y="204" text-anchor="middle" font-size="11" fill="#64748b">تُنفّذ الـ bytecode</text>
+
+      <!-- Extra label -->
+      <text x="320" y="262" text-anchor="middle" font-size="12" fill="#14532d">+ javac (المُصرِّف) + أدوات التطوير</text>
+
+      <circle cx="50" cy="50" r="6" fill="#16a34a" class="pulse-dot"/>
+      <circle cx="590" cy="250" r="6" fill="#16a34a" class="pulse-dot"/>
+    </svg>
+    <div class="svg-caption">شكل 2: العلاقة المتداخلة — JDK يحتوي JRE، و JRE يحتوي JVM.</div>
+  </div>
+
+  <h3>خطوات التثبيت (نظرة عامة)</h3>
+  <ol>
+    <li>تحميل JDK من موقع Oracle (أو OpenJDK).</li>
+    <li>تثبيته، ثم إضافة مجلد <code class="ltr">bin</code> إلى متغيّر البيئة <code class="ltr">PATH</code>.</li>
+    <li>التحقق بفتح الطرفية: <code class="ltr">java -version</code> و <code class="ltr">javac -version</code>.</li>
+    <li>تحميل Eclipse (أو IntelliJ IDEA) — كلاهما بيئة تطوير متكاملة (IDE).</li>
+  </ol>
+
+  <h3>أول برنامج: HelloWorld.java</h3>
+  <pre>public class HelloWorld {
+    public static void main(String[] args) {
+        System.out.println("Hello, World!");
+    }
+}</pre>
+
+  <div class="ok">
+    <strong>التحقق:</strong> بعد الترجمة <code class="ltr">javac HelloWorld.java</code> ثم التشغيل <code class="ltr">java HelloWorld</code> نرى على الشاشة: <code class="ltr">Hello, World!</code>.
+  </div>
+
+  <h3>هيكل برنامج Java (شرح سريع)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>العنصر</th><th>المعنى</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code class="ltr">public class HelloWorld</code></td><td>تعريف صنف (class) عام — اسمه يجب أن يطابق اسم الملف</td></tr>
+        <tr><td><code class="ltr">public static void main(String[] args)</code></td><td>نقطة الدخول: المكان الذي يبدأ منه التنفيذ</td></tr>
+        <tr><td><code class="ltr">System.out.println(...)</code></td><td>طباعة نص متبوع بسطر جديد</td></tr>
+        <tr><td><code class="ltr">;</code></td><td>فاصلة منقوطة تُنهي كل تعليمة</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== SECTION 3 ==================== -->
+<section id="sec3">
+  <h2><span class="badge">3</span> المتغيرات والأنواع الأولية (Primitive Types)</h2>
+
+  <p><strong>المتغير (Variable)</strong> هو اسم يُشير إلى مكان في الذاكرة نخزّن فيه قيمة. في Java يجب <strong>تعريف النوع</strong> قبل الاستعمال.</p>
+
+  <pre>int age = 20;          // عدد صحيح
+double price = 19.99;  // عدد عشري
+char grade = 'A';      // حرف واحد
+boolean ok = true;     // صحيح/خطأ
+String name = "Ali";   // نص (صنف، ليس نوعاً أولياً)</pre>
+
+  <h3>الأنواع الأولية الثمانية</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>النوع</th>
+          <th>الحجم</th>
+          <th>القيم الممكنة</th>
+          <th>مثال</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code class="ltr">byte</code></td><td>1 بايت</td><td>-128 … 127</td><td><code class="ltr">byte b = 100;</code></td></tr>
+        <tr><td><code class="ltr">short</code></td><td>2 بايت</td><td>-32 768 … 32 767</td><td><code class="ltr">short s = 1000;</code></td></tr>
+        <tr><td><code class="ltr">int</code></td><td>4 بايت</td><td>≈ -2.1×10⁹ … 2.1×10⁹</td><td><code class="ltr">int n = 42;</code></td></tr>
+        <tr><td><code class="ltr">long</code></td><td>8 بايت</td><td>≈ -9×10¹⁸ … 9×10¹⁸</td><td><code class="ltr">long l = 10_000_000_000L;</code></td></tr>
+        <tr><td><code class="ltr">float</code></td><td>4 بايت</td><td>≈ 7 أرقام عشرية</td><td><code class="ltr">float f = 3.14f;</code></td></tr>
+        <tr><td><code class="ltr">double</code></td><td>8 بايت</td><td>≈ 15 رقماً عشرياً</td><td><code class="ltr">double d = 3.14159;</code></td></tr>
+        <tr><td><code class="ltr">char</code></td><td>2 بايت</td><td>حرف واحد (Unicode)</td><td><code class="ltr">char c = 'A';</code></td></tr>
+        <tr><td><code class="ltr">boolean</code></td><td>1 بايت تقريباً</td><td><code class="ltr">true</code> أو <code class="ltr">false</code></td><td><code class="ltr">boolean v = true;</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn">
+    <strong>انتبه:</strong> <code class="ltr">String</code> ليس نوعاً أولياً (primitive) بل <strong>صنف (class)</strong>، لذلك يبدأ بحرف كبير <code class="ltr">String</code> وليس <code class="ltr">string</code>. وكذلك <code class="ltr">long</code> يحتاج لاحقة <code class="ltr">L</code> عند تجاوز حدود <code class="ltr">int</code>.
+  </div>
+
+  <h3>العمليات الحسابية والتحويل بين الأنواع</h3>
+  <pre>int a = 7;
+int b = 2;
+
+int q = a / b;          // 3  (قسمة صحيحة!)
+double r = (double) a / b;  // 3.5  (تحويل صريح)
+
+int x = 10;
+x += 5;   // x = 15
+x *= 2;   // x = 30
+x++;      // x = 31</pre>
+
+  <h3>جدول العمليات الحسابية</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>العملية</th><th>الرمز</th><th>مثال (a=7, b=2)</th><th>النتيجة</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>جمع</td><td><code class="ltr">+</code></td><td><code class="ltr">a + b</code></td><td>9</td></tr>
+        <tr><td>طرح</td><td><code class="ltr">-</code></td><td><code class="ltr">a - b</code></td><td>5</td></tr>
+        <tr><td>ضرب</td><td><code class="ltr">*</code></td><td><code class="ltr">a * b</code></td><td>14</td></tr>
+        <tr><td>قسمة صحيحة</td><td><code class="ltr">/</code></td><td><code class="ltr">a / b</code></td><td>3</td></tr>
+        <tr><td>باقي القسمة</td><td><code class="ltr">%</code></td><td><code class="ltr">a % b</code></td><td>1</td></tr>
+        <tr><td>قسمة عشرية</td><td><code class="ltr">/</code></td><td><code class="ltr">(double)a / b</code></td><td>3.5</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <strong>تذكير:</strong> في Java، قسمة <code class="ltr">int / int</code> تُعطي <code class="ltr">int</code> دائماً (تُحذف الكسور). للحصول على نتيجة عشرية، حوّل أحد الطرفين إلى <code class="ltr">double</code>.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 260" role="img" aria-label="مخطط يوضح الأنواع الأولية في Java وأحجامها في الذاكرة">
+      <!-- Boxes -->
+      <g>
+        <rect x="20" y="40" width="100" height="55" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="70" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">byte</text>
+        <text x="70" y="82" text-anchor="middle" font-size="11" fill="#14532d">1 بايت</text>
+      </g>
+      <g>
+        <rect x="135" y="40" width="100" height="55" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="185" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">short</text>
+        <text x="185" y="82" text-anchor="middle" font-size="11" fill="#14532d">2 بايت</text>
+      </g>
+      <g>
+        <rect x="250" y="40" width="100" height="55" rx="8" fill="#e0f2fe" stroke="#2563eb" stroke-width="2"/>
+        <text x="300" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">int</text>
+        <text x="300" y="82" text-anchor="middle" font-size="11" fill="#1e3a8a">4 بايت</text>
+      </g>
+      <g>
+        <rect x="365" y="40" width="100" height="55" rx="8" fill="#e0f2fe" stroke="#2563eb" stroke-width="2"/>
+        <text x="415" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">long</text>
+        <text x="415" y="82" text-anchor="middle" font-size="11" fill="#1e3a8a">8 بايت</text>
+      </g>
+      <g>
+        <rect x="480" y="40" width="140" height="55" rx="8" fill="#fef9c3" stroke="#eab308" stroke-width="2"/>
+        <text x="550" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#713f12">float</text>
+        <text x="550" y="82" text-anchor="middle" font-size="11" fill="#713f12">4 بايت</text>
+      </g>
+
+      <g>
+        <rect x="60" y="120" width="130" height="55" rx="8" fill="#fef9c3" stroke="#eab308" stroke-width="2"/>
+        <text x="125" y="142" text-anchor="middle" font-size="13" font-weight="700" fill="#713f12">double</text>
+        <text x="125" y="162" text-anchor="middle" font-size="11" fill="#713f12">8 بايت</text>
+      </g>
+      <g>
+        <rect x="205" y="120" width="130" height="55" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="270" y="142" text-anchor="middle" font-size="13" font-weight="700" fill="#7f1d1d">char</text>
+        <text x="270" y="162" text-anchor="middle" font-size="11" fill="#7f1d1d">2 بايت (Unicode)</text>
+      </g>
+      <g>
+        <rect x="350" y="120" width="160" height="55" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+        <text x="430" y="142" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">boolean</text>
+        <text x="430" y="162" text-anchor="middle" font-size="11" fill="#4c1d95">true / false</text>
+      </g>
+
+      <!-- String label -->
+      <rect x="130" y="200" width="360" height="42" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="310" y="222" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">String — صنف (class) وليس نوعاً أولياً</text>
+      <text x="310" y="238" text-anchor="middle" font-size="11" fill="#475569">"Ali", "Hello" ...</text>
+
+      <!-- pulsing -->
+      <circle cx="310" cy="100" r="6" fill="#16a34a" class="pulse-dot"/>
+    </svg>
+    <div class="svg-caption">شكل 3: الأنواع الأولية الثمانية في Java — الحجم والقيمة.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 4 ==================== -->
+<section id="sec4">
+  <h2><span class="badge">4</span> المدخلات والمخرجات (Scanner)</h2>
+
+  <h3>الإخراج: System.out</h3>
+  <pre>System.out.println("سطر مع سطر جديد");
+System.out.print("بدون سطر جديد");
+System.out.printf("الاسم: %s، العمر: %d%n", "Ali", 20);</pre>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>الأمر</th><th>الوظيفة</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code class="ltr">println</code></td><td>يطبع ثم ينتقل إلى سطر جديد</td></tr>
+        <tr><td><code class="ltr">print</code></td><td>يطبع بدون سطر جديد</td></tr>
+        <tr><td><code class="ltr">printf</code></td><td>يطبع مع تنسيق (format)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>الإدخال: صنف Scanner</h3>
+  <p>لقراءة ما يكتبه المستخدم من لوحة المفاتيح نستعمل <code class="ltr">Scanner</code>:</p>
+
+  <pre>import java.util.Scanner;
+
+public class ReadInput {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("أدخل اسمك: ");
+        String name = sc.nextLine();
+
+        System.out.print("أدخل عمرك: ");
+        int age = sc.nextInt();
+
+        System.out.println("مرحباً " + name + "، عمرك " + age);
+        sc.close();
+    }
+}</pre>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>الدالة</th><th>تقرأ</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code class="ltr">nextInt()</code></td><td>عدد صحيح int</td></tr>
+        <tr><td><code class="ltr">nextDouble()</code></td><td>عدد عشري double</td></tr>
+        <tr><td><code class="ltr">next()</code></td><td>كلمة واحدة (بدون مسافات)</td></tr>
+        <tr><td><code class="ltr">nextLine()</code></td><td>سطر كامل</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn">
+    <strong>فخّ شائع:</strong> إذا استعملت <code class="ltr">nextInt()</code> ثم <code class="ltr">nextLine()</code> مباشرة، قد تحصل على سلسلة فارغة! السبب: <code class="ltr">nextInt()</code> تترك حرف السطر الجديد <code class="ltr">\n</code> في المخزن. الحل: أضف <code class="ltr">sc.nextLine();</code> بعد <code class="ltr">nextInt()</code> لاستهلاك السطر.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 230" role="img" aria-label="مخطط يوضح تدفق الإدخال من لوحة المفاتيح عبر Scanner إلى المتغيرات ثم الإخراج">
+      <!-- Keyboard -->
+      <rect x="20" y="80" width="130" height="70" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+      <text x="85" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">لوحة المفاتيح</text>
+      <text x="85" y="130" text-anchor="middle" font-size="12" fill="#4c1d95">System.in</text>
+      <text x="85" y="146" text-anchor="middle" font-size="11" fill="#64748b">المدخلات</text>
+
+      <!-- Scanner -->
+      <rect x="200" y="80" width="150" height="70" rx="10" fill="#e0f2fe" stroke="#2563eb" stroke-width="2"/>
+      <text x="275" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Scanner</text>
+      <text x="275" y="130" text-anchor="middle" font-size="12" fill="#1e3a8a">nextInt / nextLine</text>
+      <text x="275" y="146" text-anchor="middle" font-size="11" fill="#64748b">يقرأ ويُحوِّل</text>
+
+      <!-- Variables -->
+      <rect x="400" y="80" width="130" height="70" rx="10" fill="#fef9c3" stroke="#eab308" stroke-width="2"/>
+      <text x="465" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#713f12">المتغيرات</text>
+      <text x="465" y="130" text-anchor="middle" font-size="12" fill="#713f12">name, age</text>
+      <text x="465" y="146" text-anchor="middle" font-size="11" fill="#64748b">تخزين القيم</text>
+
+      <!-- Output -->
+      <rect x="570" y="80" width="55" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="597" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#14532d">إخراج</text>
+      <text x="597" y="130" text-anchor="middle" font-size="11" fill="#14532d">println</text>
+
+      <!-- Arrows -->
+      <line class="flow-line" x1="150" y1="115" x2="200" y2="115" stroke="#7c3aed" stroke-width="2.5"/>
+      <line class="flow-line" x1="350" y1="115" x2="400" y2="115" stroke="#7c3aed" stroke-width="2.5"/>
+      <line class="flow-line" x1="530" y1="115" x2="570" y2="115" stroke="#16a34a" stroke-width="2.5"/>
+
+      <!-- Moving dots -->
+      <circle r="5" fill="#7c3aed">
+        <animateMotion dur="1.4s" repeatCount="indefinite" begin="0s" path="M150,115 L200,115"/>
+      </circle>
+      <circle r="5" fill="#2563eb">
+        <animateMotion dur="1.4s" repeatCount="indefinite" begin="0.5s" path="M350,115 L400,115"/>
+      </circle>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="1.4s" repeatCount="indefinite" begin="1.0s" path="M530,115 L570,115"/>
+      </circle>
+
+      <text x="320" y="205" text-anchor="middle" font-size="13" fill="#475569">مسار القيمة: لوحة المفاتيح ← Scanner ← متغير ← طباعة</text>
+    </svg>
+    <div class="svg-caption">شكل 4: مسار قراءة مُدخل من المستخدم ومعالجته.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 5 ==================== -->
+<section id="sec5">
+  <h2><span class="badge">5</span> هياكل التحكم: الشروط (if / switch)</h2>
+
+  <h3>الجملة الشرطية if / else if / else</h3>
+  <pre>int note = 15;
+
+if (note &gt;= 16) {
+    System.out.println("ممتاز");
+} else if (note &gt;= 12) {
+    System.out.println("جيد");
+} else if (note &gt;= 10) {
+    System.out.println("مقبول");
+} else {
+    System.out.println("راسب");
+}</pre>
+
+  <div class="ok">
+    <strong>التحقق:</strong> note = 15 → الشرط الأول (15 ≥ 16) خطأ، الثاني (15 ≥ 12) صحيح → تُطبع «جيد».
+  </div>
+
+  <h3>عوامل المقارنة والمنطقية</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>العامل</th><th>المعنى</th><th>مثال</th><th>النتيجة</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code class="ltr">==</code></td><td>يساوي</td><td><code class="ltr">5 == 5</code></td><td>true</td></tr>
+        <tr><td><code class="ltr">!=</code></td><td>لا يساوي</td><td><code class="ltr">5 != 3</code></td><td>true</td></tr>
+        <tr><td><code class="ltr">&gt;</code> <code class="ltr">&lt;</code></td><td>أكبر / أصغر</td><td><code class="ltr">7 &gt; 2</code></td><td>true</td></tr>
+        <tr><td><code class="ltr">&gt;=</code> <code class="ltr">&lt;=</code></td><td>أكبر أو يساوي / أصغر أو يساوي</td><td><code class="ltr">7 &gt;= 7</code></td><td>true</td></tr>
+        <tr><td><code class="ltr">&amp;&amp;</code></td><td>و (AND) — الاثنان صحيحان</td><td><code class="ltr">x &gt; 0 &amp;&amp; x &lt; 10</code></td><td>true إذا تحقق الشرطان</td></tr>
+        <tr><td><code class="ltr">||</code></td><td>أو (OR) — واحد على الأقل</td><td><code class="ltr">x &lt; 0 || x &gt; 10</code></td><td>true إذا تحقق أحدهما</td></tr>
+        <tr><td><code class="ltr">!</code></td><td>ليس (NOT)</td><td><code class="ltr">!(x == 5)</code></td><td>عكس الشرط</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>الجملة switch</h3>
+  <pre>int day = 3;
+
+switch (day) {
+    case 1: System.out.println("الاثنين"); break;
+    case 2: System.out.println("الثلاثاء"); break;
+    case 3: System.out.println("الأربعاء"); break;
+    case 4: System.out.println("الخميس"); break;
+    case 5: System.out.println("الجمعة"); break;
+    default: System.out.println("يوم آخر"); break;
+}</pre>
+
+  <div class="warn">
+    <strong>فخّ شائع:</strong> نسيان <code class="ltr">break;</code> في <code class="ltr">switch</code> يُسبّب «التسرّب» (fall-through): يُنفّذ كل الحالات التالية حتى يجد <code class="ltr">break</code>. لا تنسَها إلا إذا كان التسرّب مقصوداً!
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 320" role="img" aria-label="مخطط يوضح تدفق الجملة الشرطية if else if else">
+      <!-- Start -->
+      <ellipse cx="320" cy="30" rx="70" ry="22" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+      <text x="320" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#7f1d1d">البداية</text>
+
+      <!-- Decision 1 -->
+      <polygon points="320,70 440,120 320,170 200,120" fill="#fef9c3" stroke="#eab308" stroke-width="2"/>
+      <text x="320" y="115" text-anchor="middle" font-size="13" font-weight="700" fill="#713f12">note ≥ 16 ؟</text>
+
+      <!-- Yes 1 -->
+      <line class="flow-line" x1="440" y1="120" x2="540" y2="120" stroke="#16a34a" stroke-width="2.5"/>
+      <rect x="540" y="100" width="80" height="40" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="580" y="125" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">ممتاز</text>
+
+      <!-- No 1 down -->
+      <line class="flow-line" x1="320" y1="170" x2="320" y2="195" stroke="#dc2626" stroke-width="2.5"/>
+      <text x="338" y="186" text-anchor="start" font-size="11" font-weight="700" fill="#dc2626">لا</text>
+      <text x="458" y="114" text-anchor="end" font-size="11" font-weight="700" fill="#16a34a">نعم</text>
+
+      <!-- Decision 2 -->
+      <polygon points="320,200 440,250 320,300 200,250" fill="#fef9c3" stroke="#eab308" stroke-width="2"/>
+      <text x="320" y="245" text-anchor="middle" font-size="13" font-weight="700" fill="#713f12">note ≥ 12 ؟</text>
+
+      <!-- Yes 2 -->
+      <line class="flow-line" x1="440" y1="250" x2="540" y2="250" stroke="#16a34a" stroke-width="2.5"/>
+      <rect x="540" y="230" width="80" height="40" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="580" y="255" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">جيد</text>
+
+      <!-- No 2 -->
+      <line class="flow-line" x1="200" y1="250" x2="80" y2="250" stroke="#dc2626" stroke-width="2.5"/>
+      <rect x="10" y="230" width="70" height="40" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+      <text x="45" y="255" text-anchor="middle" font-size="13" font-weight="700" fill="#7f1d1d">راسب</text>
+      <text x="218" y="244" text-anchor="start" font-size="11" font-weight="700" fill="#dc2626">لا</text>
+      <text x="460" y="244" text-anchor="end" font-size="11" font-weight="700" fill="#16a34a">نعم</text>
+
+      <!-- Moving dots -->
+      <circle r="5" fill="#dc2626">
+        <animateMotion dur="2.5s" repeatCount="indefinite" begin="0s" path="M320,50 L320,90"/>
+      </circle>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="2.5s" repeatCount="indefinite" begin="1.2s" path="M440,120 L540,120"/>
+      </circle>
+    </svg>
+    <div class="svg-caption">شكل 5: تدفق جملة الشرط if / else if — كل شرط يُفحص بالترتيب.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 6 ==================== -->
+<section id="sec6">
+  <h2><span class="badge">6</span> هياكل التحكم: الحلقات (for / while / do-while)</h2>
+
+  <h3>الحلقة for</h3>
+  <pre>for (int i = 1; i &lt;= 5; i++) {
+    System.out.println("i = " + i);
+}</pre>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>الدورة</th><th>i</th><th>i ≤ 5 ؟</th><th>الطباعة</th><th>i++</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>1</td><td>true</td><td>i = 1</td><td>2</td></tr>
+        <tr><td>2</td><td>2</td><td>true</td><td>i = 2</td><td>3</td></tr>
+        <tr><td>3</td><td>3</td><td>true</td><td>i = 3</td><td>4</td></tr>
+        <tr><td>4</td><td>4</td><td>true</td><td>i = 4</td><td>5</td></tr>
+        <tr><td>5</td><td>5</td><td>true</td><td>i = 5</td><td>6</td></tr>
+        <tr><td>6</td><td>6</td><td>false</td><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ok">
+    <strong>النتيجة:</strong> عدد الدورات = 5. المجموع <code class="ltr">1 + 2 + 3 + 4 + 5 = 15</code>.
+  </div>
+
+  <h3>الحلقة while</h3>
+  <pre>int i = 1;
+while (i &lt;= 5) {
+    System.out.println("i = " + i);
+    i++;
+}</pre>
+  <p>نفس النتيجة، لكن الشرط يُفحص <strong>قبل</strong> كل دورة (قد لا تُنفَّذ ولا مرة إذا كان الشرط خطأً من البداية).</p>
+
+  <h3>الحلقة do-while</h3>
+  <pre>int i = 1;
+do {
+    System.out.println("i = " + i);
+    i++;
+} while (i &lt;= 5);</pre>
+  <p>الشرط يُفحص <strong>بعد</strong> كل دورة — إذن تُنفَّذ الدورة الأولى دائماً على الأقل.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>الحلقة</th><th>متى تُفحص الشرط؟</th><th>أقل عدد دورات</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code class="ltr">for</code></td><td>قبل كل دورة</td><td>0</td></tr>
+        <tr><td><code class="ltr">while</code></td><td>قبل كل دورة</td><td>0</td></tr>
+        <tr><td><code class="ltr">do-while</code></td><td>بعد كل دورة</td><td>1 (دائماً)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn">
+    <strong>فخّ شائع:</strong> نسيان تحديث المتغيّر داخل <code class="ltr">while</code> (مثل <code class="ltr">i++</code>) يُسبّب حلقة لا نهائية (Infinite Loop)! تأكد دائماً من أن الشرط سيصبح خطأً في مرحلة ما.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 320" role="img" aria-label="مخطط يوضح دورة تنفيذ الحلقة for مع الشرط والتحديث">
+      <!-- Start -->
+      <ellipse cx="160" cy="40" rx="70" ry="22" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+      <text x="160" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#134e4a">البداية</text>
+
+      <!-- Init -->
+      <rect x="90" y="80" width="140" height="45" rx="8" fill="#e0f2fe" stroke="#2563eb" stroke-width="2"/>
+      <text x="160" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">i = 1</text>
+      <text x="160" y="118" text-anchor="middle" font-size="11" fill="#64748b">تهيئة</text>
+
+      <!-- Condition -->
+      <polygon points="160,140 260,185 160,230 60,185" fill="#fef9c3" stroke="#eab308" stroke-width="2"/>
+      <text x="160" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#713f12">i ≤ 5 ؟</text>
+
+      <!-- Body -->
+      <rect x="380" y="160" width="150" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="455" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">جسم الحلقة</text>
+      <text x="455" y="200" text-anchor="middle" font-size="11" fill="#14532d">println(i)</text>
+
+      <!-- Update -->
+      <rect x="380" y="230" width="150" height="45" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+      <text x="455" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">i++</text>
+      <text x="455" y="268" text-anchor="middle" font-size="11" fill="#4c1d95">تحديث</text>
+
+      <!-- End -->
+      <ellipse cx="160" cy="290" rx="60" ry="20" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+      <text x="160" y="296" text-anchor="middle" font-size="13" font-weight="700" fill="#134e4a">النهاية</text>
+
+      <!-- Arrows -->
+      <line class="flow-line" x1="160" y1="62" x2="160" y2="80" stroke="#0d9488" stroke-width="2.5"/>
+      <line class="flow-line" x1="160" y1="125" x2="160" y2="140" stroke="#0d9488" stroke-width="2.5"/>
+
+      <!-- True branch -->
+      <line class="flow-line" x1="260" y1="185" x2="380" y2="185" stroke="#16a34a" stroke-width="2.5"/>
+      <text x="320" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#16a34a">نعم</text>
+
+      <!-- Update loop -->
+      <line class="flow-line" x1="455" y1="210" x2="455" y2="230" stroke="#7c3aed" stroke-width="2.5"/>
+      <line class="flow-line" x1="380" y1="252" x2="260" y2="185" stroke="#7c3aed" stroke-width="2.5"/>
+
+      <!-- False branch -->
+      <line class="flow-line" x1="160" y1="230" x2="160" y2="270" stroke="#dc2626" stroke-width="2.5"/>
+      <text x="178" y="260" text-anchor="start" font-size="12" font-weight="700" fill="#dc2626">لا</text>
+
+      <!-- Moving dots -->
+      <circle r="5" fill="#0d9488">
+        <animateMotion dur="3s" repeatCount="indefinite" begin="0s" path="M160,62 L160,80 M160,125 L160,140 M260,185 L380,185 M455,210 L455,230 M380,252 L260,185"/>
+      </circle>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="3s" repeatCount="indefinite" begin="1.5s" path="M160,62 L160,80 M160,125 L160,140 M260,185 L380,185 M455,210 L455,230 M380,252 L260,185"/>
+      </circle>
+    </svg>
+    <div class="svg-caption">شكل 6: دورة تنفيذ الحلقة for — التهيئة، ثم الشرط، ثم الجسم، ثم التحديث.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 7 ==================== -->
+<section id="sec7">
+  <h2><span class="badge">7</span> المصفوفات (Tableaux 1D / 2D)</h2>
+
+  <h3>المصفوفة أحادية البعد (1D)</h3>
+  <p>المصفوفة هي مجموعة من العناصر من <strong>نفس النوع</strong>، مُخزَّنة في الذاكرة بشكل متتالٍ، ويُشار إليها <strong>بفهرس (index)</strong> يبدأ من <code class="ltr">0</code>.</p>
+
+  <pre>int[] notes = new int[5];          // 5 عناصر، كلها 0
+notes[0] = 15;
+notes[1] = 12;
+
+// طريقة أخرى: تعريف مباشر
+int[] numbers = {10, 20, 30, 40, 50};
+
+// المرور عبر العناصر
+for (int i = 0; i &lt; numbers.length; i++) {
+    System.out.println(numbers[i]);
+}
+
+// حلقة for-each (أبسط)
+for (int n : numbers) {
+    System.out.println(n);
+}</pre>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>الفهرس (index)</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>القيمة</td><td>10</td><td>20</td><td>30</td><td>40</td><td>50</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn">
+    <strong>فخّ شائع:</strong> الفهرس يبدأ من <code class="ltr">0</code> وينتهي عند <code class="ltr">length - 1</code>. الوصول إلى <code class="ltr">numbers[5]</code> (لمصفوفة طولها 5) يُسبّب خطأ <code class="ltr">ArrayIndexOutOfBoundsException</code>.
+  </div>
+
+  <h3>المصفوفة ثنائية الأبعاد (2D)</h3>
+  <pre>int[][] matrix = new int[3][3];   // 3 صفوف × 3 أعمدة
+
+matrix[0][0] = 1;
+matrix[1][2] = 9;
+
+// أو تعريف مباشر
+int[][] grid = {
+    {1, 2, 3},
+    {4, 5, 6},
+    {7, 8, 9}
+};
+
+// المرور عبر كل العناصر
+for (int i = 0; i &lt; grid.length; i++) {
+    for (int j = 0; j &lt; grid[i].length; j++) {
+        System.out.print(grid[i][j] + " ");
+    }
+    System.out.println();
+}</pre>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>—</th><th>j = 0</th><th>j = 1</th><th>j = 2</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>i = 0</strong></td><td>1</td><td>2</td><td>3</td></tr>
+        <tr><td><strong>i = 1</strong></td><td>4</td><td>5</td><td>6</td></tr>
+        <tr><td><strong>i = 2</strong></td><td>7</td><td>8</td><td>9</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ok">
+    <strong>الحساب:</strong> <code class="ltr">grid.length = 3</code> (عدد الصفوف)، و <code class="ltr">grid[0].length = 3</code> (عدد الأعمدة). المجموع = <code class="ltr">1 + 2 + … + 9 = 45</code>.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 230" role="img" aria-label="مخطط يوضح تخزين مصفوفة أحادية البعد في الذاكرة مع فهارسها">
+      <!-- Title -->
+      <text x="320" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#be185d">int[] numbers = {10, 20, 30, 40, 50}</text>
+
+      <!-- Memory slots -->
+      <g>
+        <rect x="40" y="60" width="90" height="70" rx="8" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+        <text x="85" y="80" text-anchor="middle" font-size="12" fill="#831843">index 0</text>
+        <text x="85" y="112" text-anchor="middle" font-size="18" font-weight="700" fill="#831843">10</text>
+      </g>
+      <g>
+        <rect x="140" y="60" width="90" height="70" rx="8" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+        <text x="185" y="80" text-anchor="middle" font-size="12" fill="#831843">index 1</text>
+        <text x="185" y="112" text-anchor="middle" font-size="18" font-weight="700" fill="#831843">20</text>
+      </g>
+      <g>
+        <rect x="240" y="60" width="90" height="70" rx="8" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+        <text x="285" y="80" text-anchor="middle" font-size="12" fill="#831843">index 2</text>
+        <text x="285" y="112" text-anchor="middle" font-size="18" font-weight="700" fill="#831843">30</text>
+      </g>
+      <g>
+        <rect x="340" y="60" width="90" height="70" rx="8" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+        <text x="385" y="80" text-anchor="middle" font-size="12" fill="#831843">index 3</text>
+        <text x="385" y="112" text-anchor="middle" font-size="18" font-weight="700" fill="#831843">40</text>
+      </g>
+      <g>
+        <rect x="440" y="60" width="90" height="70" rx="8" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+        <text x="485" y="80" text-anchor="middle" font-size="12" fill="#831843">index 4</text>
+        <text x="485" y="112" text-anchor="middle" font-size="18" font-weight="700" fill="#831843">50</text>
+      </g>
+
+      <!-- Pointer line -->
+      <line class="flow-line" x1="40" y1="150" x2="530" y2="150" stroke="#db2777" stroke-width="2"/>
+      <text x="285" y="175" text-anchor="middle" font-size="13" font-weight="700" fill="#be185d">numbers.length = 5</text>
+
+      <!-- Moving index pointer -->
+      <circle r="6" fill="#16a34a">
+        <animateMotion dur="3s" repeatCount="indefinite" begin="0s"
+          path="M85,45 L85,55 L85,45 L85,55"/>
+      </circle>
+
+      <!-- Pointer around index boxes -->
+      <g>
+        <rect x="40" y="55" width="90" height="80" rx="10" fill="none" stroke="#16a34a" stroke-width="3" opacity="0.9">
+          <animate attributeName="x" values="40;140;240;340;440;40" dur="5s" repeatCount="indefinite"/>
+        </rect>
+      </g>
+
+      <text x="320" y="210" text-anchor="middle" font-size="12" fill="#475569">يبدأ الفهرس من 0 وينتهي عند length - 1</text>
+    </svg>
+    <div class="svg-caption">شكل 7: تخزين المصفوفة في الذاكرة — كل خانة لها فهرس يبدأ من 0.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 8 ==================== -->
+<section id="sec8">
+  <h2><span class="badge">8</span> النصوص (String)</h2>
+
+  <p><code class="ltr">String</code> في Java هو <strong>صنف</strong> (class) وليس نوعاً أولياً. من أهم خصائصه: <strong>غير قابل للتعديل (immutable)</strong> — أي عملية عليه تُنتج نصاً جديداً ولا تُعدّل الأصلي.</p>
+
+  <pre>String s = "Hello Java";
+
+System.out.println(s.length());        // 10
+System.out.println(s.charAt(0));       // 'H'
+System.out.println(s.substring(0, 5)); // "Hello"
+System.out.println(s.toUpperCase());   // "HELLO JAVA"
+System.out.println(s.toLowerCase());   // "hello java"
+System.out.println(s.indexOf("Java")); // 6
+System.out.println(s.contains("Java"));// true
+System.out.println(s.replace("Java", "World")); // "Hello World"</pre>
+
+  <h3>أهم الدوال (methods)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>الدالة</th><th>الوظيفة</th><th>مثال</th><th>النتيجة</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code class="ltr">length()</code></td><td>عدد الأحرف</td><td><code class="ltr">"Ali".length()</code></td><td>3</td></tr>
+        <tr><td><code class="ltr">charAt(i)</code></td><td>الحرف في الفهرس i</td><td><code class="ltr">"Ali".charAt(1)</code></td><td>'l'</td></tr>
+        <tr><td><code class="ltr">substring(a, b)</code></td><td>مقطع من a إلى b-1</td><td><code class="ltr">"Hello".substring(1, 4)</code></td><td>"ell"</td></tr>
+        <tr><td><code class="ltr">indexOf(s)</code></td><td>أول ظهور للسلسلة s</td><td><code class="ltr">"Hello".indexOf("l")</code></td><td>2</td></tr>
+        <tr><td><code class="ltr">toUpperCase()</code></td><td>تحويل إلى أحرف كبيرة</td><td><code class="ltr">"ali".toUpperCase()</code></td><td>"ALI"</td></tr>
+        <tr><td><code class="ltr">equals(s)</code></td><td>مقارنة محتوى النص</td><td><code class="ltr">"ali".equals("ali")</code></td><td>true</td></tr>
+        <tr><td><code class="ltr">trim()</code></td><td>إزالة الفراغات الأولى والأخيرة</td><td><code class="ltr">"  hi  ".trim()</code></td><td>"hi"</td></tr>
+        <tr><td><code class="ltr">replace(a, b)</code></td><td>استبدال</td><td><code class="ltr">"aaa".replace("a","b")</code></td><td>"bbb"</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn">
+    <strong>فخّ شائع:</strong> لمقارنة محتوى نصّين استعمل <code class="ltr">equals()</code> وليس <code class="ltr">==</code>! لأن <code class="ltr">==</code> يقارن <em>مرجع</em> الكائنين (العنوان في الذاكرة) وليس المحتوى.
+    <pre>String a = "abc";
+String b = "abc";
+System.out.println(a == b);      // قد يكون true (لأن السلاسل الثابتة تُخزَّن في pool)
+System.out.println(a.equals(b)); // true دائماً (يقارن المحتوى)
+
+String c = new String("abc");
+System.out.println(a == c);      // false! (عنوان مختلف)
+System.out.println(a.equals(c)); // true ✅</pre>
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 240" role="img" aria-label="مخطط يوضح أن String غير قابل للتعديل: كل عملية تُنتج نصاً جديداً">
+      <!-- Original string -->
+      <rect x="30" y="80" width="180" height="60" rx="10" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+      <text x="120" y="105" text-anchor="middle" font-size="12" fill="#334155">s =</text>
+      <text x="120" y="127" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">"Hello Java"</text>
+
+      <!-- Arrow to uppercase -->
+      <line class="flow-line" x1="210" y1="110" x2="290" y2="110" stroke="#2563eb" stroke-width="2.5"/>
+      <text x="250" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb">toUpperCase()</text>
+
+      <!-- Result -->
+      <rect x="290" y="40" width="200" height="60" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="390" y="65" text-anchor="middle" font-size="12" fill="#1e3a8a">نتيجة جديدة</text>
+      <text x="390" y="87" text-anchor="middle" font-size="16" font-weight="700" fill="#1e40af">"HELLO JAVA"</text>
+
+      <!-- Arrow to replace -->
+      <line class="flow-line" x1="210" y1="115" x2="290" y2="160" stroke="#db2777" stroke-width="2.5"/>
+      <text x="250" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#db2777">replace(...)</text>
+
+      <!-- Result 2 -->
+      <rect x="290" y="150" width="220" height="60" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+      <text x="400" y="175" text-anchor="middle" font-size="12" fill="#831843">نتيجة جديدة</text>
+      <text x="400" y="197" text-anchor="middle" font-size="16" font-weight="700" fill="#9d174d">"Hello World"</text>
+
+      <!-- Original preserved label -->
+      <text x="120" y="170" text-anchor="middle" font-size="12" fill="#475569">s لم يتغيّر — النص الأصلي محفوظ</text>
+
+      <!-- Pulse -->
+      <circle cx="120" cy="70" r="6" fill="#16a34a" class="pulse-dot"/>
+
+      <!-- Moving dots -->
+      <circle r="5" fill="#2563eb">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0s" path="M210,110 L290,110"/>
+      </circle>
+      <circle r="5" fill="#db2777">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0.6s" path="M210,115 L290,160"/>
+      </circle>
+    </svg>
+    <div class="svg-caption">شكل 8: String غير قابل للتعديل — كل عملية تُنتج نصاً جديداً دون تغيير الأصلي.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 9 ==================== -->
+<section id="sec9">
+  <h2><span class="badge">9</span> الدوال (Méthodes)</h2>
+
+  <p>الدالة (méthode) هي <strong>كتلة كود</strong> لها اسم، تُؤدّي مهمة محدّدة، ويمكن استدعاؤها عدّة مرات. مبدأ <em>DRY</em> (Don't Repeat Yourself) يوجب استخدامها بدل تكرار الكود.</p>
+
+  <h3>بنية الدالة</h3>
+  <pre>public static returnType name(parameters) {
+    // جسم الدالة
+    return value; // إن كان returnType ليس void
+}</pre>
+
+  <h3>أمثلة</h3>
+  <pre>// دالة بدون قيمة راجعة (void)
+public static void greet(String name) {
+    System.out.println("مرحباً " + name);
+}
+
+// دالة تُرجع قيمة
+public static int add(int a, int b) {
+    return a + b;
+}
+
+// دالة تستدعي أخرى
+public static int square(int x) {
+    return x * x;
+}
+
+public static void main(String[] args) {
+    greet("Ali");              // مرحباً Ali
+    int sum = add(3, 4);       // sum = 7
+    int sq = square(sum);      // sq = 49
+    System.out.println(sq);    // 49
+}</pre>
+
+  <h3>المعاملات (Paramètres) والقيمة الراجعة</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>المفهوم</th><th>المعنى</th><th>مثال</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>المعامل (Parameter)</td><td>متغيّر مُعرَّف في توقيع الدالة</td><td><code class="ltr">int a, int b</code></td></tr>
+        <tr><td>الحجّة (Argument)</td><td>القيمة المُرسَلة عند الاستدعاء</td><td><code class="ltr">add(3, 4)</code></td></tr>
+        <tr><td>القيمة الراجعة (Return)</td><td>نتيجة الدالة</td><td><code class="ltr">return a + b;</code></td></tr>
+        <tr><td>void</td><td>الدالة لا تُرجع قيمة</td><td><code class="ltr">greet("Ali")</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <strong>التمرير بالقيمة (Pass by Value):</strong> في Java، تُمرَّر المعاملات <em>بالقيمة</em> دائماً — أي أن الدالة تستلم <strong>نسخة</strong> من القيمة، والتعديل داخل الدالة لا يُغيّر المتغيّر الأصلي (إذا كان نوعاً أولياً). أمّا الكائنات (مثل المصفوفات) فتُمرَّر عناوينها، لذا التعديل على محتواها ينعكس على الأصل.
+  </div>
+
+  <h3>نطاق المتغيّرات (Scope)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>النطاق</th><th>أين يُعرَّف؟</th><th>متى يُرى؟</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>محلي (Local)</td><td>داخل الدالة / كتلة</td><td>فقط داخل تلك الكتلة</td></tr>
+        <tr><td>ثابت (Static)</td><td>داخل الصنف بكلمة <code class="ltr">static</code></td><td>في كل دوال الصنف</td></tr>
+        <tr><td>حقل (Instance)</td><td>داخل الصنف بدون static</td><td>مرتبط بالكائن</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn">
+    <strong>فخّ شائع:</strong> متغيّر مُعرَّف داخل <code class="ltr">for</code> أو <code class="ltr">if</code> لا يمكن استعماله خارجه. كذلك متغيّر <code class="ltr">int x = 5;</code> داخل دالة لا يراه <code class="ltr">main</code> إن عُرِّف داخل دالة أخرى.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 280" role="img" aria-label="مخطط يوضح استدعاء الدوال وتكدّس النداءات في الذاكرة">
+      <!-- main frame -->
+      <rect x="30" y="180" width="360" height="70" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <text x="210" y="205" text-anchor="middle" font-size="14" font-weight="700" fill="#78350f">main()</text>
+      <text x="210" y="228" text-anchor="middle" font-size="12" fill="#78350f">add(3, 4) ← استدعاء</text>
+
+      <!-- add frame -->
+      <rect x="30" y="100" width="360" height="70" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="210" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">add(3, 4)</text>
+      <text x="210" y="148" text-anchor="middle" font-size="12" fill="#1e3a8a">a = 3, b = 4 → return 7</text>
+
+      <!-- square frame -->
+      <rect x="30" y="20" width="360" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="210" y="45" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">square(7)</text>
+      <text x="210" y="68" text-anchor="middle" font-size="12" fill="#14532d">x = 7 → return 49</text>
+
+      <!-- Arrow up (call) -->
+      <line class="flow-line fast" x1="440" y1="215" x2="440" y2="135" stroke="#2563eb" stroke-width="2.5"/>
+      <text x="470" y="180" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb">استدعاء</text>
+
+      <!-- Arrow up (call) -->
+      <line class="flow-line fast" x1="440" y1="135" x2="440" y2="55" stroke="#16a34a" stroke-width="2.5"/>
+
+      <!-- Return arrows -->
+      <line class="flow-line slow" x1="410" y1="55" x2="410" y2="135" stroke="#16a34a" stroke-width="2" stroke-dasharray="4 6"/>
+      <text x="360" y="95" text-anchor="middle" font-size="11" fill="#16a34a">return 49</text>
+
+      <line class="flow-line slow" x1="410" y1="135" x2="410" y2="215" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 6"/>
+      <text x="360" y="180" text-anchor="middle" font-size="11" fill="#2563eb">return 7</text>
+
+      <!-- Moving dots -->
+      <circle r="5" fill="#2563eb">
+        <animateMotion dur="1.8s" repeatCount="indefinite" begin="0s" path="M440,215 L440,135"/>
+      </circle>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="1.8s" repeatCount="indefinite" begin="0.9s" path="M440,135 L440,55"/>
+      </circle>
+    </svg>
+    <div class="svg-caption">شكل 9: مكدّس الاستدعاءات (Call Stack) — كل دالة تُستدعى تأخذ إطاراً خاصاً بها.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 10 ==================== -->
+<section id="sec10">
+  <h2><span class="badge">10</span> الأخطاء الشائعة</h2>
+
+  <div class="warn">
+    <strong>❌ الخطأ 1: الخلط بين == و equals() لمقارنة النصوص.</strong><br>
+    <code class="ltr">==</code> يقارن العناوين (references)، وليس المحتوى. الصحيح للمحتوى: <code class="ltr">a.equals(b)</code>.
+  </div>
+
+  <div class="warn">
+    <strong>❌ الخطأ 2: القسمة الصحيحة غير المقصودة.</strong><br>
+    <code class="ltr">int x = 7 / 2;</code> يُعطي <code class="ltr">3</code> وليس <code class="ltr">3.5</code>! للحصول على الكسر: <code class="ltr">double x = 7.0 / 2;</code> أو <code class="ltr">(double) 7 / 2</code>.
+  </div>
+
+  <div class="warn">
+    <strong>❌ الخطأ 3: تجاوز حدود المصفوفة (ArrayIndexOutOfBounds).</strong><br>
+    مصفوفة طولها <code class="ltr">n</code> فهارسها من <code class="ltr">0</code> إلى <code class="ltr">n-1</code>. استعمال الفهرس <code class="ltr">n</code> يُسبّب استثناءً. استعمل <code class="ltr">array.length</code> في شرط الحلقة.
+  </div>
+</section>
+
+<!-- ==================== SECTION 11 ==================== -->
+<section id="sec11">
+  <h2><span class="badge">11</span> جدول ملخص نهائي</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>المفهوم</th>
+          <th>الرمز / الكلمة المفتاحية</th>
+          <th>ملاحظة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>تعريف متغيّر</td><td><code class="ltr">int x = 5;</code></td><td>النوع قبل الاسم</td></tr>
+        <tr><td>أنواع أولية</td><td><code class="ltr">byte, short, int, long, float, double, char, boolean</code></td><td>8 أنواع</td></tr>
+        <tr><td>إدخال</td><td><code class="ltr">Scanner sc = new Scanner(System.in);</code></td><td>يتطلب <code class="ltr">import java.util.Scanner</code></td></tr>
+        <tr><td>إخراج</td><td><code class="ltr">System.out.println(...)</code></td><td>مع سطر جديد</td></tr>
+        <tr><td>شرط</td><td><code class="ltr">if / else if / else / switch</code></td><td>لا تنسَ <code class="ltr">break</code> في switch</td></tr>
+        <tr><td>حلقة</td><td><code class="ltr">for / while / do-while</code></td><td>do-while تُنفَّذ مرة على الأقل</td></tr>
+        <tr><td>مصفوفة 1D</td><td><code class="ltr">int[] a = new int[n];</code></td><td>الفهرس من 0</td></tr>
+        <tr><td>مصفوفة 2D</td><td><code class="ltr">int[][] m = new int[r][c];</code></td><td><code class="ltr">m.length</code> = عدد الصفوف</td></tr>
+        <tr><td>نص</td><td><code class="ltr">String s = "abc";</code></td><td>غير قابل للتعديل (immutable)</td></tr>
+        <tr><td>دالة</td><td><code class="ltr">static returnType name(params)</code></td><td>void إذا لا تُرجع قيمة</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <strong>تذكير بالهيكل العام لبرنامج Java:</strong>
+    <pre>import java.util.Scanner;         // إن احتجنا الإدخال
+
+public class MyClass {
+    public static void main(String[] args) {
+        // الكود
+    }
+
+    // دوال مساعدة
+    public static int add(int a, int b) {
+        return a + b;
+    }
+}</pre>
+  </div>
+</section>
+
+<!-- ==================== SECTION 12 ==================== -->
+<section id="sec12">
+  <h2><span class="badge">12</span> تمارين محلولة</h2>
+
+  <div class="exo-card">
+    <div class="q">تمرين 1: اكتب برنامجاً يقرأ عددين صحيحين من المستخدم ويطبع مجموعهما وفرقهما وقسمتهما العشرية.</div>
+    <div class="sol">
+      <pre>import java.util.Scanner;
+
+public class Calc {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("أدخل العدد الأول: ");
+        int a = sc.nextInt();
+        System.out.print("أدخل العدد الثاني: ");
+        int b = sc.nextInt();
+
+        System.out.println("المجموع: " + (a + b));
+        System.out.println("الفرق:   " + (a - b));
+        System.out.println("القسمة:  " + ((double) a / b));
+    }
+}</pre>
+      مثال: a = 7، b = 2 → المجموع = 9، الفرق = 5، القسمة = 3.5.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">تمرين 2: اكتب دالة <code class="ltr">max(int a, int b)</code> تُرجع أكبر عدد من العددين، ثم استدعِها من <code class="ltr">main</code>.</div>
+    <div class="sol">
+      <pre>public static int max(int a, int b) {
+    if (a &gt; b) return a;
+    return b;
+}
+
+public static void main(String[] args) {
+    System.out.println(max(10, 20)); // 20
+    System.out.println(max(7, 3));   // 7
+}</pre>
+      الحساب: <code class="ltr">max(10, 20)</code> → 10 &gt; 20 خطأ → تُرجع 20.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">تمرين 3: اكتب برنامجاً يحسب مجموع الأعداد من 1 إلى 100 باستعمال حلقة for، ثم يطبع المتوسط.</div>
+    <div class="sol">
+      <pre>public class Sum {
+    public static void main(String[] args) {
+        int sum = 0;
+        for (int i = 1; i &lt;= 100; i++) {
+            sum += i;
+        }
+        double avg = (double) sum / 100;
+        System.out.println("المجموع = " + sum);
+        System.out.println("المتوسط = " + avg);
+    }
+}</pre>
+      <strong>التحقق:</strong> المجموع = <code class="ltr">100 × 101 / 2 = 5050</code>. المتوسط = <code class="ltr">5050 / 100 = 50.5</code>.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">تمرين 4: اكتب دالة <code class="ltr">countVowels(String s)</code> تُرجع عدد حروف العلّة (a, e, i, o, u) في النص.</div>
+    <div class="sol">
+      <pre>public static int countVowels(String s) {
+    int count = 0;
+    String vowels = "aeiouAEIOU";
+    for (int i = 0; i &lt; s.length(); i++) {
+        if (vowels.indexOf(s.charAt(i)) != -1) {
+            count++;
+        }
+    }
+    return count;
+}</pre>
+      مثال: <code class="ltr">countVowels("Hello World")</code> → الحروف: e, o, o → <strong>3</strong>.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">تمرين 5: لديك المصفوفة <code class="ltr">int[] notes = {14, 8, 17, 12, 5};</code>. اطبع عدد النقط ≥ 10 والمتوسط.</div>
+    <div class="sol">
+      <pre>int[] notes = {14, 8, 17, 12, 5};
+int passed = 0;
+int total = 0;
+
+for (int n : notes) {
+    total += n;
+    if (n &gt;= 10) passed++;
+}
+
+double avg = (double) total / notes.length;
+System.out.println("الناجحون: " + passed);
+System.out.println("المتوسط:  " + avg);</pre>
+      <strong>التحقق:</strong> الناجحون = 3 (14, 17, 12). المجموع = 56. المتوسط = 56 / 5 = <strong>11.2</strong>.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">🎁 تمرين إضافي (صحيح / خطأ): أجب بـ «صحيح» أو «خطأ» مع التصحيح عند الحاجة.</div>
+    <div class="sol">
+      <p><strong>1.</strong> <code class="ltr">String</code> نوع أولي (primitive). → <strong>خطأ ❌</strong> — إنه صنف (class).</p>
+      <p><strong>2.</strong> <code class="ltr">==</code> يقارن محتوى نصّين. → <strong>خطأ ❌</strong> — الصحيح <code class="ltr">equals()</code>.</p>
+      <p><strong>3.</strong> حلقة <code class="ltr">do-while</code> تُنفَّذ مرة على الأقل. → <strong>صحيح ✅</strong></p>
+      <p><strong>4.</strong> <code class="ltr">int x = 7 / 2;</code> يُعطي <code class="ltr">3</code>. → <strong>صحيح ✅</strong> (قسمة صحيحة).</p>
+      <p><strong>5.</strong> في مصفوفة طولها 5، الفهرس 5 صحيح. → <strong>خطأ ❌</strong> — الفهارس من 0 إلى 4.</p>
+      <p><strong>6.</strong> <code class="ltr">javac</code> يُشغّل البرنامج. → <strong>خطأ ❌</strong> — <code class="ltr">javac</code> يُصرِّف، و<code class="ltr">java</code> يُشغّل.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  🖨️ صفحة الدرس جاهزة للطباعة أو الحفظ بصيغة PDF — استعمل الزر في أعلى الصفحة.
+</footer>
+
+</body>
+</html>

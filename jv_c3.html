@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدرس: Java المتقدم — واجهات رسومية، قواعد بيانات ومشاريع (مع Eclipse)</title>
+<style>
+  @page { margin: 1.4cm; }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    margin: 0;
+    padding: 0 0 40px;
+    background: #f8fafc;
+    color: #1e293b;
+    line-height: 1.75;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============ BOUTON IMPRESSION ============ */
+  .print-btn {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 999;
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, .45);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, .55);
+  }
+  .print-btn:active { transform: translateY(0); }
+
+  /* ============ ANIMATIONS ============ */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -200; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .35; }
+  }
+  @keyframes ringExpand {
+    0%   { r: 6;  opacity: .9; }
+    100% { r: 26; opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+  @keyframes shimmer {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    background: linear-gradient(120deg, #1e3a8a, #2563eb, #0ea5e9, #1e40af);
+    background-size: 200% 200%;
+    animation: heroShift 9s ease infinite, fadeInUp .8s ease both;
+    color: #fff;
+    padding: 56px 24px 36px;
+    text-align: center;
+    border-radius: 0 0 28px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: .3px;
+  }
+  .hero h1::after {
+    content: "";
+    display: block;
+    height: 4px;
+    width: 130px;
+    margin: 14px auto 0;
+    border-radius: 3px;
+    background: linear-gradient(90deg, transparent, #ffffff, transparent);
+    background-size: 200% 100%;
+    animation: shimmer 2.6s linear infinite;
+  }
+  .hero .subtitle {
+    margin: 12px 0 0;
+    font-size: 16px;
+    opacity: .95;
+    font-weight: 500;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 18px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, .18);
+    border: 1px solid rgba(255, 255, 255, .4);
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    backdrop-filter: blur(2px);
+  }
+
+  /* ============ TABLE DES MATIÈRES ============ */
+  .toc {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-right: 5px solid #2563eb;
+    border-radius: 12px;
+    padding: 16px 22px;
+    margin: 22px auto;
+    max-width: 960px;
+    animation: fadeInUp .8s .12s ease both;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .05);
+  }
+  .toc h2 {
+    font-size: 17px;
+    border: none;
+    margin: 0 0 10px;
+    color: #1e40af;
+    display: block;
+    padding: 0;
+  }
+  .toc ol {
+    margin: 0;
+    padding-inline-start: 24px;
+  }
+  .toc li { margin: 7px 0; }
+  .toc a {
+    color: #1d4ed8;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color .15s;
+  }
+  .toc a:hover {
+    color: #1e3a8a;
+    text-decoration: underline;
+  }
+
+  /* ============ CONTENU ============ */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+  section {
+    animation: fadeInUp .7s ease both;
+    margin-bottom: 8px;
+  }
+
+  section[id] { --c: #2563eb; }
+  #sec1  { --c: #2563eb; }
+  #sec2  { --c: #16a34a; }
+  #sec3  { --c: #ea580c; }
+  #sec4  { --c: #7c3aed; }
+  #sec5  { --c: #dc2626; }
+  #sec6  { --c: #0d9488; }
+  #sec7  { --c: #db2777; }
+  #sec8  { --c: #475569; }
+  #sec9  { --c: #b45309; }
+  #sec10 { --c: #16a34a; }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 20px;
+    margin: 32px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--c);
+    color: var(--c);
+    page-break-after: avoid;
+  }
+  h2 .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--c);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    flex: 0 0 auto;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, .18);
+  }
+
+  h3 {
+    border-right: 5px solid var(--c);
+    padding-right: 10px;
+    margin: 20px 0 10px;
+    font-size: 16px;
+    color: #0f172a;
+    page-break-after: avoid;
+  }
+
+  p { margin: 10px 0; }
+
+  ol, ul { padding-inline-start: 26px; }
+  li { margin: 5px 0; }
+
+  /* ============ BOÎTES ============ */
+  .box, .warn, .ok {
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin: 14px 0;
+    border-right: 5px solid;
+    page-break-inside: avoid;
+  }
+  .box  { background: #eff6ff; border-color: #2563eb; }
+  .warn { background: #fefce8; border-color: #eab308; }
+  .ok   { background: #f0fdf4; border-color: #16a34a; }
+  .box strong, .warn strong, .ok strong { display: inline-block; }
+
+  /* ============ CODE ============ */
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 18px;
+    border-radius: 10px;
+    border-right: 5px solid var(--c, #2563eb);
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 12.5px;
+    line-height: 1.65;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    font-family: "Consolas", "Courier New", monospace;
+    background: #eef2ff;
+    color: #1e3a8a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  /* ============ TABLEAUX ============ */
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 14px 0;
+    max-width: 100%;
+    padding-bottom: 4px;
+  }
+  .table-wrap > table {
+    margin: 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px auto;
+    font-size: 14px;
+    background: #fff;
+    page-break-inside: avoid;
+  }
+  th {
+    background: var(--c, #2563eb);
+    color: #fff;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    font-weight: 700;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  td {
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    text-align: center;
+  }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody tr:hover { background: #f1f5f9; }
+
+  /* ============ SVG ============ */
+  .svg-wrap {
+    margin: 20px auto;
+    text-align: center;
+    max-width: 640px;
+    page-break-inside: avoid;
+  }
+  .svg-wrap svg {
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    direction: ltr;
+  }
+  .svg-caption {
+    font-size: 13px;
+    color: #475569;
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  .flow-line {
+    stroke-dasharray: 8 8;
+    animation: flowDash 1.4s linear infinite;
+  }
+  .flow-line.slow { animation-duration: 2.6s; }
+  .flow-line.fast { animation-duration: .9s; }
+
+  .pulse-dot { animation: pulseDot 1.4s ease-in-out infinite; }
+  .floaty    { animation: floatY 3s ease-in-out infinite; }
+  .ring      { animation: ringExpand 1.8s ease-out infinite; }
+
+  /* ============ EXERCICES ============ */
+  .exo-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-right: 5px solid #db2777;
+    border-radius: 12px;
+    padding: 15px 19px;
+    margin: 16px 0;
+    page-break-inside: avoid;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+  }
+  .exo-card .q {
+    font-weight: 700;
+    color: #be185d;
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+  .exo-card .sol {
+    background: #f0fdf4;
+    border-right: 4px solid #16a34a;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .exo-card .sol::before {
+    content: "✅ الحل:";
+    display: block;
+    font-weight: 700;
+    color: #15803d;
+    margin-bottom: 5px;
+  }
+
+  /* ============ PIED DE PAGE ============ */
+  footer {
+    max-width: 960px;
+    margin: 40px auto 0;
+    padding: 16px;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    border-top: 1px dashed #cbd5e1;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 640px) {
+    body { font-size: 14px; }
+    .hero { padding: 52px 16px 26px; border-radius: 0 0 20px 20px; }
+    .hero h1 { font-size: 20px; }
+    .hero .subtitle { font-size: 14px; }
+    .print-btn {
+      top: 6px;
+      left: 6px;
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+    h2 { font-size: 17px; }
+    h3 { font-size: 15px; }
+    table { font-size: 12.5px; }
+    th, td { padding: 6px 7px; }
+    th { font-size: 12px; }
+    pre { font-size: 11.5px; padding: 12px 14px; }
+    .toc { padding: 14px 16px; }
+  }
+
+  /* ============ IMPRESSION ============ */
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      font-size: 12px;
+      background: #fff;
+      line-height: 1.6;
+    }
+    .print-btn { display: none !important; }
+
+    .hero {
+      background: #1e3a8a !important;
+      animation: none !important;
+      border-radius: 0 !important;
+      padding: 22px 16px 18px !important;
+    }
+    .hero h1 { font-size: 19px !important; }
+    .hero h1::after { animation: none !important; background: #ffffff !important; }
+    .hero .subtitle { font-size: 12px !important; }
+    .chip { font-size: 10px !important; padding: 3px 9px !important; }
+
+    * { animation: none !important; transition: none !important; }
+
+    main, .toc { max-width: 100%; padding: 0; }
+    .toc { box-shadow: none; margin: 10px 0; padding: 10px 14px; }
+    .toc h2 { font-size: 13px; }
+    .toc li { margin: 3px 0; }
+
+    h2 { font-size: 14.5px; margin: 18px 0 8px; padding-bottom: 5px; }
+    h2 .badge { width: 26px; height: 26px; font-size: 12px; }
+    h3 { font-size: 12.5px; margin: 12px 0 6px; }
+
+    table { font-size: 11px; margin: 8px auto; }
+    th, td { padding: 4px 6px; }
+    pre { font-size: 10.5px; padding: 9px 12px; margin: 9px 0; }
+    code.ltr { font-size: 10.5px; padding: 0 4px; }
+
+    .table-wrap {
+      overflow: visible !important;
+      margin: 8px 0;
+    }
+    .table-wrap > table { margin: 0; }
+
+    .box, .warn, .ok { font-size: 11.5px; padding: 9px 12px; margin: 9px 0; }
+    .exo-card { font-size: 11.5px; padding: 10px 13px; margin: 10px 0; }
+    .exo-card .q { font-size: 12px; }
+    .exo-card .sol { font-size: 11.5px; padding: 8px 11px; }
+
+    .svg-wrap { margin: 10px auto; }
+    .svg-caption { font-size: 10.5px; }
+
+    h2, h3 { page-break-after: avoid; }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap, tr, .table-wrap {
+      page-break-inside: avoid;
+    }
+    footer { font-size: 10.5px; margin-top: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<!-- ==================== HERO ==================== -->
+<header class="hero">
+  <h1>Java المتقدم — واجهات رسومية، قواعد بيانات ومشاريع</h1>
+  <p class="subtitle">إتقان Eclipse، المجموعات، واجهات Swing، JDBC ومشروع متكامل</p>
+  <div class="chips">
+    <span class="chip">Eclipse Debug</span>
+    <span class="chip">Export .jar</span>
+    <span class="chip">ArrayList</span>
+    <span class="chip">HashMap</span>
+    <span class="chip">HashSet</span>
+    <span class="chip">Java Swing</span>
+    <span class="chip">JDBC</span>
+    <span class="chip">MySQL CRUD</span>
+    <span class="chip">Projet final</span>
+  </div>
+</header>
+
+<!-- ==================== TOC ==================== -->
+<nav class="toc">
+  <h2>📑 جدول المحتويات</h2>
+  <ol>
+    <li><a href="#sec1">مقدمة: من الأساسيات إلى التطبيقات الحقيقية</a></li>
+    <li><a href="#sec2">إتقان Eclipse: اختصارات، تصحيح (Debug) وتصدير .jar</a></li>
+    <li><a href="#sec3">مجموعات Java (Collections): ArrayList و HashMap و HashSet</a></li>
+    <li><a href="#sec4">واجهات المستخدم الرسومية (GUI) مع Java Swing</a></li>
+    <li><a href="#sec5">الاتصال بقاعدة البيانات (JDBC + MySQL)</a></li>
+    <li><a href="#sec6">المشروع النهائي: تطبيق إدارة كامل</a></li>
+    <li><a href="#sec7">الأخطاء الشائعة</a></li>
+    <li><a href="#sec8">جدول ملخص نهائي</a></li>
+    <li><a href="#sec9">تمارين محلولة</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ==================== SECTION 1 ==================== -->
+<section id="sec1">
+  <h2><span class="badge">1</span> مقدمة: من الأساسيات إلى التطبيقات الحقيقية</h2>
+
+  <p>بعد أن تعلّمنا في الدرس السابق أساسيات لغة Java (المتغيّرات، الحلقات، الدوال…)، ننتقل اليوم إلى <strong>المستوى الاحترافي</strong>: كيف نبني <em>تطبيقاً حقيقياً</em> بواجهة رسومية، يتصل بقاعدة بيانات، ويُدار داخل بيئة تطوير متكاملة.</p>
+
+  <h3>المصطلحات الأساسية</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>المصطلح</th>
+          <th>المعنى</th>
+          <th>مثال</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>IDE</td><td>بيئة تطوير متكاملة (Integrated Development Environment)</td><td>Eclipse, IntelliJ</td></tr>
+        <tr><td>Debugger</td><td>أداة لتتبّع تنفيذ البرنامج خطوة بخطوة</td><td>Breakpoint + Step Into</td></tr>
+        <tr><td>JAR</td><td>ملف أرشيف Java (Java ARchive) يحتوي كل ملفات المشروع</td><td><code class="ltr">app.jar</code></td></tr>
+        <tr><td>Collection</td><td>هيكل بيانات يخزّن مجموعة عناصر (List, Set, Map)</td><td><code class="ltr">ArrayList</code></td></tr>
+        <tr><td>Swing</td><td>مكتبة واجهات رسومية قياسية في Java</td><td><code class="ltr">JFrame, JButton</code></td></tr>
+        <tr><td>JDBC</td><td>واجهة Java للاتصال بقواعد البيانات</td><td><code class="ltr">Connection, Statement</code></td></tr>
+        <tr><td>CRUD</td><td>أربع عمليات أساسية: Create, Read, Update, Delete</td><td>INSERT / SELECT / UPDATE / DELETE</td></tr>
+        <tr><td>Driver JDBC</td><td>ملف يسمح لـ Java بالتحدث مع نوع معيّن من قواعد البيانات</td><td><code class="ltr">mysql-connector-java.jar</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <strong>الصورة الكبيرة:</strong> تطبيق Java احترافي = <em>واجهة (Swing)</em> + <em>منطق (Collections)</em> + <em>تخزين دائم (JDBC + MySQL)</em>، كل ذلك يُدار داخل <em>Eclipse</em> ويُسلَّم كملف <em>.jar</em> قابل للتشغيل على أي جهاز فيه JRE.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 300" role="img" aria-label="مخطط معماري عام لتطبيق Java متكامل: واجهة Swing فوق منطق Collections فوق JDBC فوق MySQL">
+      <!-- Application -->
+      <rect x="120" y="20" width="400" height="55" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.5"/>
+      <text x="320" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#4c1d95">تطبيق Java</text>
+      <text x="320" y="65" text-anchor="middle" font-size="12" fill="#4c1d95">Application</text>
+
+      <!-- GUI layer -->
+      <rect x="40" y="100" width="170" height="60" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="125" y="126" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">واجهة Swing</text>
+      <text x="125" y="146" text-anchor="middle" font-size="11" fill="#1e3a8a">JFrame, JButton…</text>
+
+      <!-- Logic layer -->
+      <rect x="235" y="100" width="170" height="60" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="320" y="126" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">منطق التطبيق</text>
+      <text x="320" y="146" text-anchor="middle" font-size="11" fill="#14532d">Collections</text>
+
+      <!-- Data layer -->
+      <rect x="430" y="100" width="170" height="60" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+      <text x="515" y="126" text-anchor="middle" font-size="13" font-weight="700" fill="#78350f">طبقة البيانات</text>
+      <text x="515" y="146" text-anchor="middle" font-size="11" fill="#78350f">JDBC</text>
+
+      <!-- MySQL -->
+      <rect x="180" y="200" width="280" height="60" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2.5"/>
+      <text x="320" y="226" text-anchor="middle" font-size="14" font-weight="700" fill="#831843">قاعدة البيانات</text>
+      <text x="320" y="248" text-anchor="middle" font-size="12" fill="#831843">MySQL (جدول students مثلاً)</text>
+
+      <!-- Arrows -->
+      <line class="flow-line" x1="320" y1="75" x2="320" y2="100" stroke="#7c3aed" stroke-width="2.5"/>
+      <line class="flow-line" x1="125" y1="160" x2="125" y2="100" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 4"/>
+      <line class="flow-line" x1="320" y1="160" x2="320" y2="100" stroke="#16a34a" stroke-width="2" stroke-dasharray="4 4"/>
+      <line class="flow-line" x1="515" y1="160" x2="515" y2="100" stroke="#b45309" stroke-width="2" stroke-dasharray="4 4"/>
+
+      <!-- Downwards to DB -->
+      <line class="flow-line slow" x1="320" y1="160" x2="320" y2="200" stroke="#db2777" stroke-width="2.5"/>
+      <text x="336" y="185" text-anchor="start" font-size="11" font-weight="700" fill="#db2777">SQL</text>
+
+      <!-- Moving dots -->
+      <circle r="5" fill="#7c3aed">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0s" path="M320,75 L320,100"/>
+      </circle>
+      <circle r="5" fill="#db2777">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0.8s" path="M320,160 L320,200"/>
+      </circle>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="1.5s" path="M320,200 L320,160"/>
+      </circle>
+
+      <text x="320" y="285" text-anchor="middle" font-size="12" fill="#475569">المستخدم ← Swing ← Collections ← JDBC ← MySQL</text>
+    </svg>
+    <div class="svg-caption">شكل 1: المعمارية العامة لتطبيق Java متكامل.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 2 ==================== -->
+<section id="sec2">
+  <h2><span class="badge">2</span> إتقان Eclipse: اختصارات، تصحيح وتصدير .jar</h2>
+
+  <p>Eclipse هو <strong>بيئة تطوير متكاملة (IDE)</strong> مجانية ومفتوحة المصدر. يُوفّر محرّراً ذكياً، مُصحّحاً (debugger)، ونظام مشاريع (Projects). إتقان اختصاراته يوفّر ساعات من العمل.</p>
+
+  <h3>أهم اختصارات Eclipse</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>الاختصار (Windows)</th>
+          <th>الوظيفة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code class="ltr">Ctrl + Shift + R</code></td><td>فتح ملف بسرعة (Open Resource)</td></tr>
+        <tr><td><code class="ltr">Ctrl + Shift + T</code></td><td>فتح صنف (class) بسرعة</td></tr>
+        <tr><td><code class="ltr">Ctrl + 1</code></td><td>اقتراحات سريعة لإصلاح الأخطاء (Quick Fix)</td></tr>
+        <tr><td><code class="ltr">Ctrl + Space</code></td><td>إكمال تلقائي (Autocomplete)</td></tr>
+        <tr><td><code class="ltr">Ctrl + Shift + O</code></td><td>تنظيم الاستيرادات (Organize Imports)</td></tr>
+        <tr><td><code class="ltr">Ctrl + Shift + F</code></td><td>تنسيق الكود (Format)</td></tr>
+        <tr><td><code class="ltr">Ctrl + /</code></td><td>تعليق / إلغاء تعليق سطر</td></tr>
+        <tr><td><code class="ltr">Ctrl + D</code></td><td>حذف السطر الحالي</td></tr>
+        <tr><td><code class="ltr">Alt + ↑ / ↓</code></td><td>نقل السطر للأعلى / للأسفل</td></tr>
+        <tr><td><code class="ltr">F3</code></td><td>الانتقال إلى تعريف العنصر</td></tr>
+        <tr><td><code class="ltr">F11</code></td><td>تشغيل في وضع التصحيح (Debug)</td></tr>
+        <tr><td><code class="ltr">Ctrl + F11</code></td><td>تشغيل عادي (Run)</td></tr>
+        <tr><td><code class="ltr">F5 / F6 / F7 / F8</code></td><td>خطوة داخل / فوق / خارج / استمرار</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>التصحيح (Debugging): كيف نجد الأخطاء؟</h3>
+  <ol>
+    <li>ضع <strong>نقطة توقف (Breakpoint)</strong> على السطر المشكوك فيه: انقر بالزر الأيمن → <em>Toggle Breakpoint</em>، أو انقر نقراً مزدوجاً على هامش السطر.</li>
+    <li>اضغط <code class="ltr">F11</code> لبدء التصحيح.</li>
+    <li>سيتوقّف التنفيذ عند نقطة التوقف — يمكنك حينها رؤية قيم كل المتغيّرات في نافذة <em>Variables</em>.</li>
+    <li>استعمل <code class="ltr">F5</code> (Step Into) للدخول إلى دالة، و<code class="ltr">F6</code> (Step Over) لتجاوزها، و<code class="ltr">F8</code> (Resume) لمتابعة التنفيذ.</li>
+    <li>يمكنك أيضاً وضع <strong>شرط</strong> على الـ Breakpoint (Breakpoint Properties) ليتوقّف فقط عندما يتحقق.</li>
+  </ol>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 280" role="img" aria-label="مخطط يوضح دورة تصحيح برنامج في Eclipse: نقطة توقف، ثم فحص متغيرات، ثم استمرار">
+      <!-- Step 1 -->
+      <rect x="30" y="30" width="180" height="80" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="120" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">1. نقطة توقف</text>
+      <text x="120" y="75" text-anchor="middle" font-size="12" fill="#1e3a8a">Breakpoint</text>
+      <text x="120" y="95" text-anchor="middle" font-size="11" fill="#64748b">على السطر المشكوك</text>
+
+      <!-- Step 2 -->
+      <rect x="230" y="30" width="180" height="80" rx="10" fill="#fef9c3" stroke="#eab308" stroke-width="2"/>
+      <text x="320" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="#713f12">2. F11 للبدء</text>
+      <text x="320" y="75" text-anchor="middle" font-size="12" fill="#713f12">Debug Perspective</text>
+      <text x="320" y="95" text-anchor="middle" font-size="11" fill="#64748b">تظهر نافذة Variables</text>
+
+      <!-- Step 3 -->
+      <rect x="430" y="30" width="180" height="80" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="520" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">3. فحص + تقدم</text>
+      <text x="520" y="75" text-anchor="middle" font-size="12" fill="#14532d">F5 / F6 / F8</text>
+      <text x="520" y="95" text-anchor="middle" font-size="11" fill="#64748b">Step / Step Over / Resume</text>
+
+      <!-- Arrows -->
+      <line class="flow-line" x1="210" y1="70" x2="230" y2="70" stroke="#2563eb" stroke-width="2.5"/>
+      <line class="flow-line" x1="410" y1="70" x2="430" y2="70" stroke="#2563eb" stroke-width="2.5"/>
+
+      <!-- Variables view illustration -->
+      <rect x="60" y="150" width="520" height="100" rx="10" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+      <text x="80" y="176" font-size="12" font-family="Consolas, monospace" fill="#94a3b8">Variables — Debug View</text>
+      <text x="80" y="200" font-size="12" font-family="Consolas, monospace" fill="#7dd3fc">i = 3</text>
+      <text x="80" y="220" font-size="12" font-family="Consolas, monospace" fill="#a78bfa">sum = 6</text>
+      <text x="80" y="240" font-size="12" font-family="Consolas, monospace" fill="#86efac">name = "Ali"</text>
+
+      <circle cx="40" cy="40" r="6" fill="#16a34a" class="pulse-dot"/>
+
+      <!-- Moving dots along steps -->
+      <circle r="5" fill="#2563eb">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0s" path="M210,70 L230,70"/>
+      </circle>
+      <circle r="5" fill="#eab308">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0.6s" path="M410,70 L430,70"/>
+      </circle>
+
+      <text x="320" y="272" text-anchor="middle" font-size="12" fill="#475569">التصحيح خطوة بخطوة (Stepping) لفحص حالة البرنامج</text>
+    </svg>
+    <div class="svg-caption">شكل 2: دورة التصحيح (Debugging) في Eclipse.</div>
+  </div>
+
+  <h3>تصدير المشروع كملف .jar</h3>
+  <ol>
+    <li>انقر بزرّ الفأرة الأيمن على المشروع → <em>Export…</em></li>
+    <li>اختر <em>Java → Runnable JAR File</em> (إن كان التطبيق قابلاً للتشغيل) أو <em>Java → JAR File</em>.</li>
+    <li>حدّد <strong>Launch Configuration</strong> (الصنف الذي يحتوي <code class="ltr">main</code>).</li>
+    <li>اختر مسار الإخراج (<code class="ltr">myApp.jar</code>) ثم اضغط <em>Finish</em>.</li>
+  </ol>
+
+  <pre>-- تشغيل الملف الناتج من الطرفية (Terminal):
+java -jar myApp.jar</pre>
+
+  <div class="ok">
+    <strong>التحقق:</strong> إذا ظهرت نافذة التطبيق عند تشغيل <code class="ltr">java -jar myApp.jar</code> على جهاز آخر فيه JRE فقط، فالتصدير ناجح.
+  </div>
+</section>
+
+<!-- ==================== SECTION 3 ==================== -->
+<section id="sec3">
+  <h2><span class="badge">3</span> مجموعات Java (Collections)</h2>
+
+  <p><strong>Collections</strong> هي إطار (framework) يوفّر هياكل بيانات جاهزة وفعّالة. تُغني عن كتابة المصفوفات يدوياً وتُتيح عمليات جاهزة (إضافة، بحث، حذف، ترتيب…).</p>
+
+  <h3>الثلاثي الشهير: ArrayList و HashMap و HashSet</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>الصنف</th>
+          <th>النوع</th>
+          <th>الترتيب</th>
+          <th>التكرار (duplicates)</th>
+          <th>الوصول</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code class="ltr">ArrayList</code></td><td>List (قائمة)</td><td>مرتّب حسب الإضافة</td><td>نعم</td><td>بالفهرس (index)</td></tr>
+        <tr><td><code class="ltr">HashMap</code></td><td>Map (قاموس)</td><td>غير مضمون</td><td>لا (المفاتيح فريدة)</td><td>بالمفتاح (key)</td></tr>
+        <tr><td><code class="ltr">HashSet</code></td><td>Set (مجموعة)</td><td>غير مضمون</td><td>لا</td><td>بـ contains()</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <strong>مقارنة مع C++ STL:</strong> <code class="ltr">ArrayList</code> ≈ <code class="ltr">std::vector</code> / <code class="ltr">HashMap</code> ≈ <code class="ltr">std::unordered_map</code> / <code class="ltr">HashSet</code> ≈ <code class="ltr">std::unordered_set</code>.
+  </div>
+
+  <h3>ArrayList — قائمة ديناميكية</h3>
+  <pre>import java.util.ArrayList;
+
+ArrayList&lt;String&gt; names = new ArrayList&lt;&gt;();
+names.add("Ali");
+names.add("Sara");
+names.add("Omar");
+
+System.out.println(names.get(0));      // Ali
+System.out.println(names.size());      // 3
+names.remove("Sara");
+System.out.println(names.contains("Ali"));  // true
+
+for (String n : names) {
+    System.out.println(n);
+}</pre>
+
+  <h3>HashMap — قاموس مفتاح/قيمة</h3>
+  <pre>import java.util.HashMap;
+
+HashMap&lt;String, Integer&gt; ages = new HashMap&lt;&gt;();
+ages.put("Ali", 20);
+ages.put("Sara", 22);
+ages.put("Omar", 19);
+
+System.out.println(ages.get("Ali"));      // 20
+System.out.println(ages.containsKey("Sara")); // true
+ages.remove("Omar");
+
+for (String key : ages.keySet()) {
+    System.out.println(key + " → " + ages.get(key));
+}</pre>
+
+  <h3>HashSet — مجموعة بدون تكرار</h3>
+  <pre>import java.util.HashSet;
+
+HashSet&lt;String&gt; cities = new HashSet&lt;&gt;();
+cities.add("Rabat");
+cities.add("Fès");
+cities.add("Rabat");   // مكرّر — لن يُضاف
+
+System.out.println(cities.size());  // 2
+System.out.println(cities.contains("Fès"));  // true</pre>
+
+  <div class="warn">
+    <strong>فخّ شائع:</strong> <code class="ltr">ArrayList</code> يسمح بالتكرار ويرتّب العناصر، بينما <code class="ltr">HashSet</code> يمنع التكرار ولا يضمن الترتيب. <code class="ltr">HashMap</code> لا يسمح بمفتاحين متساويين — إذا أضفت مفتاحاً موجوداً، تُستبدل قيمته.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 320" role="img" aria-label="مخطط مقارن بين ArrayList و HashMap و HashSet">
+      <!-- ArrayList -->
+      <rect x="20" y="30" width="180" height="270" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+      <text x="110" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#831843">ArrayList</text>
+      <text x="110" y="76" text-anchor="middle" font-size="11" fill="#831843">قائمة مرتّبة</text>
+      <rect x="40" y="95" width="140" height="28" rx="6" fill="#fbcfe8" stroke="#db2777" stroke-width="1.5"/>
+      <text x="48" y="113" text-anchor="start" font-size="11" fill="#831843">[0] Ali</text>
+      <rect x="40" y="128" width="140" height="28" rx="6" fill="#fbcfe8" stroke="#db2777" stroke-width="1.5"/>
+      <text x="48" y="146" text-anchor="start" font-size="11" fill="#831843">[1] Sara</text>
+      <rect x="40" y="161" width="140" height="28" rx="6" fill="#fbcfe8" stroke="#db2777" stroke-width="1.5"/>
+      <text x="48" y="179" text-anchor="start" font-size="11" fill="#831843">[2] Omar</text>
+      <rect x="40" y="194" width="140" height="28" rx="6" fill="#fbcfe8" stroke="#db2777" stroke-width="1.5"/>
+      <text x="48" y="212" text-anchor="start" font-size="11" fill="#831843">[3] Ali</text>
+      <text x="110" y="248" text-anchor="middle" font-size="11" fill="#831843">يسمح بالتكرار ✓</text>
+      <text x="110" y="268" text-anchor="middle" font-size="11" fill="#831843">الوصول: [index]</text>
+      <text x="110" y="288" text-anchor="middle" font-size="11" fill="#831843">التكرار مسموح</text>
+
+      <!-- HashMap -->
+      <rect x="230" y="30" width="180" height="270" rx="12" fill="#e0f2fe" stroke="#2563eb" stroke-width="2"/>
+      <text x="320" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">HashMap</text>
+      <text x="320" y="76" text-anchor="middle" font-size="11" fill="#1e3a8a">مفتاح ← قيمة</text>
+      <rect x="250" y="95" width="140" height="28" rx="6" fill="#bae6fd" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="320" y="113" text-anchor="middle" font-size="11" fill="#1e3a8a">"Ali" → 20</text>
+      <rect x="250" y="128" width="140" height="28" rx="6" fill="#bae6fd" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="320" y="146" text-anchor="middle" font-size="11" fill="#1e3a8a">"Sara" → 22</text>
+      <rect x="250" y="161" width="140" height="28" rx="6" fill="#bae6fd" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="320" y="179" text-anchor="middle" font-size="11" fill="#1e3a8a">"Omar" → 19</text>
+      <text x="320" y="248" text-anchor="middle" font-size="11" fill="#1e3a8a">المفاتيح فريدة ✓</text>
+      <text x="320" y="268" text-anchor="middle" font-size="11" fill="#1e3a8a">الوصول: get(key)</text>
+      <text x="320" y="288" text-anchor="middle" font-size="11" fill="#1e3a8a">غير مرتّب</text>
+
+      <!-- HashSet -->
+      <rect x="440" y="30" width="180" height="270" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="530" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">HashSet</text>
+      <text x="530" y="76" text-anchor="middle" font-size="11" fill="#14532d">مجموعة بدون تكرار</text>
+      <ellipse cx="490" cy="130" rx="55" ry="25" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="490" y="135" text-anchor="middle" font-size="11" fill="#14532d">"Rabat"</text>
+      <ellipse cx="570" cy="130" rx="55" ry="25" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="570" y="135" text-anchor="middle" font-size="11" fill="#14532d">"Fès"</text>
+      <ellipse cx="490" cy="190" rx="55" ry="25" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="490" y="195" text-anchor="middle" font-size="11" fill="#14532d">"Tanger"</text>
+      <ellipse cx="570" cy="190" rx="55" ry="25" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="570" y="195" text-anchor="middle" font-size="11" fill="#14532d">"Agadir"</text>
+      <text x="530" y="248" text-anchor="middle" font-size="11" fill="#14532d">لا تكرار ✓</text>
+      <text x="530" y="268" text-anchor="middle" font-size="11" fill="#14532d">الوصول: contains()</text>
+      <text x="530" y="288" text-anchor="middle" font-size="11" fill="#14532d">غير مرتّب</text>
+
+      <circle cx="30" cy="300" r="6" fill="#16a34a" class="pulse-dot"/>
+    </svg>
+    <div class="svg-caption">شكل 3: مقارنة بصرية بين ArrayList و HashMap و HashSet.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 4 ==================== -->
+<section id="sec4">
+  <h2><span class="badge">4</span> واجهات المستخدم الرسومية (GUI) مع Java Swing</h2>
+
+  <p><strong>Java Swing</strong> هي مكتبة قياسية لبناء واجهات رسومية. كل عنصر هو <strong>مكوّن (Component)</strong>، ومن أشهرها: <code class="ltr">JFrame</code> (نافذة)، <code class="ltr">JPanel</code> (لوحة)، <code class="ltr">JButton</code> (زر)، <code class="ltr">JLabel</code> (نص)، <code class="ltr">JTextField</code> (حقل إدخال)، <code class="ltr">JTable</code> (جدول).</p>
+
+  <h3>المكوّنات الأساسية</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>المكوّن</th>
+          <th>الوظيفة</th>
+          <th>مثال</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code class="ltr">JFrame</code></td><td>نافذة رئيسية</td><td><code class="ltr">new JFrame("Titre")</code></td></tr>
+        <tr><td><code class="ltr">JPanel</code></td><td>لوحة تحتوي على مكوّنات أخرى</td><td><code class="ltr">new JPanel()</code></td></tr>
+        <tr><td><code class="ltr">JButton</code></td><td>زر قابل للنقر</td><td><code class="ltr">new JButton("حفظ")</code></td></tr>
+        <tr><td><code class="ltr">JLabel</code></td><td>نص ثابت</td><td><code class="ltr">new JLabel("الاسم:")</code></td></tr>
+        <tr><td><code class="ltr">JTextField</code></td><td>حقل إدخال سطر واحد</td><td><code class="ltr">new JTextField(20)</code></td></tr>
+        <tr><td><code class="ltr">JTextArea</code></td><td>منطقة نص متعددة الأسطر</td><td><code class="ltr">new JTextArea(5,20)</code></td></tr>
+        <tr><td><code class="ltr">JTable</code></td><td>جدول لعرض البيانات</td><td><code class="ltr">new JTable(data, cols)</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>مثال كامل: نافذة بسيطة مع زر</h3>
+  <pre>import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class MyWindow {
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("تطبيقي الأول");
+        frame.setSize(400, 200);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        JPanel panel = new JPanel();
+        JLabel label = new JLabel("مرحباً!");
+        JButton btn = new JButton("اضغط هنا");
+
+        btn.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                label.setText("تم الضغط!");
+            }
+        });
+
+        panel.add(label);
+        panel.add(btn);
+        frame.add(panel);
+
+        frame.setVisible(true);
+    }
+}</pre>
+
+  <div class="box">
+    <strong>نمط MVC:</strong> في التطبيقات الحقيقية نفصل <em>العرض (View)</em> عن <em>المنطق (Model)</em> عن <em>التحكم (Controller)</em>. في Swing: <code class="ltr">JFrame</code> هو View، و<code class="ltr">ActionListener</code> هو Controller، و<code class="ltr">ArrayList</code> / <code class="ltr">HashMap</code> هو Model.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 320" role="img" aria-label="مخطط يوضح نافذة Swing تحتوي على حقل إدخال وزر وملصق">
+      <!-- Window -->
+      <rect x="80" y="30" width="480" height="240" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+      <!-- Title bar -->
+      <rect x="80" y="30" width="480" height="34" rx="10" fill="#2563eb"/>
+      <text x="320" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">تطبيقي الأول</text>
+      <circle cx="95" cy="47" r="6" fill="#ef4444"/>
+      <circle cx="115" cy="47" r="6" fill="#eab308"/>
+      <circle cx="135" cy="47" r="6" fill="#22c55e"/>
+
+      <!-- Label -->
+      <text x="110" y="115" text-anchor="start" font-size="13" fill="#0f172a">الاسم:</text>
+
+      <!-- TextField -->
+      <rect x="180" y="95" width="300" height="34" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="195" y="117" text-anchor="start" font-size="12" fill="#94a3b8">اكتب اسمك هنا…</text>
+
+      <!-- Button -->
+      <rect x="180" y="150" width="150" height="40" rx="8" fill="#16a34a" stroke="#15803d" stroke-width="2"/>
+      <text x="255" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">حفظ</text>
+
+      <!-- Button 2 -->
+      <rect x="340" y="150" width="150" height="40" rx="8" fill="#dc2626" stroke="#b91c1c" stroke-width="2"/>
+      <text x="415" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">إلغاء</text>
+
+      <!-- Result label -->
+      <text x="320" y="230" text-anchor="middle" font-size="13" fill="#16a34a">✓ تم الحفظ بنجاح</text>
+      <text x="320" y="252" text-anchor="middle" font-size="11" fill="#64748b">(JLabel)</text>
+
+      <!-- Callouts -->
+      <text x="320" y="295" text-anchor="middle" font-size="12" fill="#475569">JFrame يحتوي JPanel يحتوي JLabel + JTextField + JButton</text>
+
+      <!-- Pulsing dot -->
+      <circle cx="560" cy="270" r="6" fill="#16a34a" class="pulse-dot"/>
+    </svg>
+    <div class="svg-caption">شكل 4: نافذة Swing نموذجية بمكوّناتها الأساسية.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 5 ==================== -->
+<section id="sec5">
+  <h2><span class="badge">5</span> الاتصال بقاعدة البيانات (JDBC + MySQL)</h2>
+
+  <p><strong>JDBC (Java Database Connectivity)</strong> هي واجهة قياسية تسمح لتطبيق Java بالاتصال بأي قاعدة بيانات علائقية (MySQL, PostgreSQL, Oracle…). الخطوات دائماً هي:</p>
+
+  <ol>
+    <li>تحميل الدرايفر (Driver).</li>
+    <li>فتح اتصال (Connection).</li>
+    <li>تحضير استعلام (PreparedStatement).</li>
+    <li>تنفيذ الاستعلام (executeQuery / executeUpdate).</li>
+    <li>معالجة النتائج (ResultSet) ثم الإغلاق.</li>
+  </ol>
+
+  <h3>إعداد المشروع</h3>
+  <ol>
+    <li>حمّل مكتبة <code class="ltr">mysql-connector-java.jar</code> من موقع MySQL.</li>
+    <li>في Eclipse: انقر بزرّ الفأرة الأيمن على المشروع → <em>Build Path → Configure Build Path → Libraries → Add External JARs</em>.</li>
+    <li>أضف الـ JAR، ثم اضغط <em>Apply and Close</em>.</li>
+  </ol>
+
+  <h3>الاتصال بـ MySQL</h3>
+  <pre>import java.sql.*;
+
+public class DBConnect {
+    public static void main(String[] args) {
+        String url  = "jdbc:mysql://localhost:3306/school";
+        String user = "root";
+        String pass = "";
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            Connection conn = DriverManager.getConnection(url, user, pass);
+            System.out.println("✓ متصل بقاعدة البيانات");
+            conn.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}</pre>
+
+  <h3>CRUD كامل: جدول students</h3>
+  <pre>-- هيكل الجدول:
+CREATE TABLE students (
+    id    INT PRIMARY KEY AUTO_INCREMENT,
+    name  VARCHAR(100),
+    age   INT
+);</pre>
+
+  <pre>// CREATE: إضافة طالب
+String sql = "INSERT INTO students(name, age) VALUES (?, ?)";
+PreparedStatement ps = conn.prepareStatement(sql);
+ps.setString(1, "Ali");
+ps.setInt(2, 20);
+ps.executeUpdate();
+
+// READ: جلب كل الطلاب
+Statement st = conn.createStatement();
+ResultSet rs = st.executeQuery("SELECT * FROM students");
+while (rs.next()) {
+    System.out.println(rs.getInt("id") + " — "
+                     + rs.getString("name") + " — "
+                     + rs.getInt("age"));
+}
+
+// UPDATE: تعديل عمر طالب
+PreparedStatement ps2 = conn.prepareStatement(
+    "UPDATE students SET age = ? WHERE name = ?");
+ps2.setInt(1, 21);
+ps2.setString(2, "Ali");
+ps2.executeUpdate();
+
+// DELETE: حذف طالب
+PreparedStatement ps3 = conn.prepareStatement(
+    "DELETE FROM students WHERE id = ?");
+ps3.setInt(1, 1);
+ps3.executeUpdate();</pre>
+
+  <div class="warn">
+    <strong>فخّ شائع:</strong> استعمال <code class="ltr">Statement</code> مع دمج النصوص (concatenation) يفتح الباب لـ <strong>SQL Injection</strong>. استعمل دائماً <code class="ltr">PreparedStatement</code> مع <code class="ltr">?</code> placeholders — أسرع وأكثر أماناً.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 280" role="img" aria-label="مخطط يوضح رحلة الاستعلام من تطبيق Java إلى MySQL عبر JDBC ثم عودة النتائج">
+      <!-- App -->
+      <rect x="20" y="90" width="150" height="80" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+      <text x="95" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">تطبيق Java</text>
+      <text x="95" y="138" text-anchor="middle" font-size="11" fill="#4c1d95">Swing + Collections</text>
+      <text x="95" y="156" text-anchor="middle" font-size="11" fill="#4c1d95">JDBC API</text>
+
+      <!-- Driver -->
+      <rect x="230" y="90" width="150" height="80" rx="10" fill="#fef9c3" stroke="#eab308" stroke-width="2"/>
+      <text x="305" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#713f12">JDBC Driver</text>
+      <text x="305" y="138" text-anchor="middle" font-size="11" fill="#713f12">mysql-connector</text>
+      <text x="305" y="156" text-anchor="middle" font-size="11" fill="#713f12">يحوّل الاستعلام</text>
+
+      <!-- MySQL -->
+      <rect x="440" y="90" width="180" height="80" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+      <text x="530" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#831843">MySQL Server</text>
+      <text x="530" y="138" text-anchor="middle" font-size="11" fill="#831843">قاعدة البيانات</text>
+      <text x="530" y="156" text-anchor="middle" font-size="11" fill="#831843">جدول students</text>
+
+      <!-- Request arrows -->
+      <line class="flow-line" x1="170" y1="115" x2="230" y2="115" stroke="#16a34a" stroke-width="2.5"/>
+      <line class="flow-line" x1="380" y1="115" x2="440" y2="115" stroke="#16a34a" stroke-width="2.5"/>
+      <text x="200" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">SQL</text>
+      <text x="410" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">query</text>
+
+      <!-- Response arrows -->
+      <line class="flow-line slow" x1="440" y1="150" x2="380" y2="150" stroke="#db2777" stroke-width="2.5"/>
+      <line class="flow-line slow" x1="230" y1="150" x2="170" y2="150" stroke="#db2777" stroke-width="2.5"/>
+      <text x="410" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#db2777">ResultSet</text>
+
+      <!-- Moving packets: request -->
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0s" path="M170,115 L230,115"/>
+      </circle>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0.7s" path="M380,115 L440,115"/>
+      </circle>
+
+      <!-- Moving packets: response -->
+      <circle r="5" fill="#db2777">
+        <animateMotion dur="1.8s" repeatCount="indefinite" begin="0.3s" path="M440,150 L380,150"/>
+      </circle>
+      <circle r="5" fill="#db2777">
+        <animateMotion dur="1.8s" repeatCount="indefinite" begin="1.1s" path="M230,150 L170,150"/>
+      </circle>
+
+      <text x="320" y="245" text-anchor="middle" font-size="12" fill="#475569">طلب SQL ← JDBC Driver ← MySQL ← نتيجة (ResultSet)</text>
+    </svg>
+    <div class="svg-caption">شكل 5: رحلة الاستعلام عبر JDBC — من Java إلى MySQL وعودة النتيجة.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 6 ==================== -->
+<section id="sec6">
+  <h2><span class="badge">6</span> المشروع النهائي: تطبيق إدارة كامل</h2>
+
+  <p>الآن نجمع كل ما تعلّمناه: نبني <strong>تطبيق إدارة الطلاب</strong> بواجهة Swing + طبقة JDBC + قاعدة MySQL.</p>
+
+  <h3>هيكل المشروع (Packages)</h3>
+  <pre>src/
+ ├── app/
+ │    └── Main.java             ← نقطة الدخول
+ ├── model/
+ │    └── Student.java          ← الكيان (id, name, age)
+ ├── dao/
+ │    └── StudentDAO.java       ← عمليات CRUD (JDBC)
+ └── ui/
+      └── MainFrame.java        ← الواجهة (Swing)</pre>
+
+  <h3>الطبقة 1: الكيان (Model)</h3>
+  <pre>package model;
+
+public class Student {
+    private int id;
+    private String name;
+    private int age;
+
+    public Student(int id, String name, int age) {
+        this.id = id;
+        this.name = name;
+        this.age = age;
+    }
+    public int getId()    { return id; }
+    public String getName(){ return name; }
+    public int getAge()   { return age; }
+}</pre>
+
+  <h3>الطبقة 2: DAO (Data Access Object)</h3>
+  <pre>package dao;
+
+import java.sql.*;
+import java.util.ArrayList;
+import model.Student;
+
+public class StudentDAO {
+    private Connection conn;
+
+    public StudentDAO() throws Exception {
+        Class.forName("com.mysql.cj.jdbc.Driver");
+        conn = DriverManager.getConnection(
+            "jdbc:mysql://localhost:3306/school", "root", "");
+    }
+
+    public ArrayList&lt;Student&gt; findAll() throws SQLException {
+        ArrayList&lt;Student&gt; list = new ArrayList&lt;&gt;();
+        ResultSet rs = conn.createStatement()
+            .executeQuery("SELECT * FROM students");
+        while (rs.next()) {
+            list.add(new Student(
+                rs.getInt("id"),
+                rs.getString("name"),
+                rs.getInt("age")));
+        }
+        return list;
+    }
+
+    public void add(Student s) throws SQLException {
+        PreparedStatement ps = conn.prepareStatement(
+            "INSERT INTO students(name, age) VALUES (?, ?)");
+        ps.setString(1, s.getName());
+        ps.setInt(2, s.getAge());
+        ps.executeUpdate();
+    }
+
+    public void delete(int id) throws SQLException {
+        PreparedStatement ps = conn.prepareStatement(
+            "DELETE FROM students WHERE id = ?");
+        ps.setInt(1, id);
+        ps.executeUpdate();
+    }
+}</pre>
+
+  <h3>الطبقة 3: الواجهة (Swing)</h3>
+  <pre>package ui;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.ArrayList;
+import dao.StudentDAO;
+import model.Student;
+
+public class MainFrame extends JFrame {
+    private JTextField nameField = new JTextField(15);
+    private JTextField ageField  = new JTextField(5);
+    private JTextArea output     = new JTextArea(10, 40);
+    private StudentDAO dao;
+
+    public MainFrame() throws Exception {
+        super("إدارة الطلاب");
+        dao = new StudentDAO();
+
+        setLayout(new BorderLayout());
+        JPanel top = new JPanel();
+        top.add(new JLabel("الاسم:"));
+        top.add(nameField);
+        top.add(new JLabel("العمر:"));
+        top.add(ageField);
+
+        JButton addBtn    = new JButton("إضافة");
+        JButton listBtn   = new JButton("عرض الكل");
+        top.add(addBtn);
+        top.add(listBtn);
+
+        add(top, BorderLayout.NORTH);
+        add(new JScrollPane(output), BorderLayout.CENTER);
+
+        addBtn.addActionListener(e -> {
+            try {
+                dao.add(new Student(0,
+                    nameField.getText(),
+                    Integer.parseInt(ageField.getText())));
+                output.append("✓ تمت الإضافة\n");
+            } catch (Exception ex) { ex.printStackTrace(); }
+        });
+
+        listBtn.addActionListener(e -> {
+            try {
+                output.setText("");
+                ArrayList&lt;Student&gt; list = dao.findAll();
+                for (Student s : list) {
+                    output.append(s.getId() + " — " +
+                                  s.getName() + " — " +
+                                  s.getAge() + "\n");
+                }
+            } catch (Exception ex) { ex.printStackTrace(); }
+        });
+
+        setSize(600, 400);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setVisible(true);
+    }
+}</pre>
+
+  <div class="ok">
+    <strong>النتيجة:</strong> تطبيق يعرض نافذة فيها حقلان وزرّان: «إضافة» يُدرج طالباً في MySQL، و«عرض الكل» يجلب كل الطلاب ويعرضهم في <code class="ltr">JTextArea</code>.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 300" role="img" aria-label="مخطط يوضح تدفق البيانات في تطبيق إدارة الطلاب: Swing ← DAO ← MySQL">
+      <!-- User -->
+      <circle cx="80" cy="150" r="28" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+      <text x="80" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#4c1d95">المستخدم</text>
+
+      <!-- UI -->
+      <rect x="140" y="110" width="130" height="80" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="205" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">الواجهة</text>
+      <text x="205" y="156" text-anchor="middle" font-size="11" fill="#1e3a8a">MainFrame</text>
+      <text x="205" y="174" text-anchor="middle" font-size="11" fill="#1e3a8a">(Swing)</text>
+
+      <!-- DAO -->
+      <rect x="300" y="110" width="150" height="80" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="375" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">StudentDAO</text>
+      <text x="375" y="156" text-anchor="middle" font-size="11" fill="#14532d">add(), findAll()</text>
+      <text x="375" y="174" text-anchor="middle" font-size="11" fill="#14532d">delete()</text>
+
+      <!-- MySQL -->
+      <rect x="480" y="110" width="130" height="80" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+      <text x="545" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#831843">MySQL</text>
+      <text x="545" y="156" text-anchor="middle" font-size="11" fill="#831843">table: students</text>
+
+      <!-- Arrows -->
+      <line class="flow-line" x1="108" y1="150" x2="140" y2="150" stroke="#7c3aed" stroke-width="2.5"/>
+      <line class="flow-line" x1="270" y1="140" x2="300" y2="140" stroke="#2563eb" stroke-width="2.5"/>
+      <line class="flow-line" x1="450" y1="140" x2="480" y2="140" stroke="#16a34a" stroke-width="2.5"/>
+
+      <!-- Moving dots -->
+      <circle r="5" fill="#7c3aed">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0s" path="M108,150 L140,150"/>
+      </circle>
+      <circle r="5" fill="#2563eb">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0.5s" path="M270,140 L300,140"/>
+      </circle>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="1.0s" path="M450,140 L480,140"/>
+      </circle>
+
+      <!-- Return dots -->
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="1.6s" path="M480,160 L450,160"/>
+      </circle>
+      <circle r="5" fill="#2563eb">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="2.1s" path="M300,160 L270,160"/>
+      </circle>
+
+      <text x="320" y="260" text-anchor="middle" font-size="12" fill="#475569">فصل الطبقات: UI لا تتحدث مع MySQL مباشرة بل عبر DAO</text>
+    </svg>
+    <div class="svg-caption">شكل 6: تدفق البيانات في تطبيق إدارة الطلاب (Swing → DAO → MySQL).</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 7 ==================== -->
+<section id="sec7">
+  <h2><span class="badge">7</span> الأخطاء الشائعة</h2>
+
+  <div class="warn">
+    <strong>❌ الخطأ 1: نسيان إضافة مكتبة MySQL JDBC إلى Build Path.</strong><br>
+    تظهر رسالة <code class="ltr">No suitable driver found for jdbc:mysql://…</code>. الحل: أضف <code class="ltr">mysql-connector-java.jar</code> إلى <em>Build Path</em>، أو استعمل Maven مع تبعية <code class="ltr">mysql-connector-java</code>.
+  </div>
+
+  <div class="warn">
+    <strong>❌ الخطأ 2: تحديث الواجهة (UI) من خيط (Thread) غير الخيط الرئيسي.</strong><br>
+    Swing ليس آمناً للخيوط (not thread-safe). أي تعديل على مكوّنات الواجهة من خيط خلفي قد يُسبّب سلوكاً غريباً أو <code class="ltr">NullPointerException</code>. الحل: استعمل <code class="ltr">SwingUtilities.invokeLater(() -&gt; { … });</code>.
+  </div>
+
+  <div class="warn">
+    <strong>❌ الخطأ 3: استعمال Statement بدل PreparedStatement.</strong><br>
+    يفتح الباب لـ <strong>SQL Injection</strong> ويُبطئ التنفيذ. دائماً استعمل <code class="ltr">PreparedStatement</code> مع <code class="ltr">?</code> placeholders، حتى لو كان الاستعلام بسيطاً.
+  </div>
+</section>
+
+<!-- ==================== SECTION 8 ==================== -->
+<section id="sec8">
+  <h2><span class="badge">8</span> جدول ملخص نهائي</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>المفهوم</th>
+          <th>الفكرة الأساسية</th>
+          <th>مثال / كلمة مفتاحية</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Eclipse Debug</td><td>إيقاف التنفيذ مؤقتاً وفحص المتغيّرات</td><td><code class="ltr">F11</code> + Breakpoint</td></tr>
+        <tr><td>Export JAR</td><td>تجميع المشروع في ملف واحد قابل للتشغيل</td><td><em>Export → Runnable JAR</em></td></tr>
+        <tr><td>ArrayList</td><td>قائمة ديناميكية مرتّبة، تسمح بالتكرار</td><td><code class="ltr">list.add(x)</code></td></tr>
+        <tr><td>HashMap</td><td>قاموس مفتاح ← قيمة</td><td><code class="ltr">map.put(k,v)</code></td></tr>
+        <tr><td>HashSet</td><td>مجموعة بدون تكرار</td><td><code class="ltr">set.add(x)</code></td></tr>
+        <tr><td>Swing</td><td>مكتبة واجهات رسومية</td><td><code class="ltr">JFrame, JButton, JLabel</code></td></tr>
+        <tr><td>JDBC</td><td>واجهة الاتصال بقواعد البيانات</td><td><code class="ltr">Connection, PreparedStatement</code></td></tr>
+        <tr><td>CRUD</td><td>العمليات الأربع الأساسية</td><td>INSERT / SELECT / UPDATE / DELETE</td></tr>
+        <tr><td>DAO</td><td>فصل منطق قاعدة البيانات عن الواجهة</td><td><code class="ltr">StudentDAO</code></td></tr>
+        <tr><td>MVC</td><td>فصل العرض عن المنطق عن التحكم</td><td>View / Model / Controller</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== SECTION 9 ==================== -->
+<section id="sec9">
+  <h2><span class="badge">9</span> تمارين محلولة</h2>
+
+  <div class="exo-card">
+    <div class="q">تمرين 1: أنشئ <code class="ltr">ArrayList&lt;Integer&gt;</code>، أضف فيه الأعداد من 1 إلى 10، ثم اطبع مجموعها.</div>
+    <div class="sol">
+      <pre>import java.util.ArrayList;
+
+public class Exo1 {
+    public static void main(String[] args) {
+        ArrayList&lt;Integer&gt; nums = new ArrayList&lt;&gt;();
+        for (int i = 1; i &lt;= 10; i++) {
+            nums.add(i);
+        }
+        int sum = 0;
+        for (int n : nums) {
+            sum += n;
+        }
+        System.out.println("المجموع = " + sum);
+    }
+}</pre>
+      <strong>التحقق:</strong> المجموع = <code class="ltr">10 × 11 / 2 = 55</code>.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">تمرين 2: استعمل <code class="ltr">HashMap</code> لتخزين علامات 3 طلاب (اسم ← نقطة)، ثم اطبع أعلى علامة.</div>
+    <div class="sol">
+      <pre>import java.util.HashMap;
+
+public class Exo2 {
+    public static void main(String[] args) {
+        HashMap&lt;String, Integer&gt; notes = new HashMap&lt;&gt;();
+        notes.put("Ali", 15);
+        notes.put("Sara", 18);
+        notes.put("Omar", 12);
+
+        String best = null;
+        int max = -1;
+        for (String name : notes.keySet()) {
+            if (notes.get(name) &gt; max) {
+                max = notes.get(name);
+                best = name;
+            }
+        }
+        System.out.println("الأفضل: " + best + " بـ " + max);
+    }
+}</pre>
+      النتيجة: <code class="ltr">الأفضل: Sara بـ 18</code>.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">تمرين 3: اكتب واجهة Swing فيها <code class="ltr">JTextField</code> و<code class="ltr">JButton</code>، وعند الضغط على الزر يُطبع النص في <code class="ltr">JLabel</code>.</div>
+    <div class="sol">
+      <pre>import javax.swing.*;
+import java.awt.*;
+
+public class Exo3 {
+    public static void main(String[] args) {
+        JFrame f = new JFrame("تمرين 3");
+        JPanel p = new JPanel();
+
+        JTextField tf = new JTextField(15);
+        JButton btn = new JButton("اعرض");
+        JLabel lbl = new JLabel("—");
+
+        btn.addActionListener(e -> lbl.setText(tf.getText()));
+
+        p.add(tf);
+        p.add(btn);
+        p.add(lbl);
+        f.add(p);
+        f.setSize(400, 150);
+        f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        f.setVisible(true);
+    }
+}</pre>
+      عند كتابة "مرحباً" والضغط على الزر، يتغيّر نص الـ JLabel إلى "مرحباً".
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">تمرين 4: اكتب دالة <code class="ltr">countStudents()</code> تستعمل JDBC لإرجاع عدد الصفوف في جدول <code class="ltr">students</code>.</div>
+    <div class="sol">
+      <pre>public int countStudents() throws Exception {
+    Class.forName("com.mysql.cj.jdbc.Driver");
+    Connection conn = DriverManager.getConnection(
+        "jdbc:mysql://localhost:3306/school", "root", "");
+    ResultSet rs = conn.createStatement()
+        .executeQuery("SELECT COUNT(*) FROM students");
+    rs.next();
+    int count = rs.getInt(1);
+    conn.close();
+    return count;
+}</pre>
+      إذا كان الجدول يحتوي 5 طلاب، تُرجع <code class="ltr">5</code>.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">تمرين 5: صحّح الكود التالي الذي يرمي <code class="ltr">ClassNotFoundException</code>:
+      <pre>Connection conn = DriverManager.getConnection(url, user, pass);</pre>
+    </div>
+    <div class="sol">
+      <p><strong>السبب:</strong> نسيان تحميل الدرايفر (أو عدم إضافة JAR إلى Build Path).</p>
+      <pre>Class.forName("com.mysql.cj.jdbc.Driver");
+Connection conn = DriverManager.getConnection(url, user, pass);</pre>
+      <p>وتأكّد أيضاً من إضافة <code class="ltr">mysql-connector-java.jar</code> إلى <em>Build Path → Libraries</em>.</p>
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">🎁 تمرين إضافي (صحيح / خطأ): أجب بـ «صحيح» أو «خطأ» مع التصحيح عند الحاجة.</div>
+    <div class="sol">
+      <p><strong>1.</strong> <code class="ltr">HashSet</code> يسمح بالعناصر المكرّرة. → <strong>خطأ ❌</strong> — لا يسمح.</p>
+      <p><strong>2.</strong> <code class="ltr">ArrayList</code> يحفظ ترتيب العناصر حسب الإضافة. → <strong>صحيح ✅</strong></p>
+      <p><strong>3.</strong> <code class="ltr">JFrame</code> هو مكوّن واجهة رسومية رئيسي في Swing. → <strong>صحيح ✅</strong></p>
+      <p><strong>4.</strong> <code class="ltr">Statement</code> أكثر أماناً من <code class="ltr">PreparedStatement</code>. → <strong>خطأ ❌</strong> — العكس هو الصحيح (PreparedStatement أكثر أماناً).</p>
+      <p><strong>5.</strong> يمكن تشغيل ملف <code class="ltr">.jar</code> عبر <code class="ltr">java -jar app.jar</code>. → <strong>صحيح ✅</strong></p>
+      <p><strong>6.</strong> <code class="ltr">HashMap</code> يسمح بمفتاحين متساويين. → <strong>خطأ ❌</strong> — المفتاح فريد.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  🖨️ صفحة الدرس جاهزة للطباعة أو الحفظ بصيغة PDF — استعمل الزر في أعلى الصفحة.
+</footer>
+
+</body>
+</html>
