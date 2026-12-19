@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تطوير الويب الخلفي باستخدام بايثون (Flask / Django)</title>
+<style>
+  :root {
+    --blue: #2563eb;
+    --blue-dark: #1e3a8a;
+    --green: #059669;
+    --orange: #d97706;
+    --purple: #7c3aed;
+    --red: #dc2626;
+    --teal: #0d9488;
+    --pink: #db2777;
+    --slate: #475569;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.85;
+    font-size: 15.5px;
+    padding: 18px 14px 48px;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 999;
+    background: #0f172a;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    transition: transform 0.2s, background 0.2s;
+  }
+  .print-btn:hover {
+    background: var(--blue);
+    transform: translateY(-2px);
+  }
+
+  /* Keyframes Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -28; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @keyframes ringExpand {
+    0% { r: 8; opacity: 0.85; }
+    100% { r: 24; opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(125deg, #0f172a, #1e40af, #2563eb, #0284c7, #1e3a8a);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.7s ease both;
+    color: #fff;
+    border-radius: 18px;
+    padding: 36px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 14px 32px rgba(30, 58, 138, 0.25);
+    text-align: center;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-size: 2rem;
+    line-height: 1.4;
+    margin-bottom: 10px;
+    font-weight: 800;
+  }
+  .hero p {
+    font-size: 1.05rem;
+    color: #dbeafe;
+    max-width: 720px;
+    margin: 0 auto 20px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .chip {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.28);
+    color: #fff;
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* Table of Contents */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    animation: fadeInUp 0.7s ease 0.1s both;
+  }
+  .toc-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--blue-dark);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 18px;
+  }
+  .toc a {
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .toc a:hover {
+    background: #eff6ff;
+    color: var(--blue);
+  }
+  .toc-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* Sections */
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+    animation: fadeInUp 0.7s ease both;
+  }
+
+  h2.sec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.45rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+  }
+  .badge-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* Distinct Colors per Section */
+  .c-green { color: var(--green); border-color: #a7f3d0 !important; }
+  .c-green .badge-num, .bg-green { background: var(--green); }
+
+  .c-orange { color: var(--orange); border-color: #fde68a !important; }
+  .c-orange .badge-num, .bg-orange { background: var(--orange); }
+
+  .c-purple { color: var(--purple); border-color: #ddd6fe !important; }
+  .c-purple .badge-num, .bg-purple { background: var(--purple); }
+
+  .c-blue { color: var(--blue); border-color: #bfdbfe !important; }
+  .c-blue .badge-num, .bg-blue { background: var(--blue); }
+
+  .c-red { color: var(--red); border-color: #fecaca !important; }
+  .c-red .badge-num, .bg-red { background: var(--red); }
+
+  .c-teal { color: var(--teal); border-color: #99f6e4 !important; }
+  .c-teal .badge-num, .bg-teal { background: var(--teal); }
+
+  .c-pink { color: var(--pink); border-color: #fbcfe8 !important; }
+  .c-pink .badge-num, .bg-pink { background: var(--pink); }
+
+  .c-slate { color: var(--slate); border-color: #cbd5e1 !important; }
+  .c-slate .badge-num, .bg-slate { background: var(--slate); }
+
+  h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 18px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--blue);
+    color: #0f172a;
+  }
+  .h-green { border-right-color: var(--green); }
+  .h-orange { border-right-color: var(--orange); }
+  .h-purple { border-right-color: var(--purple); }
+  .h-red { border-right-color: var(--red); }
+  .h-teal { border-right-color: var(--teal); }
+  .h-pink { border-right-color: var(--pink); }
+  .h-slate { border-right-color: var(--slate); }
+
+  p {
+    margin-bottom: 10px;
+  }
+  ul.clean, ol.clean {
+    margin: 8px 22px 12px 0;
+  }
+  ul.clean li, ol.clean li {
+    margin-bottom: 6px;
+  }
+
+  /* Inline & Block Code (LTR) */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.9em;
+    border: 1px solid #cbd5e1;
+  }
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 18px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 13.5px;
+    line-height: 1.65;
+    margin: 12px 0 16px;
+    border-right: 5px solid var(--blue);
+  }
+  pre.p-green { border-right-color: var(--green); }
+  pre.p-orange { border-right-color: var(--orange); }
+  pre.p-purple { border-right-color: var(--purple); }
+  pre.p-red { border-right-color: var(--red); }
+  pre.p-teal { border-right-color: var(--teal); }
+  pre.p-pink { border-right-color: var(--pink); }
+
+  .kw { color: #93c5fd; font-weight: bold; }
+  .str { color: #86efac; }
+  .cm { color: #94a3b8; font-style: italic; }
+  .fn { color: #fcd34d; }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0 16px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: center;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+    vertical-align: middle;
+  }
+  th {
+    background: var(--blue);
+    color: #fff;
+    font-weight: 700;
+  }
+  table.t-green th { background: var(--green); }
+  table.t-orange th { background: var(--orange); }
+  table.t-purple th { background: var(--purple); }
+  table.t-red th { background: var(--red); }
+  table.t-teal th { background: var(--teal); }
+  table.t-pink th { background: var(--pink); }
+  table.t-slate th { background: var(--slate); }
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    font-size: 14.5px;
+    border-right: 5px solid;
+  }
+  .box {
+    background: #eff6ff;
+    border-color: var(--blue);
+    color: #1e3a8a;
+  }
+  .warn {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #713f12;
+  }
+  .ok {
+    background: #ecfdf5;
+    border-color: var(--green);
+    color: #064e3b;
+  }
+  .box strong, .warn strong, .ok strong {
+    display: inline-block;
+    margin-bottom: 3px;
+  }
+
+  /* SVG Wrapper */
+  .svg-wrap {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 14px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+  .flow-line.slow { animation-duration: 2.2s; }
+  .flow-line.fast { animation-duration: 0.7s; }
+  .pulse-dot { animation: pulseDot 1.5s ease-in-out infinite; }
+  .ring-pulse { animation: ringExpand 2s ease-out infinite; }
+  .float-box { animation: floatY 3s ease-in-out infinite; }
+
+  /* Exercises */
+  .exo-card {
+    border: 1.5px solid #cbd5e1;
+    border-right: 6px solid var(--pink);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    background: #fff;
+  }
+  .exo-card h4 {
+    color: var(--pink);
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+  }
+  .sol {
+    margin-top: 10px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-right: 4px solid var(--green);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+  .sol strong { color: var(--green); }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 28px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Responsive */
+  @media (max-width: 680px) {
+    body { padding: 12px 8px 36px; font-size: 14.5px; }
+    .hero { padding: 26px 16px; }
+    .hero h1 { font-size: 1.45rem; }
+    section.card { padding: 18px 14px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 12px; font-size: 12.5px; }
+    pre { font-size: 12px; padding: 12px; }
+  }
+
+  /* Print / PDF Styles */
+  @page {
+    margin: 1.4cm;
+  }
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+    body {
+      background: #fff;
+      font-size: 12px;
+      padding: 0;
+      color: #000;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    .hero {
+      background: #1e3a8a !important;
+      box-shadow: none;
+      padding: 20px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    h2.sec-title, h3, table, th, tr, .box, .warn, .ok, pre, .svg-wrap, .badge-num, .toc-num, .exo-card, .sol {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    table { font-size: 11px; }
+    pre { font-size: 11px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; }
+    section.card {
+      box-shadow: none;
+      border: 1px solid #cbd5e1;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    footer { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- Hero Header -->
+  <header class="hero">
+    <div class="hero-badge">درس تطبيقي شامل • مستوى مبتدئ</div>
+    <h1>تطوير الويب الخلفي باستخدام بايثون<br>(Flask / Django)</h1>
+    <p>رحلة مبسطة ومنظمة لفهم كيفية عمل الخوادم (Servers)، معالجة الطلبات، القوالب الديناميكية، الحماية، أنظمة المصادقة، ونشر موقعك على الإنترنت.</p>
+    <div class="chips">
+      <span class="chip">HTTP &amp; GET/POST</span>
+      <span class="chip">MVC / MVT</span>
+      <span class="chip">Flask &amp; Jinja2</span>
+      <span class="chip">النماذج والأمان</span>
+      <span class="chip">المصادقة (Auth)</span>
+      <span class="chip">النشر (Deployment)</span>
+    </div>
+  </header>
+
+  <!-- Table of Contents -->
+  <nav class="toc" aria-label="فهرس المحتويات">
+    <div class="toc-title">📑 فهرس الدرس (اضغط للانتقال المباشر)</div>
+    <ul>
+      <li><a href="#sec1"><span class="toc-num bg-green">1</span> تذكير بالقواعد والمصطلحات الأساسية</a></li>
+      <li><a href="#sec2"><span class="toc-num bg-orange">2</span> أساسيات الويب: HTTP و GET/POST و MVC/MVT</a></li>
+      <li><a href="#sec3"><span class="toc-num bg-purple">3</span> إنشاء موقع ديناميكي (Routes &amp; Jinja2)</a></li>
+      <li><a href="#sec4"><span class="toc-num bg-blue">4</span> النماذج والأمان والحماية من الثغرات</a></li>
+      <li><a href="#sec5"><span class="toc-num bg-red">5</span> نظام المصادقة ومساحة الأعضاء</a></li>
+      <li><a href="#sec6"><span class="toc-num bg-teal">6</span> نشر الموقع على الإنترنت (Deployment)</a></li>
+      <li><a href="#sec7"><span class="toc-num bg-slate">7</span> الأخطاء الشائعة + الجدول التلخيصي</a></li>
+      <li><a href="#sec8"><span class="toc-num bg-pink">8</span> تمارين تطبيقية مع الحلول النموذجية</a></li>
+    </ul>
+  </nav>
+
+  <!-- Section 1: Vocabulary & Rules -->
+  <section id="sec1" class="card">
+    <h2 class="sec-title c-green"><span class="badge-num">1</span> تذكير بالقواعد والمصطلحات الأساسية</h2>
+    <p>قبل البدء بكتابة أول سطر برمجي في تطوير الويب الخلفي (Backend Development)، نحتاج لفهم المصطلحات الأساسية التي سترافقنا في كل مرحلة:</p>
+
+    <div class="table-wrap">
+      <table class="t-green">
+        <thead>
+          <tr>
+            <th>المصطلح العربي</th>
+            <th>المصطلح الأجنبي</th>
+            <th>التعريف المبسط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>العميل</strong></td>
+            <td><code class="ltr">Client</code></td>
+            <td>المتصفح (مثل Chrome أو Firefox) الذي يطلب الصفحات من الخادم.</td>
+          </tr>
+          <tr>
+            <td><strong>الخادم</strong></td>
+            <td><code class="ltr">Server</code></td>
+            <td>حاسوب قوي متصل بالإنترنت يستقبل طلبات العملاء ويعيد الاستجابة.</td>
+          </tr>
+          <tr>
+            <td><strong>إطار العمل</strong></td>
+            <td><code class="ltr">Framework</code></td>
+            <td>مكتبة جاهزة تنظم عملنا وتوفر أدوات بناء المواقع مثل <code class="ltr">Flask</code> و <code class="ltr">Django</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>المسار</strong></td>
+            <td><code class="ltr">Route / URL</code></td>
+            <td>عنوان الصفحة داخل الموقع مثل <code class="ltr">/login</code> أو <code class="ltr">/about</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>القالب</strong></td>
+            <td><code class="ltr">Template</code></td>
+            <td>ملف HTML مرن يُملأ ببيانات ديناميكية قادمة من بايثون عبر محرك <code class="ltr">Jinja2</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>التجزئة المشفرة</strong></td>
+            <td><code class="ltr">Hashing</code></td>
+            <td>تحويل كلمة المرور إلى نص مشفر غير قابل للعكس لحمايتها في قاعدة البيانات.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box">
+      <strong>قاعدة ذهبية للمبتدئين:</strong> الواجهة الأمامية (Frontend) هي ما يراه المستخدم في المتصفح (HTML/CSS/JS)، أما الواجهة الخلفية (Backend) فهي "العقل المدبر" الذي يعالج البيانات، يتحقق من الهوية، ويخزن المعلومات في قاعدة البيانات.
+    </div>
+  </section>
+
+  <!-- Section 2: Web Basics -->
+  <section id="sec2" class="card">
+    <h2 class="sec-title c-orange"><span class="badge-num">2</span> أساسيات الويب: HTTP و GET/POST و MVC/MVT</h2>
+    <p>يعتمد الويب على بروتوكول التواصل <code class="ltr">HTTP</code> (HyperText Transfer Protocol) الذي يعمل بنظام <strong>طلب / استجابة</strong> (Request / Response).</p>
+
+    <h3 class="h-orange">2.1 الفرق بين الطلبين GET و POST</h3>
+    <div class="table-wrap">
+      <table class="t-orange">
+        <thead>
+          <tr>
+            <th>وجه المقارنة</th>
+            <th>طلب <code class="ltr">GET</code></th>
+            <th>طلب <code class="ltr">POST</code></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>الهدف الأساسي</strong></td>
+            <td>جلب وعرض البيانات (مثل فتح صفحة)</td>
+            <td>إرسال أو إنشاء بيانات (مثل نموذج تسجيل)</td>
+          </tr>
+          <tr>
+            <td><strong>مكان البيانات</strong></td>
+            <td>ظاهرة في رابط الصفحة (URL)</td>
+            <td>مخفية داخل جسم الطلب (Body)</td>
+          </tr>
+          <tr>
+            <td><strong>مستوى الأمان</strong></td>
+            <td>منخفض (لا يُستخدم لكلمات المرور)</td>
+            <td>أعلى (مناسب للبيانات الحساسة مع HTTPS)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SVG 1: HTTP Request/Response Cycle -->
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 200" role="img" aria-label="رسم تخطيطي لدورة طلب واستجابة HTTP بين المتصفح والخادم">
+        <!-- Client -->
+        <rect x="460" y="55" width="140" height="90" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+        <circle cx="480" cy="75" r="5" fill="#10b981" class="pulse-dot"/>
+        <text x="530" y="95" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="bold" fill="#1e3a8a">المتصفح (Client)</text>
+        <text x="530" y="118" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#475569">Chrome / Firefox</text>
+
+        <!-- Server -->
+        <rect x="40" y="55" width="140" height="90" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="2.5"/>
+        <circle cx="160" cy="75" r="8" fill="none" stroke="#d97706" stroke-width="2" class="ring-pulse"/>
+        <circle cx="160" cy="75" r="4" fill="#d97706"/>
+        <text x="110" y="95" text-anchor="middle" font-family="Segoe UI, Arial" font-size="14" font-weight="bold" fill="#92400e">الخادم (Server)</text>
+        <text x="110" y="118" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#475569">Python / Flask</text>
+
+        <!-- Top Arrow: Request -->
+        <line x1="455" y1="82" x2="185" y2="82" stroke="#2563eb" stroke-width="2.5" class="flow-line"/>
+        <text x="320" y="70" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#1e40af">1. طلب HTTP (GET / POST)</text>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M455,82 L185,82"/>
+        </circle>
+        <circle r="5" fill="#60a5fa">
+          <animateMotion dur="2s" begin="0.8s" repeatCount="indefinite" path="M455,82 L185,82"/>
+        </circle>
+
+        <!-- Bottom Arrow: Response -->
+        <line x1="185" y1="122" x2="455" y2="122" stroke="#059669" stroke-width="2.5" class="flow-line slow"/>
+        <text x="320" y="144" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#065f46">2. استجابة HTTP (200 OK + HTML)</text>
+        <circle r="5" fill="#059669">
+          <animateMotion dur="2s" begin="0.4s" repeatCount="indefinite" path="M185,122 L455,122"/>
+        </circle>
+        <circle r="5" fill="#34d399">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M185,122 L455,122"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 1: دورة التواصل الأساسية بين العميل والخادم عبر بروتوكول HTTP.</div>
+    </div>
+
+    <h3 class="h-orange">2.2 معمارية MVC مقابل MVT</h3>
+    <p>لتنظيم ملفات المشروع الكبير، تُستخدم أنماط معمارية تفصل بين البيانات، المنطق البرمجي، وتصميم الصفحة:</p>
+    <ul class="clean">
+      <li><strong>MVC (في Flask/الأطر التقليدية):</strong> Model (البيانات) — View (الواجهة) — Controller (المنطق والتحكم).</li>
+      <li><strong>MVT (في Django):</strong> Model (قاعدة البيانات) — View (المنطق البرمجي) — Template (واجهة HTML).</li>
+    </ul>
+
+    <!-- SVG 2: MVT vs MVC Comparison -->
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 180" role="img" aria-label="مقارنة بين معمارية MVC ومعمارية MVT">
+        <rect x="20" y="20" width="280" height="140" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+        <text x="160" y="45" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#0f172a">معمارية MVC (تقليدية)</text>
+        <rect x="40" y="65" width="72" height="55" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+        <text x="76" y="90" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#1e3a8a">Model</text>
+        <text x="76" y="108" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#334155">البيانات</text>
+        <rect x="124" y="65" width="72" height="55" rx="8" fill="#fef3c7" stroke="#d97706"/>
+        <text x="160" y="90" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" font-weight="bold" fill="#92400e">Controller</text>
+        <text x="160" y="108" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#334155">المنطق</text>
+        <rect x="208" y="65" width="72" height="55" rx="8" fill="#dcfce7" stroke="#059669"/>
+        <text x="244" y="90" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#065f46">View</text>
+        <text x="244" y="108" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#334155">الواجهة</text>
+
+        <rect x="340" y="20" width="280" height="140" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="480" y="45" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#5b21b6">معمارية MVT (Django)</text>
+        <rect x="360" y="65" width="72" height="55" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+        <text x="396" y="90" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#1e3a8a">Model</text>
+        <text x="396" y="108" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#334155">البيانات</text>
+        <rect x="444" y="65" width="72" height="55" rx="8" fill="#ede9fe" stroke="#7c3aed"/>
+        <text x="480" y="90" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#5b21b6">View</text>
+        <text x="480" y="108" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#334155">المنطق</text>
+        <rect x="528" y="65" width="72" height="55" rx="8" fill="#dcfce7" stroke="#059669"/>
+        <text x="564" y="90" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" font-weight="bold" fill="#065f46">Template</text>
+        <text x="564" y="108" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#334155">الواجهة</text>
+      </svg>
+      <div class="svg-caption">شكل 2: مقارنة بصرية بين المكونات المتقابلة في معمارية MVC ومعمارية MVT.</div>
+    </div>
+  </section>
+
+  <!-- Section 3: Dynamic Website -->
+  <section id="sec3" class="card">
+    <h2 class="sec-title c-purple"><span class="badge-num">3</span> إنشاء موقع ديناميكي (Routes &amp; Jinja2)</h2>
+    <p>يُعد إطار <strong>Flask</strong> الخيار المثالي للمبتدئين لبساطته ووضوحه. سنقوم بربط مسار (Route) بدالة عرض (View) ثم تمرير البيانات إلى قالب HTML باستخدام محرك <strong>Jinja2</strong>.</p>
+
+    <h3 class="h-purple">3.1 مثال عملي خطوة بخطوة (ملف <code class="ltr">app.py</code>)</h3>
+<pre class="p-purple"><span class="kw">from</span> flask <span class="kw">import</span> Flask, render_template
+
+app = Flask(__name__)
+
+<span class="cm"># ربط المسار الرئيسي بدالة العرض</span>
+@app.route(<span class="str">"/"</span>)
+<span class="kw">def</span> <span class="fn">home</span>():
+    student_name = <span class="str">"أحمد"</span>
+    grades = [16, 18, 15]
+    avg = sum(grades) / len(grades)  <span class="cm"># حساب المعدل: 49 / 3 = 16.33</span>
+    <span class="kw">return</span> render_template(<span class="str">"index.html"</span>, name=student_name, average=round(avg, 2))
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    app.run(debug=True)</pre>
+
+    <h3 class="h-purple">3.2 القالب الديناميكي (<code class="ltr">templates/index.html</code>)</h3>
+<pre class="p-purple">&lt;h1&gt;مرحباً بك يا {{ name }}!&lt;/h1&gt;
+&lt;p&gt;معدلك الحالي هو: {{ average }} / 20&lt;/p&gt;
+{% <span class="kw">if</span> average &gt;= 10 %}
+  &lt;p style=<span class="str">"color:green"</span>&gt;ناجح! أحسنت.&lt;/p&gt;
+{% <span class="kw">else</span> %}
+  &lt;p style=<span class="str">"color:red"</span>&gt;راسب، حاول مرة أخرى.&lt;/p&gt;
+{% <span class="kw">endif</span> %}</pre>
+
+    <div class="ok">
+      <strong>التحقق من الحساب (مثال تطبيقي):</strong>
+      مجموع النقاط = <code class="ltr">16 + 18 + 15 = 49</code>. نقسم على عدد المواد (3): <code class="ltr">49 ÷ 3 = 16.33</code>. وبما أن <code class="ltr">16.33 &gt;= 10</code>، سيُعرض للمستخدم نص «ناجح! أحسنت.» باللون الأخضر.
+    </div>
+
+    <!-- SVG 3: Step-by-step Template Rendering Flow -->
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 130" role="img" aria-label="تدفق معالجة المسار وتوليد قالب Jinja2">
+        <rect x="490" y="30" width="120" height="65" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" class="float-box"/>
+        <text x="550" y="58" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#5b21b6">1. المسار (Route)</text>
+        <text x="550" y="78" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#475569">GET /</text>
+
+        <line x1="485" y1="62" x2="395" y2="62" stroke="#7c3aed" stroke-width="2.5" class="flow-line"/>
+        <circle r="4.5" fill="#7c3aed">
+          <animateMotion dur="1.8s" repeatCount="indefinite" path="M485,62 L395,62"/>
+        </circle>
+
+        <rect x="260" y="30" width="130" height="65" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="325" y="58" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#1e3a8a">2. دالة العرض (View)</text>
+        <text x="325" y="78" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#475569">جلب وحساب البيانات</text>
+
+        <line x1="255" y1="62" x2="165" y2="62" stroke="#059669" stroke-width="2.5" class="flow-line fast"/>
+        <circle r="4.5" fill="#059669">
+          <animateMotion dur="1.8s" begin="0.5s" repeatCount="indefinite" path="M255,62 L165,62"/>
+        </circle>
+
+        <rect x="30" y="30" width="130" height="65" rx="10" fill="#dcfce7" stroke="#059669" stroke-width="2"/>
+        <text x="95" y="58" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#065f46">3. قالب Jinja2</text>
+        <text x="95" y="78" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#475569">توليد HTML نهائي</text>
+      </svg>
+      <div class="svg-caption">شكل 3: خطوات معالجة الطلب من المسار إلى إرجاع صفحة HTML الديناميكية.</div>
+    </div>
+  </section>
+
+  <!-- Section 4: Forms & Security -->
+  <section id="sec4" class="card">
+    <h2 class="sec-title c-blue"><span class="badge-num">4</span> النماذج والأمان والحماية من الثغرات</h2>
+    <p>عندما يُدخل المستخدم بيانات في نموذج (Form)، يجب استقبالها بأمان والتحقق من صحتها قبل استخدامها أو تخزينها.</p>
+
+    <h3 class="h-blue">4.1 استقبال بيانات النموذج والتحقق منها</h3>
+<pre><span class="kw">from</span> flask <span class="kw">import</span> request
+
+@app.route(<span class="str">"/contact"</span>, methods=[<span class="str">"GET"</span>, <span class="str">"POST"</span>])
+<span class="kw">def</span> <span class="fn">contact</span>():
+    <span class="kw">if</span> request.method == <span class="str">"POST"</span>:
+        email = request.form.get(<span class="str">"email"</span>, <span class="str">""</span>).strip()
+        <span class="kw">if</span> <span class="str">"@"</span> <span class="kw">not in</span> email:
+            <span class="kw">return</span> <span class="str">"بريد إلكتروني غير صالح!"</span>, 400
+        <span class="kw">return</span> <span class="str">"تم استلام رسالتك بنجاح."</span>
+    <span class="kw">return</span> render_template(<span class="str">"contact.html"</span>)</pre>
+
+    <h3 class="h-blue">4.2 أشهر 3 ثغرات أمنية وكيفية الحماية منها</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الثغرة الأمنية</th>
+            <th>وصف مبسط للخطر</th>
+            <th>طريقة الحماية في Flask / Django</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><code class="ltr">SQL Injection</code></strong></td>
+            <td>حقن أوامر SQL خبيثة عبر حقول الإدخال للتحكم بقاعدة البيانات.</td>
+            <td>استخدام <strong>ORM</strong> (مثل SQLAlchemy أو Django ORM) والاستعلامات المجهزة (Parameterized Queries).</td>
+          </tr>
+          <tr>
+            <td><strong><code class="ltr">XSS</code></strong></td>
+            <td>حقن شيفرة JavaScript داخل تعليق أو نموذج لتُنفّذ في متصفح الضحية.</td>
+            <td>الترميز التلقائي للمخرجات (Auto-escaping) المفعّل افتراضياً في <strong>Jinja2</strong>.</td>
+          </tr>
+          <tr>
+            <td><strong><code class="ltr">CSRF</code></strong></td>
+            <td>إجبار المتصفح على إرسال طلبات ضارة دون علم المستخدم.</td>
+            <td>إضافة رمز سري فريد لكل نموذج (<code class="ltr">CSRF Token</code>) عبر <code class="ltr">Flask-WTF</code> أو وسم Django المدمج.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 5: Authentication -->
+  <section id="sec5" class="card">
+    <h2 class="sec-title c-red"><span class="badge-num">5</span> نظام المصادقة ومساحة الأعضاء</h2>
+    <p>لإنشاء مساحة أعضاء آمنة (تسجيل حساب جديد، تسجيل دخول، خروج)، <strong>لا نُخزّن كلمة المرور أبداً كنص عادي</strong>، بل نُشفّرها عبر خوارزمية تجزئة (Hashing) مثل <code class="ltr">werkzeug.security</code>.</p>
+
+<pre class="p-red"><span class="kw">from</span> werkzeug.security <span class="kw">import</span> generate_password_hash, check_password_hash
+
+<span class="cm"># 1. عند إنشاء الحساب (التسجيل):</span>
+hashed_pw = generate_password_hash(<span class="str">"MySecret@2026"</span>)
+
+<span class="cm"># 2. عند تسجيل الدخول (التحقق):</span>
+is_valid = check_password_hash(hashed_pw, <span class="str">"MySecret@2026"</span>)  <span class="cm"># النتيجة: True</span></pre>
+
+    <div class="box">
+      <strong>كيف تعمل الجلسة (Session)؟</strong> بعد نجاح تسجيل الدخول، يضع الخادم «مفتاحاً مشفراً» داخل ملف تعريف الارتباط (<code class="ltr">Cookie</code>) في المتصفح، حتى يتذكر الموقع هوية العضو عند تنقله بين الصفحات دون مطالبته بكلمة المرور في كل مرة.
+    </div>
+  </section>
+
+  <!-- Section 6: Deployment -->
+  <section id="sec6" class="card">
+    <h2 class="sec-title c-teal"><span class="badge-num">6</span> نشر الموقع على الإنترنت (Deployment)</h2>
+    <p>يعمل الخادم المدمج في بايثون للتجربة المحلية فقط (<code class="ltr">localhost</code>). لوضع الموقع على الإنترنت نحتاج إلى <strong>خادم إنتاج (WSGI)</strong> مثل <code class="ltr">Gunicorn</code> ومنصة استضافة.</p>
+
+    <ol class="clean">
+      <li>تجهيز ملف الاعتماديات عبر الأمر: <code class="ltr">pip freeze &gt; requirements.txt</code></li>
+      <li>إضافة ملف التشغيل (مثال لمنصات الاستضافة السحابية): <code class="ltr">gunicorn app:app</code></li>
+      <li>إيقاف وضع التصحيح الأمني: <code class="ltr">debug=False</code></li>
+      <li>تفعيل شهادة التشفير <code class="ltr">HTTPS</code> لحماية بيانات المستخدمين أثناء النقل.</li>
+    </ol>
+
+    <div class="table-wrap">
+      <table class="t-teal">
+        <thead>
+          <tr>
+            <th>المنصة</th>
+            <th>النوع</th>
+            <th>مناسبة لمن؟</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Render / Railway</strong></td>
+            <td>خطة مجانية / مدفوعة</td>
+            <td>المبتدئون ومشاريع التخرج الصغيرة</td>
+          </tr>
+          <tr>
+            <td><strong>PythonAnywhere</strong></td>
+            <td>خطة مجانية / مدفوعة</td>
+            <td>مشاريع Flask و Django التعليمية</td>
+          </tr>
+          <tr>
+            <td><strong>VPS (مثل DigitalOcean)</strong></td>
+            <td>مدفوع</td>
+            <td>المشاريع التجارية التي تتطلب تحكماً كاملاً</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 7: Common Errors & Summary -->
+  <section id="sec7" class="card">
+    <h2 class="sec-title c-slate"><span class="badge-num">7</span> الأخطاء الشائعة + الجدول التلخيصي</h2>
+
+    <div class="warn">
+      <strong>خطأ شائع 1: تخزين كلمات المرور كنص واضح (Plain Text)</strong><br>
+      إذا تعرضت قاعدة البيانات للتسريب، ستُكشف جميع حسابات المستخدمين فوراً. الحل: استخدم <code class="ltr">generate_password_hash</code> دائماً.
+    </div>
+
+    <div class="warn">
+      <strong>خطأ شائع 2: ترك <code class="ltr">debug=True</code> بعد نشر الموقع</strong><br>
+      يُظهر وضع التصحيح تفاصيل حساسة عن الشيفرة البرمجية والمسارات عند حدوث أي خطأ، مما يساعد المخترقين. يجب إيقافه في بيئة الإنتاج.
+    </div>
+
+    <div class="warn">
+      <strong>خطأ شائع 3: استخدام <code class="ltr">GET</code> لإرسال كلمات المرور</strong><br>
+      تظهر البيانات المرسلة عبر <code class="ltr">GET</code> داخل شريط العنوان (URL) وتُحفظ في سجل المتصفح. استخدم <code class="ltr">POST</code> دائماً مع النماذج الحساسة.
+    </div>
+
+    <h3 class="h-slate">الجدول التلخيصي الشامل</h3>
+    <div class="table-wrap">
+      <table class="t-slate">
+        <thead>
+          <tr>
+            <th>المحور</th>
+            <th>الفكرة الرئيسية</th>
+            <th>الأداة / المفهوم المفتاحي</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>التواصل</td>
+            <td>دورة طلب واستجابة بين العميل والخادم</td>
+            <td><code class="ltr">HTTP (GET / POST)</code></td>
+          </tr>
+          <tr>
+            <td>التنظيم</td>
+            <td>فصل البيانات والمنطق عن التصميم</td>
+            <td><code class="ltr">MVC / MVT</code></td>
+          </tr>
+          <tr>
+            <td>العرض</td>
+            <td>توليد صفحات HTML ديناميكية</td>
+            <td><code class="ltr">Routes + Jinja2</code></td>
+          </tr>
+          <tr>
+            <td>الأمان</td>
+            <td>حماية المدخلات والمستخدمين</td>
+            <td><code class="ltr">ORM / Auto-escape / CSRF</code></td>
+          </tr>
+          <tr>
+            <td>المصادقة</td>
+            <td>إدارة الحسابات والجلسات بأمان</td>
+            <td><code class="ltr">Password Hashing + Session</code></td>
+          </tr>
+          <tr>
+            <td>النشر</td>
+            <td>إتاحة الموقع للجميع على الإنترنت</td>
+            <td><code class="ltr">Gunicorn + HTTPS</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 8: Exercises -->
+  <section id="sec8" class="card">
+    <h2 class="sec-title c-pink"><span class="badge-num">8</span> تمارين تطبيقية مع الحلول النموذجية</h2>
+
+    <div class="exo-card">
+      <h4>تمرين 1: اختيار طريقة الطلب المناسبة</h4>
+      <p>أي طريقة HTTP (<code class="ltr">GET</code> أم <code class="ltr">POST</code>) هي الأنسب لصفحة «تسجيل الدخول»؟ ولماذا؟</p>
+      <div class="sol"><strong>الحل:</strong> نستخدم <code class="ltr">POST</code> لأن كلمة المرور تُرسل مخفية داخل جسم الطلب (Body) ولا تظهر في شريط العنوان (URL).</div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 2: تصحيح دالة مسار في Flask</h4>
+      <p>المطلوب إنشاء مسار <code class="ltr">/hello</code> يُرجع النص «مرحباً بالعالم».</p>
+      <div class="sol"><strong>الحل:</strong> <code class="ltr">@app.route("/hello")</code> ثم <code class="ltr">def hello(): return "مرحباً بالعالم"</code>.</div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 3: الحماية من ثغرات النماذج</h4>
+      <p>اذكر إجراءً أمنياً واحداً يحمي الموقع من ثغرة <code class="ltr">SQL Injection</code>.</p>
+      <div class="sol"><strong>الحل:</strong> استخدام <strong>ORM</strong> (مثل SQLAlchemy) أو الاستعلامات المجهزة (Parameterized Queries) بدلاً من دمج النصوص مباشرة داخل أوامر SQL.</div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 4: تمرين إضافي (صح / خطأ)</h4>
+      <p>ضع كلمة (صح) أو (خطأ) أمام العبارة: «يُفضّل تفعيل <code class="ltr">debug=True</code> عند نشر الموقع على خادم حقيقي لزيادة سرعته.»</p>
+      <div class="sol"><strong>الحل:</strong> <strong>خطأ</strong> — يجب إيقاف وضع التصحيح (<code class="ltr">debug=False</code>) في بيئة الإنتاج لأنه يكشف معلومات أمنية حساسة عند حدوث الأخطاء.</div>
+    </div>
+  </section>
+
+  <footer>
+    تم إعداد هذه الصفحة التعليمية لتكون جاهزة للطباعة والحفظ كملف PDF • جميع الحقوق التعليمية محفوظة.
+  </footer>
+
+</div>
+</body>
+</html>

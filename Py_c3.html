@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بايثون المتقدم: الملفات، قواعد البيانات والأتمتة</title>
+<style>
+  :root {
+    --c-green: #10b981;
+    --c-orange: #f59e0b;
+    --c-purple: #8b5cf6;
+    --c-blue: #2563eb;
+    --c-red: #ef4444;
+    --c-teal: #0d9488;
+    --c-pink: #ec4899;
+    --c-slate: #475569;
+    --bg-body: #f8fafc;
+    --bg-card: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-light: #e2e8f0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    line-height: 1.75;
+    padding: 20px 15px 60px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+  }
+
+  /* Keyframes */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -28; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.9; }
+    100% { r: 22; opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(125deg, #0f172a, #1e3a8a, #2563eb, #0284c7, #1e3a8a);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.6s ease both;
+    color: #fff;
+    padding: 44px 30px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18);
+    margin-bottom: 26px;
+  }
+  .hero h1 {
+    font-size: 2.05rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    letter-spacing: -0.3px;
+  }
+  .hero p.subtitle {
+    font-size: 1.08rem;
+    opacity: 0.92;
+    max-width: 720px;
+    margin: 0 auto 20px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+    animation: floatY 3.5s ease-in-out infinite;
+  }
+  .chip:nth-child(2) { animation-delay: 0.4s; }
+  .chip:nth-child(3) { animation-delay: 0.8s; }
+  .chip:nth-child(4) { animation-delay: 1.2s; }
+  .chip:nth-child(5) { animation-delay: 1.6s; }
+
+  /* TOC */
+  .toc {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    animation: fadeInUp 0.7s ease both;
+  }
+  .toc-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--c-blue);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 8px 18px;
+  }
+  .toc a {
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 6px 10px;
+    border-radius: 8px;
+    display: block;
+    transition: background 0.2s, color 0.2s;
+  }
+  .toc a:hover {
+    background: #eff6ff;
+    color: var(--c-blue);
+  }
+
+  /* Sections */
+  section {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    animation: fadeInUp 0.8s ease both;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .sec-green h2 { color: var(--c-green); border-color: #d1fae5; }
+  .sec-green .badge { background: var(--c-green); }
+  .sec-orange h2 { color: var(--c-orange); border-color: #fef3c7; }
+  .sec-orange .badge { background: var(--c-orange); }
+  .sec-purple h2 { color: var(--c-purple); border-color: #ede9fe; }
+  .sec-purple .badge { background: var(--c-purple); }
+  .sec-blue h2 { color: var(--c-blue); border-color: #dbeafe; }
+  .sec-blue .badge { background: var(--c-blue); }
+  .sec-red h2 { color: var(--c-red); border-color: #fee2e2; }
+  .sec-red .badge { background: var(--c-red); }
+  .sec-teal h2 { color: var(--c-teal); border-color: #ccfbf1; }
+  .sec-teal .badge { background: var(--c-teal); }
+  .sec-pink h2 { color: var(--c-pink); border-color: #fce7f3; }
+  .sec-pink .badge { background: var(--c-pink); }
+  .sec-slate h2 { color: var(--c-slate); border-color: #e2e8f0; }
+  .sec-slate .badge { background: var(--c-slate); }
+
+  h3 {
+    font-size: 1.12rem;
+    font-weight: 700;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--c-blue);
+    color: #0f172a;
+  }
+  .sec-green h3 { border-right-color: var(--c-green); }
+  .sec-orange h3 { border-right-color: var(--c-orange); }
+  .sec-purple h3 { border-right-color: var(--c-purple); }
+  .sec-red h3 { border-right-color: var(--c-red); }
+  .sec-teal h3 { border-right-color: var(--c-teal); }
+  .sec-pink h3 { border-right-color: var(--c-pink); }
+  .sec-slate h3 { border-right-color: var(--c-slate); }
+
+  p { margin-bottom: 12px; }
+  ul.clean-list, ol.clean-list {
+    margin: 8px 0 14px 0;
+    padding-right: 22px;
+  }
+  ul.clean-list li, ol.clean-list li {
+    margin-bottom: 6px;
+  }
+
+  /* Inline code & pre */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.9em;
+    border: 1px solid #e2e8f0;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 16px 18px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    margin: 14px 0;
+    border-right: 5px solid var(--c-blue);
+  }
+  .sec-green pre { border-right-color: var(--c-green); }
+  .sec-orange pre { border-right-color: var(--c-orange); }
+  .sec-purple pre { border-right-color: var(--c-purple); }
+  .sec-red pre { border-right-color: var(--c-red); }
+  .sec-teal pre { border-right-color: var(--c-teal); }
+  .sec-pink pre { border-right-color: var(--c-pink); }
+
+  .kw { color: #93c5fd; font-weight: bold; }
+  .str { color: #86efac; }
+  .cmt { color: #94a3b8; font-style: italic; }
+  .fn { color: #fcd34d; }
+  .num { color: #fda4af; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.93rem;
+    text-align: center;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+  }
+  thead th {
+    background: #1e293b;
+    color: #fff;
+    font-weight: 700;
+  }
+  .sec-green thead th { background: var(--c-green); }
+  .sec-orange thead th { background: var(--c-orange); }
+  .sec-purple thead th { background: var(--c-purple); }
+  .sec-blue thead th { background: var(--c-blue); }
+  .sec-red thead th { background: var(--c-red); }
+  .sec-teal thead th { background: var(--c-teal); }
+  .sec-slate thead th { background: var(--c-slate); }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 14px 0;
+    font-size: 0.95rem;
+    border-right: 5px solid;
+  }
+  .box {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+  .warn {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #854d0e;
+  }
+  .ok {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #166534;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    margin: 18px 0;
+    padding: 14px;
+    background: #f8fafc;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+  .flow-line.slow {
+    animation-duration: 2.4s;
+  }
+  .live-dot {
+    animation: pulseDot 1.4s ease-in-out infinite;
+  }
+  .radar-ring {
+    animation: ringExpand 2s ease-out infinite;
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 2px solid var(--c-blue);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    background: #fff;
+  }
+  .exo-card.bonus {
+    border-color: var(--c-pink);
+    background: #fdf2f8;
+  }
+  .exo-header {
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--c-blue);
+    margin-bottom: 8px;
+  }
+  .exo-card.bonus .exo-header {
+    color: var(--c-pink);
+  }
+  .sol {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #f0fdf4;
+    border-right: 4px solid #16a34a;
+    border-radius: 8px;
+    font-size: 0.93rem;
+  }
+  .sol strong {
+    color: #166534;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    border-top: 1px solid var(--border-light);
+    margin-top: 30px;
+  }
+
+  /* Mobile */
+  @media (max-width: 640px) {
+    .hero { padding: 30px 18px; }
+    .hero h1 { font-size: 1.55rem; }
+    section { padding: 18px 16px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 12px; }
+    table { font-size: 0.82rem; }
+    th, td { padding: 7px 6px; }
+  }
+
+  /* Print / PDF */
+  @page {
+    margin: 1.4cm;
+  }
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+    body {
+      background: #fff !important;
+      font-size: 12px !important;
+      padding: 0 !important;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    .hero {
+      background: #1e3a8a !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding: 26px 20px;
+      margin-bottom: 18px;
+    }
+    h2, h3, .badge, thead th, .box, .warn, .ok, pre, .svg-wrap, .chip, .sol {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    table { font-size: 11px !important; }
+    pre { font-size: 11px !important; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px !important; }
+    section {
+      box-shadow: none !important;
+      border: 1px solid #cbd5e1 !important;
+      padding: 16px 18px !important;
+      margin-bottom: 16px !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- Hero Header -->
+  <header class="hero">
+    <h1>بايثون المتقدم: الملفات، قواعد البيانات والأتمتة</h1>
+    <p class="subtitle">دليل تعليمي شامل ومبسط لإتقان معالجة البيانات، إدارة الأخطاء، التعابير النمطية، قواعد البيانات، وأتمتة الويب باستخدام لغة Python.</p>
+    <div class="chips">
+      <span class="chip">📁 TXT / CSV / JSON / Excel</span>
+      <span class="chip">🛡️ try / except & Logging</span>
+      <span class="chip">🔍 Regex</span>
+      <span class="chip">🗄️ SQLite & MySQL (CRUD)</span>
+      <span class="chip">🤖 BeautifulSoup & Selenium</span>
+    </div>
+  </header>
+
+  <!-- Table of Contents -->
+  <nav class="toc">
+    <div class="toc-title">📑 فهرس المحتويات</div>
+    <ul>
+      <li><a href="#sec-intro">1. مدخل ومفاهيم أساسية</a></li>
+      <li><a href="#sec-files">2. الإدارة المتقدمة للملفات (TXT, CSV, JSON, Excel)</a></li>
+      <li><a href="#sec-errors">3. إدارة الأخطاء والتصحيح (Exceptions & Logging)</a></li>
+      <li><a href="#sec-regex">4. التعابير النمطية (Regex)</a></li>
+      <li><a href="#sec-db">5. قواعد البيانات (SQLite & MySQL)</a></li>
+      <li><a href="#sec-auto">6. الأتمتة وكشط الويب (Web Scraping)</a></li>
+      <li><a href="#sec-errors-common">7. الأخطاء الشائعة</a></li>
+      <li><a href="#sec-summary">8. جدول التلخيص النهائي والتمارين المحلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- Section 1: Intro & Vocab -->
+  <section id="sec-intro" class="sec-slate">
+    <h2><span class="badge">1</span> مدخل ومفاهيم أساسية (Rappel)</h2>
+    <p>قبل البدء في التطبيقات العملية، إليك جدول يوضح أهم المصطلحات التقنية المستخدمة في هذا الدرس باللغتين العربية والإنجليزية/الفرنسية:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>المصطلح بالعربية</th>
+          <th>المصطلح التقني</th>
+          <th>التعريف المبسط</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>التدفق / السياق</td>
+          <td><code class="ltr">Context Manager (with)</code></td>
+          <td>بنية تضمن إغلاق الملف أو الاتصال بقاعدة البيانات تلقائياً حتى عند حدوث خطأ.</td>
+        </tr>
+        <tr>
+          <td>التسلسل (التحويل لنص)</td>
+          <td><code class="ltr">Serialization (JSON)</code></td>
+          <td>تحويل كائنات بايثون (مثل القواميس) إلى نص قابل للتخزين أو الإرسال عبر الشبكة.</td>
+        </tr>
+        <tr>
+          <td>الاستثناء</td>
+          <td><code class="ltr">Exception</code></td>
+          <td>خطأ يحدث أثناء تنفيذ البرنامج (Runtime) ويمكن اعتراضه ومعالجته لمنع توقف البرنامج.</td>
+        </tr>
+        <tr>
+          <td>التسجيل</td>
+          <td><code class="ltr">Logging</code></td>
+          <td>تدوين أحداث البرنامج وأخطائه في ملف زمني منظم بدلاً من الاكتفاء بـ <code class="ltr">print()</code>.</td>
+        </tr>
+        <tr>
+          <td>العمليات الأربع</td>
+          <td><code class="ltr">CRUD</code></td>
+          <td>اختصار لـ: Create (إنشاء)، Read (قراءة)، Update (تحديث)، Delete (حذف).</td>
+        </tr>
+        <tr>
+          <td>كشط الويب</td>
+          <td><code class="ltr">Web Scraping</code></td>
+          <td>استخراج البيانات آلياً من صفحات المواقع الإلكترونية وتحليل بنية HTML.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 210" role="img" aria-label="المعمارية العامة لبايثون المتقدم">
+        <defs>
+          <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+          </marker>
+        </defs>
+        <!-- Central Python Hub -->
+        <rect x="245" y="70" width="150" height="70" rx="14" fill="#1e3a8a"/>
+        <text x="320" y="102" fill="#fff" font-size="16" font-weight="bold" text-anchor="middle">Python Core</text>
+        <text x="320" y="123" fill="#93c5fd" font-size="12" text-anchor="middle">المعالجة والمنطق</text>
+        <circle cx="262" cy="86" r="5" fill="#22c55e" class="live-dot"/>
+        <circle cx="262" cy="86" r="6" fill="none" stroke="#22c55e" stroke-width="2" class="radar-ring"/>
+
+        <!-- Nodes -->
+        <rect x="30" y="20" width="140" height="50" rx="10" fill="#10b981"/>
+        <text x="100" y="50" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">الملفات (Files)</text>
+
+        <rect x="30" y="140" width="140" height="50" rx="10" fill="#f59e0b"/>
+        <text x="100" y="170" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">الأخطاء (Logging)</text>
+
+        <rect x="470" y="20" width="140" height="50" rx="10" fill="#8b5cf6"/>
+        <text x="540" y="50" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">التعابير (Regex)</text>
+
+        <rect x="470" y="85" width="140" height="45" rx="10" fill="#2563eb"/>
+        <text x="540" y="112" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">قواعد البيانات</text>
+
+        <rect x="470" y="145" width="140" height="45" rx="10" fill="#0d9488"/>
+        <text x="540" y="172" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">أتمتة الويب</text>
+
+        <!-- Links -->
+        <path d="M 170 45 L 245 90" stroke="#475569" stroke-width="2.5" class="flow-line" marker-end="url(#arrowSlate)"/>
+        <path d="M 170 165 L 245 120" stroke="#475569" stroke-width="2.5" class="flow-line slow" marker-end="url(#arrowSlate)"/>
+        <path d="M 395 90 L 470 45" stroke="#475569" stroke-width="2.5" class="flow-line" marker-end="url(#arrowSlate)"/>
+        <path d="M 395 105 L 470 107" stroke="#475569" stroke-width="2.5" class="flow-line" marker-end="url(#arrowSlate)"/>
+        <path d="M 395 120 L 470 167" stroke="#475569" stroke-width="2.5" class="flow-line slow" marker-end="url(#arrowSlate)"/>
+
+        <!-- Animated Data Packets -->
+        <circle r="5" fill="#10b981">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="0s" path="M 170 45 L 245 90"/>
+        </circle>
+        <circle r="5" fill="#f59e0b">
+          <animateMotion dur="2.2s" repeatCount="indefinite" begin="0.6s" path="M 170 165 L 245 120"/>
+        </circle>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="1.8s" repeatCount="indefinite" begin="1.2s" path="M 395 105 L 470 107"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 1: المعمارية العامة لتدفق البيانات بين نواة بايثون ومختلف الوحدات المتقدمة.</div>
+    </div>
+  </section>
+
+  <!-- Section 2: Files -->
+  <section id="sec-files" class="sec-green">
+    <h2><span class="badge">2</span> الإدارة المتقدمة للملفات (TXT, CSV, JSON, Excel)</h2>
+    <p>تعتمد التطبيقات الاحترافية على قراءة وكتابة بيانات منظمة بمختلف الصيغ. في بايثون نستخدم دائماً عبارة <code class="ltr">with open(...) as f:</code> لضمان إغلاق الملف تلقائياً بعد الانتهاء.</p>
+
+    <h3>القاعدة الأساسية ومقارنة الصيغ</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>الصيغة</th>
+          <th>المكتبة المستخدمة</th>
+          <th>الاستخدام الأمثل</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">TXT</code></td>
+          <td>مدمجة (<code class="ltr">open</code>)</td>
+          <td>نصوص بسيطة، تقارير، سجلات نصية.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">CSV</code></td>
+          <td>مدمجة (<code class="ltr">csv</code>)</td>
+          <td>جداول بيانات مفصولة بفواصل، تصدير/استيراد خفيف.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">JSON</code></td>
+          <td>مدمجة (<code class="ltr">json</code>)</td>
+          <td>ملفات الإعدادات وتبادل البيانات عبر واجهات API.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">Excel (.xlsx)</code></td>
+          <td><code class="ltr">openpyxl</code> أو <code class="ltr">pandas</code></td>
+          <td>جداول متعددة الأوراق مع تنسيق وصيغ رياضية.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>مثال عملي متكامل (خطوة بخطوة)</h3>
+<pre><span class="cmt"># 1. ملف TXT مع ترميز UTF-8 لدعم العربية</span>
+<span class="kw">with</span> <span class="fn">open</span>(<span class="str">"notes.txt"</span>, <span class="str">"w"</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+    f.write(<span class="str">"مرحباً بكم في بايثون المتقدم\n"</span>)
+
+<span class="cmt"># 2. ملف CSV باستخدام DictWriter</span>
+<span class="kw">import</span> csv
+<span class="kw">with</span> <span class="fn">open</span>(<span class="str">"students.csv"</span>, <span class="str">"w"</span>, newline=<span class="str">""</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+    writer = csv.DictWriter(f, fieldnames=[<span class="str">"name"</span>, <span class="str">"score"</span>])
+    writer.writeheader()
+    writer.writerow({<span class="str">"name"</span>: <span class="str">"أمين"</span>, <span class="str">"score"</span>: <span class="num">18</span>})
+
+<span class="cmt"># 3. ملف JSON (قراءة وكتابة قاموس)</span>
+<span class="kw">import</span> json
+data = {<span class="str">"course"</span>: <span class="str">"Python"</span>, <span class="str">"level"</span>: <span class="str">"Advanced"</span>, <span class="str">"students"</span>: <span class="num">25</span>}
+<span class="kw">with</span> <span class="fn">open</span>(<span class="str">"config.json"</span>, <span class="str">"w"</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+    json.dump(data, f, ensure_ascii=<span class="kw">False</span>, indent=<span class="num">4</span>)
+
+<span class="cmt"># 4. ملف Excel باستخدام مكتبة openpyxl</span>
+<span class="kw">from</span> openpyxl <span class="kw">import</span> Workbook
+wb = Workbook()
+ws = wb.active
+ws.title = <span class="str">"النتائج"</span>
+ws.append([<span class="str">"الاسم"</span>, <span class="str">"العلامة"</span>])
+ws.append([<span class="str">"سارة"</span>, <span class="num">19</span>])
+wb.save(<span class="str">"results.xlsx"</span>)</pre>
+
+    <div class="ok">
+      <strong>التحقق من النتيجة:</strong> تمرير المعامل <code class="ltr">ensure_ascii=False</code> في <code class="ltr">json.dump()</code> يضمن حفظ الحروف العربية كما هي بدلاً من رموز <code class="ltr">\u0623</code>.
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 130" role="img" aria-label="خطوات تحويل البيانات بين بايثون والملفات">
+        <rect x="20" y="35" width="120" height="60" rx="10" fill="#10b981"/>
+        <text x="80" y="62" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">قاموس Python</text>
+        <text x="80" y="80" fill="#d1fae5" font-size="11" text-anchor="middle">dict / list</text>
+
+        <rect x="240" y="35" width="150" height="60" rx="10" fill="#047857"/>
+        <text x="315" y="62" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">محول الصيغة</text>
+        <text x="315" y="80" fill="#a7f3d0" font-size="11" text-anchor="middle">json / csv / openpyxl</text>
+
+        <rect x="490" y="35" width="130" height="60" rx="10" fill="#065f46"/>
+        <text x="555" y="62" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">ملف على القرص</text>
+        <text x="555" y="80" fill="#6ee7b7" font-size="11" text-anchor="middle">.json / .csv / .xlsx</text>
+
+        <path d="M 140 65 L 240 65" stroke="#10b981" stroke-width="3" class="flow-line"/>
+        <path d="M 390 65 L 490 65" stroke="#10b981" stroke-width="3" class="flow-line"/>
+
+        <circle r="5" fill="#f59e0b">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="0s" path="M 140 65 L 240 65"/>
+        </circle>
+        <circle r="5" fill="#3b82f6">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="0.8s" path="M 390 65 L 490 65"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: مسار تسلسل البيانات وتحويلها من ذاكرة بايثون إلى ملفات مخزنة على القرص.</div>
+    </div>
+  </section>
+
+  <!-- Section 3: Error Handling & Logging -->
+  <section id="sec-errors" class="sec-orange">
+    <h2><span class="badge">3</span> إدارة الأخطاء والتصحيح (try/except & Logging)</h2>
+    <p>لا ينبغي أن ينهار البرنامج عند حدوث خطأ غير متوقع (مثل إدخال نص بدلاً من رقم أو غياب ملف). نستخدم البنية الكاملة لإدارة الاستثناءات ونظام التسجيل <code class="ltr">logging</code>.</p>
+
+    <h3>بنية <code class="ltr">try / except / else / finally</code> والاستثناءات المخصصة</h3>
+<pre><span class="kw">import</span> logging
+
+<span class="cmt"># تهيئة ملف السجلات</span>
+logging.basicConfig(
+    filename=<span class="str">"app.log"</span>,
+    level=logging.INFO,
+    format=<span class="str">"%(asctime)s - %(levelname)s - %(message)s"</span>,
+    encoding=<span class="str">"utf-8"</span>
+)
+
+<span class="cmt"># إنشاء استثناء مخصص</span>
+<span class="kw">class</span> <span class="fn">InvalidAgeError</span>(Exception):
+    <span class="str">"""يُطلق عندما يكون العمر غير منطقي."""</span>
+    <span class="kw">pass</span>
+
+<span class="kw">def</span> <span class="fn">register_user</span>(age):
+    <span class="kw">try</span>:
+        <span class="kw">if</span> age < <span class="num">0</span> <span class="kw">or</span> age > <span class="num">120</span>:
+            <span class="kw">raise</span> InvalidAgeError(<span class="str">f"عمر غير صالح: {age}"</span>)
+    <span class="kw">except</span> InvalidAgeError <span class="kw">as</span> e:
+        logging.error(<span class="str">f"فشل التسجيل: {e}"</span>)
+        <span class="kw">return</span> <span class="kw">False</span>
+    <span class="kw">else</span>:
+        logging.info(<span class="str">f"تم التسجيل بنجاح لعمر: {age}"</span>)
+        <span class="kw">return</span> <span class="kw">True</span>
+    <span class="kw">finally</span>:
+        print(<span class="str">"انتهت محاولة التحقق."</span>)</pre>
+
+    <div class="box">
+      <strong>مستويات التسجيل (Logging Levels) بالترتيب:</strong>
+      <code class="ltr">DEBUG</code> (تفاصيل التصحيح) ← <code class="ltr">INFO</code> (أحداث طبيعية) ← <code class="ltr">WARNING</code> (تحذير) ← <code class="ltr">ERROR</code> (خطأ أوقف عملية) ← <code class="ltr">CRITICAL</code> (خطأ فادح يوقف البرنامج).
+    </div>
+  </section>
+
+  <!-- Section 4: Regex -->
+  <section id="sec-regex" class="sec-purple">
+    <h2><span class="badge">4</span> التعابير النمطية (Regex)</h2>
+    <p>تتيح مكتبة <code class="ltr">re</code> البحث عن أنماط نصية معقدة والتحقق من صحة المدخلات مثل البريد الإلكتروني وأرقام الهواتف.</p>
+
+    <h3>جدول الرموز الأساسية في Regex</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>الرمز</th>
+          <th>المعنى</th>
+          <th>مثال</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">\d</code></td>
+          <td>رقم من 0 إلى 9</td>
+          <td><code class="ltr">\d{4}</code> يطابق سنة مثل 2026</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">\w</code></td>
+          <td>حرف أو رقم أو شرطة سفلية</td>
+          <td><code class="ltr">\w+</code> يطابق كلمة</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">^</code> و <code class="ltr">$</code></td>
+          <td>بداية النص ونهايته</td>
+          <td>لضمان تطابق النص كاملاً</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">+</code> و <code class="ltr">*</code></td>
+          <td>واحد أو أكثر / صفر أو أكثر</td>
+          <td><code class="ltr">[a-z]+</code> حروف صغيرة متتالية</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>مثال عملي: التحقق من البريد الإلكتروني ورقم الهاتف</h3>
+<pre><span class="kw">import</span> re
+
+email_pattern = <span class="str">r"^[\w\.-]+@[\w\.-]+\.\w{2,}$"</span>
+phone_pattern = <span class="str">r"^(05|06|07)\d{8}$"</span>  <span class="cmt"># نموذج رقم هاتف جزائري</span>
+
+<span class="kw">def</span> <span class="fn">validate_contact</span>(email, phone):
+    valid_email = bool(re.match(email_pattern, email))
+    valid_phone = bool(re.match(phone_pattern, phone))
+    <span class="kw">return</span> valid_email, valid_phone
+
+print(validate_contact(<span class="str">"ali.dev@gmail.com"</span>, <span class="str">"0661123456"</span>))  <span class="cmt"># (True, True)</span>
+print(validate_contact(<span class="str">"ali@invalid"</span>, <span class="str">"012345"</span>))            <span class="cmt"># (False, False)</span></pre>
+  </section>
+
+  <!-- Section 5: Databases -->
+  <section id="sec-db" class="sec-blue">
+    <h2><span class="badge">5</span> قواعد البيانات مع بايثون (SQLite & MySQL)</h2>
+    <p>تسمح قواعد البيانات العلائقية بتخزين ملايين السجلات والوصول إليها بسرعة وأمان عبر لغة SQL وعمليات <strong>CRUD</strong>.</p>
+
+    <h3>مقارنة: SQLite مقابل MySQL</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>المعيار</th>
+          <th>SQLite (<code class="ltr">sqlite3</code>)</th>
+          <th>MySQL (<code class="ltr">mysql-connector-python</code>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>المعمارية</td>
+          <td>مدمجة في ملف واحد (<code class="ltr">.db</code>) بدون خادم</td>
+          <td>خادم/عميل (Client/Server)</td>
+        </tr>
+        <tr>
+          <td>الاستخدام الأمثل</td>
+          <td>تطبيقات سطح المكتب، النماذج الأولية</td>
+          <td>مواقع الويب الكبيرة والتطبيقات متعددة المستخدمين</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>عمليات CRUD كاملة مع SQLite</h3>
+<pre><span class="kw">import</span> sqlite3
+
+conn = sqlite3.connect(<span class="str">"school.db"</span>)
+cur = conn.cursor()
+
+<span class="cmt"># Create (إنشاء الجدول وإضافة سجل باستخدام علامات ? لمنع SQL Injection)</span>
+cur.execute(<span class="str">"CREATE TABLE IF NOT EXISTS students (id INTEGER PRIMARY KEY, name TEXT, age INT)"</span>)
+cur.execute(<span class="str">"INSERT INTO students (name, age) VALUES (?, ?)"</span>, (<span class="str">"كريم"</span>, <span class="num">20</span>))
+conn.commit()
+
+<span class="cmt"># Read (قراءة البيانات)</span>
+cur.execute(<span class="str">"SELECT * FROM students"</span>)
+rows = cur.fetchall()
+
+<span class="cmt"># Update (تحديث)</span>
+cur.execute(<span class="str">"UPDATE students SET age = ? WHERE name = ?"</span>, (<span class="num">21</span>, <span class="str">"كريم"</span>))
+conn.commit()
+
+<span class="cmt"># Delete (حذف)</span>
+cur.execute(<span class="str">"DELETE FROM students WHERE name = ?"</span>, (<span class="str">"كريم"</span>,))
+conn.commit()
+conn.close()</pre>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 160" role="img" aria-label="مقارنة بين SQLite و MySQL">
+        <!-- SQLite side -->
+        <rect x="20" y="20" width="270" height="120" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="155" y="45" fill="#1e3a8a" font-size="14" font-weight="bold" text-anchor="middle">SQLite (ملف محلي)</text>
+        <rect x="45" y="65" width="90" height="50" rx="8" fill="#2563eb"/>
+        <text x="90" y="95" fill="#fff" font-size="12" text-anchor="middle">Python App</text>
+        <rect x="180" y="65" width="90" height="50" rx="8" fill="#1d4ed8"/>
+        <text x="225" y="95" fill="#fff" font-size="12" text-anchor="middle">school.db</text>
+        <path d="M 135 90 L 180 90" stroke="#2563eb" stroke-width="2.5" class="flow-line"/>
+
+        <!-- MySQL side -->
+        <rect x="350" y="20" width="270" height="120" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="485" y="45" fill="#115e59" font-size="14" font-weight="bold" text-anchor="middle">MySQL (خادم / عميل)</text>
+        <rect x="375" y="65" width="85" height="50" rx="8" fill="#0d9488"/>
+        <text x="417" y="95" fill="#fff" font-size="12" text-anchor="middle">Clients</text>
+        <rect x="510" y="65" width="90" height="50" rx="8" fill="#0f766e"/>
+        <text x="555" y="95" fill="#fff" font-size="12" text-anchor="middle">MySQL Server</text>
+        <path d="M 460 90 L 510 90" stroke="#0d9488" stroke-width="2.5" class="flow-line slow"/>
+
+        <circle r="4.5" fill="#f59e0b">
+          <animateMotion dur="1.8s" repeatCount="indefinite" begin="0s" path="M 460 90 L 510 90"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 3: مقارنة معمارية بين SQLite (وصول مباشر للملف) و MySQL (اتصال عبر الشبكة بخادم).</div>
+    </div>
+  </section>
+
+  <!-- Section 6: Automation & Web Scraping -->
+  <section id="sec-auto" class="sec-teal">
+    <h2><span class="badge">6</span> الأتمتة وكشط الويب (BeautifulSoup & Selenium)</h2>
+    <p>نختار الأداة المناسبة حسب طبيعة الموقع: إذا كان الموقع ثابتاً (HTML مباشر) نستخدم <code class="ltr">requests + BeautifulSoup</code> لسرعته، أما إذا كان ديناميكياً يعتمد على JavaScript فنستخدم <code class="ltr">Selenium</code>.</p>
+
+<pre><span class="cmt"># 1. استخراج عناوين المقالات بـ BeautifulSoup</span>
+<span class="kw">import</span> requests
+<span class="kw">from</span> bs4 <span class="kw">import</span> BeautifulSoup
+
+res = requests.get(<span class="str">"https://example.com"</span>, timeout=<span class="num">10</span>)
+soup = BeautifulSoup(res.text, <span class="str">"html.parser"</span>)
+<span class="kw">for</span> h1 <span class="kw">in</span> soup.find_all(<span class="str">"h1"</span>):
+    print(h1.get_text(strip=<span class="kw">True</span>))
+
+<span class="cmt"># 2. أتمتة المتصفح بـ Selenium</span>
+<span class="kw">from</span> selenium <span class="kw">import</span> webdriver
+<span class="kw">from</span> selenium.webdriver.common.by <span class="kw">import</span> By
+
+driver = webdriver.Chrome()
+driver.get(<span class="str">"https://example.com"</span>)
+title = driver.find_element(By.TAG_NAME, <span class="str">"h1"</span>).text
+driver.quit()</pre>
+  </section>
+
+  <!-- Section 7: Common Errors -->
+  <section id="sec-errors-common" class="sec-red">
+    <h2><span class="badge">7</span> الأخطاء الشائعة (الأفخاخ التحذيرية)</h2>
+
+    <div class="warn">
+      <strong>1. نسيان <code class="ltr">conn.commit()</code> في قواعد البيانات:</strong>
+      بعد تنفيذ <code class="ltr">INSERT</code> أو <code class="ltr">UPDATE</code> أو <code class="ltr">DELETE</code>، لن تُحفظ التغييرات فعلياً على القرص إذا لم تستدعِ <code class="ltr">conn.commit()</code>.
+    </div>
+
+    <div class="warn">
+      <strong>2. استخدام <code class="ltr">except:</code> فارغة (Bare Except):</strong>
+      التقاط جميع الأخطاء دون تحديد نوعها يُخفي أخطاء البرمجة الحقيقية ويجعل التصحيح مستحيلاً. حدد دائماً نوع الاستثناء مثل <code class="ltr">except ValueError:</code>.
+    </div>
+
+    <div class="warn">
+      <strong>3. دمج المتغيرات مباشرة في استعلامات SQL:</strong>
+      تجنب <code class="ltr">f"SELECT * FROM users WHERE name='{user}'"</code> لأنها ثغرة حقن SQL خطيرة؛ استخدم دائماً الاستعلامات الممعلمة (<code class="ltr">?</code> في SQLite و <code class="ltr">%s</code> في MySQL).
+    </div>
+  </section>
+
+  <!-- Section 8: Summary & Exercises -->
+  <section id="sec-summary" class="sec-pink">
+    <h2><span class="badge">8</span> جدول التلخيص النهائي والتمارين المحلولة</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>المحور</th>
+          <th>الأداة / المكتبة</th>
+          <th>الهدف الأساسي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>الملفات</td><td><code class="ltr">csv, json, openpyxl</code></td><td>تخزين وتبادل البيانات المنظمة</td></tr>
+        <tr><td>إدارة الأخطاء</td><td><code class="ltr">try/except, logging</code></td><td>حماية البرنامج وتوثيق الأعطال</td></tr>
+        <tr><td>التعابير النمطية</td><td><code class="ltr">re</code></td><td>البحث والتحقق من أنماط النصوص</td></tr>
+        <tr><td>قواعد البيانات</td><td><code class="ltr">sqlite3, mysql.connector</code></td><td>عمليات CRUD آمنة ومنظمة</td></tr>
+        <tr><td>الأتمتة والويب</td><td><code class="ltr">bs4, selenium</code></td><td>استخراج البيانات وأتمتة المهام</td></tr>
+      </tbody>
+    </table>
+
+    <h3>التمارين التطبيقية</h3>
+
+    <div class="exo-card">
+      <div class="exo-header">تمرين 1: حفظ بيانات في JSON</div>
+      <p>اكتب دالة بايثون تحفظ قاموس <code class="ltr">{"city": "وهران", "temp": 24}</code> في ملف <code class="ltr">weather.json</code> مع دعم اللغة العربية.</p>
+      <div class="sol">
+        <strong>الحل النموذجي:</strong>
+        نفتح الملف بترميز <code class="ltr">encoding="utf-8"</code> ونستدعي <code class="ltr">json.dump(data, f, ensure_ascii=False, indent=2)</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">تمرين 2: استثناء مخصص</div>
+      <p>كيف نُنشئ استثناءً باسم <code class="ltr">BalanceError</code> يُطلق عند سحب مبلغ أكبر من الرصيد؟</p>
+      <div class="sol">
+        <strong>الحل النموذجي:</strong>
+        نُعرف صنفاً يرث من <code class="ltr">Exception</code>: <code class="ltr">class BalanceError(Exception): pass</code> ثم نطلقه بـ <code class="ltr">raise BalanceError("الرصيد غير كافٍ")</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">تمرين 3: تعبير نمطي (Regex)</div>
+      <p>ما هو التعبير النمطي الذي يتحقق من رمز بريدي مكون من 5 أرقام بالضبط؟</p>
+      <div class="sol">
+        <strong>الحل النموذجي:</strong>
+        التعبير هو <code class="ltr">r"^\d{5}$"</code> حيث تعني <code class="ltr">^</code> البداية و <code class="ltr">$</code> النهاية و <code class="ltr">\d{5}</code> خمسة أرقام فقط.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">تمرين 4: أمان قواعد البيانات</div>
+      <p>لماذا نكتب <code class="ltr">cur.execute("SELECT * FROM users WHERE id = ?", (uid,))</code> بدلاً من <code class="ltr">f-string</code>؟</p>
+      <div class="sol">
+        <strong>الحل النموذجي:</strong>
+        لحماية التطبيق من هجمات حقن SQL (<code class="ltr">SQL Injection</code>) حيث تعامل القيمة كبيانات فقط وليس كأوامر برمجية.
+      </div>
+    </div>
+
+    <div class="exo-card bonus">
+      <div class="exo-header">⭐ تمرين إضافي (صحيح أم خطأ؟)</div>
+      <p>1. مكتبة <code class="ltr">BeautifulSoup</code> تقوم بتشغيل كود JavaScript داخل الصفحة تلقائياً.<br>
+         2. الدالة <code class="ltr">finally</code> تُنفذ فقط عند حدوث خطأ.</p>
+      <div class="sol">
+        <strong>الإجابة:</strong>
+        1. <strong>خطأ</strong> — فهي تحلل HTML فقط؛ نحتاج <code class="ltr">Selenium</code> للمواقع المعتمدة على JavaScript.<br>
+        2. <strong>خطأ</strong> — كتلة <code class="ltr">finally</code> تُنفذ دائماً سواء حدث خطأ أم لا.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    تم إعداد هذه الصفحة التعليمية لتكون جاهزة للطباعة أو الحفظ بصيغة PDF (مقاس A4) — بايثون المتقدم.
+  </footer>
+
+</div>
+</body>
+</html>
