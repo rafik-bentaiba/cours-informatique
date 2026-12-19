@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++ المتقدم: هياكل البيانات (STL)، المؤشرات، والذاكرة (ASD)</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --blue: #2563eb;
+    --green: #059669;
+    --orange: #ea580c;
+    --purple: #7c3aed;
+    --red: #dc2626;
+    --teal: #0d9488;
+    --pink: #db2777;
+    --slate: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    padding: 20px 14px 50px;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  /* Bouton d'impression fixe en haut à gauche */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(37, 99, 235, 0.45);
+  }
+
+  /* Animations CSS obligatoires */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -40; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @keyframes ringExpand {
+    0% { transform: scale(0.7); opacity: 0.85; }
+    100% { transform: scale(2.1); opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(-45deg, #0f172a, #1d4ed8, #0284c7, #1e40af);
+    background-size: 200% 200%;
+    animation: heroShift 9s ease infinite, fadeInUp 0.6s ease both;
+    color: #fff;
+    border-radius: 20px;
+    padding: 40px 30px 34px;
+    text-align: center;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero h1 {
+    font-size: clamp(1.55rem, 3.2vw, 2.3rem);
+    font-weight: 800;
+    margin-bottom: 10px;
+    letter-spacing: -0.3px;
+  }
+  .hero .subtitle {
+    font-size: 1.05rem;
+    color: #e0f2fe;
+    margin-bottom: 20px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    animation: floatY 4s ease-in-out infinite;
+  }
+  .chip:nth-child(2n) { animation-delay: 0.8s; }
+  .chip:nth-child(3n) { animation-delay: 1.5s; }
+
+  /* Table des matières */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 26px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    animation: fadeInUp 0.7s ease both;
+  }
+  .toc h2 {
+    font-size: 1.15rem;
+    color: var(--slate);
+    margin-bottom: 12px;
+    border: none;
+    padding: 0;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px 14px;
+    list-style: none;
+  }
+  .toc-grid a {
+    display: block;
+    text-decoration: none;
+    color: var(--text);
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-right: 4px solid var(--blue);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .toc-grid a:hover {
+    background: #eff6ff;
+    transform: translateX(-3px);
+  }
+
+  /* Sections */
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    animation: fadeInUp 0.75s ease both;
+  }
+
+  h2.sec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.38rem;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid var(--sec-color, var(--blue));
+    color: var(--sec-color, var(--blue));
+  }
+  .badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--sec-color, var(--blue));
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-size: 1.08rem;
+    margin: 18px 0 8px;
+    padding-right: 12px;
+    border-right: 4px solid var(--sec-color, var(--blue));
+    color: #0f172a;
+  }
+
+  p { margin-bottom: 10px; }
+  ul, ol { margin: 8px 22px 12px 0; }
+  li { margin-bottom: 4px; }
+
+  /* Couleurs distinctes par section */
+  .c-slate  { --sec-color: var(--slate); }
+  .c-green  { --sec-color: var(--green); }
+  .c-orange { --sec-color: var(--orange); }
+  .c-purple { --sec-color: var(--purple); }
+  .c-blue   { --sec-color: var(--blue); }
+  .c-red    { --sec-color: var(--red); }
+  .c-teal   { --sec-color: var(--teal); }
+  .c-pink   { --sec-color: var(--pink); }
+
+  /* LTR pour code / maths */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92em;
+    border: 1px solid #e2e8f0;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-right: 5px solid var(--sec-color, var(--blue));
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    margin: 12px 0;
+  }
+  .kw { color: #93c5fd; font-weight: bold; }
+  .tp { color: #6ee7b7; }
+  .cm { color: #94a3b8; font-style: italic; }
+  .nm { color: #fcd34d; }
+  .st { color: #fda4af; }
+
+  /* Tableaux */
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+    text-align: center;
+  }
+  th {
+    background: var(--sec-color, var(--blue));
+    color: #fff;
+    padding: 10px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+  td {
+    padding: 8px;
+    border: 1px solid var(--border);
+  }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+
+  /* Boîtes d'information */
+  .box, .warn, .ok {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin: 12px 0;
+    font-size: 0.95rem;
+  }
+  .box {
+    background: #eff6ff;
+    border-right: 5px solid #2563eb;
+    color: #1e3a8a;
+  }
+  .warn {
+    background: #fef9c3;
+    border-right: 5px solid #ca8a04;
+    color: #713f12;
+  }
+  .ok {
+    background: #dcfce7;
+    border-right: 5px solid #16a34a;
+    color: #14532d;
+  }
+
+  /* Calcul posé */
+  .calc-box {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #f8fafc;
+    border: 1px dashed #64748b;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.9rem;
+    margin: 10px 0;
+  }
+
+  /* SVG */
+  .svg-wrap {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px 10px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 8px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.4s linear infinite;
+  }
+  .flow-line.slow { animation-duration: 2.6s; }
+  .flow-line.fast { animation-duration: 0.8s; }
+  .live-dot {
+    animation: pulseDot 1.4s ease-in-out infinite;
+  }
+  .radar-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ringExpand 2.2s ease-out infinite;
+  }
+
+  /* Exercices */
+  .exo-card {
+    border: 1.5px solid var(--sec-color, var(--pink));
+    border-radius: 12px;
+    padding: 16px;
+    margin: 14px 0;
+    background: #fff;
+  }
+  .exo-title {
+    font-weight: 800;
+    color: var(--sec-color, var(--pink));
+    margin-bottom: 6px;
+  }
+  .sol {
+    margin-top: 10px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-right: 4px solid #16a34a;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 30px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 14px 8px 40px; }
+    .hero { padding: 56px 16px 26px; }
+    section.card { padding: 18px 14px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 13px; }
+  }
+
+  @page { margin: 1.4cm; }
+
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+    body {
+      background: #fff !important;
+      font-size: 12px;
+      padding: 0;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    .hero {
+      background: #1d4ed8 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      box-shadow: none;
+      padding: 20px;
+    }
+    table { font-size: 11px; }
+    pre { font-size: 11px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; }
+    h2, h3, th, .badge, .box, .warn, .ok, pre, .svg-wrap, svg {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    section.card {
+      box-shadow: none;
+      border: 1px solid #cbd5e1;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <header class="hero">
+    <h1>C++ المتقدم: هياكل البيانات (STL)، المؤشرات، والذاكرة (ASD)</h1>
+    <p class="subtitle">دليل تعليمي شامل للمبتدئين مع رسوم توضيحية متحركة، أمثلة برمجية مفصلة، وتمارين محلولة</p>
+    <div class="chips">
+      <span class="chip">المؤشرات والذاكرة (new / delete)</span>
+      <span class="chip">التعقيد الخوارزمي (Big O)</span>
+      <span class="chip">القوائم / المكدسات / الطوابير</span>
+      <span class="chip">الأشجار (ABR) والبيانات (Graphs)</span>
+      <span class="chip">الفرز والبحث</span>
+      <span class="chip">مكتبة STL</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <h2>📑 فهرس المحتويات</h2>
+    <ul class="toc-grid">
+      <li><a href="#intro">0. تذكير بالقواعد والمصطلحات الأساسية</a></li>
+      <li><a href="#memory">1. الإدارة المتقدمة للذاكرة والمؤشرات</a></li>
+      <li><a href="#bigo">2. التعقيد الخوارزمي (Big O)</a></li>
+      <li><a href="#linear">3. الهياكل الخطية (Lists, Stacks, Queues)</a></li>
+      <li><a href="#nonlinear">4. الهياكل غير الخطية (ABR & Graphes)</a></li>
+      <li><a href="#algo">5. الخوارزميات الكلاسيكية (الفرز والبحث)</a></li>
+      <li><a href="#stl">6. مكتبة القوالب القياسية (STL)</a></li>
+      <li><a href="#errors">7. الأخطاء الشائعة والتلخيص</a></li>
+      <li><a href="#exo">8. تمارين محلولة + تمرين إضافي</a></li>
+    </ul>
+  </nav>
+
+  <!-- Section 0 -->
+  <section id="intro" class="card c-slate">
+    <h2 class="sec-title"><span class="badge">0</span> تذكير بالقواعد والمصطلحات الأساسية</h2>
+    <p>قبل الغوص في لغة <strong>C++ المتقدمة</strong> وهياكل البيانات والخوارزميات <strong>(ASD)</strong>، من الضروري فهم المصطلحات الأساسية التي سنستخدمها طوال الدرس.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح بالعربية</th>
+            <th>المصطلح الفرنسي / الإنجليزي</th>
+            <th>التعريف المبسط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>البت / البايت</strong></td>
+            <td>Bit / Byte (Octet)</td>
+            <td>أصغر وحدة تخزين؛ <code class="ltr">1 Byte = 8 bits</code></td>
+          </tr>
+          <tr>
+            <td><strong>المؤشر</strong></td>
+            <td>Pointeur (Pointer)</td>
+            <td>متغير يخزن <strong>عنوان ذاكرة</strong> متغير آخر وليس قيمته مباشرة</td>
+          </tr>
+          <tr>
+            <td><strong>المرجع</strong></td>
+            <td>Référence (Reference)</td>
+            <td>اسم بديل (Alias) لمتغير موجود مسبقاً في الذاكرة</td>
+          </tr>
+          <tr>
+            <td><strong>المكدس / الكومة</strong></td>
+            <td>Stack / Heap</td>
+            <td>Stack: ذاكرة تلقائية سريعة؛ Heap: ذاكرة ديناميكية يديرها المبرمج</td>
+          </tr>
+          <tr>
+            <td><strong>التعقيد الخوارزمي</strong></td>
+            <td>Complexité (Big O)</td>
+            <td>مقياس لنمو زمن التنفيذ أو استهلاك الذاكرة كلما كبر حجم البيانات <code class="ltr">n</code></td>
+          </tr>
+          <tr>
+            <td><strong>مكتبة STL</strong></td>
+            <td>Standard Template Library</td>
+            <td>مكتبة جاهزة في C++ تحتوي على هياكل بيانات وخوارزميات عالية الأداء</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 1 -->
+  <section id="memory" class="card c-green">
+    <h2 class="sec-title"><span class="badge">1</span> الإدارة المتقدمة للذاكرة والمؤشرات</h2>
+    <h3>القاعدة الأساسية</h3>
+    <p>في C++، يمكنك التحكم المباشر في الذاكرة عبر:</p>
+    <ul>
+      <li><strong>المؤشرات (Pointeurs):</strong> تُعلن باستخدام <code class="ltr">*</code>، ونحصل على عنوان متغير باستخدام <code class="ltr">&amp;</code>.</li>
+      <li><strong>المراجع (Références):</strong> تُعلن باستخدام <code class="ltr">&amp;</code> ويجب تهيئتها فوراً ولا يمكن تغييرها لاحقاً.</li>
+      <li><strong>التخصيص الديناميكي (Allocation dynamique):</strong> نستخدم <code class="ltr">new</code> لحجز مساحة في الـ <em>Heap</em>، و<code class="ltr">delete</code> لتحريرها (أو <code class="ltr">delete[]</code> للمصفوفات).</li>
+    </ul>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 190" role="img" aria-label="رسم توضيحي يبين العلاقة بين المؤشر في الذاكرة المكدسة والبيانات في الكومة">
+        <rect x="20" y="25" width="210" height="140" rx="12" fill="#dcfce7" stroke="#059669" stroke-width="2"/>
+        <text x="125" y="50" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">الذاكرة المكدسة (Stack)</text>
+        <rect x="45" y="70" width="160" height="42" rx="6" fill="#fff" stroke="#059669"/>
+        <text x="125" y="96" text-anchor="middle" font-size="13" fill="#0f172a">p = 0x7FF0</text>
+        <circle cx="55" cy="91" r="4" fill="#16a34a" class="live-dot"/>
+        <text x="125" y="138" text-anchor="middle" font-size="12" fill="#065f46">متغير المؤشر (int* p)</text>
+
+        <rect x="410" y="25" width="210" height="140" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="515" y="50" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e40af">الذاكرة الديناميكية (Heap)</text>
+        <circle cx="515" cy="92" r="24" fill="none" stroke="#2563eb" stroke-width="2" class="radar-ring"/>
+        <rect x="440" y="70" width="150" height="42" rx="6" fill="#fff" stroke="#2563eb"/>
+        <text x="515" y="96" text-anchor="middle" font-size="13" fill="#0f172a">القيمة: 42</text>
+        <text x="515" y="138" text-anchor="middle" font-size="12" fill="#1e40af">العنوان: 0x7FF0 (new int)</text>
+
+        <path d="M 205 91 L 440 91" stroke="#059669" stroke-width="3" fill="none" class="flow-line"/>
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 205 91 L 440 91"/>
+        </circle>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0.7s" repeatCount="indefinite" path="M 205 91 L 440 91"/>
+        </circle>
+        <text x="322" y="78" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">يشير إلى العنوان</text>
+      </svg>
+      <div class="svg-caption">شكل 1: كيفية ربط المؤشر (Stack) بالمساحة المحجوزة ديناميكياً في (Heap) عبر العنوان</div>
+    </div>
+
+    <h3>مثال عملي خطوة بخطوة</h3>
+<pre><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">int</span> main() {
+    <span class="kw">int</span>* p = <span class="kw">new int</span>(<span class="nm">42</span>);   <span class="cm">// حجز عدد صحيح في Heap</span>
+    <span class="kw">int</span>&amp; ref = *p;          <span class="cm">// مرجع لنفس القيمة</span>
+    ref = <span class="nm">100</span>;              <span class="cm">// تعديل القيمة عبر المرجع</span>
+
+    cout &lt;&lt; *p &lt;&lt; endl;     <span class="cm">// النتيجة: 100</span>
+
+    <span class="kw">delete</span> p;               <span class="cm">// تحرير الذاكرة لتجنب تسرب الذاكرة</span>
+    p = <span class="kw">nullptr</span>;            <span class="cm">// تجنب المؤشر المتدلي (Dangling Pointer)</span>
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+    <div class="ok">
+      <strong>تحقق (النتيجة):</strong> بما أن <code class="ltr">ref</code> هو اسم بديل للمحتوى <code class="ltr">*p</code>، فإن تغيير <code class="ltr">ref</code> إلى <code class="ltr">100</code> يغير القيمة في العنوان <code class="ltr">0x7FF0</code> مباشرة، وبالتالي يطبع البرنامج <code class="ltr">100</code>.
+    </div>
+  </section>
+
+  <!-- Section 2 -->
+  <section id="bigo" class="card c-orange">
+    <h2 class="sec-title"><span class="badge">2</span> التعقيد الخوارزمي (Notation Big O)</h2>
+    <p>تصف علامة <strong>Big O</strong> أسوأ حالة (Worst Case) لنمو عدد العمليات أو الذاكرة بالنسبة لحجم المدخلات <code class="ltr">n</code>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>التعقيد (Big O)</th>
+            <th>الاسم</th>
+            <th>مثال</th>
+            <th>عدد العمليات لـ <code class="ltr">n = 1000</code></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="ltr">O(1)</code></td>
+            <td>ثابت (Constant)</td>
+            <td>الوصول لعنصر في مصفوفة <code class="ltr">a[i]</code></td>
+            <td><code class="ltr">1</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">O(log n)</code></td>
+            <td>لوغاريتمي (Logarithmique)</td>
+            <td>البحث الثنائي (Dichotomique)</td>
+            <td><code class="ltr">≈ 10</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">O(n)</code></td>
+            <td>خطي (Linéaire)</td>
+            <td>حلقة <code class="ltr">for</code> واحدة</td>
+            <td><code class="ltr">1,000</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">O(n log n)</code></td>
+            <td>شبه خطي</td>
+            <td>الفرز بالدمج (Merge Sort)</td>
+            <td><code class="ltr">≈ 10,000</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">O(n²)</code></td>
+            <td>تربيعي (Quadratique)</td>
+            <td>حلقتان متداخلتان</td>
+            <td><code class="ltr">1,000,000</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>مثال حسابي خطوة بخطوة</h3>
+    <div class="calc-box">
+T(n) = 3n² + 5n + 12
+1) نحذف الثوابت المضافة:      3n² + 5n
+2) نحتفظ بالحد الأكبر نمواً:   3n²
+3) نحذف المعامل الثابت (3):    O(n²)
+    </div>
+  </section>
+
+  <!-- Section 3 -->
+  <section id="linear" class="card c-purple">
+    <h2 class="sec-title"><span class="badge">3</span> الهياكل الخطية (Lists, Stacks, Queues)</h2>
+    <p>الهياكل الخطية ترتب العناصر بتتابع واحد تلو الآخر:</p>
+    <ul>
+      <li><strong>القائمة المترابطة (Liste chaînée):</strong> كل عقدة (Node) تحتوي على قيمة ومؤشر للعقدة التالية (بسيطة) أو التالية والسابقة (مزدوجة).</li>
+      <li><strong>المكدس (Pile / Stack):</strong> مبدأ <strong>LIFO</strong> (آخر من يدخل أول من يخرج)، مثل كومة الأطباق.</li>
+      <li><strong>الطابور (File / Queue):</strong> مبدأ <strong>FIFO</strong> (أول من يدخل أول من يخرج)، مثل صف الانتظار.</li>
+    </ul>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 165" role="img" aria-label="رسم متحرك يوضح قائمة مترابطة بسيطة مع تدفق المؤشرات بين العقد">
+        <text x="320" y="25" text-anchor="middle" font-size="14" font-weight="bold" fill="#5b21b6">قائمة مترابطة بسيطة (Singly Linked List)</text>
+        <rect x="30" y="55" width="110" height="58" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+        <text x="85" y="88" text-anchor="middle" font-size="14" font-weight="bold" fill="#4c1d95">10 | next</text>
+
+        <rect x="210" y="55" width="110" height="58" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+        <text x="265" y="88" text-anchor="middle" font-size="14" font-weight="bold" fill="#4c1d95">20 | next</text>
+
+        <rect x="390" y="55" width="110" height="58" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+        <text x="445" y="88" text-anchor="middle" font-size="14" font-weight="bold" fill="#4c1d95">30 | null</text>
+
+        <text x="565" y="88" text-anchor="middle" font-size="13" font-weight="bold" fill="#dc2626">nullptr</text>
+
+        <path d="M 140 84 L 210 84" stroke="#7c3aed" stroke-width="3" fill="none" class="flow-line fast"/>
+        <path d="M 320 84 L 390 84" stroke="#7c3aed" stroke-width="3" fill="none" class="flow-line fast"/>
+        <path d="M 500 84 L 540 84" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4 4"/>
+
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2.2s" begin="0s" repeatCount="indefinite" path="M 140 84 L 210 84 M 320 84 L 390 84"/>
+        </circle>
+        <circle r="5" fill="#059669">
+          <animateMotion dur="2.2s" begin="0.8s" repeatCount="indefinite" path="M 140 84 L 210 84 M 320 84 L 390 84"/>
+        </circle>
+        <text x="85" y="135" text-anchor="middle" font-size="12" fill="#64748b">الرأس (Head)</text>
+        <text x="445" y="135" text-anchor="middle" font-size="12" fill="#64748b">الذيل (Tail)</text>
+      </svg>
+      <div class="svg-caption">شكل 2: انتقال المؤشر من عقدة إلى أخرى في قائمة مترابطة حتى الوصول إلى nullptr</div>
+    </div>
+
+<pre><span class="kw">struct</span> <span class="tp">Node</span> {
+    <span class="kw">int</span> data;
+    <span class="tp">Node</span>* next;
+    <span class="tp">Node</span>(<span class="kw">int</span> val) : data(val), next(<span class="kw">nullptr</span>) {}
+};</pre>
+  </section>
+
+  <!-- Section 4 -->
+  <section id="nonlinear" class="card c-blue">
+    <h2 class="sec-title"><span class="badge">4</span> الهياكل غير الخطية (ABR &amp; Graphes)</h2>
+    <ul>
+      <li><strong>شجرة البحث الثنائية (ABR / BST):</strong> لكل عقدة، جميع القيم في الابن <em>الأيسر أصغر</em> منها، وجميع القيم في الابن <em>الأيمن أكبر</em> منها.</li>
+      <li><strong>المبيان / الرسم البياني (Graphe):</strong> مجموعة من العقد (Sommets) متصلة بأضلاع (Arêtes)؛ قد يكون موجهاً أو غير موجه.</li>
+    </ul>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 205" role="img" aria-label="رسم مقارنة بين شجرة البحث الثنائية ABR ومبيان Graphe">
+        <!-- BST -->
+        <text x="165" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d4ed8">شجرة بحث ثنائية (ABR)</text>
+        <line x1="165" y1="62" x2="105" y2="115" stroke="#2563eb" stroke-width="2.5" class="flow-line slow"/>
+        <line x1="165" y1="62" x2="225" y2="115" stroke="#2563eb" stroke-width="2.5" class="flow-line slow"/>
+        <line x1="105" y1="115" x2="70" y2="165" stroke="#2563eb" stroke-width="2" class="flow-line slow"/>
+        <line x1="105" y1="115" x2="140" y2="165" stroke="#2563eb" stroke-width="2" class="flow-line slow"/>
+        <circle cx="165" cy="62" r="19" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="165" y="67" text-anchor="middle" font-size="13" font-weight="bold">50</text>
+        <circle cx="105" cy="115" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="105" y="120" text-anchor="middle" font-size="13" font-weight="bold">30</text>
+        <circle cx="225" cy="115" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="225" y="120" text-anchor="middle" font-size="13" font-weight="bold">70</text>
+        <circle cx="70" cy="165" r="16" fill="#eff6ff" stroke="#2563eb"/>
+        <text x="70" y="170" text-anchor="middle" font-size="12">20</text>
+        <circle cx="140" cy="165" r="16" fill="#eff6ff" stroke="#2563eb"/>
+        <text x="140" y="170" text-anchor="middle" font-size="12">40</text>
+
+        <!-- Divider -->
+        <line x1="320" y1="20" x2="320" y2="190" stroke="#cbd5e1" stroke-dasharray="6 5" stroke-width="2"/>
+
+        <!-- Graph -->
+        <text x="480" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#0d9488">مبيان (Graphe)</text>
+        <path d="M 415 70 L 545 70 L 480 165 Z" stroke="#0d9488" stroke-width="2.5" fill="none" class="flow-line"/>
+        <circle r="5" fill="#db2777">
+          <animateMotion dur="3s" begin="0s" repeatCount="indefinite" path="M 415 70 L 545 70 L 480 165 Z"/>
+        </circle>
+        <circle cx="415" cy="70" r="18" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+        <text x="415" y="75" text-anchor="middle" font-size="13" font-weight="bold">A</text>
+        <circle cx="545" cy="70" r="18" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+        <text x="545" y="75" text-anchor="middle" font-size="13" font-weight="bold">B</text>
+        <circle cx="480" cy="165" r="18" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+        <text x="480" y="170" text-anchor="middle" font-size="13" font-weight="bold">C</text>
+      </svg>
+      <div class="svg-caption">شكل 3: مقارنة بصرية بين شجرة البحث الثنائية (ABR) والمبيان (Graphe) ذي الحلقات</div>
+    </div>
+  </section>
+
+  <!-- Section 5 -->
+  <section id="algo" class="card c-red">
+    <h2 class="sec-title"><span class="badge">5</span> الخوارزميات الكلاسيكية (الفرز والبحث)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الخوارزمية</th>
+            <th>الشرط / الفكرة</th>
+            <th>المتوسط</th>
+            <th>أسوأ حالة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>البحث الثنائي (Dichotomique)</strong></td>
+            <td>المصفوفة يجب أن تكون <strong>مرتبة</strong></td>
+            <td><code class="ltr">O(log n)</code></td>
+            <td><code class="ltr">O(log n)</code></td>
+          </tr>
+          <tr>
+            <td><strong>الفرز بالدمج (Merge Sort)</strong></td>
+            <td>فرّق تسد: تقسيم ثم دمج</td>
+            <td><code class="ltr">O(n log n)</code></td>
+            <td><code class="ltr">O(n log n)</code></td>
+          </tr>
+          <tr>
+            <td><strong>الفرز السريع (Quick Sort)</strong></td>
+            <td>فرّق تسد: اختيار محور (Pivot)</td>
+            <td><code class="ltr">O(n log n)</code></td>
+            <td><code class="ltr">O(n²)</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>مثال البحث الثنائي (Binary Search)</h3>
+<pre><span class="kw">int</span> binarySearch(<span class="kw">int</span> arr[], <span class="kw">int</span> n, <span class="kw">int</span> target) {
+    <span class="kw">int</span> left = <span class="nm">0</span>, right = n - <span class="nm">1</span>;
+    <span class="kw">while</span> (left &lt;= right) {
+        <span class="kw">int</span> mid = left + (right - left) / <span class="nm">2</span>;
+        <span class="kw">if</span> (arr[mid] == target) <span class="kw">return</span> mid;
+        <span class="kw">else if</span> (arr[mid] &lt; target) left = mid + <span class="nm">1</span>;
+        <span class="kw">else</span> right = mid - <span class="nm">1</span>;
+    }
+    <span class="kw">return</span> -<span class="nm">1</span>;
+}</pre>
+  </section>
+
+  <!-- Section 6 -->
+  <section id="stl" class="card c-teal">
+    <h2 class="sec-title"><span class="badge">6</span> مكتبة القوالب القياسية (STL)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الحاوية (Container)</th>
+            <th>الخاصية الرئيسية</th>
+            <th>الوصول / البحث</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="ltr">std::vector</code></td>
+            <td>مصفوفة ديناميكية متجاورة في الذاكرة</td>
+            <td>وصول عشوائي <code class="ltr">O(1)</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">std::list</code></td>
+            <td>قائمة مترابطة مزدوجة</td>
+            <td>إدراج/حذف سريع <code class="ltr">O(1)</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">std::set</code></td>
+            <td>عناصر فريدة ومرتبة تلقائياً</td>
+            <td>بحث <code class="ltr">O(log n)</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">std::map</code></td>
+            <td>أزواج (مفتاح، قيمة) مرتبة حسب المفتاح</td>
+            <td>بحث <code class="ltr">O(log n)</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+<pre><span class="kw">#include</span> <span class="st">&lt;vector&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;map&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;set&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;list&gt;</span>
+
+std::<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt; v = {<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>};
+v.push_back(<span class="nm">4</span>);
+
+std::<span class="tp">map</span>&lt;std::string, <span class="kw">int</span>&gt; ages;
+ages[<span class="st">"Ali"</span>] = <span class="nm">20</span>;
+
+std::<span class="tp">set</span>&lt;<span class="kw">int</span>&gt; s = {<span class="nm">5</span>, <span class="nm">1</span>, <span class="nm">5</span>}; <span class="cm">// تصبح {1, 5} تلقائياً</span></pre>
+  </section>
+
+  <!-- Section 7 -->
+  <section id="errors" class="card c-orange">
+    <h2 class="sec-title"><span class="badge">7</span> الأخطاء الشائعة والتلخيص</h2>
+    <div class="warn">
+      <strong>⚠️ خطأ 1 — تسرب الذاكرة (Memory Leak):</strong> استخدام <code class="ltr">new</code> دون استخدام <code class="ltr">delete</code> لاحقاً يؤدي إلى استنزاف ذاكرة الحاسوب.
+    </div>
+    <div class="warn">
+      <strong>⚠️ خطأ 2 — المؤشر المتدلي (Dangling Pointer):</strong> استخدام مؤشر بعد استدعاء <code class="ltr">delete</code> عليه. الحل: أعد تعيينه فوراً إلى <code class="ltr">nullptr</code>.
+    </div>
+    <div class="warn">
+      <strong>⚠️ خطأ 3 — البحث الثنائي على مصفوفة غير مرتبة:</strong> يعطي نتائج خاطئة لأن خوارزمية البحث الثنائي تفترض أن العناصر مرتبة تصاعدياً أو تنازلياً.
+    </div>
+  </section>
+
+  <!-- Section 8 -->
+  <section id="exo" class="card c-pink">
+    <h2 class="sec-title"><span class="badge">8</span> تمارين محلولة + تمرين إضافي</h2>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 1: التعقيد الخوارزمي</div>
+      <p>ما هو تعقيد حلقتين متداخلتين كل منهما تدور من <code class="ltr">0</code> إلى <code class="ltr">n</code>؟</p>
+      <div class="sol"><strong>الحل:</strong> الحلقة الخارجية تُنفذ <code class="ltr">n</code> مرة، والداخلية <code class="ltr">n</code> مرة لكل دورة، إذن التعقيد هو <code class="ltr">O(n²)</code>.</div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 2: تحرير المصفوفة الديناميكية</div>
+      <p>كيف نحرر مصفوفة محجوزة عبر <code class="ltr">int* t = new int[10];</code>؟</p>
+      <div class="sol"><strong>الحل:</strong> نستخدم <code class="ltr">delete[] t;</code> (وليس <code class="ltr">delete t;</code> فقط) ثم <code class="ltr">t = nullptr;</code>.</div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 3: اختيار حاوية STL</div>
+      <p>تريد تخزين أرقام بدون تكرار مع بقائها مرتبة تلقائياً. أي حاوية تختار؟</p>
+      <div class="sol"><strong>الحل:</strong> نختار <code class="ltr">std::set</code> لأنها تمنع التكرار وترتب العناصر تلقائياً.</div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 4: المكدس أم الطابور؟</div>
+      <p>إذا أدخلنا القيم <code class="ltr">1, 2, 3</code> في مكدس (Stack)، ما هي أول قيمة تخرج؟</p>
+      <div class="sol"><strong>الحل:</strong> القيمة <code class="ltr">3</code> لأن المكدس يعمل بمبدأ <strong>LIFO</strong> (آخر من يدخل أول من يخرج).</div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">تمرين إضافي (صحيح أم خطأ؟)</div>
+      <p>1) المرجع (Reference) يمكن أن يكون <code class="ltr">nullptr</code>.<br>
+         2) في شجرة البحث الثنائية (ABR)، القيم الأيمن دائماً أكبر من العقدة الأب.</p>
+      <div class="sol"><strong>الحل:</strong> 1) <strong>خطأ</strong> (يجب ربطه بمتغير حقيقي). 2) <strong>صحيح</strong>.</div>
+    </div>
+  </section>
+
+  <footer>
+    تم إعداد هذه الصفحة التعليمية لتكون متجاوبة وجاهزة للطباعة أو الحفظ بصيغة PDF عبر الزر العلوي (prête à imprimer en PDF).
+  </footer>
+
+</div>
+</body>
+</html>
