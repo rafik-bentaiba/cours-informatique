@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الاتصال بقاعدة البيانات باستخدام PDO - عمليات CRUD</title>
+<style>
+  :root {
+    --font: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --code-bg: #0f172a;
+    --code-text: #f8fafc;
+
+    /* ألوان الأقسام */
+    --c-green: #16a34a;
+    --c-orange: #ea580c;
+    --c-purple: #7c3aed;
+    --c-blue: #2563eb;
+    --c-red: #dc2626;
+    --c-teal: #0d9488;
+    --c-pink: #db2777;
+    --c-slate: #475569;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  .ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    font-family: Consolas, "Courier New", monospace;
+    background: #eef2ff;
+    color: #1e3a8a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.92em;
+  }
+
+  /* زر الطباعة الثابت */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 9999;
+    background: #0f172a;
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: var(--font);
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+    transition: transform 0.2s, background 0.2s;
+  }
+  .print-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+
+  /* الترويسة (Hero) */
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb, #0284c7, #1d4ed8);
+    background-size: 200% 200%;
+    animation: heroShift 8s ease infinite, fadeInUp 0.7s ease both;
+    color: #fff;
+    padding: 40px 28px;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.22);
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: 2.1rem;
+    line-height: 1.3;
+  }
+  .hero .subtitle {
+    margin: 0 0 20px;
+    font-size: 1.1rem;
+    opacity: 0.95;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  /* فهرس المحتويات */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-right: 5px solid var(--c-blue);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    animation: fadeInUp 0.8s ease both;
+  }
+  .toc h3 {
+    margin: 0 0 12px;
+    color: var(--c-blue);
+    border-right: none;
+    padding-right: 0;
+  }
+  .toc ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px 16px;
+  }
+  .toc a {
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
+    display: inline-block;
+    padding: 4px 0;
+    transition: color 0.2s, transform 0.2s;
+  }
+  .toc a:hover {
+    color: var(--c-blue);
+    transform: translateX(-4px);
+  }
+
+  /* البطاقات والأقسام */
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 26px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    animation: fadeInUp 0.9s ease both;
+  }
+
+  h2 {
+    margin: 0 0 16px;
+    font-size: 1.45rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #f1f5f9;
+  }
+  .badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    margin: 22px 0 10px;
+    font-size: 1.15rem;
+    padding-right: 12px;
+    border-right: 4px solid var(--c-blue);
+  }
+
+  /* ألوان العناوين حسب القسم */
+  .s-green h2 { color: var(--c-green); } .s-green .badge { background: var(--c-green); } .s-green h3 { border-right-color: var(--c-green); }
+  .s-orange h2 { color: var(--c-orange); } .s-orange .badge { background: var(--c-orange); } .s-orange h3 { border-right-color: var(--c-orange); }
+  .s-purple h2 { color: var(--c-purple); } .s-purple .badge { background: var(--c-purple); } .s-purple h3 { border-right-color: var(--c-purple); }
+  .s-blue h2 { color: var(--c-blue); } .s-blue .badge { background: var(--c-blue); } .s-blue h3 { border-right-color: var(--c-blue); }
+  .s-red h2 { color: var(--c-red); } .s-red .badge { background: var(--c-red); } .s-red h3 { border-right-color: var(--c-red); }
+  .s-teal h2 { color: var(--c-teal); } .s-teal .badge { background: var(--c-teal); } .s-teal h3 { border-right-color: var(--c-teal); }
+  .s-pink h2 { color: var(--c-pink); } .s-pink .badge { background: var(--c-pink); } .s-pink h3 { border-right-color: var(--c-pink); }
+  .s-slate h2 { color: var(--c-slate); } .s-slate .badge { background: var(--c-slate); } .s-slate h3 { border-right-color: var(--c-slate); }
+
+  /* الجداول */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.95rem;
+    text-align: center;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+  }
+  th {
+    background: #1e293b;
+    color: #fff;
+    font-weight: 700;
+  }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody tr:hover { background: #f1f5f9; }
+  .s-green th { background: var(--c-green); }
+  .s-orange th { background: var(--c-orange); }
+  .s-purple th { background: var(--c-purple); }
+  .s-blue th { background: var(--c-blue); }
+  .s-red th { background: var(--c-red); }
+  .s-teal th { background: var(--c-teal); }
+  .s-pink th { background: var(--c-pink); }
+  .s-slate th { background: var(--c-slate); }
+
+  /* صناديق المعلومات */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 16px 0;
+    border: 1px solid transparent;
+  }
+  .box {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    border-right: 5px solid #2563eb;
+  }
+  .warn {
+    background: #fefce8;
+    border-color: #fde047;
+    border-right: 5px solid #ca8a04;
+  }
+  .ok {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    border-right: 5px solid #16a34a;
+  }
+
+  /* مقاطع الكود */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    padding: 16px 18px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    border-right: 5px solid #38bdf8;
+    margin: 14px 0;
+  }
+  .s-green pre { border-right-color: var(--c-green); }
+  .s-orange pre { border-right-color: var(--c-orange); }
+  .s-purple pre { border-right-color: var(--c-purple); }
+  .s-blue pre { border-right-color: var(--c-blue); }
+  .s-red pre { border-right-color: var(--c-red); }
+  .s-teal pre { border-right-color: var(--c-teal); }
+
+  /* التمارين والحلول */
+  .exo-card {
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-right: 6px solid var(--c-slate);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+  .exo-card h4 {
+    margin: 0 0 8px;
+    color: #0f172a;
+    font-size: 1.05rem;
+  }
+  .sol {
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 10px;
+  }
+  .sol strong { color: var(--c-green); }
+
+  /* الرسوم التوضيحية SVG */
+  .svg-wrap {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 20px 0;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  /* كلاسات حركة SVG */
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.4s linear infinite;
+  }
+  .flow-line.slow { animation-duration: 2.6s; }
+  .flow-line.fast { animation-duration: 0.9s; }
+  .pulse-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+  .ring-pulse { animation: ringExpand 2.2s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+  .float-y { animation: floatY 3s ease-in-out infinite; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.92rem;
+    padding: 20px 0 0;
+  }
+
+  /* الحركات CSS */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    from { stroke-dashoffset: 28; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @keyframes ringExpand {
+    0% { transform: scale(1); opacity: 0.85; }
+    100% { transform: scale(2.1); opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  /* التجاوب مع الهاتف */
+  @media (max-width: 640px) {
+    .hero { padding: 28px 16px; }
+    .hero h1 { font-size: 1.55rem; }
+    section { padding: 18px 16px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 12px; }
+    table { font-size: 0.85rem; }
+    th, td { padding: 8px 6px; }
+  }
+
+  /* إعدادات الطباعة PDF */
+  @page { margin: 1.4cm; }
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+    body {
+      background: #fff;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .print-btn { display: none !important; }
+    .container { max-width: 100%; padding: 0; }
+    .hero {
+      background: #1d4ed8 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      box-shadow: none;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .hero h1 { font-size: 22px; }
+    .hero .subtitle { font-size: 13px; }
+    section, .toc, .box, .warn, .ok, .exo-card, .svg-wrap, pre, table {
+      page-break-inside: avoid;
+      break-inside: avoid;
+      box-shadow: none;
+    }
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    table { font-size: 11px; }
+    th, .badge, .box, .warn, .ok, pre, svg {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    pre { font-size: 11px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; }
+    .toc { padding: 14px 18px; }
+    section { padding: 16px 18px; margin-bottom: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- Hero -->
+  <header class="hero">
+    <h1>الاتصال بقاعدة البيانات باستخدام PDO</h1>
+    <p class="subtitle">تنفيذ استعلامات SQL الأساسية: عمليات CRUD (إضافة، قراءة، تعديل، حذف) بطريقة آمنة واحترافية</p>
+    <div class="chips">
+      <span class="chip">PDO (PHP Data Objects)</span>
+      <span class="chip">CRUD</span>
+      <span class="chip">الاستعلامات المحضّرة (Prepared Statements)</span>
+      <span class="chip">الحماية من SQL Injection</span>
+      <span class="chip">try / catch</span>
+    </div>
+  </header>
+
+  <!-- Table des matières -->
+  <nav class="toc">
+    <h3>📑 فهرس الدرس</h3>
+    <ul>
+      <li><a href="#s1">1. تذكير بالمفاهيم الأساسية</a></li>
+      <li><a href="#s2">2. الاتصال بقاعدة البيانات عبر PDO</a></li>
+      <li><a href="#s3">3. الإضافة (Create - INSERT)</a></li>
+      <li><a href="#s4">4. القراءة (Read - SELECT)</a></li>
+      <li><a href="#s5">5. التعديل (Update - UPDATE)</a></li>
+      <li><a href="#s6">6. الحذف (Delete - DELETE)</a></li>
+      <li><a href="#s7">7. الأخطاء الشائعة</a></li>
+      <li><a href="#s8">8. جدول ملخص وتمارين محلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- Section 1: Vocabulaire & Règles -->
+  <section id="s1" class="s-green">
+    <h2><span class="badge">1</span> تذكير بالمفاهيم الأساسية</h2>
+    <p>قبل البدء بكتابة شيفرات PHP للتعامل مع قواعد البيانات، نحتاج لفهم المصطلحات الأساسية التي سنستخدمها طوال الدرس.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>المصطلح</th>
+          <th>الاسم بالأجنبية</th>
+          <th>التعريف المبسط</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>PDO</strong></td>
+          <td><span class="ltr">PHP Data Objects</span></td>
+          <td>إضافة مدمجة في PHP توفر واجهة موحدة وآمنة للاتصال بمختلف قواعد البيانات (MySQL, PostgreSQL, SQLite...).</td>
+        </tr>
+        <tr>
+          <td><strong>DSN</strong></td>
+          <td><span class="ltr">Data Source Name</span></td>
+          <td>نص يحدد معلومات الاتصال: نوع قاعدة البيانات، اسم الخادم، اسم القاعدة، والترميز.</td>
+        </tr>
+        <tr>
+          <td><strong>CRUD</strong></td>
+          <td><span class="ltr">Create, Read, Update, Delete</span></td>
+          <td>العمليات الأربع الأساسية على البيانات: الإضافة، القراءة، التعديل، والحذف.</td>
+        </tr>
+        <tr>
+          <td><strong>استعلام محضّر</strong></td>
+          <td><span class="ltr">Prepared Statement</span></td>
+          <td>تقنية تفصل بين بنية أمر SQL والقيم المدخلة من المستخدم لمنع هجمات حقن SQL.</td>
+        </tr>
+        <tr>
+          <td><strong>حقن SQL</strong></td>
+          <td><span class="ltr">SQL Injection</span></td>
+          <td>ثغرة أمنية خطيرة تسمح للمهاجم بتمرير أوامر SQL خبيثة عبر حقول الإدخال.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 190" role="img" aria-label="مخطط الاتصال العام بين المتصفح و PHP و PDO وقاعدة البيانات MySQL">
+        <!-- Client -->
+        <rect x="20" y="60" width="110" height="70" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+        <text x="75" y="92" text-anchor="middle" font-size="14" font-weight="bold" fill="#0c4a6e">المتصفح</text>
+        <text x="75" y="112" text-anchor="middle" font-size="11" fill="#0369a1">HTML / Form</text>
+
+        <!-- PHP / PDO -->
+        <rect x="220" y="45" width="180" height="100" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5" class="float-y"/>
+        <text x="310" y="80" text-anchor="middle" font-size="15" font-weight="bold" fill="#14532d">خادم PHP</text>
+        <rect x="250" y="94" width="120" height="34" rx="8" fill="#16a34a"/>
+        <text x="310" y="116" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">طبقة PDO</text>
+        <circle cx="385" cy="60" r="5" fill="#22c55e" class="pulse-dot"/>
+
+        <!-- Database -->
+        <ellipse cx="550" cy="70" rx="60" ry="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+        <path d="M490 70 v55 a60 18 0 0 0 120 0 v-55" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+        <ellipse cx="550" cy="125" rx="60" ry="18" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>
+        <text x="550" y="102" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">MySQL</text>
+        <text x="550" y="118" text-anchor="middle" font-size="10" fill="#1d4ed8">قاعدة البيانات</text>
+
+        <!-- Animated flow lines -->
+        <line x1="130" y1="95" x2="220" y2="95" stroke="#0284c7" stroke-width="3" class="flow-line"/>
+        <line x1="400" y1="95" x2="490" y2="95" stroke="#16a34a" stroke-width="3" class="flow-line fast"/>
+
+        <!-- Moving packets -->
+        <circle r="5" fill="#0284c7">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M130 95 L220 95"/>
+        </circle>
+        <circle r="5" fill="#0ea5e9">
+          <animateMotion dur="2s" begin="0.8s" repeatCount="indefinite" path="M130 95 L220 95"/>
+        </circle>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="1.8s" begin="0s" repeatCount="indefinite" path="M400 95 L490 95"/>
+        </circle>
+        <circle r="5" fill="#22c55e">
+          <animateMotion dur="1.8s" begin="0.9s" repeatCount="indefinite" path="M490 95 L400 95"/>
+        </circle>
+
+        <text x="175" y="82" text-anchor="middle" font-size="10" fill="#0369a1">طلب HTTP</text>
+        <text x="445" y="82" text-anchor="middle" font-size="10" fill="#15803d">استعلام SQL</text>
+      </svg>
+      <div class="svg-caption">شكل 1: البنية العامة للاتصال بين المتصفح وطبقة PDO وقاعدة البيانات MySQL</div>
+    </div>
+  </section>
+
+  <!-- Section 2: Connexion PDO -->
+  <section id="s2" class="s-blue">
+    <h2><span class="badge">2</span> الاتصال بقاعدة البيانات عبر PDO</h2>
+    <p><strong>القاعدة:</strong> لإنشاء اتصال، نكوّن كائناً من الفئة <code class="ltr">PDO</code> مع تمرير نص <code class="ltr">DSN</code> واسم المستخدم وكلمة المرور، ونضعه داخل كتلة <code class="ltr">try ... catch</code> لالتقاط أي خطأ محتمل.</p>
+
+    <h3>مثال عملي كامل (ملف db.php)</h3>
+<pre><code>&lt;?php
+$host = 'localhost';
+$dbname = 'school_db';
+$user = 'root';
+$pass = '';
+
+try {
+    $dsn = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
+    $pdo = new PDO($dsn, $user, $pass);
+    // تفعيل عرض الأخطاء كاستثناءات (Exceptions)
+    $pdo-&gt;setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    // ضبط جلب البيانات كمصفوفة ترابطية افتراضياً
+    $pdo-&gt;setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    die("فشل الاتصال بقاعدة البيانات: " . $e-&gt;getMessage());
+}
+?&gt;</code></pre>
+
+    <div class="box">
+      <strong>لماذا نستخدم <code class="ltr">charset=utf8mb4</code>؟</strong><br>
+      لضمان حفظ وعرض النصوص العربية والرموز الخاصة والرموز التعبيرية (Emoji) بدون ظهور علامات استفهام <code class="ltr">???</code>.
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 160" role="img" aria-label="خطوات تنفيذ الاستعلام المحضر في PDO">
+        <!-- Step 1 -->
+        <rect x="20" y="45" width="130" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="85" y="75" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">1. prepare()</text>
+        <text x="85" y="96" text-anchor="middle" font-size="11" fill="#3b82f6">تحضير القالب</text>
+
+        <!-- Step 2 -->
+        <rect x="195" y="45" width="130" height="70" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="260" y="75" text-anchor="middle" font-size="13" font-weight="bold" fill="#4c1d95">2. execute()</text>
+        <text x="260" y="96" text-anchor="middle" font-size="11" fill="#7c3aed">تمرير القيم بأمان</text>
+
+        <!-- Step 3 -->
+        <rect x="370" y="45" width="130" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="435" y="75" text-anchor="middle" font-size="13" font-weight="bold" fill="#14532d">3. fetch()</text>
+        <text x="435" y="96" text-anchor="middle" font-size="11" fill="#16a34a">جلب النتيجة</text>
+
+        <!-- Live pulse indicator -->
+        <circle cx="575" cy="80" r="14" fill="#2563eb" opacity="0.25" class="ring-pulse"/>
+        <circle cx="575" cy="80" r="8" fill="#16a34a" class="pulse-dot"/>
+        <text x="575" y="112" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d">آمن 100%</text>
+
+        <!-- Lines -->
+        <line x1="150" y1="80" x2="195" y2="80" stroke="#2563eb" stroke-width="3" class="flow-line"/>
+        <line x1="325" y1="80" x2="370" y2="80" stroke="#7c3aed" stroke-width="3" class="flow-line"/>
+        <line x1="500" y1="80" x2="560" y2="80" stroke="#16a34a" stroke-width="3" class="flow-line slow"/>
+
+        <!-- Packets -->
+        <circle r="4" fill="#2563eb">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M150 80 L195 80"/>
+        </circle>
+        <circle r="4" fill="#7c3aed">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M325 80 L370 80"/>
+        </circle>
+        <circle r="4" fill="#16a34a">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M500 80 L560 80"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: دورة حياة الاستعلام المحضّر (Prepared Statement) خطوة بخطوة</div>
+    </div>
+  </section>
+
+  <!-- Section 3: CREATE -->
+  <section id="s3" class="s-orange">
+    <h2><span class="badge">3</span> الإضافة (Create - INSERT)</h2>
+    <p><strong>القاعدة:</strong> نستخدم أمر SQL <code class="ltr">INSERT INTO</code> مع علامات استفهام <code class="ltr">?</code> أو معاملات مسمّاة مثل <code class="ltr">:name</code>، ثم نمرر القيم في الدالة <code class="ltr">execute()</code>.</p>
+
+    <h3>مثال عملي: إضافة طالب جديد إلى جدول <code class="ltr">students</code></h3>
+<pre><code>&lt;?php
+require 'db.php';
+
+$name  = "أمين";
+$email = "amine@example.com";
+$age   = 20;
+
+$sql = "INSERT INTO students (name, email, age) VALUES (:name, :email, :age)";
+$stmt = $pdo-&gt;prepare($sql);
+$stmt-&gt;execute([
+    ':name'  =&gt; $name,
+    ':email' =&gt; $email,
+    ':age'   =&gt; $age
+]);
+
+echo "تمت الإضافة بنجاح! رقم المعرّف الجديد: " . $pdo-&gt;lastInsertId();
+?&gt;</code></pre>
+
+    <div class="ok">
+      <strong>التحقق من النتيجة:</strong> الدالة <code class="ltr">$pdo-&gt;lastInsertId()</code> تُعيد رقم <code class="ltr">id</code> التلقائي (AUTO_INCREMENT) لآخر سجل تمت إضافته بنجاح.
+    </div>
+  </section>
+
+  <!-- Section 4: READ -->
+  <section id="s4" class="s-purple">
+    <h2><span class="badge">4</span> القراءة (Read - SELECT)</h2>
+    <p><strong>القاعدة:</strong> لقراءة البيانات نستخدم <code class="ltr">SELECT</code>. لجلب <strong>صف واحد</strong> نستخدم <code class="ltr">fetch()</code>، ولجلب <strong>عدة صفوف</strong> نستخدم <code class="ltr">fetchAll()</code>.</p>
+
+    <h3>مثال 1: جلب جميع الطلاب وعرضهم</h3>
+<pre><code>&lt;?php
+require 'db.php';
+
+$sql = "SELECT id, name, email, age FROM students ORDER BY id DESC";
+$stmt = $pdo-&gt;query($sql); // لا توجد مدخلات من المستخدم
+$students = $stmt-&gt;fetchAll();
+
+foreach ($students as $student) {
+    echo htmlspecialchars($student['name']) . " - " . $student['age'] . " سنة&lt;br&gt;";
+}
+?&gt;</code></pre>
+
+    <h3>مثال 2: جلب طالب واحد حسب المعرّف (ID)</h3>
+<pre><code>&lt;?php
+$id = 1;
+$stmt = $pdo-&gt;prepare("SELECT * FROM students WHERE id = ?");
+$stmt-&gt;execute([$id]);
+$student = $stmt-&gt;fetch();
+
+if ($student) {
+    echo "الطالب: " . htmlspecialchars($student['name']);
+} else {
+    echo "الطالب غير موجود.";
+}
+?&gt;</code></pre>
+
+    <div class="box">
+      <strong>ملاحظة أمنية مهمة:</strong> عند طباعة بيانات قادمة من قاعدة البيانات داخل HTML، استخدم دائماً الدالة <code class="ltr">htmlspecialchars()</code> للحماية من هجمات XSS.
+    </div>
+  </section>
+
+  <!-- Section 5: UPDATE -->
+  <section id="s5" class="s-teal">
+    <h2><span class="badge">5</span> التعديل (Update - UPDATE)</h2>
+    <p><strong>القاعدة:</strong> لتحديث سجل موجود نستخدم <code class="ltr">UPDATE</code> مع الشرط الإلزامي <code class="ltr">WHERE</code> لتحديد السجل المطلوب فقط.</p>
+
+    <h3>مثال عملي: تعديل عمر طالب معيّن</h3>
+<pre><code>&lt;?php
+require 'db.php';
+
+$id     = 1;
+$newAge = 21;
+
+$sql = "UPDATE students SET age = :age WHERE id = :id";
+$stmt = $pdo-&gt;prepare($sql);
+$stmt-&gt;execute([
+    ':age' =&gt; $newAge,
+    ':id'  =&gt; $id
+]);
+
+echo "عدد السجلات التي تم تعديلها: " . $stmt-&gt;rowCount();
+?&gt;</code></pre>
+
+    <div class="ok">
+      <strong>التحقق:</strong> الدالة <code class="ltr">$stmt-&gt;rowCount()</code> تخبرنا بعدد الصفوف التي تغيّرت فعلياً (0 إذا لم يتطابق أي سجل أو لم تتغير القيمة).
+    </div>
+  </section>
+
+  <!-- Section 6: DELETE -->
+  <section id="s6" class="s-red">
+    <h2><span class="badge">6</span> الحذف (Delete - DELETE)</h2>
+    <p><strong>القاعدة:</strong> لحذف سجل من الجدول نستخدم <code class="ltr">DELETE FROM</code> مع الشرط <code class="ltr">WHERE</code>. هذه العملية نهائية ولا يمكن التراجع عنها.</p>
+
+    <h3>مثال عملي: حذف طالب حسب رقم المعرّف</h3>
+<pre><code>&lt;?php
+require 'db.php';
+
+$id = 5;
+
+$sql = "DELETE FROM students WHERE id = :id";
+$stmt = $pdo-&gt;prepare($sql);
+$stmt-&gt;execute([':id' =&gt; $id]);
+
+if ($stmt-&gt;rowCount() &gt; 0) {
+    echo "تم حذف الطالب بنجاح.";
+} else {
+    echo "لم يتم العثور على الطالب.";
+}
+?&gt;</code></pre>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 175" role="img" aria-label="مقارنة بين الاستعلام المباشر غير الآمن والاستعلام المحضر الآمن">
+        <!-- Unsafe box -->
+        <rect x="20" y="25" width="275" height="125" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="157" y="52" text-anchor="middle" font-size="14" font-weight="bold" fill="#991b1b">❌ استعلام مباشر (خطير)</text>
+        <rect x="40" y="66" width="235" height="36" rx="6" fill="#fee2e2"/>
+        <text x="157" y="89" text-anchor="middle" font-size="11" font-family="Consolas, monospace" fill="#7f1d1d">"SELECT * WHERE id=" . $id</text>
+        <text x="157" y="128" text-anchor="middle" font-size="12" fill="#b91c1c">عرضة لهجمات SQL Injection</text>
+
+        <!-- Safe box -->
+        <rect x="345" y="25" width="275" height="125" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="482" y="52" text-anchor="middle" font-size="14" font-weight="bold" fill="#166534">✅ استعلام محضّر (آمن)</text>
+        <rect x="365" y="66" width="235" height="36" rx="6" fill="#dcfce7"/>
+        <text x="482" y="89" text-anchor="middle" font-size="11" font-family="Consolas, monospace" fill="#14532d">prepare("... WHERE id = ?")</text>
+        <text x="482" y="128" text-anchor="middle" font-size="12" fill="#15803d">فصل تام بين الأمر والبيانات</text>
+      </svg>
+      <div class="svg-caption">شكل 3: مقارنة بين الطريقة غير الآمنة (دمج المتغيرات) والطريقة الآمنة (الاستعلامات المحضّرة)</div>
+    </div>
+  </section>
+
+  <!-- Section 7: Erreurs fréquentes -->
+  <section id="s7" class="s-pink">
+    <h2><span class="badge">7</span> الأخطاء الشائعة</h2>
+
+    <div class="warn">
+      <strong>الخطأ 1: نسيان شرط <code class="ltr">WHERE</code> في أوامر UPDATE و DELETE</strong><br>
+      إذا كتبت <code class="ltr">DELETE FROM students</code> بدون <code class="ltr">WHERE id = ?</code>، فسيتم حذف <strong>جميع</strong> الطلاب من الجدول دفعة واحدة!
+    </div>
+
+    <div class="warn">
+      <strong>الخطأ 2: دمج متغيرات المستخدم مباشرة داخل نص SQL</strong><br>
+      الكتابة بهذه الطريقة: <code class="ltr">$pdo-&gt;query("SELECT * FROM users WHERE name = '$name'")</code> تفتح ثغرة خطيرة جداً. استخدم دائماً <code class="ltr">prepare()</code> و <code class="ltr">execute()</code>.
+    </div>
+
+    <div class="warn">
+      <strong>الخطأ 3: نسيان تفعيل وضع الاستثناءات <code class="ltr">ERRMODE_EXCEPTION</code></strong><br>
+      بدون هذا الإعداد، قد يفشل الاستعلام بصمت دون إظهار سبب الخطأ، مما يجعل اكتشاف الأخطاء صعباً جداً على المبتدئين.
+    </div>
+  </section>
+
+  <!-- Section 8: Tableau récapitulatif & Exercices -->
+  <section id="s8" class="s-slate">
+    <h2><span class="badge">8</span> جدول ملخص وتمارين محلولة</h2>
+
+    <h3>ملخص عمليات CRUD باستخدام PDO</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>العملية (CRUD)</th>
+          <th>أمر SQL</th>
+          <th>الدالة المناسبة</th>
+          <th>دالة التحقق</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>إضافة (Create)</td>
+          <td><span class="ltr">INSERT INTO</span></td>
+          <td><span class="ltr">prepare() + execute()</span></td>
+          <td><span class="ltr">lastInsertId()</span></td>
+        </tr>
+        <tr>
+          <td>قراءة (Read)</td>
+          <td><span class="ltr">SELECT</span></td>
+          <td><span class="ltr">fetch() / fetchAll()</span></td>
+          <td>فحص المصفوفة</td>
+        </tr>
+        <tr>
+          <td>تعديل (Update)</td>
+          <td><span class="ltr">UPDATE ... SET</span></td>
+          <td><span class="ltr">prepare() + execute()</span></td>
+          <td><span class="ltr">rowCount()</span></td>
+        </tr>
+        <tr>
+          <td>حذف (Delete)</td>
+          <td><span class="ltr">DELETE FROM</span></td>
+          <td><span class="ltr">prepare() + execute()</span></td>
+          <td><span class="ltr">rowCount()</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>تمارين تطبيقية محلولة</h3>
+
+    <div class="exo-card">
+      <h4>تمرين 1: إضافة كتاب إلى جدول <code class="ltr">books(title, price)</code></h4>
+      <p>اكتب شيفرة PDO لإضافة كتاب عنوانه "تعلم PHP" وسعره 1500.</p>
+      <div class="sol">
+        <strong>الحل:</strong>
+<pre><code>$stmt = $pdo-&gt;prepare("INSERT INTO books (title, price) VALUES (:t, :p)");
+$stmt-&gt;execute([':t' =&gt; 'تعلم PHP', ':p' =&gt; 1500]);</code></pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 2: الفرق بين <code class="ltr">fetch()</code> و <code class="ltr">fetchAll()</code></h4>
+      <p>متى نستخدم كل دالة منهما؟</p>
+      <div class="sol">
+        <strong>الحل:</strong> نستخدم <code class="ltr">fetch()</code> عندما نتوقع <strong>نتيجة واحدة فقط</strong> (مثل البحث عن مستخدم برقم ID)، ونستخدم <code class="ltr">fetchAll()</code> عندما نريد جلب <strong>جميع الصفوف</strong> المطابقة للاستعلام دفعة واحدة.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 3: تعديل سعر الكتاب رقم 3 ليصبح 1800</h4>
+      <p>اكتب الاستعلام المحضّر المناسب لتعديل السعر.</p>
+      <div class="sol">
+        <strong>الحل:</strong>
+<pre><code>$stmt = $pdo-&gt;prepare("UPDATE books SET price = ? WHERE id = ?");
+$stmt-&gt;execute([1800, 3]);</code></pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 4: حذف جميع المستخدمين غير المفعّلين</h4>
+      <p>اكتب شيفرة لحذف السجلات التي يكون فيها <code class="ltr">status = 'inactive'</code>.</p>
+      <div class="sol">
+        <strong>الحل:</strong>
+<pre><code>$stmt = $pdo-&gt;prepare("DELETE FROM users WHERE status = ?");
+$stmt-&gt;execute(['inactive']);
+echo "تم حذف " . $stmt-&gt;rowCount() . " مستخدم.";</code></pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين إضافي (صحيح أم خطأ؟)</h4>
+      <p>
+        1) تعمل مكتبة PDO مع قاعدة بيانات MySQL فقط. ( )<br>
+        2) الدالة <code class="ltr">lastInsertId()</code> تُستخدم بعد أمر <code class="ltr">DELETE</code>. ( )<br>
+        3) الاستعلامات المحضّرة تحمي من هجمات حقن SQL. ( )
+      </p>
+      <div class="sol">
+        <strong>الحل:</strong><br>
+        1) <strong>خطأ</strong> — PDO تعمل مع أكثر من 12 نوعاً من قواعد البيانات (MySQL, PostgreSQL, SQLite...).<br>
+        2) <strong>خطأ</strong> — تُستخدم بعد أمر <code class="ltr">INSERT</code> للحصول على المعرّف الجديد.<br>
+        3) <strong>صحيح</strong>.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>ملخص تعليمي تفاعلي — هذه الصفحة جاهزة للطباعة أو الحفظ كملف PDF</p>
+  </footer>
+
+</div>
+</body>
+</html>
