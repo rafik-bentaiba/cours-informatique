@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدرس: المفاهيم المتقدمة (Notions avancées)</title>
+<style>
+  @page { margin: 1.4cm; }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    margin: 0;
+    padding: 0 0 40px;
+    background: #f8fafc;
+    color: #1e293b;
+    line-height: 1.75;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============ BOUTON IMPRESSION ============ */
+  .print-btn {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 999;
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, .45);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, .55);
+  }
+  .print-btn:active { transform: translateY(0); }
+
+  /* ============ ANIMATIONS ============ */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -200; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .35; }
+  }
+  @keyframes ringExpand {
+    0%   { r: 6;  opacity: .9; }
+    100% { r: 26; opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+  @keyframes shimmer {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    background: linear-gradient(120deg, #1e3a8a, #2563eb, #0ea5e9, #1e40af);
+    background-size: 200% 200%;
+    animation: heroShift 9s ease infinite, fadeInUp .8s ease both;
+    color: #fff;
+    padding: 56px 24px 36px;
+    text-align: center;
+    border-radius: 0 0 28px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: .3px;
+  }
+  .hero h1::after {
+    content: "";
+    display: block;
+    height: 4px;
+    width: 130px;
+    margin: 14px auto 0;
+    border-radius: 3px;
+    background: linear-gradient(90deg, transparent, #ffffff, transparent);
+    background-size: 200% 100%;
+    animation: shimmer 2.6s linear infinite;
+  }
+  .hero .subtitle {
+    margin: 12px 0 0;
+    font-size: 16px;
+    opacity: .95;
+    font-weight: 500;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 18px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, .18);
+    border: 1px solid rgba(255, 255, 255, .4);
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    backdrop-filter: blur(2px);
+  }
+
+  /* ============ TABLE DES MATIÈRES ============ */
+  .toc {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-right: 5px solid #2563eb;
+    border-radius: 12px;
+    padding: 16px 22px;
+    margin: 22px auto;
+    max-width: 960px;
+    animation: fadeInUp .8s .12s ease both;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .05);
+  }
+  .toc h2 {
+    font-size: 17px;
+    border: none;
+    margin: 0 0 10px;
+    color: #1e40af;
+    display: block;
+    padding: 0;
+  }
+  .toc ol {
+    margin: 0;
+    padding-inline-start: 24px;
+  }
+  .toc li { margin: 7px 0; }
+  .toc a {
+    color: #1d4ed8;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color .15s;
+  }
+  .toc a:hover {
+    color: #1e3a8a;
+    text-decoration: underline;
+  }
+
+  /* ============ CONTENU ============ */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+  section {
+    animation: fadeInUp .7s ease both;
+    margin-bottom: 8px;
+  }
+
+  section[id] { --c: #2563eb; }
+  #sec1 { --c: #2563eb; }
+  #sec2 { --c: #16a34a; }
+  #sec3 { --c: #ea580c; }
+  #sec4 { --c: #7c3aed; }
+  #sec5 { --c: #dc2626; }
+  #sec6 { --c: #0d9488; }
+  #sec7 { --c: #db2777; }
+  #sec8 { --c: #475569; }
+  #sec9 { --c: #b45309; }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 20px;
+    margin: 32px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--c);
+    color: var(--c);
+    page-break-after: avoid;
+  }
+  h2 .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--c);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    flex: 0 0 auto;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, .18);
+  }
+
+  h3 {
+    border-right: 5px solid var(--c);
+    padding-right: 10px;
+    margin: 20px 0 10px;
+    font-size: 16px;
+    color: #0f172a;
+    page-break-after: avoid;
+  }
+
+  p { margin: 10px 0; }
+
+  ol, ul { padding-inline-start: 26px; }
+  li { margin: 5px 0; }
+
+  /* ============ BOÎTES ============ */
+  .box, .warn, .ok {
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin: 14px 0;
+    border-right: 5px solid;
+    page-break-inside: avoid;
+  }
+  .box  { background: #eff6ff; border-color: #2563eb; }
+  .warn { background: #fefce8; border-color: #eab308; }
+  .ok   { background: #f0fdf4; border-color: #16a34a; }
+  .box strong, .warn strong, .ok strong { display: inline-block; }
+
+  /* ============ CODE ============ */
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 18px;
+    border-radius: 10px;
+    border-right: 5px solid var(--c, #2563eb);
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    font-family: "Consolas", "Courier New", monospace;
+    background: #eef2ff;
+    color: #1e3a8a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .kw { color: #93c5fd; }
+  .str { color: #86efac; }
+  .cmt { color: #94a3b8; font-style: italic; }
+  .null { color: #dc2626; font-weight: 700; font-style: italic; }
+
+  /* ============ TABLEAUX ============ */
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 14px 0;
+    max-width: 100%;
+    padding-bottom: 4px;
+  }
+  .table-wrap > table { margin: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px auto;
+    font-size: 14px;
+    background: #fff;
+    page-break-inside: avoid;
+  }
+  th {
+    background: var(--c, #2563eb);
+    color: #fff;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    font-weight: 700;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  td {
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    text-align: center;
+  }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody tr:hover { background: #f1f5f9; }
+
+  /* ============ SVG ============ */
+  .svg-wrap {
+    margin: 20px auto;
+    text-align: center;
+    max-width: 640px;
+    page-break-inside: avoid;
+  }
+  .svg-wrap svg {
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    direction: ltr;
+  }
+  .svg-caption {
+    font-size: 13px;
+    color: #475569;
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  .flow-line {
+    stroke-dasharray: 8 8;
+    animation: flowDash 1.4s linear infinite;
+  }
+  .flow-line.slow { animation-duration: 2.6s; }
+  .flow-line.fast { animation-duration: .9s; }
+
+  .pulse-dot { animation: pulseDot 1.4s ease-in-out infinite; }
+  .floaty    { animation: floatY 3s ease-in-out infinite; }
+  .ring      { animation: ringExpand 1.8s ease-out infinite; }
+
+  /* ============ EXERCICES ============ */
+  .exo-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-right: 5px solid #b45309;
+    border-radius: 12px;
+    padding: 15px 19px;
+    margin: 16px 0;
+    page-break-inside: avoid;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+  }
+  .exo-card .q {
+    font-weight: 700;
+    color: #92400e;
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+  .exo-card .sol {
+    background: #f0fdf4;
+    border-right: 4px solid #16a34a;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .exo-card .sol::before {
+    content: "✅ الحل:";
+    display: block;
+    font-weight: 700;
+    color: #15803d;
+    margin-bottom: 5px;
+  }
+
+  /* ============ PIED DE PAGE ============ */
+  footer {
+    max-width: 960px;
+    margin: 40px auto 0;
+    padding: 16px;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    border-top: 1px dashed #cbd5e1;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 640px) {
+    body { font-size: 14px; }
+    .hero { padding: 52px 16px 26px; border-radius: 0 0 20px 20px; }
+    .hero h1 { font-size: 22px; }
+    .hero .subtitle { font-size: 14px; }
+    .print-btn {
+      top: 6px;
+      left: 6px;
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+    h2 { font-size: 17px; }
+    h3 { font-size: 15px; }
+    table { font-size: 12.5px; }
+    th, td { padding: 6px 7px; }
+    th { font-size: 12px; }
+    pre { font-size: 12px; padding: 12px 14px; }
+    .toc { padding: 14px 16px; }
+  }
+
+  /* ============ IMPRESSION ============ */
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      font-size: 12px;
+      background: #fff;
+      line-height: 1.6;
+    }
+    .print-btn { display: none !important; }
+
+    .hero {
+      background: #1e3a8a !important;
+      animation: none !important;
+      border-radius: 0 !important;
+      padding: 22px 16px 18px !important;
+    }
+    .hero h1 { font-size: 20px !important; }
+    .hero h1::after { animation: none !important; background: #ffffff !important; }
+    .hero .subtitle { font-size: 12px !important; }
+    .chip { font-size: 10px !important; padding: 3px 9px !important; }
+
+    * { animation: none !important; transition: none !important; }
+
+    main, .toc { max-width: 100%; padding: 0; }
+    .toc { box-shadow: none; margin: 10px 0; padding: 10px 14px; }
+    .toc h2 { font-size: 13px; }
+    .toc li { margin: 3px 0; }
+
+    h2 { font-size: 14.5px; margin: 18px 0 8px; padding-bottom: 5px; }
+    h2 .badge { width: 26px; height: 26px; font-size: 12px; }
+    h3 { font-size: 12.5px; margin: 12px 0 6px; }
+
+    table { font-size: 11px; margin: 8px auto; }
+    th, td { padding: 4px 6px; }
+    pre { font-size: 11px; padding: 9px 12px; margin: 9px 0; }
+    code.ltr { font-size: 10.5px; padding: 0 4px; }
+
+    .table-wrap { overflow: visible !important; margin: 8px 0; }
+    .table-wrap > table { margin: 0; }
+
+    .box, .warn, .ok { font-size: 11.5px; padding: 9px 12px; margin: 9px 0; }
+    .exo-card { font-size: 11.5px; padding: 10px 13px; margin: 10px 0; }
+    .exo-card .q { font-size: 12px; }
+    .exo-card .sol { font-size: 11.5px; padding: 8px 11px; }
+
+    .svg-wrap { margin: 10px auto; }
+    .svg-caption { font-size: 10.5px; }
+
+    h2, h3 { page-break-after: avoid; }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap, tr, .table-wrap {
+      page-break-inside: avoid;
+    }
+    footer { font-size: 10.5px; margin-top: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<!-- ==================== HERO ==================== -->
+<header class="hero">
+  <h1>المفاهيم المتقدمة (Notions avancées)</h1>
+  <p class="subtitle">الاستعلامات الفرعية، العروض، الفهرسة، والمعاملات — أدوات SQL الاحترافية</p>
+  <div class="chips">
+    <span class="chip">Subquery</span>
+    <span class="chip">VIEW</span>
+    <span class="chip">INDEX</span>
+    <span class="chip">BEGIN / COMMIT</span>
+    <span class="chip">ROLLBACK</span>
+    <span class="chip">ACID</span>
+  </div>
+</header>
+
+<!-- ==================== TOC ==================== -->
+<nav class="toc">
+  <h2>📑 جدول المحتويات</h2>
+  <ol>
+    <li><a href="#sec1">مقدمة ومصطلحات أساسية</a></li>
+    <li><a href="#sec2">الاستعلامات الفرعية (Subqueries)</a></li>
+    <li><a href="#sec3">إنشاء العروض (VIEW)</a></li>
+    <li><a href="#sec4">الفهرسة (Index) من أجل الأداء</a></li>
+    <li><a href="#sec5">المعاملات (Transactions: COMMIT, ROLLBACK)</a></li>
+    <li><a href="#sec6">مقارنة شاملة بين المفاهيم الأربعة</a></li>
+    <li><a href="#sec7">الأخطاء الشائعة</a></li>
+    <li><a href="#sec8">جدول ملخص نهائي</a></li>
+    <li><a href="#sec9">تمارين محلولة + تمرين إضافي</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ==================== SECTION 1 ==================== -->
+<section id="sec1">
+  <h2><span class="badge">1</span> مقدمة ومصطلحات أساسية</h2>
+
+  <p>بعد أن تعلّمنا أساسيات SQL (الاستعلام البسيط والربط بين الجداول)، ننتقل الآن إلى أربع أدوات متقدمة تُستعمل يومياً في المشاريع الحقيقية لتحسين <strong>قوة الاستعلام</strong> و<strong>أدائه</strong> و<strong>موثوقيته</strong>.</p>
+
+  <div class="box">
+    <strong>الفكرة العامة:</strong> هذه المفاهيم الأربعة تُستعمل معاً في كل نظام قاعدة بيانات: <em>الاستعلامات الفرعية</em> تُثري الاستعلامات، <em>العروض</em> تُبسّطها وتُخفي التعقيد، <em>الفهارس</em> تُسرّعها، و<em>المعاملات</em> تحميها من الأخطاء.
+  </div>
+
+  <h3>المصطلحات الأساسية</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>المصطلح</th>
+          <th>المعنى</th>
+          <th>مثال</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>الاستعلام الفرعي (Subquery)</td>
+          <td>استعلام داخل استعلام آخر</td>
+          <td><code class="ltr">WHERE id IN (SELECT ...)</code></td>
+        </tr>
+        <tr>
+          <td>العرض (VIEW)</td>
+          <td>جدول افتراضي محفوظ كتعريف استعلام</td>
+          <td><code class="ltr">CREATE VIEW v AS ...</code></td>
+        </tr>
+        <tr>
+          <td>الفهرس (Index)</td>
+          <td>هيكل مساعد يُسرّع البحث</td>
+          <td><code class="ltr">CREATE INDEX idx ON t(col)</code></td>
+        </tr>
+        <tr>
+          <td>المعاملة (Transaction)</td>
+          <td>مجموعة عمليات تُنفَّذ ككتلة واحدة</td>
+          <td><code class="ltr">BEGIN … COMMIT</code></td>
+        </tr>
+        <tr>
+          <td>التثبيت (COMMIT)</td>
+          <td>حفظ نهائي للتغييرات</td>
+          <td><code class="ltr">COMMIT;</code></td>
+        </tr>
+        <tr>
+          <td>التراجع (ROLLBACK)</td>
+          <td>إلغاء كل التغييرات غير المثبّتة</td>
+          <td><code class="ltr">ROLLBACK;</code></td>
+        </tr>
+        <tr>
+          <td>خصائص ACID</td>
+          <td>الذرّية، الاتساق، العزل، الدوام</td>
+          <td>Atomicity, Consistency, Isolation, Durability</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>بيانات المثال</h3>
+  <p>نفس الجدولين المستعملين في الدرس السابق: <code class="ltr">students</code> و <code class="ltr">scores</code>، مع إضافة جدول <code class="ltr">accounts</code> للمعاملات.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th><code class="ltr">students.id</code></th><th><code class="ltr">students.name</code></th><th><code class="ltr">students.city</code></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>أحمد</td><td>الرباط</td></tr>
+        <tr><td>2</td><td>سلمى</td><td>الدار البيضاء</td></tr>
+        <tr><td>3</td><td>يوسف</td><td>فاس</td></tr>
+        <tr><td>4</td><td>نورة</td><td>مراكش</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th><code class="ltr">scores.id</code></th><th><code class="ltr">scores.student_id</code></th><th><code class="ltr">scores.subject</code></th><th><code class="ltr">scores.score</code></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>1</td><td>رياضيات</td><td>18</td></tr>
+        <tr><td>2</td><td>2</td><td>رياضيات</td><td>15</td></tr>
+        <tr><td>3</td><td>2</td><td>فيزياء</td><td>17</td></tr>
+        <tr><td>4</td><td>5</td><td>رياضيات</td><td>12</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th><code class="ltr">accounts.id</code></th><th><code class="ltr">accounts.owner</code></th><th><code class="ltr">accounts.balance</code></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>أحمد</td><td>1000</td></tr>
+        <tr><td>2</td><td>سلمى</td><td>500</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 300" role="img" aria-label="مخطط عام يوضح المفاهيم الأربعة: الاستعلامات الفرعية والعروض والفهارس والمعاملات حول قاعدة البيانات">
+      <!-- Centre -->
+      <circle cx="320" cy="150" r="56" fill="#1e3a8a" stroke="#1d4ed8" stroke-width="3"/>
+      <circle cx="320" cy="150" r="56" fill="none" stroke="#3b82f6" stroke-width="1.5" class="ring"/>
+      <text x="320" y="146" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">SQL</text>
+      <text x="320" y="164" text-anchor="middle" fill="#bfdbfe" font-size="11">قاعدة البيانات</text>
+
+      <!-- Subquery -->
+      <rect x="20" y="20" width="170" height="60" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="105" y="45" text-anchor="middle" fill="#14532d" font-size="14" font-weight="700">Subquery</text>
+      <text x="105" y="63" text-anchor="middle" fill="#166534" font-size="11">استعلام فرعي</text>
+      <line class="flow-line" x1="190" y1="50" x2="270" y2="120" stroke="#16a34a" stroke-width="2.5"/>
+      <circle r="4" fill="#16a34a">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0s" path="M190,50 L270,120"/>
+      </circle>
+      <circle r="4" fill="#16a34a">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0.7s" path="M190,50 L270,120"/>
+      </circle>
+
+      <!-- View -->
+      <rect x="450" y="20" width="170" height="60" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+      <text x="535" y="45" text-anchor="middle" fill="#7c2d12" font-size="14" font-weight="700">VIEW</text>
+      <text x="535" y="63" text-anchor="middle" fill="#9a3412" font-size="11">عرض افتراضي</text>
+      <line class="flow-line" x1="450" y1="50" x2="370" y2="120" stroke="#ea580c" stroke-width="2.5"/>
+      <circle r="4" fill="#ea580c">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0.3s" path="M450,50 L370,120"/>
+      </circle>
+      <circle r="4" fill="#ea580c">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="1s" path="M450,50 L370,120"/>
+      </circle>
+
+      <!-- Index -->
+      <rect x="20" y="220" width="170" height="60" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+      <text x="105" y="245" text-anchor="middle" fill="#3b0764" font-size="14" font-weight="700">INDEX</text>
+      <text x="105" y="263" text-anchor="middle" fill="#5b21b6" font-size="11">فهرس تسريع</text>
+      <line class="flow-line" x1="190" y1="250" x2="270" y2="180" stroke="#7c3aed" stroke-width="2.5"/>
+      <circle r="4" fill="#7c3aed">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0.2s" path="M190,250 L270,180"/>
+      </circle>
+      <circle r="4" fill="#7c3aed">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0.9s" path="M190,250 L270,180"/>
+      </circle>
+
+      <!-- Transaction -->
+      <rect x="450" y="220" width="170" height="60" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+      <text x="535" y="245" text-anchor="middle" fill="#7f1d1d" font-size="14" font-weight="700">Transaction</text>
+      <text x="535" y="263" text-anchor="middle" fill="#991b1b" font-size="11">معاملة آمنة</text>
+      <line class="flow-line" x1="450" y1="250" x2="370" y2="180" stroke="#dc2626" stroke-width="2.5"/>
+      <circle r="4" fill="#dc2626">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0.5s" path="M450,250 L370,180"/>
+      </circle>
+      <circle r="4" fill="#dc2626">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="1.2s" path="M450,250 L370,180"/>
+      </circle>
+
+      <circle cx="320" cy="150" r="7" fill="#22c55e" class="pulse-dot"/>
+    </svg>
+    <div class="svg-caption">شكل 1: المفاهيم الأربعة المتقدمة تحيط بمحرّك SQL لتوسيع قدراته.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 2 ==================== -->
+<section id="sec2">
+  <h2><span class="badge">2</span> الاستعلامات الفرعية (Subqueries)</h2>
+
+  <p><strong>القاعدة:</strong> الاستعلام الفرعي هو استعلام <em>داخل</em> استعلام آخر. يُنفَّذ أولاً (أو لكل صف في النوع المترابط)، وتُستعمل نتيجته في الاستعلام الخارجي.</p>
+
+  <h3>الأنواع الأربعة الرئيسية</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>النوع</th><th>أين يظهر؟</th><th>ماذا يُرجع؟</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>في <code class="ltr">WHERE</code> / <code class="ltr">HAVING</code></td><td>شرط التصفية</td><td>قيمة واحدة أو قائمة قيم</td></tr>
+        <tr><td>في <code class="ltr">SELECT</code></td><td>عمود محسوب (Scalar)</td><td>قيمة واحدة لكل صف</td></tr>
+        <tr><td>في <code class="ltr">FROM</code></td><td>جدول مشتق (Derived)</td><td>جدول مؤقت</td></tr>
+        <tr><td>مترابط (Correlated)</td><td>مرتبط بالاستعلام الخارجي</td><td>يتغيّر مع كل صف</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>مثال 1: استعلام فرعي بسيط في WHERE</h3>
+  <p><strong>السؤال:</strong> من هم الطلاب الذين حصلوا على نقطة أكبر من 16؟</p>
+
+  <pre><span class="kw">SELECT</span> name
+<span class="kw">FROM</span> students
+<span class="kw">WHERE</span> id <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> student_id <span class="kw">FROM</span> scores <span class="kw">WHERE</span> score &gt; 16
+);</pre>
+
+  <h3>خطوة بخطوة</h3>
+  <ol>
+    <li><strong>الاستعلام الداخلي:</strong> <code class="ltr">SELECT student_id FROM scores WHERE score &gt; 16</code></li>
+    <li>نفحص جدول <code class="ltr">scores</code>: الصف (1، 18) ✓، (2، 15) ✗، (2، 17) ✓، (5، 12) ✗.</li>
+    <li>النتيجة الداخلية: <code class="ltr">student_id IN (1, 2, 2)</code> ← نُزيل التكرار: <code class="ltr">(1, 2)</code>.</li>
+    <li><strong>الاستعلام الخارجي:</strong> <code class="ltr">SELECT name FROM students WHERE id IN (1, 2)</code>.</li>
+    <li>النتيجة النهائية: <strong>أحمد، سلمى</strong>.</li>
+  </ol>
+
+  <div class="ok">
+    <strong>التحقق:</strong> عدد الصفوف في النتيجة = 2. أحمد (18) وسلمى (17) فقط حققا الشرط <code class="ltr">score &gt; 16</code>.
+  </div>
+
+  <h3>مثال 2: استعلام فرعي متعدد القيم (Scalar)</h3>
+  <p><strong>السؤال:</strong> ما هو معدّل النقط العام، وما هي نقط كل طالب مقارنة به؟</p>
+
+  <pre><span class="kw">SELECT</span> s.name, sc.score,
+       (<span class="kw">SELECT</span> <span class="kw">AVG</span>(score) <span class="kw">FROM</span> scores) <span class="kw">AS</span> avg_all
+<span class="kw">FROM</span> students s
+<span class="kw">JOIN</span> scores sc <span class="kw">ON</span> s.id = sc.student_id;</pre>
+
+  <h3>الحساب</h3>
+  <p>معدّل النقط العام = مجموع النقط ÷ عدد الصفوف = (18 + 15 + 17 + 12) ÷ 4 = <strong>62 ÷ 4 = 15.5</strong>.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th><code class="ltr">name</code></th><th><code class="ltr">score</code></th><th><code class="ltr">avg_all</code></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>أحمد</td><td>18</td><td>15.5</td></tr>
+        <tr><td>سلمى</td><td>15</td><td>15.5</td></tr>
+        <tr><td>سلمى</td><td>17</td><td>15.5</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>مثال 3: استعلام فرعي مترابط (Correlated)</h3>
+  <p><strong>السؤال:</strong> من هم الطلاب الذين يملكون على الأقل نقطة واحدة؟</p>
+
+  <pre><span class="kw">SELECT</span> name
+<span class="kw">FROM</span> students s
+<span class="kw">WHERE</span> <span class="kw">EXISTS</span> (
+    <span class="kw">SELECT</span> 1 <span class="kw">FROM</span> scores sc
+    <span class="kw">WHERE</span> sc.student_id = s.id
+);</pre>
+
+  <div class="box">
+    <strong>ملاحظة:</strong> في الاستعلام المترابط، يُنفَّذ الاستعلام الداخلي <em>مرة واحدة لكل صف</em> من الجدول الخارجي، ولهذا يكون أبطأ عادةً من <code class="ltr">IN</code>. لكنّه ضروري عندما يعتمد الشرط على قيمة من الصف الخارجي.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 250" role="img" aria-label="مخطط يوضح تنفيذ الاستعلام الفرعي على مرحلتين: الاستعلام الداخلي ثم الخارجي">
+      <!-- Inner -->
+      <rect x="30" y="70" width="180" height="90" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="120" y="95" text-anchor="middle" fill="#14532d" font-size="14" font-weight="700">الاستعلام الداخلي</text>
+      <text x="120" y="118" text-anchor="middle" fill="#166534" font-size="11">(SELECT … FROM scores)</text>
+      <text x="120" y="140" text-anchor="middle" fill="#166534" font-size="11">يُنفَّذ أولاً</text>
+
+      <!-- Résultat -->
+      <rect x="250" y="80" width="140" height="70" rx="12" fill="#fef3c7" stroke="#eab308" stroke-width="2"/>
+      <text x="320" y="105" text-anchor="middle" fill="#713f12" font-size="13" font-weight="700">النتيجة المؤقتة</text>
+      <text x="320" y="128" text-anchor="middle" fill="#854d0e" font-size="12">(1, 2)</text>
+
+      <!-- Outer -->
+      <rect x="430" y="70" width="180" height="90" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="520" y="95" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="700">الاستعلام الخارجي</text>
+      <text x="520" y="118" text-anchor="middle" fill="#1e40af" font-size="11">(SELECT … FROM students)</text>
+      <text x="520" y="140" text-anchor="middle" fill="#1e40af" font-size="11">يستعمل النتيجة</text>
+
+      <!-- flèches -->
+      <line class="flow-line" x1="210" y1="115" x2="250" y2="115" stroke="#16a34a" stroke-width="2.5"/>
+      <line class="flow-line" x1="390" y1="115" x2="430" y2="115" stroke="#2563eb" stroke-width="2.5"/>
+
+      <circle r="4" fill="#16a34a">
+        <animateMotion dur="1.5s" repeatCount="indefinite" begin="0s" path="M210,115 L250,115"/>
+      </circle>
+      <circle r="4" fill="#2563eb">
+        <animateMotion dur="1.5s" repeatCount="indefinite" begin="0.5s" path="M390,115 L430,115"/>
+      </circle>
+
+      <text x="320" y="210" text-anchor="middle" fill="#475569" font-size="13">النتيجة النهائية: أحمد، سلمى</text>
+      <text x="320" y="232" text-anchor="middle" fill="#64748b" font-size="11">عدد الصفوف: 2</text>
+    </svg>
+    <div class="svg-caption">شكل 2: تنفيذ الاستعلام الفرعي — الداخلي أولاً ثم الخارجي.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 3 ==================== -->
+<section id="sec3">
+  <h2><span class="badge">3</span> إنشاء العروض (VIEW)</h2>
+
+  <p><strong>القاعدة:</strong> العرض (View) هو <em>جدول افتراضي</em> يُعرَّف باستعلام ويُحفظ باسم. لا يخزّن بيانات فعلية، بل يُنفّذ الاستعلام في كل مرة نستدعيه.</p>
+
+  <pre><span class="kw">CREATE VIEW</span> top_students <span class="kw">AS</span>
+<span class="kw">SELECT</span> s.id, s.name, <span class="kw">AVG</span>(sc.score) <span class="kw">AS</span> avg_score
+<span class="kw">FROM</span> students s
+<span class="kw">JOIN</span> scores sc <span class="kw">ON</span> s.id = sc.student_id
+<span class="kw">GROUP BY</span> s.id, s.name
+<span class="kw">HAVING</span> <span class="kw">AVG</span>(sc.score) &gt;= 16;</pre>
+
+  <p>بعد الإنشاء، نستعمله كأنه جدول عادي:</p>
+
+  <pre><span class="kw">SELECT</span> * <span class="kw">FROM</span> top_students;</pre>
+
+  <h3>الحساب</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th><code class="ltr">id</code></th><th><code class="ltr">name</code></th><th>النقط</th><th>المعدّل</th><th>هل ≥ 16؟</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>أحمد</td><td>18</td><td>18.00</td><td>✓</td></tr>
+        <tr><td>2</td><td>سلمى</td><td>15, 17</td><td>(15+17)÷2 = 16.00</td><td>✓</td></tr>
+        <tr><td>3</td><td>يوسف</td><td>—</td><td>—</td><td>✗</td></tr>
+        <tr><td>4</td><td>نورة</td><td>—</td><td>—</td><td>✗</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ok">
+    <strong>النتيجة:</strong> العرض <code class="ltr">top_students</code> يحتوي على صفين: أحمد (18.00) وسلمى (16.00). لاحظ أنّ سلمى بالضبط عند الحدّ 16 فتُقبَل.
+  </div>
+
+  <h3>الفوائد والمخاطر</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>✅ فوائد</th><th>⚠️ مخاطر</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>تبسيط الاستعلامات المعقّدة</td><td>لا يخزّن بيانات — يُعاد حسابه في كل مرة</td></tr>
+        <tr><td>إخفاء الأعمدة الحسّاسة (أمان)</td><td>قد يكون أبطأ من الاستعلام المباشر</td></tr>
+        <tr><td>طبقة تجريد (Abstraction)</td><td>بعض العروض لا تقبل <code class="ltr">UPDATE</code></td></tr>
+        <tr><td>توحيد منطق الاستعلام بين التطبيقات</td><td>تعقيد الصيانة إذا اعتمدت على جداول أخرى</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 280" role="img" aria-label="مخطط يوضح أن العرض VIEW جدول افتراضي مشتق من جدولين أساسيين">
+      <!-- Base tables -->
+      <rect x="20" y="30" width="160" height="80" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="100" y="58" text-anchor="middle" fill="#14532d" font-size="13" font-weight="700">students</text>
+      <text x="100" y="78" text-anchor="middle" fill="#166534" font-size="11">جدول أساسي</text>
+      <text x="100" y="98" text-anchor="middle" fill="#166534" font-size="10">(بيانات فعلية)</text>
+
+      <rect x="20" y="170" width="160" height="80" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="100" y="198" text-anchor="middle" fill="#14532d" font-size="13" font-weight="700">scores</text>
+      <text x="100" y="218" text-anchor="middle" fill="#166534" font-size="11">جدول أساسي</text>
+      <text x="100" y="238" text-anchor="middle" fill="#166534" font-size="10">(بيانات فعلية)</text>
+
+      <!-- View (window) -->
+      <rect x="250" y="90" width="180" height="120" rx="14" fill="#ffedd5" stroke="#ea580c" stroke-width="3"/>
+      <rect x="250" y="90" width="180" height="26" rx="14" fill="#ea580c"/>
+      <text x="340" y="108" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">نافذة العرض (VIEW)</text>
+      <text x="340" y="140" text-anchor="middle" fill="#7c2d12" font-size="13" font-weight="700">top_students</text>
+      <text x="340" y="160" text-anchor="middle" fill="#9a3412" font-size="11">id | name | avg_score</text>
+      <text x="340" y="185" text-anchor="middle" fill="#9a3412" font-size="10">جدول افتراضي</text>
+      <text x="340" y="202" text-anchor="middle" fill="#9a3412" font-size="10">(لا يخزّن بيانات)</text>
+
+      <!-- Query -->
+      <rect x="470" y="120" width="150" height="60" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="545" y="145" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="700">SELECT *</text>
+      <text x="545" y="163" text-anchor="middle" fill="#1e40af" font-size="11">FROM top_students</text>
+
+      <!-- flèches -->
+      <path class="flow-line" d="M180,70 C230,70 230,140 250,140" stroke="#ea580c" stroke-width="2.5" fill="none"/>
+      <path class="flow-line" d="M180,210 C230,210 230,160 250,160" stroke="#ea580c" stroke-width="2.5" fill="none"/>
+      <line class="flow-line" x1="430" y1="150" x2="470" y2="150" stroke="#2563eb" stroke-width="2.5"/>
+
+      <circle r="4" fill="#ea580c">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0s" path="M180,70 C230,70 230,140 250,140"/>
+      </circle>
+      <circle r="4" fill="#ea580c">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="1s" path="M180,210 C230,210 230,160 250,160"/>
+      </circle>
+      <circle r="4" fill="#2563eb">
+        <animateMotion dur="1.5s" repeatCount="indefinite" begin="0.5s" path="M430,150 L470,150"/>
+      </circle>
+    </svg>
+    <div class="svg-caption">شكل 3: العرض VIEW نافذة افتراضية على جداول أساسية — لا بيانات خاصة به.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 4 ==================== -->
+<section id="sec4">
+  <h2><span class="badge">4</span> الفهرسة (Index) من أجل الأداء</h2>
+
+  <p><strong>القاعدة:</strong> الفهرس (Index) هيكل بيانات مساعد يُسرّع البحث في عمود معيّن، تماماً كفهرس كتاب. بدون فهرس، يفحص محرّك SQL كل الصفوف (Full Scan). مع فهرس، يجد الصف المطلوب مباشرة.</p>
+
+  <pre><span class="kw">CREATE INDEX</span> idx_scores_student
+<span class="kw">ON</span> scores(student_id);</pre>
+
+  <h3>الحساب: كم يوفّر الفهرس؟</h3>
+  <p>لنفترض جدولاً يحتوي على <code class="ltr">N = 10 000</code> صف. للبحث عن قيمة واحدة:</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>الطريقة</th><th>عدد المقارنات</th><th>الصيغة</th><th>النتيجة</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>بدون فهرس (Full Scan)</td>
+          <td>فحص كل الصفوف</td>
+          <td><code class="ltr">N</code></td>
+          <td>10 000</td>
+        </tr>
+        <tr>
+          <td>مع فهرس (B-Tree)</td>
+          <td>بحث ثنائي (لوغاريتمي)</td>
+          <td><code class="ltr">log₂(N)</code></td>
+          <td>≈ 14</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>الحساب التفصيلي:</p>
+  <pre>2^10 = 1 024   (صغير جداً)
+2^13 = 8 192   (لا يزال أقل من 10 000)
+2^14 = 16 384  (أكبر من 10 000)
+
+إذن: log₂(10 000) ≈ 14 مقارنة</pre>
+
+  <div class="ok">
+    <strong>النتيجة:</strong> الفهرس يقلّص عدد المقارنات من <strong>10 000</strong> إلى <strong>14</strong> — أي أسرع بحوالي <strong>714 مرة</strong> في هذه الحالة المثالية (10 000 ÷ 14 ≈ 714.3).
+  </div>
+
+  <h3>متى يُستعمل الفهرس؟ ومتى لا؟</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>✅ مناسب</th><th>⚠️ غير مناسب</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>أعمدة مفاتيح (PK, FK)</td><td>جدول صغير (&lt; 1000 صف)</td></tr>
+        <tr><td>أعمدة تُستعمل كثيراً في <code class="ltr">WHERE</code></td><td>أعمدة تتغيّر باستمرار (كتابة كثيفة)</td></tr>
+        <tr><td>أعمدة عالية التباين (selectivity)</td><td>أعمدة بقيم قليلة (مثل: نعم/لا)</td></tr>
+        <tr><td>جداول تُقرأ أكثر ممّا تُكتب</td><td>جداول صغيرة تُكتب كثيراً</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn">
+    <strong>ثمن الفهرس:</strong> كل فهرس يشغل مساحة على القرص، ويُبطئ <code class="ltr">INSERT</code> و <code class="ltr">UPDATE</code> و <code class="ltr">DELETE</code> لأنّه يجب تحديثه مع كل تغيير. لهذا لا ننشئ فهارس "احتياطاً" بل حسب الحاجة فقط.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 280" role="img" aria-label="مقارنة بين البحث الخطي بدون فهرس والبحث الثنائي مع فهرس">
+      <!-- Sans index -->
+      <text x="160" y="24" text-anchor="middle" fill="#dc2626" font-size="14" font-weight="700">بدون فهرس — بحث خطي</text>
+      <g>
+        <rect x="30" y="40" width="26" height="26" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+        <rect x="62" y="40" width="26" height="26" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+        <rect x="94" y="40" width="26" height="26" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+        <rect x="126" y="40" width="26" height="26" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+        <rect x="158" y="40" width="26" height="26" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+        <rect x="190" y="40" width="26" height="26" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+        <rect x="222" y="40" width="26" height="26" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+        <rect x="254" y="40" width="26" height="26" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+      </g>
+      <!-- flèche parcours -->
+      <path class="flow-line slow" d="M40,80 L270,80" stroke="#dc2626" stroke-width="2.5" fill="none"/>
+      <circle r="5" fill="#dc2626">
+        <animateMotion dur="3s" repeatCount="indefinite" path="M40,80 L270,80"/>
+      </circle>
+      <circle r="5" fill="#dc2626">
+        <animateMotion dur="3s" repeatCount="indefinite" begin="1s" path="M40,80 L270,80"/>
+      </circle>
+      <text x="160" y="105" text-anchor="middle" fill="#991b1b" font-size="12">يفحص كل الصفوف = 10 000 مقارنة</text>
+
+      <!-- Avec index -->
+      <text x="480" y="24" text-anchor="middle" fill="#16a34a" font-size="14" font-weight="700">مع فهرس — بحث ثنائي (B-Tree)</text>
+      <!-- Arbre -->
+      <g>
+        <circle cx="480" cy="50" r="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="480" y="55" text-anchor="middle" fill="#14532d" font-size="10" font-weight="700">5000</text>
+
+        <circle cx="440" cy="100" r="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="440" y="105" text-anchor="middle" fill="#14532d" font-size="10" font-weight="700">2500</text>
+        <circle cx="520" cy="100" r="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="520" y="105" text-anchor="middle" fill="#14532d" font-size="10" font-weight="700">7500</text>
+
+        <circle cx="420" cy="150" r="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="420" y="155" text-anchor="middle" fill="#14532d" font-size="10" font-weight="700">1250</text>
+        <circle cx="460" cy="150" r="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="460" y="155" text-anchor="middle" fill="#14532d" font-size="10" font-weight="700">3750</text>
+        <circle cx="500" cy="150" r="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="500" y="155" text-anchor="middle" fill="#14532d" font-size="10" font-weight="700">6250</text>
+        <circle cx="540" cy="150" r="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="540" y="155" text-anchor="middle" fill="#14532d" font-size="10" font-weight="700">8750</text>
+
+        <!-- Liens -->
+        <line x1="470" y1="64" x2="446" y2="86" stroke="#16a34a" stroke-width="1.5"/>
+        <line x1="490" y1="64" x2="514" y2="86" stroke="#16a34a" stroke-width="1.5"/>
+        <line x1="430" y1="114" x2="424" y2="136" stroke="#16a34a" stroke-width="1.5"/>
+        <line x1="450" y1="114" x2="456" y2="136" stroke="#16a34a" stroke-width="1.5"/>
+        <line x1="510" y1="114" x2="504" y2="136" stroke="#16a34a" stroke-width="1.5"/>
+        <line x1="530" y1="114" x2="536" y2="136" stroke="#16a34a" stroke-width="1.5"/>
+      </g>
+      <!-- flèche décision -->
+      <path class="flow-line fast" d="M480,68 L442,96 L424,142" stroke="#16a34a" stroke-width="2.5" fill="none"/>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="1.6s" repeatCount="indefinite" path="M480,68 L442,96 L424,142"/>
+      </circle>
+      <text x="480" y="200" text-anchor="middle" fill="#166534" font-size="12">14 مقارنة فقط</text>
+      <text x="480" y="222" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">أسرع ≈ 714 ×</text>
+
+      <text x="320" y="266" text-anchor="middle" fill="#475569" font-size="12">نفس البحث، نفس البيانات — الفرق في الهيكل المساعد</text>
+    </svg>
+    <div class="svg-caption">شكل 4: بدون فهرس (يسار) مقابل مع فهرس (يمين) — الفرق في عدد المقارنات.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 5 ==================== -->
+<section id="sec5">
+  <h2><span class="badge">5</span> المعاملات (Transactions: COMMIT, ROLLBACK)</h2>
+
+  <p><strong>القاعدة:</strong> المعاملة (Transaction) هي <em>مجموعة عمليات</em> تُنفَّذ ككتلة واحدة: إمّا <strong>تنجح كلها</strong> (COMMIT) أو <strong>تُلغى كلها</strong> (ROLLBACK). لا وجود لحالة وسطى.</p>
+
+  <h3>المثال الكلاسيكي: تحويل بنكي</h3>
+  <p>نريد تحويل 100 من حساب أحمد (id=1) إلى حساب سلمى (id=2):</p>
+
+  <pre><span class="kw">BEGIN TRANSACTION</span>;
+
+<span class="kw">UPDATE</span> accounts <span class="kw">SET</span> balance = balance - 100 <span class="kw">WHERE</span> id = 1;
+<span class="kw">UPDATE</span> accounts <span class="kw">SET</span> balance = balance + 100 <span class="kw">WHERE</span> id = 2;
+
+<span class="kw">COMMIT</span>;</pre>
+
+  <h3>الحساب: الرصيد قبل وبعد</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>الحساب</th><th>الرصيد قبل</th><th>العملية</th><th>الرصيد بعد</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>أحمد (id=1)</td><td>1000</td><td>−100</td><td>900</td></tr>
+        <tr><td>سلمى (id=2)</td><td>500</td><td>+100</td><td>600</td></tr>
+        <tr><td><strong>المجموع</strong></td><td><strong>1500</strong></td><td><strong>0</strong></td><td><strong>1500</strong> ✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ok">
+    <strong>التحقق:</strong> المجموع محفوظ (1500 = 1500). هذا هو معنى <em>الاتساق (Consistency)</em> في خصائص ACID.
+  </div>
+
+  <h3>ماذا لو حدث خطأ في المنتصف؟</h3>
+  <p>لنفترض أنّ التحديث الأول نجح، ثم حدث انقطاع كهرباء قبل التحديث الثاني. بدون معاملة، سيختفي 100 من النظام! مع المعاملة:</p>
+
+  <pre><span class="kw">BEGIN TRANSACTION</span>;
+
+<span class="kw">UPDATE</span> accounts <span class="kw">SET</span> balance = balance - 100 <span class="kw">WHERE</span> id = 1;
+<span class="cmt">-- خطأ! انقطع الاتصال قبل التحديث الثاني</span>
+
+<span class="kw">ROLLBACK</span>;
+<span class="cmt">-- النظام يُلغي كل ما سبق → الرصيد يعود 1000</span></pre>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>اللحظة</th><th>رصيد أحمد</th><th>رصيد سلمى</th><th>المجموع</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>قبل المعاملة</td><td>1000</td><td>500</td><td>1500</td></tr>
+        <tr><td>بعد التحديث الأول (مؤقت)</td><td>900</td><td>500</td><td>1400 ⚠️</td></tr>
+        <tr><td>بعد <code class="ltr">ROLLBACK</code></td><td>1000</td><td>500</td><td>1500 ✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>خصائص ACID</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>الخاصية</th><th>المعنى</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Atomicity (الذرّية)</td><td>إمّا الكل أو لا شيء</td></tr>
+        <tr><td>Consistency (الاتساق)</td><td>القاعدة تبقى في حالة صحيحة</td></tr>
+        <tr><td>Isolation (العزل)</td><td>المعاملات المتوازية لا تتداخل</td></tr>
+        <tr><td>Durability (الدوام)</td><td>بعد <code class="ltr">COMMIT</code>، البيانات محفوظة نهائياً</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 300" role="img" aria-label="مخطط حالة المعاملة: تبدأ بـ BEGIN ثم إمّا COMMIT أو ROLLBACK">
+      <!-- START -->
+      <circle cx="80" cy="150" r="34" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+      <text x="80" y="147" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="700">BEGIN</text>
+      <text x="80" y="163" text-anchor="middle" fill="#1e40af" font-size="10">بداية</text>
+
+      <!-- ACTIVE -->
+      <rect x="200" y="115" width="160" height="70" rx="12" fill="#fef3c7" stroke="#eab308" stroke-width="2.5"/>
+      <text x="280" y="142" text-anchor="middle" fill="#713f12" font-size="13" font-weight="700">Active</text>
+      <text x="280" y="160" text-anchor="middle" fill="#854d0e" font-size="11">قيد التنفيذ</text>
+      <text x="280" y="176" text-anchor="middle" fill="#854d0e" font-size="10">التغييرات مؤقتة</text>
+
+      <line class="flow-line" x1="114" y1="150" x2="200" y2="150" stroke="#2563eb" stroke-width="2.5"/>
+      <circle r="4" fill="#2563eb">
+        <animateMotion dur="1.5s" repeatCount="indefinite" path="M114,150 L200,150"/>
+      </circle>
+
+      <!-- COMMIT -->
+      <rect x="440" y="30" width="170" height="80" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+      <text x="525" y="58" text-anchor="middle" fill="#14532d" font-size="14" font-weight="700">COMMIT ✅</text>
+      <text x="525" y="78" text-anchor="middle" fill="#166534" font-size="11">حفظ نهائي</text>
+      <text x="525" y="96" text-anchor="middle" fill="#166534" font-size="10">(لا يمكن التراجع)</text>
+
+      <path class="flow-line" d="M360,135 L440,70" stroke="#16a34a" stroke-width="2.5" fill="none"/>
+      <circle r="4" fill="#16a34a">
+        <animateMotion dur="1.6s" repeatCount="indefinite" path="M360,135 L440,70"/>
+      </circle>
+      <circle r="4" fill="#16a34a">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0.8s" path="M360,135 L440,70"/>
+      </circle>
+
+      <!-- ROLLBACK -->
+      <rect x="440" y="190" width="170" height="80" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
+      <text x="525" y="218" text-anchor="middle" fill="#7f1d1d" font-size="14" font-weight="700">ROLLBACK ❌</text>
+      <text x="525" y="238" text-anchor="middle" fill="#991b1b" font-size="11">إلغاء التغييرات</text>
+      <text x="525" y="256" text-anchor="middle" fill="#991b1b" font-size="10">(عودة للحالة السابقة)</text>
+
+      <path class="flow-line" d="M360,165 L440,230" stroke="#dc2626" stroke-width="2.5" fill="none"/>
+      <circle r="4" fill="#dc2626">
+        <animateMotion dur="1.6s" repeatCount="indefinite" path="M360,165 L440,230"/>
+      </circle>
+      <circle r="4" fill="#dc2626">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0.8s" path="M360,165 L440,230"/>
+      </circle>
+
+      <!-- Boucle -->
+      <path d="M280,185 C280,230 200,230 150,190" stroke="#eab308" stroke-width="1.5" fill="none" stroke-dasharray="4 4"/>
+      <text x="215" y="238" text-anchor="middle" fill="#854d0e" font-size="10" font-style="italic">عدة عمليات متتالية</text>
+
+      <circle cx="280" cy="150" r="7" fill="#eab308" class="pulse-dot"/>
+    </svg>
+    <div class="svg-caption">شكل 5: دورة حياة المعاملة — نقطتان لا ثالثة لهما: COMMIT أو ROLLBACK.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 6 ==================== -->
+<section id="sec6">
+  <h2><span class="badge">6</span> مقارنة شاملة بين المفاهيم الأربعة</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>المفهوم</th>
+          <th>الهدف</th>
+          <th>يُخزِّن بيانات؟</th>
+          <th>الأثر على الأداء</th>
+          <th>يحتاج حفظًا دائمًا؟</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Subquery</strong></td>
+          <td>تصفية / حساب داخل استعلام</td>
+          <td>لا</td>
+          <td>يعتمد على التعقيد (قد يكون بطيئاً)</td>
+          <td>لا</td>
+        </tr>
+        <tr>
+          <td><strong>VIEW</strong></td>
+          <td>تبسيط + أمان + تجريد</td>
+          <td>لا (افتراضي)</td>
+          <td>يُعاد حسابه في كل استدعاء</td>
+          <td>نعم (تعريفه)</td>
+        </tr>
+        <tr>
+          <td><strong>INDEX</strong></td>
+          <td>تسريع البحث</td>
+          <td>نعم (هيكل مساعد)</td>
+          <td>⚡ يُسرّع القراءة / 🐢 يُبطئ الكتابة</td>
+          <td>نعم (يُحفظ على القرص)</td>
+        </tr>
+        <tr>
+          <td><strong>Transaction</strong></td>
+          <td>ضمان الاتساق (ACID)</td>
+          <td>—</td>
+          <td>لا يؤثّر كثيراً (تكلفة صغيرة)</td>
+          <td>نعم (في السجل / Log)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <strong>تذكير:</strong> المفاهيم الأربعة <em>تتعاون</em>: استعلام فرعي داخل عرض، مرتكز على جدول مفهرس، محمي بمعاملة. مشروع SQL احترافي يستعملها جميعاً معاً.
+  </div>
+</section>
+
+<!-- ==================== SECTION 7 ==================== -->
+<section id="sec7">
+  <h2><span class="badge">7</span> الأخطاء الشائعة</h2>
+
+  <div class="warn">
+    <strong>❌ الخطأ 1: استعلام فرعي يُرجع أكثر من صف في سياق Scalar.</strong><br>
+    إذا كتبت:
+    <pre><span class="kw">SELECT</span> name, (<span class="kw">SELECT</span> score <span class="kw">FROM</span> scores <span class="kw">WHERE</span> student_id = 2) <span class="kw">FROM</span> students;</pre>
+    والطالب 2 له <em>نقطتان</em> (15 و 17)، سيرفع المحرّك خطأ:<br>
+    <code class="ltr">Subquery returns more than 1 row</code><br>
+    <strong>الصحيح:</strong> أضف <code class="ltr">LIMIT 1</code> أو <code class="ltr">MAX()</code> / <code class="ltr">AVG()</code>، أو استعمل <code class="ltr">IN</code> بدل <code class="ltr">=</code>.
+  </div>
+
+  <div class="warn">
+    <strong>❌ الخطأ 2: فهرسة كل الأعمدة "احتياطاً".</strong><br>
+    إنشاء 10 فهارس على جدول واحد يبطئ كل <code class="ltr">INSERT</code> بنفس القدر تقريباً، وقد يُربك مُخطِّط الاستعلام.<br>
+    <strong>الصحيح:</strong> أنشئ فهرساً فقط على الأعمدة التي تُستعمل فعلياً في <code class="ltr">WHERE</code> / <code class="ltr">JOIN</code> / <code class="ltr">ORDER BY</code>، وتحقق من خطة التنفيذ (<code class="ltr">EXPLAIN</code>).
+  </div>
+
+  <div class="warn">
+    <strong>❌ الخطأ 3: نسيان COMMIT بعد BEGIN.</strong><br>
+    إذا فتحت معاملة ولم تُغلقها بـ <code class="ltr">COMMIT</code> أو <code class="ltr">ROLLBACK</code>، تبقى التغييرات معلّقة، وقد تُقفل الصفوف وتمنع مستخدمين آخرين من الوصول إليها.<br>
+    <strong>الصحيح:</strong> كل <code class="ltr">BEGIN</code> يجب أن يقابله <code class="ltr">COMMIT</code> أو <code class="ltr">ROLLBACK</code> — ولا تترك معاملة مفتوحة.
+  </div>
+</section>
+
+<!-- ==================== SECTION 8 ==================== -->
+<section id="sec8">
+  <h2><span class="badge">8</span> جدول ملخص نهائي</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>المفهوم</th>
+          <th>الصيغة الأساسية</th>
+          <th>الاستعمال النموذجي</th>
+          <th>تأثيره على الأداء</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Subquery</td>
+          <td><code class="ltr">(SELECT … )</code></td>
+          <td>تصفية / حساب / وجود</td>
+          <td>قد يكون بطيئاً إذا مترابط</td>
+        </tr>
+        <tr>
+          <td>VIEW</td>
+          <td><code class="ltr">CREATE VIEW v AS …</code></td>
+          <td>تبسيط + أمان</td>
+          <td>يُعاد حسابه كل مرة</td>
+        </tr>
+        <tr>
+          <td>INDEX</td>
+          <td><code class="ltr">CREATE INDEX i ON t(c)</code></td>
+          <td>تسريع <code class="ltr">WHERE</code> / <code class="ltr">JOIN</code></td>
+          <td>⚡ يقرأ أسرع / 🐢 يكتب أبطأ</td>
+        </tr>
+        <tr>
+          <td>Transaction</td>
+          <td><code class="ltr">BEGIN … COMMIT / ROLLBACK</code></td>
+          <td>ضمان الاتساق (ACID)</td>
+          <td>تكلفة صغيرة جداً</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <strong>الصيغة العامة للمعاملة:</strong>
+    <pre><span class="kw">BEGIN TRANSACTION</span>;
+  <span class="cmt">-- عملية 1</span>
+  <span class="kw">UPDATE</span> ...
+  <span class="cmt">-- عملية 2</span>
+  <span class="kw">INSERT</span> ...
+  <span class="cmt">-- قرار نهائي:</span>
+<span class="kw">COMMIT</span>;   <span class="cmt">-- أو ROLLBACK;</span></pre>
+  </div>
+</section>
+
+<!-- ==================== SECTION 9 ==================== -->
+<section id="sec9">
+  <h2><span class="badge">9</span> تمارين محلولة</h2>
+
+  <div class="exo-card">
+    <div class="q">تمرين 1: اكتب استعلاماً يُظهر أسماء الطلاب الذين حصلوا على نقطة <strong>أعلى من المعدّل العام</strong>.</div>
+    <div class="sol">
+      <pre><span class="kw">SELECT</span> s.name, sc.score
+<span class="kw">FROM</span> students s
+<span class="kw">JOIN</span> scores sc <span class="kw">ON</span> s.id = sc.student_id
+<span class="kw">WHERE</span> sc.score &gt; (<span class="kw">SELECT</span> <span class="kw">AVG</span>(score) <span class="kw">FROM</span> scores);</pre>
+      المعدّل العام = 15.5. النقط الأعلى من 15.5 هي: أحمد (18) وسلمى (17). النتيجة: <strong>أحمد، سلمى</strong> — صفان.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">تمرين 2: أنشئ عرضاً <code class="ltr">passing_students</code> يُظهر الطلاب الذين معدّلهم ≥ 15.</div>
+    <div class="sol">
+      <pre><span class="kw">CREATE VIEW</span> passing_students <span class="kw">AS</span>
+<span class="kw">SELECT</span> s.id, s.name, <span class="kw">AVG</span>(sc.score) <span class="kw">AS</span> avg_score
+<span class="kw">FROM</span> students s
+<span class="kw">JOIN</span> scores sc <span class="kw">ON</span> s.id = sc.student_id
+<span class="kw">GROUP BY</span> s.id, s.name
+<span class="kw">HAVING</span> <span class="kw">AVG</span>(sc.score) &gt;= 15;</pre>
+      النتيجة: أحمد (18.00) وسلمى (16.00) — صفان. يوسف ونورة مستبعدان لأنهما لا يملكان نقطاً.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">تمرين 3: لديك جدول <code class="ltr">scores</code> بـ 50 000 صف. كم مقارنة يوفّرها الفهرس على <code class="ltr">student_id</code>؟ اشرح.</div>
+    <div class="sol">
+      <p><strong>بدون فهرس:</strong> <code class="ltr">N = 50 000</code> مقارنة (بحث خطي).</p>
+      <p><strong>مع فهرس:</strong> <code class="ltr">log₂(50 000)</code>. نعلم أن <code class="ltr">2^15 = 32 768</code> و <code class="ltr">2^16 = 65 536</code>، إذن <code class="ltr">log₂(50 000) ≈ 16</code>.</p>
+      <p><strong>التسريع:</strong> 50 000 ÷ 16 = <strong>3 125 مرة</strong> أسرع تقريباً. هذا مثال على قوة الفهارس في الجداول الكبيرة.</p>
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">تمرين 4: اكتب معاملة تحوّل 200 من حساب أحمد (id=1) إلى حساب سلمى (id=2)، مع التراجع إذا أصبح رصيد أحمد سالباً.</div>
+    <div class="sol">
+      <pre><span class="kw">BEGIN TRANSACTION</span>;
+
+<span class="kw">UPDATE</span> accounts <span class="kw">SET</span> balance = balance - 200 <span class="kw">WHERE</span> id = 1;
+
+<span class="cmt">-- فحص:</span>
+<span class="kw">SELECT</span> balance <span class="kw">FROM</span> accounts <span class="kw">WHERE</span> id = 1;
+<span class="cmt">-- إذا &lt; 0 → ROLLBACK</span>
+
+<span class="kw">UPDATE</span> accounts <span class="kw">SET</span> balance = balance + 200 <span class="kw">WHERE</span> id = 2;
+
+<span class="kw">COMMIT</span>;</pre>
+      <p><strong>الحساب:</strong> رصيد أحمد = 1000 − 200 = <strong>800</strong> (موجب ✓). رصيد سلمى = 500 + 200 = <strong>700</strong>. المجموع محفوظ: 800 + 700 = 1500 ✓. المعاملة تنجح.</p>
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">تمرين 5: لماذا الاستعلام المترابط (Correlated Subquery) أبطأ عادةً من الاستعلام غير المترابط؟</div>
+    <div class="sol">
+      <p>لأنّ الاستعلام المترابط يُنفَّذ <strong>مرة واحدة لكل صف</strong> من الجدول الخارجي. إذا كان جدول <code class="ltr">students</code> فيه 1000 صف، فسيعمل الاستعلام الداخلي 1000 مرة.</p>
+      <p>أمّا الاستعلام غير المترابط، فيُنفَّذ <strong>مرة واحدة</strong> وتُستعمل نتيجته في الاستعلام الخارجي.</p>
+      <p><strong>مثال على الحساب:</strong> جدول 1000 صف × استعلام داخلي يستغرق 1 مللي ثانية = 1000 مللي ثانية = ثانية واحدة! نفس الاستعلام غير المترابط = 1 مللي ثانية + البحث في النتيجة.</p>
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">🎁 تمرين إضافي (صحيح / خطأ): أجب بـ «صحيح» أو «خطأ» مع التصحيح عند الحاجة.</div>
+    <div class="sol">
+      <p><strong>1.</strong> العرض (VIEW) يخزّن البيانات فعلياً على القرص. → <strong>خطأ ❌</strong> — العرض جدول افتراضي، يُنفَّذ استعلامه في كل استدعاء.</p>
+      <p><strong>2.</strong> الفهرس يُسرّع <code class="ltr">SELECT</code> لكنه قد يُبطئ <code class="ltr">INSERT</code>. → <strong>صحيح ✅</strong> — يجب تحديث الفهرس مع كل إضافة.</p>
+      <p><strong>3.</strong> <code class="ltr">ROLLBACK</code> يُلغي كل التغييرات منذ آخر <code class="ltr">COMMIT</code>. → <strong>صحيح ✅</strong>.</p>
+      <p><strong>4.</strong> الاستعلام الفرعي المترابط أسرع من غير المترابط. → <strong>خطأ ❌</strong> — هو أبطأ عادةً لأنه يُنفَّذ لكل صف.</p>
+      <p><strong>5.</strong> بعد <code class="ltr">COMMIT</code> يمكن التراجع عن التغييرات بـ <code class="ltr">ROLLBACK</code>. → <strong>خطأ ❌</strong> — بعد COMMIT التغييرات نهائية ولا يمكن التراجع عنها.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  🖨️ صفحة الدرس جاهزة للطباعة أو الحفظ بصيغة PDF — استعمل الزر في أعلى الصفحة.
+</footer>
+
+</body>
+</html>

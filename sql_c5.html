@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دوال التجميع وتصنيف البيانات (SQL: Aggregation & GROUP BY)</title>
+<style>
+  :root {
+    --blue: #1d4ed8;
+    --blue-light: #eff6ff;
+    --green: #059669;
+    --green-light: #ecfdf5;
+    --orange: #d97706;
+    --orange-light: #fffbeb;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --teal: #0d9488;
+    --teal-light: #f0fdfa;
+    --pink: #db2777;
+    --pink-light: #fdf2f8;
+    --slate: #334155;
+    --slate-light: #f1f5f9;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 16px;
+    padding-bottom: 48px;
+  }
+
+  /* Animations CSS */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes flowDash {
+    to { stroke-dashoffset: -36; }
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.85); }
+  }
+
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.85; stroke-width: 2.5; }
+    100% { r: 22; opacity: 0; stroke-width: 0.5; }
+  }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 9999;
+    background: linear-gradient(135deg, #0f172a, #1d4ed8);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(29, 78, 216, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(29, 78, 216, 0.45);
+  }
+
+  /* Container */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 18px;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(-45deg, #0f172a, #1e3a8a, #1d4ed8, #0284c7, #0d9488);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.7s ease;
+    color: #fff;
+    padding: 52px 24px 44px;
+    text-align: center;
+    border-bottom-left-radius: 28px;
+    border-bottom-right-radius: 28px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 5px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    animation: floatY 3.5s ease-in-out infinite;
+  }
+
+  .hero h1 {
+    font-size: clamp(26px, 4.2vw, 40px);
+    font-weight: 800;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+
+  .hero p.subtitle {
+    font-size: clamp(15px, 2vw, 18px);
+    color: #e0f2fe;
+    max-width: 720px;
+    margin: 0 auto 22px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .chip {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    direction: ltr;
+    unicode-bidi: embed;
+  }
+
+  .chip.ar {
+    direction: rtl;
+  }
+
+  /* TOC */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-right: 6px solid var(--blue);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    animation: fadeInUp 0.8s ease;
+  }
+
+  .toc h2 {
+    font-size: 20px;
+    color: var(--blue);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: none;
+    padding: 0;
+  }
+
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 8px 18px;
+  }
+
+  .toc a {
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .toc a:hover {
+    background: var(--blue-light);
+    color: var(--blue);
+  }
+
+  .toc-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--blue-light);
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* Sections */
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 26px 24px;
+    margin-bottom: 26px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    animation: fadeInUp 0.85s ease;
+  }
+
+  section h2.sec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: 800;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  .badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* Section color themes */
+  .theme-blue h2.sec-title { color: var(--blue); border-color: #bfdbfe; }
+  .theme-blue .badge { background: var(--blue); }
+  .theme-blue h3 { border-right-color: var(--blue); color: #1e40af; }
+
+  .theme-green h2.sec-title { color: var(--green); border-color: #a7f3d0; }
+  .theme-green .badge { background: var(--green); }
+  .theme-green h3 { border-right-color: var(--green); color: #047857; }
+
+  .theme-orange h2.sec-title { color: var(--orange); border-color: #fde68a; }
+  .theme-orange .badge { background: var(--orange); }
+  .theme-orange h3 { border-right-color: var(--orange); color: #b45309; }
+
+  .theme-purple h2.sec-title { color: var(--purple); border-color: #ddd6fe; }
+  .theme-purple .badge { background: var(--purple); }
+  .theme-purple h3 { border-right-color: var(--purple); color: #6d28d9; }
+
+  .theme-red h2.sec-title { color: var(--red); border-color: #fecaca; }
+  .theme-red .badge { background: var(--red); }
+  .theme-red h3 { border-right-color: var(--red); color: #b91c1c; }
+
+  .theme-teal h2.sec-title { color: var(--teal); border-color: #99f6e4; }
+  .theme-teal .badge { background: var(--teal); }
+  .theme-teal h3 { border-right-color: var(--teal); color: #0f766e; }
+
+  .theme-pink h2.sec-title { color: var(--pink); border-color: #fbcfe8; }
+  .theme-pink .badge { background: var(--pink); }
+  .theme-pink h3 { border-right-color: var(--pink); color: #be185d; }
+
+  .theme-slate h2.sec-title { color: var(--slate); border-color: #cbd5e1; }
+  .theme-slate .badge { background: var(--slate); }
+  .theme-slate h3 { border-right-color: var(--slate); color: #1e293b; }
+
+  h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--blue);
+  }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul.clean {
+    margin: 8px 0 14px 0;
+    padding-right: 22px;
+  }
+
+  ul.clean li {
+    margin-bottom: 6px;
+  }
+
+  /* Inline code & LTR */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92em;
+    font-weight: 600;
+  }
+
+  /* Code blocks */
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 16px 18px;
+    border-radius: 12px;
+    border-right: 6px solid #38bdf8;
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 14px;
+    line-height: 1.65;
+    margin: 14px 0;
+  }
+
+  pre .kw { color: #38bdf8; font-weight: 700; }
+  pre .fn { color: #fbbf24; font-weight: 700; }
+  pre .str { color: #4ade80; }
+  pre .num { color: #f472b6; }
+  pre .cm { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14.5px;
+    background: #fff;
+  }
+
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 9px 12px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  thead th {
+    background: #1d4ed8;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .theme-green thead th { background: var(--green); }
+  .theme-orange thead th { background: var(--orange); }
+  .theme-purple thead th { background: var(--purple); }
+  .theme-red thead th { background: var(--red); }
+  .theme-teal thead th { background: var(--teal); }
+  .theme-pink thead th { background: var(--pink); }
+  .theme-slate thead th { background: var(--slate); }
+
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  tbody tr.null-row td {
+    background: #fef2f2;
+  }
+
+  .ltr-cell {
+    direction: ltr;
+    unicode-bidi: embed;
+    font-family: "Consolas", "Courier New", monospace;
+    font-weight: 600;
+  }
+
+  /* Info / Warn / Ok Boxes */
+  .box, .warn, .ok {
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 15px;
+    border-right: 5px solid;
+  }
+
+  .box {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+
+  .warn {
+    background: #fffbeb;
+    border-color: #d97706;
+    color: #78350f;
+  }
+
+  .ok {
+    background: #ecfdf5;
+    border-color: #059669;
+    color: #064e3b;
+  }
+
+  .box-title {
+    font-weight: 800;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Calculation box */
+  .calc-box {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #f8fafc;
+    border: 1px dashed #64748b;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 14px;
+    margin: 12px 0;
+    color: #0f172a;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 16px 12px 12px;
+    margin: 18px 0;
+    text-align: center;
+  }
+
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--slate);
+  }
+
+  /* SVG animation classes */
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.4s linear infinite;
+  }
+
+  .flow-line.slow {
+    animation-duration: 2.6s;
+  }
+
+  .flow-line.fast {
+    animation-duration: 0.9s;
+  }
+
+  .pulse-dot {
+    animation: pulseDot 1.5s ease-in-out infinite;
+    transform-origin: center;
+  }
+
+  .ring-expand {
+    animation: ringExpand 2.2s ease-out infinite;
+  }
+
+  /* Exercise cards */
+  .exo-card {
+    border: 2px solid #cbd5e1;
+    border-right: 6px solid var(--pink);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    background: #fff;
+  }
+
+  .exo-card .exo-title {
+    font-weight: 800;
+    color: var(--pink);
+    font-size: 16.5px;
+    margin-bottom: 8px;
+  }
+
+  .sol {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-right: 4px solid #16a34a;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-size: 14.5px;
+  }
+
+  .sol-title {
+    font-weight: 800;
+    color: #15803d;
+    margin-bottom: 6px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13.5px;
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid #cbd5e1;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .hero { padding: 44px 16px 32px; }
+    section.card { padding: 18px 14px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 12.5px; }
+    th, td { padding: 7px 6px; font-size: 13px; }
+  }
+
+  /* Print styles */
+  @page {
+    margin: 1.4cm;
+  }
+
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    body {
+      background: #fff;
+      color: #000;
+      font-size: 12px;
+      line-height: 1.55;
+      padding-bottom: 0;
+    }
+
+    .print-btn {
+      display: none !important;
+    }
+
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+
+    .hero {
+      background: #1e3a8a !important;
+      background-size: auto !important;
+      color: #fff !important;
+      padding: 24px 18px !important;
+      border-radius: 12px !important;
+      box-shadow: none !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .chip, .hero-badge {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    section.card {
+      box-shadow: none !important;
+      padding: 16px 14px !important;
+      margin-bottom: 16px !important;
+      border: 1px solid #94a3b8;
+    }
+
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .badge, thead th, .box, .warn, .ok, pre, .exo-card, .sol, .svg-wrap, svg {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table { font-size: 11px; }
+    th, td { padding: 6px 8px; }
+    pre { font-size: 11px; padding: 10px 12px; }
+    .box, .warn, .ok { font-size: 11.5px; padding: 10px 12px; }
+    .exo-card { font-size: 11.5px; padding: 12px 14px; }
+    .sol { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()" aria-label="طباعة أو حفظ بصيغة PDF">
+  <span>🖨️</span>
+  <span>طباعة / حفظ PDF</span>
+</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-badge">📚 درس تفاعلي في قواعد البيانات — SQL</div>
+    <h1>دوال التجميع وتصنيف البيانات</h1>
+    <p class="subtitle">
+      الحسابات الإحصائية (<code class="ltr" style="background:rgba(255,255,255,0.2);color:#fff;">COUNT</code>،
+      <code class="ltr" style="background:rgba(255,255,255,0.2);color:#fff;">SUM</code>،
+      <code class="ltr" style="background:rgba(255,255,255,0.2);color:#fff;">AVG</code>،
+      <code class="ltr" style="background:rgba(255,255,255,0.2);color:#fff;">MIN</code>،
+      <code class="ltr" style="background:rgba(255,255,255,0.2);color:#fff;">MAX</code>)،
+      تجميع الصفوف باستخدام <code class="ltr" style="background:rgba(255,255,255,0.2);color:#fff;">GROUP BY</code>،
+      وتصفية المجموعات عبر <code class="ltr" style="background:rgba(255,255,255,0.2);color:#fff;">HAVING</code>.
+    </p>
+    <div class="chips">
+      <span class="chip">COUNT()</span>
+      <span class="chip">SUM()</span>
+      <span class="chip">AVG()</span>
+      <span class="chip">MIN() / MAX()</span>
+      <span class="chip">GROUP BY</span>
+      <span class="chip">HAVING</span>
+      <span class="chip ar">مستوى مبتدئ</span>
+    </div>
+  </header>
+
+  <!-- TABLE DES MATIERES -->
+  <nav class="toc" aria-label="فهرس الدرس">
+    <h2>📑 فهرس الدرس</h2>
+    <ul>
+      <li><a href="#sec1"><span class="toc-num">1</span> تمهيد ومفردات أساسية (الجدول المرجعي)</a></li>
+      <li><a href="#sec2"><span class="toc-num">2</span> دوال التجميع الأساسية (COUNT, SUM, AVG, MIN, MAX)</a></li>
+      <li><a href="#sec3"><span class="toc-num">3</span> تجميع البيانات باستخدام GROUP BY</a></li>
+      <li><a href="#sec4"><span class="toc-num">4</span> تصفية المجموعات (HAVING) ومقارنة مع WHERE</a></li>
+      <li><a href="#sec5"><span class="toc-num">5</span> الأخطاء الشائعة التي يجب تجنبها</a></li>
+      <li><a href="#sec6"><span class="toc-num">6</span> جدول التلخيص النهائي</a></li>
+      <li><a href="#sec7"><span class="toc-num">7</span> تمارين محلولة وتطبيقية</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="sec1" class="card theme-blue">
+    <h2 class="sec-title"><span class="badge">1</span> تمهيد ومفردات أساسية والجدول المرجعي</h2>
+    <p>
+      عندما نعمل مع قواعد البيانات (Databases)، نحتاج غالباً إلى <strong>تلخيص المعلومات</strong> بدلاً من عرض مئات الأسطر الخام؛ مثل معرفة: <em>كم عدد الطلبات اليوم؟ ما هو مجموع المبيعات؟ ما هو معدل نقاط التلاميذ في كل قسم؟</em>
+      هنا نستخدم <strong>دوال التجميع (Aggregate Functions)</strong> مع <strong>التصنيف (Grouping)</strong>.
+    </p>
+
+    <h3>المفردات الأساسية</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح بالعربية</th>
+            <th>المقابل بالفرنسية / الإنجليزية</th>
+            <th>التعريف المبسط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>دالة تجميع</strong></td>
+            <td class="ltr-cell">Aggregate Function</td>
+            <td>دالة تستقبل مجموعة من القيم (عمود كامل أو مجموعة صفوف) وتُرجع <strong>قيمة واحدة فقط</strong>.</td>
+          </tr>
+          <tr>
+            <td><strong>التجميع / التصنيف</strong></td>
+            <td class="ltr-cell">GROUP BY</td>
+            <td>تجميع الصفوف التي تشترك في نفس القيمة داخل عمود معين (مثل تجميع التلاميذ حسب القسم).</td>
+          </tr>
+          <tr>
+            <td><strong>تصفية الصفوف</strong></td>
+            <td class="ltr-cell">WHERE</td>
+            <td>شرط يُطبّق <strong>قبل</strong> التجميع لاختيار أو استبعاد صفوف فردية من الجدول.</td>
+          </tr>
+          <tr>
+            <td><strong>تصفية المجموعات</strong></td>
+            <td class="ltr-cell">HAVING</td>
+            <td>شرط يُطبّق <strong>بعد</strong> التجميع لاختيار أو استبعاد مجموعات كاملة بناءً على دالة تجميع.</td>
+          </tr>
+          <tr>
+            <td><strong>قيمة فارغة (مجهولة)</strong></td>
+            <td class="ltr-cell">NULL</td>
+            <td>تمثل غياب القيمة أو عدم معرفتها. أغلب دوال التجميع <strong>تتجاهل</strong> <code class="ltr">NULL</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>الجدول المرجعي للتطبيقات: <code class="ltr">Ventes</code> (المبيعات)</h3>
+    <p>سنعتمد في كامل هذا الدرس على جدول مبيعات بسيط يضم <strong>6 صفوف</strong>، مع وجود قيمة <code class="ltr">NULL</code> واحدة في العمود <code class="ltr">montant</code> لملاحظة أثرها:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>id</th>
+            <th>vendeur (البائع)</th>
+            <th>region (المنطقة)</th>
+            <th>produit (المنتج)</th>
+            <th>montant (المبلغ بالدينار)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>أحمد</td><td>الشرق</td><td>حاسوب</td><td class="ltr-cell">40000</td></tr>
+          <tr><td>2</td><td>سارة</td><td>الغرب</td><td>طابعة</td><td class="ltr-cell">20000</td></tr>
+          <tr><td>3</td><td>أحمد</td><td>الشرق</td><td>شاشة</td><td class="ltr-cell">30000</td></tr>
+          <tr class="null-row"><td>4</td><td>كريم</td><td>الغرب</td><td>فأرة</td><td class="ltr-cell">NULL</td></tr>
+          <tr><td>5</td><td>منى</td><td>الشرق</td><td>هاتف</td><td class="ltr-cell">50000</td></tr>
+          <tr><td>6</td><td>سارة</td><td>الغرب</td><td>لوحة مفاتيح</td><td class="ltr-cell">10000</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SVG 1: Global Architecture / Concept -->
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 200" role="img" aria-label="مخطط شامل لمبدأ عمل دوال التجميع من الجدول إلى النتيجة">
+        <defs>
+          <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/>
+          </marker>
+        </defs>
+        <!-- Left Box: Table -->
+        <rect x="20" y="30" width="150" height="140" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="95" y="56" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">جدول Ventes</text>
+        <rect x="35" y="68" width="120" height="16" rx="4" fill="#bfdbfe"/>
+        <rect x="35" y="90" width="120" height="16" rx="4" fill="#93c5fd"/>
+        <rect x="35" y="112" width="120" height="16" rx="4" fill="#bfdbfe"/>
+        <rect x="35" y="134" width="120" height="16" rx="4" fill="#fecaca"/>
+        <text x="95" y="146" text-anchor="middle" font-size="10" fill="#991b1b">صف يحتوي NULL</text>
+
+        <!-- Flow Line 1 -->
+        <path class="flow-line" d="M 170 100 L 245 100" stroke="#1d4ed8" stroke-width="3" fill="none" marker-end="url(#arrowBlue)"/>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M170,100 L245,100"/>
+        </circle>
+        <circle r="5" fill="#0d9488">
+          <animateMotion dur="2s" begin="0.7s" repeatCount="indefinite" path="M170,100 L245,100"/>
+        </circle>
+        <circle r="5" fill="#d97706">
+          <animateMotion dur="2s" begin="1.4s" repeatCount="indefinite" path="M170,100 L245,100"/>
+        </circle>
+
+        <!-- Middle Box: Aggregate Function -->
+        <rect x="250" y="45" width="150" height="110" rx="14" fill="#1d4ed8"/>
+        <circle class="ring-expand" cx="325" cy="100" r="6" fill="none" stroke="#93c5fd"/>
+        <circle class="pulse-dot" cx="270" cy="65" r="5" fill="#4ade80"/>
+        <text x="325" y="92" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">دالة التجميع</text>
+        <text x="325" y="114" text-anchor="middle" font-size="11" fill="#dbeafe">COUNT / SUM / AVG</text>
+        <text x="325" y="132" text-anchor="middle" font-size="11" fill="#dbeafe">MIN / MAX</text>
+
+        <!-- Flow Line 2 -->
+        <path class="flow-line fast" d="M 400 100 L 470 100" stroke="#059669" stroke-width="3" fill="none" marker-end="url(#arrowBlue)"/>
+        <circle r="5" fill="#10b981">
+          <animateMotion dur="1.6s" begin="0s" repeatCount="indefinite" path="M400,100 L470,100"/>
+        </circle>
+
+        <!-- Right Box: Single Result -->
+        <rect x="475" y="60" width="145" height="80" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+        <text x="547" y="94" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">قيمة واحدة</text>
+        <text x="547" y="118" text-anchor="middle" font-size="12" fill="#047857">(ملخص إحصائي)</text>
+      </svg>
+      <div class="svg-caption">شكل 1: المبدأ العام لدوال التجميع — تحويل عدة صفوف إلى نتيجة ملخصة واحدة.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="sec2" class="card theme-green">
+    <h2 class="sec-title"><span class="badge">2</span> دوال التجميع الأساسية (الحسابات الإحصائية)</h2>
+    <p>تُستخدم هذه الدوال داخل جملة <code class="ltr">SELECT</code> لاستخراج مؤشرات رقمية من أعمدة الجدول.</p>
+
+    <h3>قائمة الدوال الخمس الأساسية</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الدالة</th>
+            <th>الوظيفة</th>
+            <th>تجاهل NULL؟</th>
+            <th>أنواع البيانات المقبولة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="ltr-cell">COUNT(*)</td>
+            <td>حساب عدد <strong>جميع الصفوف</strong> في الجدول</td>
+            <td>لا (تحسبها)</td>
+            <td>جميع الصفوف</td>
+          </tr>
+          <tr>
+            <td class="ltr-cell">COUNT(col)</td>
+            <td>حساب عدد القيم <strong>غير الفارغة</strong> في عمود</td>
+            <td>نعم</td>
+            <td>جميع الأنواع</td>
+          </tr>
+          <tr>
+            <td class="ltr-cell">SUM(col)</td>
+            <td>حساب <strong>مجموع</strong> قيم العمود</td>
+            <td>نعم</td>
+            <td>رقمية فقط</td>
+          </tr>
+          <tr>
+            <td class="ltr-cell">AVG(col)</td>
+            <td>حساب <strong>المتوسط الحسابي</strong> (المعدل)</td>
+            <td>نعم</td>
+            <td>رقمية فقط</td>
+          </tr>
+          <tr>
+            <td class="ltr-cell">MIN(col)</td>
+            <td>إرجاع <strong>أصغر قيمة</strong> (أدنى قيمة)</td>
+            <td>نعم</td>
+            <td>رقمية، نصوص، تواريخ</td>
+          </tr>
+          <tr>
+            <td class="ltr-cell">MAX(col)</td>
+            <td>إرجاع <strong>أكبر قيمة</strong> (أعلى قيمة)</td>
+            <td>نعم</td>
+            <td>رقمية، نصوص، تواريخ</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>مثال تطبيقي شامل مع التحقق الحسابي</h3>
+    <p>نطبّق جميع الدوال دفعة واحدة على عمود <code class="ltr">montant</code> في جدول <code class="ltr">Ventes</code>:</p>
+    <pre><span class="kw">SELECT</span>
+  <span class="fn">COUNT</span>(*)       <span class="kw">AS</span> nb_lignes,
+  <span class="fn">COUNT</span>(montant) <span class="kw">AS</span> nb_montants,
+  <span class="fn">SUM</span>(montant)   <span class="kw">AS</span> total_ventes,
+  <span class="fn">AVG</span>(montant)   <span class="kw">AS</span> moyenne_ventes,
+  <span class="fn">MIN</span>(montant)   <span class="kw">AS</span> min_vente,
+  <span class="fn">MAX</span>(montant)   <span class="kw">AS</span> max_vente
+<span class="kw">FROM</span> Ventes;</pre>
+
+    <div class="calc-box">
+      <strong>التحقق بالحساب اليدوي (Calcul posé):</strong><br>
+      القيم في العمود montant: [40000, 20000, 30000, NULL, 50000, 10000]<br><br>
+      1) COUNT(*)       = 6  (جميع الصفوف، بما فيها الصف 4)<br>
+      2) COUNT(montant) = 5  (تم تجاهل NULL)<br>
+      3) SUM(montant)   = 40000 + 20000 + 30000 + 50000 + 10000 = 150000<br>
+      4) AVG(montant)   = SUM / COUNT(montant) = 150000 / 5 = 30000<br>
+      5) MIN(montant)   = 10000<br>
+      6) MAX(montant)   = 50000
+    </div>
+
+    <div class="ok">
+      <div class="box-title">✅ نتيجة الاستعلام</div>
+      <table>
+        <thead>
+          <tr>
+            <th>nb_lignes</th>
+            <th>nb_montants</th>
+            <th>total_ventes</th>
+            <th>moyenne_ventes</th>
+            <th>min_vente</th>
+            <th>max_vente</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="ltr-cell">
+            <td>6</td><td>5</td><td>150000</td><td>30000</td><td>10000</td><td>50000</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="sec3" class="card theme-orange">
+    <h2 class="sec-title"><span class="badge">3</span> تجميع البيانات باستخدام GROUP BY</h2>
+    <p>
+      <strong>القاعدة:</strong> عندما نريد حساب إحصائيات <em>لكل فئة على حدة</em> (مثلاً: مجموع المبيعات <strong>لكل منطقة</strong>)، نستخدم العبارة <code class="ltr">GROUP BY</code> متبوعة بالعمود الذي نُصنّف على أساسه.
+    </p>
+
+    <h3>مثال: مجموع وعدد المبيعات لكل منطقة</h3>
+    <pre><span class="kw">SELECT</span>
+  region,
+  <span class="fn">COUNT</span>(*)     <span class="kw">AS</span> nb_ventes,
+  <span class="fn">SUM</span>(montant) <span class="kw">AS</span> total_region
+<span class="kw">FROM</span> Ventes
+<span class="kw">GROUP BY</span> region;</pre>
+
+    <h3>خطوات التنفيذ الداخلية (مرحلة بمرحلة)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الخطوة</th>
+            <th>المجموعة</th>
+            <th>الصفوف المُجمّعة (montant)</th>
+            <th>الحساب</th>
+            <th>النتيجة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td><strong>الشرق</strong></td>
+            <td class="ltr-cell">40000, 30000, 50000</td>
+            <td class="ltr-cell">SUM = 40000+30000+50000</td>
+            <td class="ltr-cell">COUNT=3, SUM=120000</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><strong>الغرب</strong></td>
+            <td class="ltr-cell">20000, NULL, 10000</td>
+            <td class="ltr-cell">SUM = 20000+10000</td>
+            <td class="ltr-cell">COUNT=3, SUM=30000</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SVG 2: Step by Step GROUP BY -->
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 230" role="img" aria-label="مخطط خطوة بخطوة لعملية GROUP BY">
+        <defs>
+          <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L9,3 z" fill="#d97706"/>
+          </marker>
+        </defs>
+        <!-- Step 1: Raw rows -->
+        <text x="85" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400e">1. الصفوف الأصلية</text>
+        <rect x="20" y="38" width="130" height="24" rx="5" fill="#fde68a" stroke="#d97706"/>
+        <text x="85" y="54" text-anchor="middle" font-size="11" fill="#78350f">الشرق: 40000</text>
+        <rect x="20" y="68" width="130" height="24" rx="5" fill="#ddd6fe" stroke="#7c3aed"/>
+        <text x="85" y="84" text-anchor="middle" font-size="11" fill="#4c1d95">الغرب: 20000</text>
+        <rect x="20" y="98" width="130" height="24" rx="5" fill="#fde68a" stroke="#d97706"/>
+        <text x="85" y="114" text-anchor="middle" font-size="11" fill="#78350f">الشرق: 30000</text>
+        <rect x="20" y="128" width="130" height="24" rx="5" fill="#ddd6fe" stroke="#7c3aed"/>
+        <text x="85" y="144" text-anchor="middle" font-size="11" fill="#4c1d95">الغرب: NULL</text>
+        <rect x="20" y="158" width="130" height="24" rx="5" fill="#fde68a" stroke="#d97706"/>
+        <text x="85" y="174" text-anchor="middle" font-size="11" fill="#78350f">الشرق: 50000</text>
+        <rect x="20" y="188" width="130" height="24" rx="5" fill="#ddd6fe" stroke="#7c3aed"/>
+        <text x="85" y="204" text-anchor="middle" font-size="11" fill="#4c1d95">الغرب: 10000</text>
+
+        <!-- Arrows to groups -->
+        <path class="flow-line" d="M 152 80 C 200 80, 200 80, 240 80" stroke="#d97706" stroke-width="2.5" fill="none" marker-end="url(#arrowOrange)"/>
+        <path class="flow-line slow" d="M 152 165 C 200 165, 200 165, 240 165" stroke="#7c3aed" stroke-width="2.5" fill="none" marker-end="url(#arrowOrange)"/>
+
+        <circle r="4.5" fill="#d97706">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M152,80 L240,80"/>
+        </circle>
+        <circle r="4.5" fill="#7c3aed">
+          <animateMotion dur="2s" begin="0.8s" repeatCount="indefinite" path="M152,165 L240,165"/>
+        </circle>
+
+        <!-- Step 2: Groups -->
+        <text x="325" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400e">2. تجميع (GROUP BY)</text>
+        <rect x="245" y="45" width="160" height="72" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <text x="325" y="68" text-anchor="middle" font-size="12" font-weight="bold" fill="#b45309">مجموعة: الشرق</text>
+        <text x="325" y="92" text-anchor="middle" font-size="11" fill="#78350f">40000 | 30000 | 50000</text>
+
+        <rect x="245" y="132" width="160" height="72" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="325" y="155" text-anchor="middle" font-size="12" font-weight="bold" fill="#6d28d9">مجموعة: الغرب</text>
+        <text x="325" y="179" text-anchor="middle" font-size="11" fill="#4c1d95">20000 | NULL | 10000</text>
+
+        <!-- Arrows to final results -->
+        <path class="flow-line fast" d="M 407 80 L 465 80" stroke="#059669" stroke-width="2.5" fill="none" marker-end="url(#arrowOrange)"/>
+        <path class="flow-line fast" d="M 407 165 L 465 165" stroke="#059669" stroke-width="2.5" fill="none" marker-end="url(#arrowOrange)"/>
+
+        <!-- Step 3: Output -->
+        <text x="545" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">3. النتيجة SUM()</text>
+        <rect x="470" y="54" width="150" height="52" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="545" y="85" text-anchor="middle" font-size="12" font-weight="bold" fill="#065f46">الشرق → 120000</text>
+
+        <rect x="470" y="142" width="150" height="52" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="545" y="173" text-anchor="middle" font-size="12" font-weight="bold" fill="#065f46">الغرب → 30000</text>
+      </svg>
+      <div class="svg-caption">شكل 2: مراحل تنفيذ GROUP BY — فرز الصفوف إلى مجموعات ثم تطبيق دالة التجميع على كل مجموعة.</div>
+    </div>
+
+    <div class="box">
+      <div class="box-title">💡 القاعدة الذهبية لـ GROUP BY</div>
+      أي عمود يظهر في جملة <code class="ltr">SELECT</code> <strong>بدون</strong> أن يكون داخل دالة تجميع، <strong>يجب</strong> أن يُذكر بعد <code class="ltr">GROUP BY</code>.
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="sec4" class="card theme-purple">
+    <h2 class="sec-title"><span class="badge">4</span> تصفية المجموعات (HAVING) ومقارنة مع WHERE</h2>
+    <p>
+      <strong>القاعدة:</strong> نستخدم <code class="ltr">HAVING</code> عندما نريد وضع شرط على <strong>نتيجة دالة تجميع</strong> (مثل: عرض المناطق التي تجاوز مجموع مبيعاتها 50000 فقط).
+    </p>
+
+    <pre><span class="kw">SELECT</span>
+  region,
+  <span class="fn">SUM</span>(montant) <span class="kw">AS</span> total_region
+<span class="kw">FROM</span> Ventes
+<span class="kw">GROUP BY</span> region
+<span class="kw">HAVING</span> <span class="fn">SUM</span>(montant) &gt; <span class="num">50000</span>;</pre>
+
+    <div class="ok">
+      <div class="box-title">✅ التحقق من النتيجة</div>
+      مجموعة <strong>الشرق</strong> (120000) تحقق الشرط <code class="ltr">120000 &gt; 50000</code> ← <strong>تُعرض</strong>.<br>
+      مجموعة <strong>الغرب</strong> (30000) لا تحقق الشرط <code class="ltr">30000 &gt; 50000</code> ← <strong>تُحذف</strong>.
+    </div>
+
+    <!-- SVG 3: Comparison WHERE vs HAVING -->
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 190" role="img" aria-label="مقارنة بين ترتيب تنفيذ WHERE و HAVING">
+        <defs>
+          <marker id="arrowPurple" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L9,3 z" fill="#7c3aed"/>
+          </marker>
+        </defs>
+        <!-- Pipeline Boxes -->
+        <rect x="18" y="65" width="100" height="60" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+        <text x="68" y="92" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">FROM</text>
+        <text x="68" y="112" text-anchor="middle" font-size="10" fill="#475569">كل الصفوف</text>
+
+        <path class="flow-line" d="M 118 95 L 152 95" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrowPurple)"/>
+
+        <rect x="155" y="55" width="115" height="80" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+        <text x="212" y="85" text-anchor="middle" font-size="13" font-weight="bold" fill="#b45309">WHERE</text>
+        <text x="212" y="104" text-anchor="middle" font-size="10" fill="#78350f">تصفية الصفوف</text>
+        <text x="212" y="120" text-anchor="middle" font-size="9.5" fill="#92400e">(قبل التجميع)</text>
+
+        <path class="flow-line" d="M 270 95 L 304 95" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrowPurple)"/>
+
+        <rect x="307" y="65" width="110" height="60" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+        <text x="362" y="92" text-anchor="middle" font-size="12" font-weight="bold" fill="#5b21b6">GROUP BY</text>
+        <text x="362" y="112" text-anchor="middle" font-size="10" fill="#6d28d9">تكوين المجموعات</text>
+
+        <path class="flow-line" d="M 417 95 L 451 95" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrowPurple)"/>
+
+        <rect x="454" y="55" width="115" height="80" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2.5"/>
+        <text x="511" y="85" text-anchor="middle" font-size="13" font-weight="bold" fill="#be185d">HAVING</text>
+        <text x="511" y="104" text-anchor="middle" font-size="10" fill="#831843">تصفية المجموعات</text>
+        <text x="511" y="120" text-anchor="middle" font-size="9.5" fill="#9d174d">(بعد التجميع)</text>
+
+        <circle r="5" fill="#ec4899">
+          <animateMotion dur="3.5s" begin="0s" repeatCount="indefinite" path="M68,150 L511,150"/>
+        </circle>
+        <line x1="68" y1="150" x2="511" y2="150" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+        <text x="290" y="172" text-anchor="middle" font-size="11" font-weight="bold" fill="#475569">اتجاه التنفيذ المنطقي لاستعلام SQL</text>
+      </svg>
+      <div class="svg-caption">شكل 3: الفرق الجوهري وترتيب التنفيذ بين WHERE (قبل GROUP BY) و HAVING (بعد GROUP BY).</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>معيار المقارنة</th>
+            <th class="ltr-cell">WHERE</th>
+            <th class="ltr-cell">HAVING</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>متى يُنفّذ؟</strong></td>
+            <td><strong>قبل</strong> <code class="ltr">GROUP BY</code></td>
+            <td><strong>بعد</strong> <code class="ltr">GROUP BY</code></td>
+          </tr>
+          <tr>
+            <td><strong>ماذا يُصفّي؟</strong></td>
+            <td>صفوف فردية</td>
+            <td>مجموعات كاملة</td>
+          </tr>
+          <tr>
+            <td><strong>يقبل دوال التجميع؟</strong></td>
+            <td>لا ❌</td>
+            <td>نعم ✅</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="sec5" class="card theme-red">
+    <h2 class="sec-title"><span class="badge">5</span> الأخطاء الشائعة التي يجب تجنبها</h2>
+
+    <div class="warn">
+      <div class="box-title">⚠️ الخطأ 1: استخدام دالة تجميع داخل WHERE</div>
+      <p>كتابة <code class="ltr">WHERE SUM(montant) &gt; 50000</code> تؤدي إلى خطأ برمجي لأن <code class="ltr">WHERE</code> يُنفّذ قبل حساب المجموع. <strong>الصحيح:</strong> استخدام <code class="ltr">HAVING SUM(montant) &gt; 50000</code>.</p>
+    </div>
+
+    <div class="warn">
+      <div class="box-title">⚠️ الخطأ 2: نسيان عمود في GROUP BY</div>
+      <p>إذا كتبت <code class="ltr">SELECT region, produit, SUM(montant) FROM Ventes GROUP BY region;</code> سيحدث خطأ لأن <code class="ltr">produit</code> غير مُدرج في <code class="ltr">GROUP BY</code> ولا داخل دالة تجميع. <strong>الصحيح:</strong> <code class="ltr">GROUP BY region, produit</code>.</p>
+    </div>
+
+    <div class="warn">
+      <div class="box-title">⚠️ الخطأ 3: الخلط بين COUNT(*) و COUNT(عمود)</div>
+      <p>يعتقد البعض أن <code class="ltr">COUNT(*)</code> و <code class="ltr">COUNT(montant)</code> يعطيان دائماً نفس النتيجة. في جدولنا، الأول يعطي <strong>6</strong> والثاني يعطي <strong>5</strong> بسبب تجاهل <code class="ltr">NULL</code>.</p>
+    </div>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="sec6" class="card theme-teal">
+    <h2 class="sec-title"><span class="badge">6</span> جدول التلخيص النهائي</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>العنصر</th>
+            <th>الاستخدام الرئيسي</th>
+            <th>مثال مختصر</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="ltr-cell">COUNT(*)</td><td>عدد كل الصفوف</td><td class="ltr-cell">SELECT COUNT(*) FROM Ventes;</td></tr>
+          <tr><td class="ltr-cell">COUNT(col)</td><td>عدد القيم غير الفارغة</td><td class="ltr-cell">SELECT COUNT(montant) FROM Ventes;</td></tr>
+          <tr><td class="ltr-cell">SUM(col)</td><td>المجموع الكلي</td><td class="ltr-cell">SELECT SUM(montant) FROM Ventes;</td></tr>
+          <tr><td class="ltr-cell">AVG(col)</td><td>المتوسط الحسابي</td><td class="ltr-cell">SELECT AVG(montant) FROM Ventes;</td></tr>
+          <tr><td class="ltr-cell">MIN / MAX</td><td>أصغر / أكبر قيمة</td><td class="ltr-cell">SELECT MIN(montant), MAX(montant) FROM Ventes;</td></tr>
+          <tr><td class="ltr-cell">GROUP BY</td><td>تجميع الصفوف حسب فئة</td><td class="ltr-cell">GROUP BY region</td></tr>
+          <tr><td class="ltr-cell">HAVING</td><td>تصفية المجموعات بشرط إحصائي</td><td class="ltr-cell">HAVING SUM(montant) &gt; 50000</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="sec7" class="card theme-pink">
+    <h2 class="sec-title"><span class="badge">7</span> تمارين محلولة وتطبيقية</h2>
+    <p>تعتمد جميع التمارين على نفس الجدول المرجعي <code class="ltr">Ventes</code>.</p>
+
+    <div class="exo-card">
+      <div class="exo-title">تمرين 1: حساب متوسط المبيعات الكلي</div>
+      <p>اكتب استعلام SQL يعرض متوسط قيمة المبيعات (<code class="ltr">montant</code>) وأعلى مبلغ بيع.</p>
+      <div class="sol">
+        <div class="sol-title">الحل النموذجي:</div>
+        <pre><span class="kw">SELECT</span> <span class="fn">AVG</span>(montant) <span class="kw">AS</span> moyenne, <span class="fn">MAX</span>(montant) <span class="kw">AS</span> maximum
+<span class="kw">FROM</span> Ventes;</pre>
+        النتيجة: <code class="ltr">moyenne = 30000</code>، <code class="ltr">maximum = 50000</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">تمرين 2: عدد المبيعات لكل بائع</div>
+      <p>اكتب استعلاماً يعرض اسم كل بائع (<code class="ltr">vendeur</code>) وعدد العمليات التي قام بها.</p>
+      <div class="sol">
+        <div class="sol-title">الحل النموذجي:</div>
+        <pre><span class="kw">SELECT</span> vendeur, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> nb_operations
+<span class="kw">FROM</span> Ventes
+<span class="kw">GROUP BY</span> vendeur;</pre>
+        النتيجة: أحمد (2)، سارة (2)، كريم (1)، منى (1).
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">تمرين 3: البائعون الذين حققوا مبيعات عالية</div>
+      <p>اعرض فقط البائعين الذين قاموا بأكثر من عملية بيع واحدة (<code class="ltr">COUNT(*) &gt; 1</code>).</p>
+      <div class="sol">
+        <div class="sol-title">الحل النموذجي:</div>
+        <pre><span class="kw">SELECT</span> vendeur, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> nb_operations
+<span class="kw">FROM</span> Ventes
+<span class="kw">GROUP BY</span> vendeur
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt; <span class="num">1</span>;</pre>
+        النتيجة: أحمد (2)، سارة (2).
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">تمرين 4: الجمع بين WHERE و GROUP BY</div>
+      <p>احسب مجموع المبيعات لكل منطقة، مع أخذ المبيعات التي يفوق مبلغها 15000 فقط بعين الاعتبار.</p>
+      <div class="sol">
+        <div class="sol-title">الحل النموذجي:</div>
+        <pre><span class="kw">SELECT</span> region, <span class="fn">SUM</span>(montant) <span class="kw">AS</span> total
+<span class="kw">FROM</span> Ventes
+<span class="kw">WHERE</span> montant &gt; <span class="num">15000</span>
+<span class="kw">GROUP BY</span> region;</pre>
+        النتيجة: الشرق (<code class="ltr">40000+30000+50000 = 120000</code>)، الغرب (<code class="ltr">20000</code>).
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">تمرين إضافي (صحيح أم خطأ؟)</div>
+      <ul class="clean">
+        <li>1. الدالة <code class="ltr">AVG()</code> تحسب القيم <code class="ltr">NULL</code> على أنها صفر.</li>
+        <li>2. يمكن استخدام <code class="ltr">HAVING</code> بدون <code class="ltr">WHERE</code> في نفس الاستعلام.</li>
+        <li>3. الدالة <code class="ltr">MIN()</code> لا تعمل مع الأعمدة الرقمية.</li>
+      </ul>
+      <div class="sol">
+        <div class="sol-title">الإجابات:</div>
+        1. <strong>خطأ</strong> (<code class="ltr">AVG()</code> تتجاهل <code class="ltr">NULL</code> تماماً ولا تعتبرها صفراً).<br>
+        2. <strong>صحيح</strong> (استخدام <code class="ltr">WHERE</code> اختياري).<br>
+        3. <strong>خطأ</strong> (<code class="ltr">MIN()</code> تعمل مع الأرقام والنصوص والتواريخ).
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    صفحة تعليمية متكاملة ومستقلة في قواعد البيانات (SQL) — جاهزة للطباعة أو الحفظ بصيغة PDF عبر زر الطباعة في أعلى اليسار.
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درس: الاستعلام والتصفية (DQL) في لغة SQL</title>
+<style>
+  :root {
+    --c-green: #15803d;
+    --c-green-bg: #dcfce7;
+    --c-orange: #c2410c;
+    --c-orange-bg: #ffedd5;
+    --c-purple: #6d28d9;
+    --c-purple-bg: #ede9fe;
+    --c-blue: #1d4ed8;
+    --c-blue-bg: #dbeafe;
+    --c-red: #b91c1c;
+    --c-red-bg: #fee2e2;
+    --c-teal: #0f766e;
+    --c-teal-bg: #ccfbf1;
+    --c-pink: #be185d;
+    --c-pink-bg: #fce7f3;
+    --c-slate: #334155;
+    --c-slate-bg: #f1f5f9;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --bg: #f8fafc;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    padding: 20px;
+    font-size: 15px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+    padding: 32px;
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 1000;
+    background: #1e40af;
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(30, 64, 175, 0.35);
+    transition: transform 0.2s, background 0.2s;
+  }
+  .print-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+  }
+
+  /* Keyframes */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -28; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.9; }
+    100% { r: 18; opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(-45deg, #0f172a, #1d4ed8, #0284c7, #1e3a8a);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.6s ease both;
+    color: #ffffff;
+    padding: 36px 28px;
+    border-radius: 12px;
+    text-align: center;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero h1 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+  .hero p {
+    font-size: 1.05rem;
+    color: #e0f2fe;
+    margin-bottom: 18px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    direction: ltr;
+    unicode-bidi: embed;
+  }
+  .chip.ar {
+    direction: rtl;
+  }
+
+  /* TOC */
+  .toc {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 24px;
+    margin-bottom: 30px;
+    animation: fadeInUp 0.7s ease both;
+  }
+  .toc h2 {
+    font-size: 1.15rem;
+    color: var(--c-slate);
+    margin-bottom: 10px;
+    border: none;
+    padding: 0;
+  }
+  .toc ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 6px 20px;
+    padding-right: 20px;
+  }
+  .toc a {
+    color: #1d4ed8;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .toc a:hover {
+    text-decoration: underline;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 34px;
+    animation: fadeInUp 0.75s ease both;
+  }
+  h2.sec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.4rem;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+    border-bottom: 3px solid currentColor;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    font-weight: 800;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .s-blue { color: var(--c-blue); }
+  .s-blue .badge { background: var(--c-blue); }
+  .s-green { color: var(--c-green); }
+  .s-green .badge { background: var(--c-green); }
+  .s-orange { color: var(--c-orange); }
+  .s-orange .badge { background: var(--c-orange); }
+  .s-purple { color: var(--c-purple); }
+  .s-purple .badge { background: var(--c-purple); }
+  .s-teal { color: var(--c-teal); }
+  .s-teal .badge { background: var(--c-teal); }
+  .s-red { color: var(--c-red); }
+  .s-red .badge { background: var(--c-red); }
+  .s-pink { color: var(--c-pink); }
+  .s-pink .badge { background: var(--c-pink); }
+  .s-slate { color: var(--c-slate); }
+  .s-slate .badge { background: var(--c-slate); }
+
+  h3 {
+    font-size: 1.12rem;
+    margin: 18px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--c-blue);
+    color: #0f172a;
+  }
+  .h3-green { border-right-color: var(--c-green); }
+  .h3-orange { border-right-color: var(--c-orange); }
+  .h3-purple { border-right-color: var(--c-purple); }
+  .h3-teal { border-right-color: var(--c-teal); }
+  .h3-red { border-right-color: var(--c-red); }
+  .h3-pink { border-right-color: var(--c-pink); }
+  .h3-slate { border-right-color: var(--c-slate); }
+
+  p {
+    margin-bottom: 10px;
+  }
+
+  ul, ol {
+    padding-right: 22px;
+    margin-bottom: 12px;
+  }
+  li {
+    margin-bottom: 5px;
+  }
+
+  /* Inline code & LTR */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.9em;
+    font-weight: 600;
+  }
+
+  /* Code Blocks */
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 18px;
+    border-radius: 8px;
+    border-right: 5px solid #38bdf8;
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    margin: 12px 0;
+  }
+  pre.pre-green { border-right-color: #22c55e; }
+  pre.pre-orange { border-right-color: #f97316; }
+  pre.pre-purple { border-right-color: #a855f7; }
+  pre.pre-teal { border-right-color: #14b8a6; }
+  pre.pre-red { border-right-color: #ef4444; }
+
+  .kw { color: #38bdf8; font-weight: bold; }
+  .str { color: #86efac; }
+  .num { color: #fdba74; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.93rem;
+    text-align: center;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+  }
+  th {
+    background: #1d4ed8;
+    color: #ffffff;
+    font-weight: 700;
+  }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  table.t-green th { background: var(--c-green); }
+  table.t-orange th { background: var(--c-orange); }
+  table.t-purple th { background: var(--c-purple); }
+  table.t-teal th { background: var(--c-teal); }
+  table.t-slate th { background: var(--c-slate); }
+
+  /* Boxes */
+  .box, .warn, .ok {
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-size: 0.95rem;
+  }
+  .box {
+    background: #eff6ff;
+    border-right: 5px solid #2563eb;
+    color: #1e3a8a;
+  }
+  .warn {
+    background: #fefce8;
+    border-right: 5px solid #eab308;
+    color: #713f12;
+  }
+  .ok {
+    background: #f0fdf4;
+    border-right: 5px solid #16a34a;
+    color: #14532d;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px;
+    margin: 18px 0;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 8px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  /* SVG Animations */
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+  .flow-line.slow {
+    animation-duration: 2.2s;
+  }
+  .flow-line.fast {
+    animation-duration: 0.7s;
+  }
+  .pulse-dot {
+    animation: pulseDot 1.4s ease-in-out infinite;
+  }
+  .ring-expand {
+    animation: ringExpand 2s ease-out infinite;
+  }
+  .float-y {
+    animation: floatY 3s ease-in-out infinite;
+  }
+
+  /* Exercise Cards */
+  .exo-card {
+    border: 2px solid #be185d;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 16px 0;
+    background: #fff;
+  }
+  .exo-card h4 {
+    color: #be185d;
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+  }
+  .sol {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #f0fdf4;
+    border-right: 4px solid #16a34a;
+    border-radius: 6px;
+    font-size: 0.93rem;
+  }
+  .sol strong {
+    color: #15803d;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 30px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    body { padding: 10px; font-size: 14px; }
+    .container { padding: 18px; }
+    .hero h1 { font-size: 1.5rem; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 13px; }
+    th, td { padding: 6px; font-size: 0.84rem; }
+  }
+
+  /* Print Styles */
+  @page {
+    margin: 1.4cm;
+  }
+  @media print {
+    body {
+      background: #ffffff;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .container {
+      box-shadow: none;
+      padding: 0;
+      max-width: 100%;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+    .hero {
+      background: #1d4ed8 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h2.sec-title, .badge, th, pre, .box, .warn, .ok, .exo-card, svg {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    table { font-size: 11px; }
+    pre { font-size: 11px; padding: 10px 12px; }
+    .box, .warn, .ok { font-size: 11.5px; padding: 10px 12px; }
+    .exo-card { font-size: 11.5px; padding: 12px; }
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>الاستعلام والتصفية (DQL) في لغة SQL</h1>
+    <p>درس تطبيقي شامل للمبتدئين: استخراج البيانات، التصفية المتقدمة، والترتيب بدقة</p>
+    <div class="chips">
+      <span class="chip">SELECT</span>
+      <span class="chip">FROM</span>
+      <span class="chip">WHERE</span>
+      <span class="chip">AND / OR</span>
+      <span class="chip">IN</span>
+      <span class="chip">BETWEEN</span>
+      <span class="chip">LIKE</span>
+      <span class="chip">ORDER BY</span>
+      <span class="chip">LIMIT</span>
+      <span class="chip ar">لغة استعلام البيانات</span>
+    </div>
+  </header>
+
+  <!-- TOC -->
+  <nav class="toc">
+    <h2>📑 فهرس المحتويات</h2>
+    <ol>
+      <li><a href="#sec1">تذكير بالقواعد الأساسية وجدول العمل</a></li>
+      <li><a href="#sec2">استخراج البيانات باستعمال SELECT</a></li>
+      <li><a href="#sec3">التصفية الشرطية باستخدام WHERE و AND / OR</a></li>
+      <li><a href="#sec4">التصفية المتقدمة: IN و BETWEEN و LIKE</a></li>
+      <li><a href="#sec5">الترتيب وتحديد عدد النتائج: ORDER BY و LIMIT</a></li>
+      <li><a href="#sec6">الأخطاء الشائعة (Les erreurs fréquentes)</a></li>
+      <li><a href="#sec7">الجدول التلخيصي الشامل</a></li>
+      <li><a href="#sec8">تمارين محلولة + تمرين إضافي (صحيح / خطأ)</a></li>
+    </ol>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="sec1">
+    <h2 class="sec-title s-blue"><span class="badge">1</span> تذكير بالقواعد الأساسية وجدول العمل</h2>
+    <p>تُعد لغة الاستعلام عن البيانات <strong>DQL (Data Query Language)</strong> الجزء الأكثر استخداماً في قواعد البيانات العلائقية، وهي تسمح لنا بـ <strong>قراءة واستخراج</strong> المعلومات من الجداول دون تعديلها أو حذفها.</p>
+
+    <h3>المصطلحات الأساسية</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>المصطلح بالعربية</th>
+          <th>المصطلح الأجنبي (FR / EN)</th>
+          <th>الشرح المبسط</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>لغة استعلام البيانات</td>
+          <td><code class="ltr">DQL</code></td>
+          <td>مجموعة الأوامر المخصصة لقراءة البيانات واستخراجها (أهمها <code class="ltr">SELECT</code>).</td>
+        </tr>
+        <tr>
+          <td>الجدول</td>
+          <td>Table</td>
+          <td>بنية تحتوي على بيانات منظمة في أسطر وأعمدة (مثل جدول التلاميذ).</td>
+        </tr>
+        <tr>
+          <td>العمود / الحقل</td>
+          <td>Colonne / Champ</td>
+          <td>يمثل خاصية واحدة من خصائص البيانات (مثل: الاسم، النقطة، الشعبة).</td>
+        </tr>
+        <tr>
+          <td>السطر / السجل</td>
+          <td>Ligne / Enregistrement</td>
+          <td>يمثل عنصراً كاملاً واحداً داخل الجدول (بيانات تلميذ واحد).</td>
+        </tr>
+        <tr>
+          <td>الشرط</td>
+          <td>Condition</td>
+          <td>قاعدة منطقية تُحدد الأسطر التي يجب الاحتفاظ بها أو تجاهلها.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>جدول التطبيق المعتمد في جميع الأمثلة: <code class="ltr">etudiants</code></h3>
+    <p>لنجعل كل مثال ملموساً وسهل التحقق، سنعمل على جدول افتراضي يضم <strong>6 تلاميذ</strong> كما يلي:</p>
+    <table>
+      <thead>
+        <tr>
+          <th><code class="ltr">id</code></th>
+          <th><code class="ltr">nom</code></th>
+          <th><code class="ltr">filiere</code></th>
+          <th><code class="ltr">ville</code></th>
+          <th><code class="ltr">note</code></th>
+          <th><code class="ltr">age</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>أمين بن علي</td><td><code class="ltr">INFO</code></td><td>الجزائر</td><td>16.5</td><td>19</td></tr>
+        <tr><td>2</td><td>سارة قاسمي</td><td><code class="ltr">MATH</code></td><td>وهران</td><td>14.0</td><td>20</td></tr>
+        <tr><td>3</td><td>كريم حداد</td><td><code class="ltr">INFO</code></td><td>قسنطينة</td><td>9.5</td><td>18</td></tr>
+        <tr><td>4</td><td>لينا بوزيد</td><td><code class="ltr">PHYS</code></td><td>الجزائر</td><td>18.0</td><td>21</td></tr>
+        <tr><td>5</td><td>يوسف مراد</td><td><code class="ltr">INFO</code></td><td>وهران</td><td>12.5</td><td>22</td></tr>
+        <tr><td>6</td><td>منى شريف</td><td><code class="ltr">MATH</code></td><td>عنابة</td><td>15.0</td><td>19</td></tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 200" role="img" aria-label="مخطط عام لدورة استعلام DQL من جدول قاعدة البيانات إلى النتيجة النهائية">
+        <defs>
+          <marker id="arrBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/>
+          </marker>
+        </defs>
+        <!-- Live status dot -->
+        <circle cx="30" cy="24" r="6" fill="#16a34a" class="pulse-dot"/>
+        <circle cx="30" cy="24" r="6" fill="none" stroke="#16a34a" stroke-width="2" class="ring-expand"/>
+        <text x="150" y="29" font-size="12" fill="#15803d" font-weight="bold">تدفق استعلام DQL</text>
+
+        <!-- Boxes -->
+        <rect x="460" y="65" width="140" height="75" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="530" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">الجدول الكامل</text>
+        <text x="530" y="118" text-anchor="middle" font-size="12" fill="#1d4ed8">FROM etudiants</text>
+
+        <rect x="255" y="65" width="140" height="75" rx="10" fill="#ffedd5" stroke="#c2410c" stroke-width="2" class="float-y"/>
+        <text x="325" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">التصفية والفرز</text>
+        <text x="325" y="118" text-anchor="middle" font-size="12" fill="#c2410c">WHERE / ORDER BY</text>
+
+        <rect x="40" y="65" width="145" height="75" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+        <text x="112" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">النتيجة المعروضة</text>
+        <text x="112" y="118" text-anchor="middle" font-size="12" fill="#15803d">SELECT / LIMIT</text>
+
+        <!-- Flow Lines -->
+        <line x1="460" y1="102" x2="400" y2="102" stroke="#1d4ed8" stroke-width="3" class="flow-line" marker-end="url(#arrBlue)"/>
+        <line x1="255" y1="102" x2="190" y2="102" stroke="#1d4ed8" stroke-width="3" class="flow-line fast" marker-end="url(#arrBlue)"/>
+
+        <!-- Animated Data Packets -->
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M460,102 L400,102"/>
+        </circle>
+        <circle r="5" fill="#38bdf8">
+          <animateMotion dur="2s" begin="0.7s" repeatCount="indefinite" path="M460,102 L400,102"/>
+        </circle>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M255,102 L190,102"/>
+        </circle>
+        <circle r="5" fill="#f97316">
+          <animateMotion dur="2s" begin="1s" repeatCount="indefinite" path="M255,102 L190,102"/>
+        </circle>
+
+        <text x="320" y="175" text-anchor="middle" font-size="12" fill="#475569">يعالج محرك قاعدة البيانات السجلات خطوة بخطوة قبل عرض الجدول النهائي</text>
+      </svg>
+      <div class="svg-caption">شكل 1: المخطط العام لدورة استخراج البيانات في استعلام DQL</div>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="sec2">
+    <h2 class="sec-title s-green"><span class="badge">2</span> استخراج البيانات باستعمال <code class="ltr">SELECT</code></h2>
+    <p>الأمر <code class="ltr">SELECT</code> هو نقطة البداية لكل استعلام قراءة، ويُستعمل مع <code class="ltr">FROM</code> لتحديد <strong>أي أعمدة</strong> نريد عرضها و<strong>من أي جدول</strong>.</p>
+
+    <h3 class="h3-green">القاعدة المبسطة</h3>
+    <div class="box">
+      لعرض جميع الأعمدة نستخدم النجمة <code class="ltr">*</code>، ولعرض أعمدة محددة نكتب أسماءها مفصولة بفاصلة <code class="ltr">,</code>.
+    </div>
+
+    <pre class="pre-green"><span class="cmt">-- 1) استخراج جميع الأعمدة وكل الأسطر</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> etudiants;
+
+<span class="cmt">-- 2) استخراج أعمدة محددة فقط (الاسم والنقطة)</span>
+<span class="kw">SELECT</span> nom, note <span class="kw">FROM</span> etudiants;</pre>
+
+    <h3 class="h3-green">مثال تطبيقي خطوة بخطوة</h3>
+    <p>نريد عرض أسماء التلاميذ ومعدلاتهم فقط من الجدول <code class="ltr">etudiants</code>:</p>
+    <table class="t-green">
+      <thead>
+        <tr><th><code class="ltr">nom</code></th><th><code class="ltr">note</code></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>أمين بن علي</td><td>16.5</td></tr>
+        <tr><td>سارة قاسمي</td><td>14.0</td></tr>
+        <tr><td>كريم حداد</td><td>9.5</td></tr>
+        <tr><td>لينا بوزيد</td><td>18.0</td></tr>
+        <tr><td>يوسف مراد</td><td>12.5</td></tr>
+        <tr><td>منى شريف</td><td>15.0</td></tr>
+      </tbody>
+    </table>
+
+    <div class="ok">
+      <strong>التحقق:</strong> عدد الأسطر الأصلية في الجدول = <code class="ltr">6</code>، وعدد الأسطر المستخرجة = <code class="ltr">6</code> (لأننا لم نضف شرطاً). أما عدد الأعمدة فقد انخفض من <code class="ltr">6</code> إلى <code class="ltr">2</code> فقط.
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="sec3">
+    <h2 class="sec-title s-orange"><span class="badge">3</span> التصفية الشرطية: <code class="ltr">WHERE</code> و <code class="ltr">AND</code> / <code class="ltr">OR</code></h2>
+    <p>تسمح العبارة <code class="ltr">WHERE</code> بالاحتفاظ فقط بالأسطر التي تحقق شرطاً منطقياً معيناً (مثل: النقطة أكبر من أو تساوي 10).</p>
+
+    <h3 class="h3-orange">المعاملات المنطقية والجمع بين الشروط</h3>
+    <ul>
+      <li><strong><code class="ltr">AND</code> (و):</strong> يجب أن يتحقق الشرطان <strong>معاً</strong>.</li>
+      <li><strong><code class="ltr">OR</code> (أو):</strong> يكفي أن يتحقق <strong>أحد</strong> الشرطين أو كلاهما.</li>
+    </ul>
+
+    <pre class="pre-orange"><span class="cmt">-- مثال: تلاميذ شعبة INFO الذين نجحوا (النقطة >= 10)</span>
+<span class="kw">SELECT</span> nom, filiere, note
+<span class="kw">FROM</span> etudiants
+<span class="kw">WHERE</span> filiere = <span class="str">'INFO'</span> <span class="kw">AND</span> note &gt;= <span class="num">10</span>;</pre>
+
+    <h3 class="h3-orange">جدول التحقق خطوة بخطوة (حساب الشرط لكل سطر)</h3>
+    <table class="t-orange">
+      <thead>
+        <tr>
+          <th>التلميذ</th>
+          <th>الشرط 1: <code class="ltr">filiere='INFO'</code></th>
+          <th>الشرط 2: <code class="ltr">note&gt;=10</code></th>
+          <th>النتيجة (<code class="ltr">AND</code>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>أمين بن علي</td><td>صحيح (1)</td><td>صحيح (1)</td><td><strong>مقبول ✅</strong></td></tr>
+        <tr><td>سارة قاسمي</td><td>خطأ (0)</td><td>صحيح (1)</td><td>مرفوض ❌</td></tr>
+        <tr><td>كريم حداد</td><td>صحيح (1)</td><td>خطأ (0)</td><td>مرفوض ❌</td></tr>
+        <tr><td>لينا بوزيد</td><td>خطأ (0)</td><td>صحيح (1)</td><td>مرفوض ❌</td></tr>
+        <tr><td>يوسف مراد</td><td>صحيح (1)</td><td>صحيح (1)</td><td><strong>مقبول ✅</strong></td></tr>
+        <tr><td>منى شريف</td><td>خطأ (0)</td><td>صحيح (1)</td><td>مرفوض ❌</td></tr>
+      </tbody>
+    </table>
+
+    <div class="ok">
+      <strong>التحقق العددي:</strong> مجموع الأسطر المقبولة = <code class="ltr">1 + 0 + 0 + 0 + 1 + 0 = 2</code> تلاميذ فقط (أمين بن علي ويوسف مراد).
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 200" role="img" aria-label="مخطط مقارنة بين عمل العامل المنطقي AND والعامل OR في تصفية البيانات">
+        <!-- AND side -->
+        <rect x="340" y="20" width="270" height="150" rx="10" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+        <text x="475" y="45" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">العامل AND (التقاطع)</text>
+        <circle cx="445" cy="105" r="38" fill="#fdba74" fill-opacity="0.6" stroke="#c2410c" stroke-width="2"/>
+        <circle cx="505" cy="105" r="38" fill="#93c5fd" fill-opacity="0.6" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="475" y="109" text-anchor="middle" font-size="12" font-weight="bold" fill="#7c2d12">معاً</text>
+        <text x="475" y="160" text-anchor="middle" font-size="11" fill="#9a3412">يجب تحقق الشرطين معاً</text>
+
+        <!-- OR side -->
+        <rect x="30" y="20" width="270" height="150" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="165" y="45" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">العامل OR (الاتحاد)</text>
+        <circle cx="135" cy="105" r="38" fill="#86efac" fill-opacity="0.7" stroke="#15803d" stroke-width="2"/>
+        <circle cx="195" cy="105" r="38" fill="#86efac" fill-opacity="0.7" stroke="#15803d" stroke-width="2"/>
+        <text x="165" y="109" text-anchor="middle" font-size="12" font-weight="bold" fill="#14532d">أحدهما</text>
+        <text x="165" y="160" text-anchor="middle" font-size="11" fill="#1e3a8a">يكفي تحقق شرط واحد على الأقل</text>
+
+        <!-- Animated connector dots -->
+        <line x1="340" y1="95" x2="300" y2="95" stroke="#64748b" stroke-width="2" class="flow-line slow"/>
+        <circle r="4" fill="#c2410c">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M340,95 L300,95"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: مقارنة بصرية بين العامل المنطقي AND (التقاطع) و OR (الاتحاد)</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="sec4">
+    <h2 class="sec-title s-purple"><span class="badge">4</span> التصفية المتقدمة: <code class="ltr">IN</code> و <code class="ltr">BETWEEN</code> و <code class="ltr">LIKE</code></h2>
+    <p>تختصر هذه العوامل كتابة شروط طويلة ومتكررة، وتجعل الاستعلام أكثر وضوحاً وسهولة في القراءة.</p>
+
+    <h3 class="h3-purple">أ) العامل <code class="ltr">IN</code> (الانتماء إلى قائمة قيم)</h3>
+    <p>بدلاً من كتابة عدة شروط <code class="ltr">OR</code> لنفس العمود، نضع القيم الممكنة داخل قوسين:</p>
+    <pre class="pre-purple"><span class="kw">SELECT</span> nom, ville <span class="kw">FROM</span> etudiants
+<span class="kw">WHERE</span> ville <span class="kw">IN</span> (<span class="str">'الجزائر'</span>, <span class="str">'عنابة'</span>);</pre>
+    <p><strong>النتيجة:</strong> أمين بن علي (الجزائر)، لينا بوزيد (الجزائر)، منى شريف (عنابة) — العدد = <code class="ltr">3</code>.</p>
+
+    <h3 class="h3-purple">ب) العامل <code class="ltr">BETWEEN</code> (نطاق مغلق بين قيمتين)</h3>
+    <p>يُستعمل للبحث داخل مجال، مع الانتباه إلى أن <strong>الطرفين محسوبان</strong> (أي <code class="ltr">&gt;=</code> و <code class="ltr">&lt;=</code>).</p>
+    <pre class="pre-purple"><span class="kw">SELECT</span> nom, note <span class="kw">FROM</span> etudiants
+<span class="kw">WHERE</span> note <span class="kw">BETWEEN</span> <span class="num">14</span> <span class="kw">AND</span> <span class="num">17</span>;</pre>
+    <div class="ok">
+      <strong>التحقق:</strong> النقاط بين <code class="ltr">14</code> و <code class="ltr">17</code> شاملةً الحدين هي: <code class="ltr">16.5</code> (أمين)، <code class="ltr">14.0</code> (سارة)، <code class="ltr">15.0</code> (منى). المجموع = <code class="ltr">3</code> تلاميذ.
+    </div>
+
+    <h3 class="h3-purple">ج) العامل <code class="ltr">LIKE</code> (البحث عن نمط نصي)</h3>
+    <p>يُستخدم مع الرمزين الخاصين (Wildcards):</p>
+    <ul>
+      <li><code class="ltr">%</code> : يمثل <strong>أي عدد</strong> من الحروف (حتى صفر حرف).</li>
+      <li><code class="ltr">_</code> : يمثل <strong>حرفاً واحداً فقط</strong> بالضبط.</li>
+    </ul>
+    <pre class="pre-purple"><span class="cmt">-- كل تلميذ يبدأ اسمه بحرف 'م'</span>
+<span class="kw">SELECT</span> nom <span class="kw">FROM</span> etudiants
+<span class="kw">WHERE</span> nom <span class="kw">LIKE</span> <span class="str">'م%'</span>;</pre>
+    <p><strong>النتيجة:</strong> منى شريف (<code class="ltr">1</code> تلميذ فقط).</p>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="sec5">
+    <h2 class="sec-title s-teal"><span class="badge">5</span> الترتيب وتحديد عدد النتائج: <code class="ltr">ORDER BY</code> و <code class="ltr">LIMIT</code></h2>
+    <p>بعد استخراج السجلات وتصفيتها، يمكننا ترتيبها تصاعدياً أو تنازلياً وتحديد عدد الأسطر التي نريد عرضها فقط.</p>
+
+    <h3 class="h3-teal">القاعدة</h3>
+    <ul>
+      <li><code class="ltr">ORDER BY colonne ASC</code> : ترتيب <strong>تصاعدي</strong> (من الأصغر إلى الأكبر — وهو الوضع الافتراضي).</li>
+      <li><code class="ltr">ORDER BY colonne DESC</code> : ترتيب <strong>تنازلي</strong> (من الأكبر إلى الأصغر).</li>
+      <li><code class="ltr">LIMIT n</code> : الاكتفاء بعرض أول <code class="ltr">n</code> سطراً فقط من النتيجة.</li>
+    </ul>
+
+    <pre class="pre-teal"><span class="cmt">-- عرض أفضل 3 تلاميذ حسب النقطة</span>
+<span class="kw">SELECT</span> nom, note
+<span class="kw">FROM</span> etudiants
+<span class="kw">ORDER BY</span> note <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">3</span>;</pre>
+
+    <table class="t-teal">
+      <thead>
+        <tr><th>الرتبة</th><th><code class="ltr">nom</code></th><th><code class="ltr">note</code></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>لينا بوزيد</td><td>18.0</td></tr>
+        <tr><td>2</td><td>أمين بن علي</td><td>16.5</td></tr>
+        <tr><td>3</td><td>منى شريف</td><td>15.0</td></tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 160" role="img" aria-label="مخطط خطوة بخطوة لعملية ترتيب النتائج DESC ثم اقتصاصها بواسطة LIMIT 3">
+        <defs>
+          <marker id="arrTeal" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+          </marker>
+        </defs>
+        <rect x="440" y="35" width="170" height="80" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+        <text x="525" y="68" text-anchor="middle" font-size="13" font-weight="bold" fill="#134e4a">1. كل السجلات (6)</text>
+        <text x="525" y="92" text-anchor="middle" font-size="11" fill="#0f766e">غير مرتبة</text>
+
+        <rect x="235" y="35" width="170" height="80" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="320" y="68" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">2. ORDER BY DESC</text>
+        <text x="320" y="92" text-anchor="middle" font-size="11" fill="#1d4ed8">18 → 16.5 → 15 → ...</text>
+
+        <rect x="30" y="35" width="170" height="80" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+        <text x="115" y="68" text-anchor="middle" font-size="13" font-weight="bold" fill="#14532d">3. LIMIT 3</text>
+        <text x="115" y="92" text-anchor="middle" font-size="11" fill="#15803d">أول 3 أسطر فقط</text>
+
+        <line x1="440" y1="75" x2="410" y2="75" stroke="#0f766e" stroke-width="3" class="flow-line" marker-end="url(#arrTeal)"/>
+        <line x1="235" y1="75" x2="205" y2="75" stroke="#0f766e" stroke-width="3" class="flow-line fast" marker-end="url(#arrTeal)"/>
+
+        <circle r="5" fill="#0f766e">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M440,75 L410,75"/>
+        </circle>
+        <circle r="5" fill="#1d4ed8">
+          <animateMotion dur="2s" begin="0.8s" repeatCount="indefinite" path="M235,75 L205,75"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 3: تسلسل تنفيذ ORDER BY ثم LIMIT لإرجاع أعلى 3 نقاط</div>
+    </div>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="sec6">
+    <h2 class="sec-title s-red"><span class="badge">6</span> الأخطاء الشائعة (Les erreurs fréquentes)</h2>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ 1: نسيان الأقواس عند دمج <code class="ltr">AND</code> مع <code class="ltr">OR</code></strong><br>
+      في SQL الأولوية دائماً لـ <code class="ltr">AND</code> قبل <code class="ltr">OR</code>. لذا إذا أردت «تلاميذ الجزائر أو وهران الذين نقطتهم أكبر من 15»، يجب وضع القوسين حول <code class="ltr">OR</code>:<br>
+      <code class="ltr">WHERE (ville = 'الجزائر' OR ville = 'وهران') AND note &gt; 15</code>.
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ 2: استعمال علامة <code class="ltr">=</code> مع <code class="ltr">%</code> بدلاً من <code class="ltr">LIKE</code></strong><br>
+      الكتابة <code class="ltr">WHERE nom = 'م%'</code> خاطئة لأنها تبحث حرفياً عن نص يساوي <code class="ltr">م%</code>. الصواب هو: <code class="ltr">WHERE nom LIKE 'م%'</code>.
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ 3: وضع <code class="ltr">LIMIT</code> قبل <code class="ltr">ORDER BY</code></strong><br>
+      ترتيب العبارات في SQL صارم: <code class="ltr">SELECT</code> ثم <code class="ltr">FROM</code> ثم <code class="ltr">WHERE</code> ثم <code class="ltr">ORDER BY</code> ثم <code class="ltr">LIMIT</code>. أي عكس في الترتيب يسبب خطأ في بناء الجملة (Syntax Error).
+    </div>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="sec7">
+    <h2 class="sec-title s-slate"><span class="badge">7</span> الجدول التلخيصي الشامل</h2>
+    <table class="t-slate">
+      <thead>
+        <tr>
+          <th>العبارة (Clause)</th>
+          <th>الوظيفة الأساسية</th>
+          <th>مثال مختصر</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code class="ltr">SELECT ... FROM</code></td><td>تحديد الأعمدة والجدول</td><td><code class="ltr">SELECT nom FROM etudiants</code></td></tr>
+        <tr><td><code class="ltr">WHERE</code></td><td>تصفية السجلات حسب شرط</td><td><code class="ltr">WHERE note &gt;= 10</code></td></tr>
+        <tr><td><code class="ltr">AND / OR</code></td><td>الربط بين عدة شروط</td><td><code class="ltr">WHERE filiere='INFO' AND age&gt;=19</code></td></tr>
+        <tr><td><code class="ltr">IN (...)</code></td><td>مطابقة قائمة قيم</td><td><code class="ltr">WHERE ville IN ('وهران','عنابة')</code></td></tr>
+        <tr><td><code class="ltr">BETWEEN a AND b</code></td><td>مجال مغلق بين قيمتين</td><td><code class="ltr">WHERE age BETWEEN 18 AND 20</code></td></tr>
+        <tr><td><code class="ltr">LIKE</code></td><td>البحث عن نمط نصي (<code class="ltr">%</code>، <code class="ltr">_</code>)</td><td><code class="ltr">WHERE nom LIKE '%د'</code></td></tr>
+        <tr><td><code class="ltr">ORDER BY</code></td><td>ترتيب النتائج (<code class="ltr">ASC</code>/<code class="ltr">DESC</code>)</td><td><code class="ltr">ORDER BY note DESC</code></td></tr>
+        <tr><td><code class="ltr">LIMIT n</code></td><td>تحديد عدد الأسطر المعروضة</td><td><code class="ltr">LIMIT 3</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 8 -->
+  <section id="sec8">
+    <h2 class="sec-title s-pink"><span class="badge">8</span> تمارين محلولة + تمرين إضافي</h2>
+
+    <div class="exo-card">
+      <h4>التمرين 1: استخراج وتصفية بسيطة</h4>
+      <p>اكتب استعلاماً يعرض أسماء ومدن التلاميذ الذين يدرسون في شعبة <code class="ltr">MATH</code>.</p>
+      <div class="sol">
+        <strong>الحل:</strong>
+        <pre><span class="kw">SELECT</span> nom, ville <span class="kw">FROM</span> etudiants <span class="kw">WHERE</span> filiere = <span class="str">'MATH'</span>;</pre>
+        النتيجة: سارة قاسمي (وهران)، منى شريف (عنابة).
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>التمرين 2: استعمال <code class="ltr">BETWEEN</code> و <code class="ltr">AND</code></h4>
+      <p>استخرج التلاميذ الذين أعمارهم بين 19 و 21 سنة (الحدان محسوبان) ونقطتهم أكبر من 15.</p>
+      <div class="sol">
+        <strong>الحل:</strong>
+        <pre><span class="kw">SELECT</span> nom, age, note <span class="kw">FROM</span> etudiants
+<span class="kw">WHERE</span> age <span class="kw">BETWEEN</span> <span class="num">19</span> <span class="kw">AND</span> <span class="num">21</span> <span class="kw">AND</span> note &gt; <span class="num">15</span>;</pre>
+        النتيجة: أمين بن علي (19 سنة، 16.5) ولينا بوزيد (21 سنة، 18.0).
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>التمرين 3: استعمال <code class="ltr">IN</code> و <code class="ltr">ORDER BY</code></h4>
+      <p>اعرض تلاميذ مدينتي «الجزائر» و«وهران» مرتبين حسب العمر من الأصغر إلى الأكبر.</p>
+      <div class="sol">
+        <strong>الحل:</strong>
+        <pre><span class="kw">SELECT</span> nom, ville, age <span class="kw">FROM</span> etudiants
+<span class="kw">WHERE</span> ville <span class="kw">IN</span> (<span class="str">'الجزائر'</span>, <span class="str">'وهران'</span>)
+<span class="kw">ORDER BY</span> age <span class="kw">ASC</span>;</pre>
+        الترتيب الناتج: أمين (19)، سارة (20)، لينا (21)، يوسف (22).
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>التمرين 4: استعمال <code class="ltr">LIKE</code> و <code class="ltr">LIMIT</code></h4>
+      <p>ابحث عن أول تلميذ ينتهي اسمه بحرف «د».</p>
+      <div class="sol">
+        <strong>الحل:</strong>
+        <pre><span class="kw">SELECT</span> nom <span class="kw">FROM</span> etudiants
+<span class="kw">WHERE</span> nom <span class="kw">LIKE</span> <span class="str">'%د'</span>
+<span class="kw">LIMIT</span> <span class="num">1</span>;</pre>
+        النتيجة: كريم حداد.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين إضافي (صحيح أم خطأ؟)</h4>
+      <p>حدد إن كانت العبارات التالية صحيحة أم خاطئة مع التعليل:</p>
+      <ol>
+        <li>في <code class="ltr">BETWEEN 10 AND 20</code> القيمة 20 لا تدخل في النتيجة.</li>
+        <li>الوضع الافتراضي للأمر <code class="ltr">ORDER BY</code> هو التصاعدي <code class="ltr">ASC</code>.</li>
+        <li>الأمر <code class="ltr">SELECT</code> يقوم بتعديل البيانات داخل الجدول.</li>
+      </ol>
+      <div class="sol">
+        <strong>الإجابة:</strong><br>
+        1) <strong>خطأ</strong> — <code class="ltr">BETWEEN</code> مجال مغلق يشمل الحدين معاً.<br>
+        2) <strong>صحيح</strong> — إذا لم نكتب <code class="ltr">DESC</code> يتم الترتيب تصاعدياً تلقائياً.<br>
+        3) <strong>خطأ</strong> — <code class="ltr">SELECT</code> أمر قراءة واستعلام فقط (DQL) ولا يغيّر البيانات.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    درس تعليمي تفاعلي حول الاستعلام والتصفية (DQL) في SQL — الصفحة جاهزة للطباعة والحفظ بصيغة PDF.
+  </footer>
+
+</div>
+</body>
+</html>

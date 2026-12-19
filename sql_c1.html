@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مقدمة والبيئة — تثبيت سيرفر محلي (XAMPP / MySQL Workbench / PostgreSQL)</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+}
+body {
+  background: #f5f7fb;
+  color: #1f2937;
+  line-height: 1.75;
+  font-size: 15px;
+}
+.container { max-width: 980px; margin: 0 auto; padding: 20px; }
+
+/* Bouton impression */
+.print-btn {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 1000;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(37,99,235,.4);
+  transition: transform .2s;
+}
+.print-btn:hover { transform: translateY(-2px); }
+
+/* Hero */
+.hero {
+  background: linear-gradient(120deg, #1e3a8a, #2563eb, #7c3aed, #2563eb, #1e3a8a);
+  background-size: 200% 200%;
+  animation: heroShift 8s ease infinite, fadeInUp .8s ease;
+  color: #fff;
+  padding: 50px 20px;
+  text-align: center;
+  border-radius: 0 0 24px 24px;
+  margin-bottom: 30px;
+}
+.hero h1 { font-size: 2em; margin: 0 0 10px; letter-spacing: .5px; }
+.subtitle { font-size: 1.05em; opacity: .92; margin: 0 0 20px; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.chip {
+  background: rgba(255,255,255,.18);
+  border: 1px solid rgba(255,255,255,.4);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: .85em;
+  backdrop-filter: blur(4px);
+}
+
+/* Keyframes */
+@keyframes heroShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes flowDash { to { stroke-dashoffset: -24; } }
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .35; }
+}
+@keyframes ringExpand {
+  0% { r: 5; opacity: 1; }
+  100% { r: 22; opacity: 0; }
+}
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* TOC */
+.toc {
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px 30px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.06);
+  margin-bottom: 30px;
+  animation: fadeInUp .8s ease .2s both;
+}
+.toc h2 {
+  margin: 0 0 12px;
+  color: #1e3a8a;
+  font-size: 1.25em;
+  padding-bottom: 8px;
+  border-bottom: 2px dashed #cbd5e1;
+}
+.toc ol { padding-right: 22px; margin: 0; }
+.toc li { margin: 6px 0; }
+.toc a { color: #2563eb; text-decoration: none; font-weight: 500; }
+.toc a:hover { text-decoration: underline; }
+
+/* Sections */
+section {
+  background: #fff;
+  border-radius: 14px;
+  padding: 25px 30px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.06);
+  animation: fadeInUp .7s ease both;
+}
+section h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.35em;
+  margin: 0 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: bold;
+  font-size: 1em;
+  flex-shrink: 0;
+  box-shadow: 0 3px 8px rgba(0,0,0,.15);
+}
+.badge.blue { background: #2563eb; }
+.badge.green { background: #16a34a; }
+.badge.orange { background: #ea580c; }
+.badge.purple { background: #7c3aed; }
+.badge.teal { background: #0d9488; }
+.badge.pink { background: #db2777; }
+.badge.red { background: #dc2626; }
+.badge.slate { background: #475569; }
+
+h2.blue-title { color: #2563eb; }
+h2.green-title { color: #16a34a; }
+h2.orange-title { color: #ea580c; }
+h2.purple-title { color: #7c3aed; }
+h2.teal-title { color: #0d9488; }
+h2.pink-title { color: #db2777; }
+h2.red-title { color: #dc2626; }
+h2.slate-title { color: #475569; }
+
+/* H3 */
+h3 {
+  color: #1f2937;
+  border-right: 4px solid #2563eb;
+  padding-right: 12px;
+  margin: 25px 0 12px;
+  font-size: 1.1em;
+}
+section.orange h3 { border-color: #ea580c; }
+section.purple h3 { border-color: #7c3aed; }
+section.teal h3 { border-color: #0d9488; }
+section.pink h3 { border-color: #db2777; }
+section.red h3 { border-color: #dc2626; }
+section.green h3 { border-color: #16a34a; }
+section.slate h3 { border-color: #475569; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 15px 0;
+  font-size: .92em;
+}
+th {
+  background: #2563eb;
+  color: #fff;
+  padding: 10px;
+  text-align: right;
+  border: 1px solid #1e40af;
+  font-weight: bold;
+}
+td {
+  padding: 9px 10px;
+  border: 1px solid #d1d5db;
+}
+tr:nth-child(even) td { background: #f8fafc; }
+table.green-th th { background: #16a34a; border-color: #14532d; }
+table.orange-th th { background: #ea580c; border-color: #9a3412; }
+table.purple-th th { background: #7c3aed; border-color: #5b21b6; }
+table.teal-th th { background: #0d9488; border-color: #115e59; }
+table.pink-th th { background: #db2777; border-color: #9d174d; }
+table.red-th th { background: #dc2626; border-color: #991b1b; }
+table.slate-th th { background: #475569; border-color: #1e293b; }
+
+/* Boxes */
+.box, .warn, .ok {
+  padding: 14px 18px;
+  border-radius: 10px;
+  margin: 15px 0;
+  border-right: 5px solid;
+  font-size: .93em;
+  line-height: 1.75;
+}
+.box { background: #dbeafe; border-color: #2563eb; color: #1e3a8a; }
+.warn { background: #fef3c7; border-color: #d97706; color: #78350f; }
+.ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+.box strong, .warn strong, .ok strong { font-weight: 800; }
+
+/* Code */
+pre {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 16px;
+  border-radius: 10px;
+  overflow-x: auto;
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: embed;
+  border-right: 5px solid #7c3aed;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: .88em;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+code.ltr {
+  direction: ltr;
+  unicode-bidi: embed;
+  display: inline-block;
+  background: #eef2ff;
+  color: #4338ca;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: .9em;
+  font-weight: 600;
+}
+
+/* SVG */
+.svg-wrap {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 15px;
+  margin: 18px 0;
+  text-align: center;
+  border: 1px solid #e5e7eb;
+}
+.svg-wrap svg {
+  max-width: 640px;
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.svg-caption {
+  font-size: .85em;
+  color: #64748b;
+  margin-top: 10px;
+  font-style: italic;
+}
+
+/* SVG animations */
+.flow-line {
+  stroke-dasharray: 6 6;
+  animation: flowDash 1.5s linear infinite;
+}
+.flow-line.slow { animation-duration: 3s; }
+.flow-line.fast { animation-duration: .8s; }
+.pulse-dot { animation: pulseDot 1.2s ease-in-out infinite; }
+.float-y { animation: floatY 2.5s ease-in-out infinite; }
+.ring { animation: ringExpand 2s ease-out infinite; }
+
+/* Exercises */
+.exo-card {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-right: 5px solid #16a34a;
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin: 15px 0;
+  font-size: .93em;
+}
+.exo-card h4 { margin: 0 0 8px; color: #14532d; font-size: 1em; }
+.sol {
+  background: #eff6ff;
+  border-right: 4px solid #2563eb;
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin-top: 12px;
+  color: #1e3a8a;
+  font-size: .92em;
+}
+.sol strong { color: #1e40af; }
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #64748b;
+  font-size: .85em;
+  margin-bottom: 40px;
+}
+footer strong { color: #1e3a8a; }
+
+/* Responsive */
+@media (max-width: 640px) {
+  .container { padding: 10px; }
+  section { padding: 18px 15px; }
+  .hero { padding: 35px 15px; }
+  .hero h1 { font-size: 1.4em; }
+  .print-btn { padding: 8px 12px; font-size: 12px; }
+  th, td { padding: 6px; font-size: .85em; }
+  .toc { padding: 15px 20px; }
+}
+
+/* Print */
+@page { margin: 1.4cm; }
+@media print {
+  body { background: #fff; font-size: 12px; }
+  .print-btn { display: none !important; }
+  .container { max-width: 100%; padding: 0; }
+  .hero {
+    background: #2563eb !important;
+    animation: none !important;
+    border-radius: 0;
+    padding: 25px 15px;
+  }
+  .hero h1 { font-size: 1.5em; }
+  * { animation: none !important; transition: none !important; }
+  h2, h3 { page-break-after: avoid; }
+  table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+    page-break-inside: avoid;
+  }
+  .box, .warn, .ok { font-size: 11.5px; }
+  .exo-card { font-size: 11.5px; }
+  .sol { font-size: 11px; }
+  table { font-size: 11px; }
+  pre { font-size: 11px; }
+  .svg-caption { font-size: 10.5px; }
+  section {
+    box-shadow: none;
+    border: 1px solid #e5e7eb;
+    animation: none !important;
+    page-break-inside: auto;
+  }
+  .toc { animation: none !important; }
+  h2, h3, table, th, .box, .warn, .ok, pre, .svg-wrap, .badge, .hero {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .svg-wrap svg { max-width: 100%; }
+  a { color: #1e3a8a; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<header class="hero">
+  <h1>مقدمة والبيئة — تثبيت سيرفر محلي</h1>
+  <p class="subtitle">XAMPP · MySQL Workbench · PostgreSQL — دليل عملي للمبتدئين</p>
+  <div class="chips">
+    <span class="chip">سيرفر محلي</span>
+    <span class="chip">localhost</span>
+    <span class="chip">XAMPP</span>
+    <span class="chip">MySQL Workbench</span>
+    <span class="chip">PostgreSQL</span>
+    <span class="chip">واجهة المستخدم</span>
+    <span class="chip">المنافذ (Ports)</span>
+  </div>
+</header>
+
+<div class="container">
+
+<!-- ═══════ TOC ═══════ -->
+<nav class="toc">
+  <h2>📑 جدول المحتويات</h2>
+  <ol>
+    <li><a href="#s1">ما هو السيرفر المحلي؟</a></li>
+    <li><a href="#s2">المفاهيم الأساسية والمصطلحات</a></li>
+    <li><a href="#s3">الخيارات المتاحة: XAMPP مقابل MySQL Workbench مقابل PostgreSQL</a></li>
+    <li><a href="#s4">تثبيت XAMPP خطوة بخطوة</a></li>
+    <li><a href="#s5">تثبيت MySQL Workbench</a></li>
+    <li><a href="#s6">تثبيت PostgreSQL</a></li>
+    <li><a href="#s7">جولة في واجهة المستخدم</a></li>
+    <li><a href="#s8">اختبار الاتصال بإنشاء قاعدة بيانات</a></li>
+    <li><a href="#s9">الأخطاء الشائعة</a></li>
+    <li><a href="#s10">جدول ملخص نهائي</a></li>
+    <li><a href="#s11">تمارين محلولة</a></li>
+  </ol>
+</nav>
+
+<!-- ═══════ SECTION 1 ═══════ -->
+<section id="s1">
+  <h2 class="blue-title"><span class="badge blue">1</span> ما هو السيرفر المحلي؟</h2>
+
+  <p>
+    <strong>السيرفر المحلي</strong> (Local Server) هو برنامج يعمل على جهازك الشخصي
+    ويستقبل الطلبات من المتصفح أو من برنامج آخر ويجيب عليها. بعبارة أبسط:
+    بدلاً من الاتصال بسيرفر بعيد عبر الإنترنت، أنت <strong>تشغّل السيرفر داخل حاسوبك</strong>
+    للتدرب والتجربة دون أي تكلفة أو حاجة إلى اتصال بالشبكة.
+  </p>
+
+  <h3>متى نستخدمه؟</h3>
+  <ul>
+    <li>تعلّم لغة SQL وتنفيذ أوامر قواعد البيانات (CREATE, SELECT, INSERT...).</li>
+    <li>بناء تطبيقات ويب محلية قبل رفعها إلى الاستضافة.</li>
+    <li>تجربة تصميم قواعد البيانات (ERD) قبل تطبيقها فعلياً.</li>
+    <li>اختبار الأكواد والاستعلامات دون أي خطر على بيانات حقيقية.</li>
+  </ul>
+
+  <h3>عنوانان مهمّان يجب حفظهما</h3>
+  <table>
+    <thead>
+      <tr><th>العنوان</th><th>المعنى</th><th>مثال</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code class="ltr">localhost</code></td>
+        <td>اسم يعني «هذا الجهاز نفسه»</td>
+        <td><code class="ltr">http://localhost/phpmyadmin</code></td>
+      </tr>
+      <tr>
+        <td><code class="ltr">127.0.0.1</code></td>
+        <td>العنوان الرقمي المكافئ لـ localhost</td>
+        <td><code class="ltr">mysql -h 127.0.0.1 -P 3306</code></td>
+      </tr>
+      <tr>
+        <td><code class="ltr">Port</code></td>
+        <td>رقم منفذ تفتح عليه الخدمة (باب للاتصال)</td>
+        <td><code class="ltr">3306</code> لـ MySQL</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    💡 <strong>ملاحظة:</strong> كلمة <code class="ltr">localhost</code> لا تعني «الإنترنت»،
+    بل تعني <strong>«الجهاز الذي أنا عليه الآن»</strong>. لهذا عندما تكتب
+    <code class="ltr">http://localhost</code> في المتصفح تجد نفسك على السيرفر المحلي مباشرة.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 620 280" role="img" aria-label="مخطط بنية السيرفر المحلي: المستخدم، المتصفح، السيرفر، قاعدة البيانات">
+      <!-- User -->
+      <rect x="15" y="110" width="105" height="60" rx="10" fill="#2563eb"/>
+      <text x="67" y="136" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">المستخدم</text>
+      <text x="67" y="156" text-anchor="middle" fill="#fff" font-size="11">User</text>
+
+      <!-- Browser -->
+      <rect x="160" y="110" width="115" height="60" rx="10" fill="#7c3aed"/>
+      <text x="217" y="134" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">المتصفح</text>
+      <text x="217" y="153" text-anchor="middle" fill="#fff" font-size="11">Browser</text>
+
+      <!-- Server -->
+      <rect x="315" y="40" width="140" height="200" rx="14" fill="#0d9488"/>
+      <text x="385" y="70" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">السيرفر المحلي</text>
+      <text x="385" y="92" text-anchor="middle" fill="#fff" font-size="11">Localhost</text>
+      <text x="385" y="115" text-anchor="middle" fill="#fff" font-size="11">MySQL :3306</text>
+      <text x="385" y="133" text-anchor="middle" fill="#fff" font-size="11">Apache :80</text>
+      <text x="385" y="151" text-anchor="middle" fill="#fff" font-size="11">Postgres :5432</text>
+      <circle cx="385" cy="195" r="6" fill="#22c55e" class="pulse-dot"/>
+      <text x="385" y="222" text-anchor="middle" fill="#fff" font-size="10">يعمل الآن</text>
+
+      <!-- Database -->
+      <rect x="495" y="100" width="110" height="80" rx="10" fill="#db2777"/>
+      <text x="550" y="130" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">قاعدة</text>
+      <text x="550" y="150" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">البيانات</text>
+      <text x="550" y="170" text-anchor="middle" fill="#fff" font-size="10">Database</text>
+
+      <!-- Arrows -->
+      <path id="p1" d="M120 140 L160 140" stroke="#2563eb" stroke-width="2.5" fill="none" class="flow-line"/>
+      <path id="p2" d="M275 140 L315 140" stroke="#7c3aed" stroke-width="2.5" fill="none" class="flow-line"/>
+      <path id="p3" d="M455 140 L495 140" stroke="#0d9488" stroke-width="2.5" fill="none" class="flow-line"/>
+
+      <!-- Animated packets -->
+      <circle r="5" fill="#2563eb">
+        <animateMotion dur="1.4s" repeatCount="indefinite" path="M120 140 L160 140"/>
+      </circle>
+      <circle r="5" fill="#7c3aed">
+        <animateMotion dur="1.4s" repeatCount="indefinite" begin="0.5s" path="M275 140 L315 140"/>
+      </circle>
+      <circle r="5" fill="#0d9488">
+        <animateMotion dur="1.4s" repeatCount="indefinite" begin="1s" path="M455 140 L495 140"/>
+      </circle>
+
+      <!-- Ring around server live dot -->
+      <circle cx="385" cy="195" r="5" fill="none" stroke="#22c55e" stroke-width="2">
+        <animate attributeName="r" from="5" to="22" dur="2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" from="1" to="0" dur="2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="385" cy="195" r="5" fill="none" stroke="#22c55e" stroke-width="2">
+        <animate attributeName="r" from="5" to="22" dur="2s" begin="1s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" from="1" to="0" dur="2s" begin="1s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+    <div class="svg-caption">شكل 1: بنية السيرفر المحلي — المتصفح يتصل بالسيرفر عبر localhost، والسيرفر يقرأ/يكتب في قاعدة البيانات.</div>
+  </div>
+</section>
+
+<!-- ═══════ SECTION 2 ═══════ -->
+<section id="s2" class="green">
+  <h2 class="green-title"><span class="badge green">2</span> المفاهيم الأساسية والمصطلحات</h2>
+
+  <p>قبل التثبيت، لنحفظ هذه المصطلحات التي سنراها كثيراً في الواجهات:</p>
+
+  <table class="green-th">
+    <thead>
+      <tr><th>المصطلح</th><th>المعنى</th><th>مثال عملي</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>السيرفر (Server)</strong></td>
+        <td>برنامج يستقبل الطلبات ويجيب عليها</td>
+        <td>MySQL Server</td>
+      </tr>
+      <tr>
+        <td><strong>العميل (Client)</strong></td>
+        <td>برنامج يرسل الطلبات إلى السيرفر</td>
+        <td>MySQL Workbench</td>
+      </tr>
+      <tr>
+        <td><strong>قاعدة البيانات (Database)</strong></td>
+        <td>مخزن منظّم للبيانات</td>
+        <td>متجر، مدرسة، ...</td>
+      </tr>
+      <tr>
+        <td><strong>الجدول (Table)</strong></td>
+        <td>صفوف وأعمدة داخل قاعدة البيانات</td>
+        <td>جدول الطلاب</td>
+      </tr>
+      <tr>
+        <td><strong>المنفذ (Port)</strong></td>
+        <td>رقم يحدد الخدمة على الجهاز</td>
+        <td>3306 / 5432 / 80</td>
+      </tr>
+      <tr>
+        <td><strong>الخدمة (Service)</strong></td>
+        <td>برنامج يعمل في الخلفية</td>
+        <td>MySQL80</td>
+      </tr>
+      <tr>
+        <td><strong>phpMyAdmin</strong></td>
+        <td>واجهة ويب لإدارة MySQL عبر المتصفح</td>
+        <td><code class="ltr">localhost/phpmyadmin</code></td>
+      </tr>
+      <tr>
+        <td><strong>pgAdmin</strong></td>
+        <td>واجهة إدارة PostgreSQL</td>
+        <td>برنامج مستقل</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="ok">
+    ✅ <strong>تذكّر:</strong> السيرفر = «الطبّاخ»، العميل = «النادل».
+    النادل (Workbench) يأخذ الطلب ويرسله إلى الطبّاخ (MySQL Server) الذي يجهّز الرد.
+  </div>
+</section>
+
+<!-- ═══════ SECTION 3 ═══════ -->
+<section id="s3" class="orange">
+  <h2 class="orange-title"><span class="badge orange">3</span> الخيارات المتاحة: أيهما تختار؟</h2>
+
+  <p>
+    هناك ثلاث أدوات شائعة في عالم قواعد البيانات المحلية. لكل واحدة دور مختلف،
+    وبعضها يُثبَّت مع الآخر:
+  </p>
+
+  <table class="orange-th">
+    <thead>
+      <tr>
+        <th>الأداة</th>
+        <th>الدور</th>
+        <th>ما تُثبّته</th>
+        <th>مناسبة لـ</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>XAMPP</strong></td>
+        <td>حزمة كاملة: سيرفر ويب + سيرفر MySQL</td>
+        <td>Apache + MySQL + PHP + phpMyAdmin</td>
+        <td>المبتدئين — تثبيت بنقرة واحدة</td>
+      </tr>
+      <tr>
+        <td><strong>MySQL Workbench</strong></td>
+        <td>عميل مرئي لإدارة MySQL</td>
+        <td>محرر SQL + مصمم ERD + إدارة</td>
+        <td>من يريد كتابة SQL وتصميم الجداول</td>
+      </tr>
+      <tr>
+        <td><strong>PostgreSQL</strong></td>
+        <td>سيرفر قواعد بيانات قوي</td>
+        <td>PostgreSQL Server + pgAdmin</td>
+        <td>المشاريع الاحترافية والبيانات الضخمة</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    🧭 <strong>نصيحة عملية:</strong> إذا كنت مبتدئاً، ابدأ بـ <strong>XAMPP</strong>
+    لأنه يعطيك كل شيء في حزمة واحدة. ثم ثبّت <strong>MySQL Workbench</strong>
+    لتتعلم كتابة SQL بشكل احترافي. أما <strong>PostgreSQL</strong> فاحتفظ به
+    لمشاريع أكبر عندما تحتاج ميزات متقدمة.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 620 260" role="img" aria-label="مقارنة بين XAMPP و MySQL Workbench و PostgreSQL">
+      <!-- XAMPP -->
+      <rect x="15" y="25" width="190" height="215" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+      <rect x="15" y="25" width="190" height="42" rx="14" fill="#ea580c"/>
+      <rect x="15" y="55" width="190" height="12" fill="#ea580c"/>
+      <text x="110" y="52" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">XAMPP</text>
+      <text x="110" y="92" text-anchor="middle" fill="#7c2d12" font-size="11">حزمة كاملة</text>
+      <text x="110" y="112" text-anchor="middle" fill="#7c2d12" font-size="11">Apache + MySQL</text>
+      <text x="110" y="132" text-anchor="middle" fill="#7c2d12" font-size="11">+ PHP + phpMyAdmin</text>
+      <text x="110" y="160" text-anchor="middle" fill="#7c2d12" font-size="11">لوحة تحكم رسومية</text>
+      <text x="110" y="180" text-anchor="middle" fill="#7c2d12" font-size="11">تثبيت بنقرة</text>
+      <text x="110" y="215" text-anchor="middle" fill="#16a34a" font-size="12" font-weight="bold">✓ للمبتدئين</text>
+
+      <!-- MySQL Workbench -->
+      <rect x="215" y="25" width="190" height="215" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+      <rect x="215" y="25" width="190" height="42" rx="14" fill="#2563eb"/>
+      <rect x="215" y="55" width="190" height="12" fill="#2563eb"/>
+      <text x="310" y="52" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">MySQL Workbench</text>
+      <text x="310" y="92" text-anchor="middle" fill="#1e3a8a" font-size="11">عميل رسمي لـ MySQL</text>
+      <text x="310" y="112" text-anchor="middle" fill="#1e3a8a" font-size="11">محرر SQL</text>
+      <text x="310" y="132" text-anchor="middle" fill="#1e3a8a" font-size="11">مصمم ERD</text>
+      <text x="310" y="160" text-anchor="middle" fill="#1e3a8a" font-size="11">يحتاج سيرفر منفصل</text>
+      <text x="310" y="180" text-anchor="middle" fill="#1e3a8a" font-size="11">إدارة مستخدمين</text>
+      <text x="310" y="215" text-anchor="middle" fill="#16a34a" font-size="12" font-weight="bold">✓ لكتابة SQL</text>
+
+      <!-- PostgreSQL -->
+      <rect x="415" y="25" width="190" height="215" rx="14" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/>
+      <rect x="415" y="25" width="190" height="42" rx="14" fill="#db2777"/>
+      <rect x="415" y="55" width="190" height="12" fill="#db2777"/>
+      <text x="510" y="52" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">PostgreSQL</text>
+      <text x="510" y="92" text-anchor="middle" fill="#831843" font-size="11">سيرفر قواعد متقدم</text>
+      <text x="510" y="112" text-anchor="middle" fill="#831843" font-size="11">مفتوح المصدر</text>
+      <text x="510" y="132" text-anchor="middle" fill="#831843" font-size="11">SQL + JSON</text>
+      <text x="510" y="160" text-anchor="middle" fill="#831843" font-size="11">pgAdmin للإدارة</text>
+      <text x="510" y="180" text-anchor="middle" fill="#831843" font-size="11">ميزات متقدمة</text>
+      <text x="510" y="215" text-anchor="middle" fill="#16a34a" font-size="12" font-weight="bold">✓ للمشاريع الكبيرة</text>
+    </svg>
+    <div class="svg-caption">شكل 2: مقارنة الأدوات الثلاث — كل واحدة تخدم غرضاً مختلفاً.</div>
+  </div>
+</section>
+
+<!-- ═══════ SECTION 4 ═══════ -->
+<section id="s4" class="purple">
+  <h2 class="purple-title"><span class="badge purple">4</span> تثبيت XAMPP خطوة بخطوة</h2>
+
+  <p>سنبدأ بـ XAMPP لأنه الأسهل والأكثر شيوعاً للمبتدئين. اتبع الخطوات بدقّة:</p>
+
+  <h3>الخطوة 1 — تحميل البرنامج</h3>
+  <ul>
+    <li>افتح الموقع الرسمي <code class="ltr">apachefriends.org</code>.</li>
+    <li>اختر الإصدار المناسب لنظامك (Windows / macOS / Linux).</li>
+    <li>الملف حجمه حوالي <strong>150 MB</strong>.</li>
+  </ul>
+
+  <h3>الخطوة 2 — التثبيت</h3>
+  <ol>
+    <li>شغّل الملف <code class="ltr">xampp-windows-x64-8.x.x.exe</code>.</li>
+    <li>أوقف مضاد الفيروسات مؤقتاً إن ظهر تحذير (البرنامج آمن).</li>
+    <li>اضغط <code class="ltr">Next</code> ثم اترك المسار الافتراضي
+      <code class="ltr">C:\xampp</code>.</li>
+    <li>اختر المكوّنات: <strong>Apache</strong>، <strong>MySQL</strong>،
+      <strong>phpMyAdmin</strong> (الأساسية).</li>
+    <li>اضغط <code class="ltr">Next</code> ثم <code class="ltr">Install</code>.</li>
+    <li>انتظر انتهاء التثبيت ثم اضغط <code class="ltr">Finish</code>.</li>
+  </ol>
+
+  <h3>الخطوة 3 — تشغيل الخدمات</h3>
+  <ul>
+    <li>افتح <strong>XAMPP Control Panel</strong> من قائمة ابدأ.</li>
+    <li>اضغط <code class="ltr">Start</code> أمام <strong>Apache</strong>.</li>
+    <li>اضغط <code class="ltr">Start</code> أمام <strong>MySQL</strong>.</li>
+    <li>عندما يتحول اللون إلى الأخضر = الخدمة تعمل ✅.</li>
+  </ul>
+
+  <h3>الخطوة 4 — التحقق</h3>
+  <p>افتح المتصفح واكتب:</p>
+  <pre>http://localhost/phpmyadmin</pre>
+  <p>ستظهر واجهة phpMyAdmin — هذه أول علامة نجاح!</p>
+
+  <div class="ok">
+    ✅ <strong>تحقق سريع:</strong> إذا رأيت شاشة phpMyAdmin تعني أن
+    <strong>Apache</strong> + <strong>MySQL</strong> + <strong>PHP</strong>
+    تعمل بشكل صحيح معاً.
+  </div>
+
+  <div class="warn">
+    ⚠️ <strong>احترس:</strong> إذا لم يبدأ Apache وتظهر رسالة
+    <em>«Port 80 in use»</em>، فهذا يعني أن برنامجاً آخر (مثل IIS أو Skype)
+    يستخدم المنفذ 80. الحل: أوقف البرنامج المتعارض، أو غيّر منفذ Apache
+    من إعدادات XAMPP.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 620 200" role="img" aria-label="مراحل تثبيت XAMPP: تحميل، تثبيت، تشغيل، اختبار">
+      <!-- Step 1 -->
+      <rect x="15" y="60" width="120" height="70" rx="10" fill="#ea580c"/>
+      <text x="75" y="88" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">١. تحميل</text>
+      <text x="75" y="108" text-anchor="middle" fill="#fff" font-size="11">Download</text>
+
+      <!-- Step 2 -->
+      <rect x="170" y="60" width="120" height="70" rx="10" fill="#7c3aed"/>
+      <text x="230" y="88" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">٢. تثبيت</text>
+      <text x="230" y="108" text-anchor="middle" fill="#fff" font-size="11">Install</text>
+
+      <!-- Step 3 -->
+      <rect x="325" y="60" width="120" height="70" rx="10" fill="#0d9488"/>
+      <text x="385" y="88" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">٣. تشغيل</text>
+      <text x="385" y="108" text-anchor="middle" fill="#fff" font-size="11">Start</text>
+
+      <!-- Step 4 -->
+      <rect x="480" y="60" width="125" height="70" rx="10" fill="#16a34a"/>
+      <text x="542" y="88" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">٤. اختبار</text>
+      <text x="542" y="108" text-anchor="middle" fill="#fff" font-size="11">Test</text>
+
+      <!-- Arrows -->
+      <path d="M135 95 L170 95" stroke="#94a3b8" stroke-width="2.5" fill="none" class="flow-line"/>
+      <path d="M290 95 L325 95" stroke="#94a3b8" stroke-width="2.5" fill="none" class="flow-line"/>
+      <path d="M445 95 L480 95" stroke="#94a3b8" stroke-width="2.5" fill="none" class="flow-line"/>
+
+      <!-- Animated packets -->
+      <circle r="5" fill="#ea580c">
+        <animateMotion dur="1.2s" repeatCount="indefinite" path="M135 95 L170 95"/>
+      </circle>
+      <circle r="5" fill="#7c3aed">
+        <animateMotion dur="1.2s" repeatCount="indefinite" begin="0.6s" path="M290 95 L325 95"/>
+      </circle>
+      <circle r="5" fill="#0d9488">
+        <animateMotion dur="1.2s" repeatCount="indefinite" begin="1.2s" path="M445 95 L480 95"/>
+      </circle>
+
+      <text x="310" y="175" text-anchor="middle" fill="#64748b" font-size="11">الترتيب مهم: لا يمكنك التشغيل قبل التثبيت، ولا الاختبار قبل التشغيل</text>
+    </svg>
+    <div class="svg-caption">شكل 3: مراحل التثبيت الأربع بالترتيب الصحيح.</div>
+  </div>
+</section>
+
+<!-- ═══════ SECTION 5 ═══════ -->
+<section id="s5" class="teal">
+  <h2 class="teal-title"><span class="badge teal">5</span> تثبيت MySQL Workbench</h2>
+
+  <p>
+    Workbench هو <strong>عميل</strong> لا سيرفر. أي أنه لا يكفي وحده،
+    بل يتصل بسيرفر MySQL (الذي ثبّتناه مع XAMPP أو ثبّتناه منفصلاً).
+  </p>
+
+  <h3>الخطوة 1 — التحميل</h3>
+  <ul>
+    <li>افتح <code class="ltr">dev.mysql.com/downloads/workbench/</code>.</li>
+    <li>اختر الإصدار المناسب لنظامك.</li>
+  </ul>
+
+  <h3>الخطوة 2 — التثبيت</h3>
+  <ol>
+    <li>شغّل ملف التثبيت <code class="ltr">mysql-workbench-community-8.x.x.msi</code>.</li>
+    <li>اضغط <code class="ltr">Next</code> حتى النهاية (لا يحتاج إعدادات معقدة).</li>
+    <li>اضغط <code class="ltr">Install</code> ثم <code class="ltr">Finish</code>.</li>
+  </ol>
+
+  <h3>الخطوة 3 — إنشاء اتصال (Connection)</h3>
+  <ol>
+    <li>افتح MySQL Workbench.</li>
+    <li>في الشاشة الرئيسية ستجد مربعاً اسمه <strong>MySQL Connections</strong>.</li>
+    <li>اضغط على علامة <strong>+</strong> بجانب <em>MySQL Connections</em>.</li>
+    <li>املأ الحقول:</li>
+  </ol>
+
+  <table class="teal-th">
+    <thead>
+      <tr><th>الحقل</th><th>القيمة</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Connection Name</td><td><code class="ltr">Local XAMPP</code></td></tr>
+      <tr><td>Hostname</td><td><code class="ltr">127.0.0.1</code></td></tr>
+      <tr><td>Port</td><td><code class="ltr">3306</code></td></tr>
+      <tr><td>Username</td><td><code class="ltr">root</code></td></tr>
+      <tr><td>Password</td><td>اتركه فارغاً (في XAMPP الافتراضي)</td></tr>
+    </tbody>
+  </table>
+
+  <ol start="5">
+    <li>اضغط <strong>Test Connection</strong> للتأكد من نجاح الاتصال.</li>
+    <li>اضغط <strong>OK</strong> — سيظهر الاتصال جاهزاً للاستخدام.</li>
+  </ol>
+
+  <div class="box">
+    💡 <strong>مهم:</strong> كلمة المرور <code class="ltr">root</code> في XAMPP
+    تكون فارغة افتراضياً (لا تحتاج كتابة شيء). أما إذا ثبّتّ MySQL Server
+    منفصلاً فستحتاج كلمة المرور التي اخترتها أثناء التثبيت.
+  </div>
+</section>
+
+<!-- ═══════ SECTION 6 ═══════ -->
+<section id="s6" class="pink">
+  <h2 class="pink-title"><span class="badge pink">6</span> تثبيت PostgreSQL</h2>
+
+  <p>
+    PostgreSQL سيرفر قواعد بيانات قوي ومجاني. يأتي مع أداة إدارة تسمى <strong>pgAdmin</strong>.
+  </p>
+
+  <h3>الخطوة 1 — التحميل</h3>
+  <ul>
+    <li>افتح <code class="ltr">postgresql.org/download/</code>.</li>
+    <li>اختر نظام التشغيل ثم اضغط على <strong>Download the installer</strong>.</li>
+  </ul>
+
+  <h3>الخطوة 2 — التثبيت</h3>
+  <ol>
+    <li>شغّل ملف التثبيت.</li>
+    <li>اترك كل المكوّنات محددة (PostgreSQL Server + pgAdmin 4 + Stack Builder).</li>
+    <li>اختر مجلد التثبيت، ثم <strong>Data Directory</strong>.</li>
+    <li>أدخل كلمة مرور للمستخدم <code class="ltr">postgres</code> — <strong>احفظها جيداً!</strong></li>
+    <li>اترك المنفذ الافتراضي <code class="ltr">5432</code>.</li>
+    <li>أكمل التثبيت.</li>
+  </ol>
+
+  <h3>الخطوة 3 — التحقق</h3>
+  <ul>
+    <li>افتح <strong>pgAdmin 4</strong>.</li>
+    <li>ستجد سيرفراً محلياً اسمه <code class="ltr">PostgreSQL 15</code> (أو حسب الإصدار).</li>
+    <li>أدخل كلمة المرور التي اخترتها.</li>
+    <li>اتصال ناجح ✅.</li>
+  </ul>
+
+  <div class="warn">
+    ⚠️ <strong>لا تنسَ كلمة المرور:</strong> إذا نسيت كلمة مرور مستخدم
+    <code class="ltr">postgres</code>، ستحتاج إلى إعادة التثبيت أو إعادة تعيينها
+    يدوياً من خلال ملف <code class="ltr">pg_hba.conf</code> — وهو إجراء متقدم للمبتدئين.
+  </div>
+
+  <h3>مقارنة سريعة للمنافذ الافتراضية</h3>
+  <table class="pink-th">
+    <thead>
+      <tr><th>السيرفر</th><th>المنفذ الافتراضي</th><th>المستخدم الافتراضي</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>MySQL (XAMPP)</td><td><code class="ltr">3306</code></td><td><code class="ltr">root</code></td></tr>
+      <tr><td>PostgreSQL</td><td><code class="ltr">5432</code></td><td><code class="ltr">postgres</code></td></tr>
+      <tr><td>Apache (ويب)</td><td><code class="ltr">80</code></td><td>—</td></tr>
+      <tr><td>phpMyAdmin</td><td><code class="ltr">80</code> (عبر Apache)</td><td>—</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════ SECTION 7 ═══════ -->
+<section id="s7" class="red">
+  <h2 class="red-title"><span class="badge red">7</span> جولة في واجهة المستخدم</h2>
+
+  <h3>أ) واجهة XAMPP Control Panel</h3>
+  <p>هذه هي الواجهة الرئيسية التي ستراها عند فتح XAMPP:</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 620 230" role="img" aria-label="لقطة توضيحية لواجهة XAMPP Control Panel">
+      <!-- Window -->
+      <rect x="10" y="10" width="600" height="210" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+      <!-- Title bar -->
+      <rect x="10" y="10" width="600" height="32" rx="10" fill="#1e293b"/>
+      <rect x="10" y="30" width="600" height="12" fill="#1e293b"/>
+      <text x="200" y="31" fill="#fff" font-size="12" font-weight="bold">XAMPP Control Panel v3.3.0</text>
+
+      <!-- Column headers -->
+      <text x="80" y="62" fill="#1e293b" font-size="11" font-weight="bold">Module</text>
+      <text x="180" y="62" fill="#1e293b" font-size="11" font-weight="bold">PID(s)</text>
+      <text x="270" y="62" fill="#1e293b" font-size="11" font-weight="bold">Port(s)</text>
+      <text x="400" y="62" fill="#1e293b" font-size="11" font-weight="bold">Actions</text>
+      <line x1="15" y1="70" x2="605" y2="70" stroke="#cbd5e1"/>
+
+      <!-- Apache row -->
+      <text x="80" y="95" fill="#ea580c" font-size="12" font-weight="bold">Apache</text>
+      <text x="180" y="95" fill="#1e293b" font-size="11">1234</text>
+      <text x="270" y="95" fill="#1e293b" font-size="11">80, 443</text>
+      <rect x="400" y="80" width="60" height="22" rx="4" fill="#16a34a"/>
+      <text x="430" y="95" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Start</text>
+      <rect x="470" y="80" width="55" height="22" rx="4" fill="#94a3b8"/>
+      <text x="497" y="95" text-anchor="middle" fill="#fff" font-size="10">Stop</text>
+
+      <!-- MySQL row -->
+      <text x="80" y="125" fill="#2563eb" font-size="12" font-weight="bold">MySQL</text>
+      <text x="180" y="125" fill="#1e293b" font-size="11">5678</text>
+      <text x="270" y="125" fill="#1e293b" font-size="11">3306</text>
+      <rect x="400" y="110" width="60" height="22" rx="4" fill="#16a34a"/>
+      <text x="430" y="125" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Start</text>
+      <rect x="470" y="110" width="55" height="22" rx="4" fill="#94a3b8"/>
+      <text x="497" y="125" text-anchor="middle" fill="#fff" font-size="10">Stop</text>
+
+      <!-- FileZilla row -->
+      <text x="80" y="155" fill="#7c3aed" font-size="12" font-weight="bold">FileZilla</text>
+      <text x="180" y="155" fill="#1e293b" font-size="11">—</text>
+      <text x="270" y="155" fill="#1e293b" font-size="11">21</text>
+      <rect x="400" y="140" width="60" height="22" rx="4" fill="#16a34a"/>
+      <text x="430" y="155" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Start</text>
+
+      <!-- Tomcat row -->
+      <text x="80" y="185" fill="#db2777" font-size="12" font-weight="bold">Tomcat</text>
+      <text x="180" y="185" fill="#1e293b" font-size="11">—</text>
+      <text x="270" y="185" fill="#1e293b" font-size="11">8080</text>
+      <rect x="400" y="170" width="60" height="22" rx="4" fill="#16a34a"/>
+      <text x="430" y="185" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Start</text>
+
+      <!-- Status -->
+      <circle cx="530" cy="200" r="6" fill="#22c55e" class="pulse-dot"/>
+      <text x="520" y="204" fill="#16a34a" font-size="11">كل الخدمات تعمل</text>
+    </svg>
+    <div class="svg-caption">شكل 4: لوحة تحكم XAMPP — اضغط Start لتشغيل الخدمات، ويتحول اللون إلى الأخضر عند النجاح.</div>
+  </div>
+
+  <h3>ب) واجهة MySQL Workbench</h3>
+  <p>الشاشة الرئيسية تنقسم إلى ثلاثة أقسام:</p>
+  <table class="red-th">
+    <thead>
+      <tr><th>القسم</th><th>ماذا يفعل؟</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>MySQL Connections</strong></td>
+        <td>قائمة الاتصالات المحفوظة (اضغط على أي واحدة للدخول)</td>
+      </tr>
+      <tr>
+        <td><strong>Models</strong></td>
+        <td>مشاريع تصميم ERD (مخطط الكيانات والعلاقات)</td>
+      </tr>
+      <tr>
+        <td><strong>Navigator</strong></td>
+        <td>على اليسار: قواعد البيانات + الجداول + Views + Stored Procedures</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>ج) واجهة pgAdmin 4</h3>
+  <p>عند فتح pgAdmin 4 ستجد:</p>
+  <ul>
+    <li><strong>Browser (يسار):</strong> شجرة تحتوي على Servers ← Databases ← Schemas ← Tables.</li>
+    <li><strong>Dashboard (وسط):</strong> إحصائيات الاتصال.</li>
+    <li><strong>Query Tool:</strong> لكتابة أوامر SQL — تفتحه بالضغط على قاعدة البيانات ثم <em>Query Tool</em>.</li>
+  </ul>
+</section>
+
+<!-- ═══════ SECTION 8 ═══════ -->
+<section id="s8">
+  <h2 class="blue-title"><span class="badge blue">8</span> اختبار الاتصال بإنشاء قاعدة بيانات</h2>
+
+  <p>
+    بعد أن تثبّت أي سيرفر، اختبار الاتصال يكون بكتابة أول أمر SQL.
+    افتح MySQL Workbench (أو pgAdmin) واكتب:
+  </p>
+
+  <h3>1) التحقق من الإصدار</h3>
+  <pre>SELECT VERSION();</pre>
+  <p>النتيجة المتوقعة مثلاً:</p>
+  <pre>8.0.35</pre>
+
+  <h3>2) عرض قواعد البيانات الموجودة</h3>
+  <pre>SHOW DATABASES;</pre>
+
+  <h3>3) إنشاء قاعدة بيانات جديدة</h3>
+  <pre>CREATE DATABASE ecole;</pre>
+
+  <h3>4) الدخول إلى قاعدة البيانات</h3>
+  <pre>USE ecole;</pre>
+
+  <h3>5) إنشاء جدول بسيط</h3>
+  <pre>CREATE TABLE etudiants (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  nom VARCHAR(50) NOT NULL,
+  age INT
+);</pre>
+
+  <h3>6) إدخال بيانات ثم عرضها</h3>
+  <pre>INSERT INTO etudiants (nom, age) VALUES ('Ahmed', 20);
+INSERT INTO etudiants (nom, age) VALUES ('Sara', 22);
+SELECT * FROM etudiants;</pre>
+
+  <div class="ok">
+    ✅ <strong>النتيجة:</strong> إذا ظهر جدول بصفّين (Ahmed و Sara) —
+    فأنت الآن متصل بسيرفرك المحلي بشكل كامل، وجاهز لبدء رحلة SQL!
+  </div>
+
+  <div class="box">
+    💡 <strong>نصيحة:</strong> لحفظ كل ما سبق في ملف واحد، استخدم
+    <code class="ltr">File → Save Script</code> باسم <code class="ltr">test.sql</code>.
+    هذا الملف يمكن تشغيله في أي وقت من <code class="ltr">File → Open SQL Script</code>.
+  </div>
+</section>
+
+<!-- ═══════ SECTION 9 ═══════ -->
+<section id="s9" class="slate">
+  <h2 class="slate-title"><span class="badge slate">9</span> الأخطاء الشائعة</h2>
+
+  <p>هذه أكثر ثلاث مشاكل يواجهها المبتدئون، وحلولها:</p>
+
+  <div class="warn">
+    ⚠️ <strong>الخطأ 1 — المنفذ مشغول:</strong> تظهر رسالة
+    <em>«Port 3306 already in use»</em> عند تشغيل MySQL، أو
+    <em>«Port 80 in use»</em> عند تشغيل Apache.<br>
+    <strong>السبب:</strong> برنامج آخر يستخدم نفس المنفذ (مثل Skype على 80، أو
+    MySQL مثبّت مسبقاً على 3306).<br>
+    <strong>الحل:</strong>
+    <ul>
+      <li>أوقف البرنامج المتعارض من <code class="ltr">Task Manager</code>.</li>
+      <li>أو غيّر المنفذ من إعدادات XAMPP (<code class="ltr">Config → httpd.conf</code>
+        لتغيير 80 إلى 8080، و<code class="ltr">my.ini</code> لتغيير 3306 إلى 3307).</li>
+    </ul>
+  </div>
+
+  <div class="warn">
+    ⚠️ <strong>الخطأ 2 — نسيان كلمة المرور:</strong> بعد التثبيت، يفتح
+    Workbench أو pgAdmin ويطلب كلمة المرور، فتكتشف أنك نسيتها.<br>
+    <strong>السبب:</strong> لم تُسجّل كلمة المرور في مكان آمن.<br>
+    <strong>الحل:</strong>
+    <ul>
+      <li>في XAMPP: كلمة مرور <code class="ltr">root</code> فارغة افتراضياً — لا تكتب شيئاً.</li>
+      <li>في PostgreSQL: احفظ كلمة مرور <code class="ltr">postgres</code> في مدير كلمات مرور.</li>
+      <li>إذا نسيتها نهائياً: أعد التثبيت (أسهل حل للمبتدئ).</li>
+    </ul>
+  </div>
+
+  <div class="warn">
+    ⚠️ <strong>الخطأ 3 — تشغيل Workbench دون سيرفر:</strong> يفتح
+    Workbench ويقول <em>«Cannot Connect to MySQL Server»</em>.<br>
+    <strong>السبب:</strong> Workbench عميل فقط — لا يعمل دون سيرفر MySQL.<br>
+    <strong>الحل:</strong>
+    <ul>
+      <li>تأكد من تشغيل MySQL من لوحة XAMPP (يجب أن يكون أخضر).</li>
+      <li>أو ثبّت MySQL Server منفصلاً من <code class="ltr">dev.mysql.com</code>.</li>
+      <li>تحقق من أن المنفذ في الاتصال (3306) يطابق المنفذ الفعلي للسيرفر.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════ SECTION 10 ═══════ -->
+<section id="s10" class="green">
+  <h2 class="green-title"><span class="badge green">10</span> جدول ملخص نهائي</h2>
+
+  <table class="green-th">
+    <thead>
+      <tr>
+        <th>المفهوم</th>
+        <th>التعريف المختصر</th>
+        <th>مثال / قيمة</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>سيرفر محلي</td>
+        <td>برنامج يعمل على جهازك ويستقبل الطلبات</td>
+        <td>MySQL Server عبر XAMPP</td>
+      </tr>
+      <tr>
+        <td>localhost</td>
+        <td>اسم الجهاز نفسه</td>
+        <td><code class="ltr">127.0.0.1</code></td>
+      </tr>
+      <tr>
+        <td>المنفذ</td>
+        <td>رقم الخدمة على الجهاز</td>
+        <td><code class="ltr">3306</code> MySQL</td>
+      </tr>
+      <tr>
+        <td>XAMPP</td>
+        <td>حزمة كاملة (Apache + MySQL + PHP)</td>
+        <td>للمبتدئين</td>
+      </tr>
+      <tr>
+        <td>MySQL Workbench</td>
+        <td>عميل رسمي لـ MySQL</td>
+        <td>كتابة SQL + ERD</td>
+      </tr>
+      <tr>
+        <td>PostgreSQL</td>
+        <td>سيرفر قواعد متقدم</td>
+        <td>منفذ 5432</td>
+      </tr>
+      <tr>
+        <td>phpMyAdmin</td>
+        <td>واجهة ويب لإدارة MySQL</td>
+        <td><code class="ltr">localhost/phpmyadmin</code></td>
+      </tr>
+      <tr>
+        <td>pgAdmin</td>
+        <td>واجهة إدارة PostgreSQL</td>
+        <td>برنامج مستقل</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════ SECTION 11 ═══════ -->
+<section id="s11" class="purple">
+  <h2 class="purple-title"><span class="badge purple">11</span> تمارين محلولة</h2>
+
+  <!-- Exo 1 -->
+  <div class="exo-card">
+    <h4>التمرين 1 — عرّف المصطلح</h4>
+    <p>اشرح بجملة واحدة معنى كل من: <strong>localhost</strong>، <strong>Port</strong>، <strong>Workbench</strong>.</p>
+    <div class="sol">
+      <strong>الحل:</strong><br>
+      • <strong>localhost:</strong> اسم يشير إلى الجهاز نفسه (يعادل 127.0.0.1).<br>
+      • <strong>Port:</strong> رقم يحدّد الخدمة على الجهاز (مثل 3306 لـ MySQL).<br>
+      • <strong>Workbench:</strong> عميل رسمي لـ MySQL يستخدم لكتابة SQL وتصميم قواعد البيانات.
+    </div>
+  </div>
+
+  <!-- Exo 2 -->
+  <div class="exo-card">
+    <h4>التمرين 2 — اختر الأداة المناسبة</h4>
+    <p>أي أداة تختار في كل حالة؟</p>
+    <ol>
+      <li>مبتدئ يريد تشغيل Apache + MySQL معاً بسرعة.</li>
+      <li>مطوّر يريد تصميم مخطط ERD لقاعدة بيانات.</li>
+      <li>شركة تريد قاعدة بيانات لمشروع بيانات ضخمة.</li>
+    </ol>
+    <div class="sol">
+      <strong>الحل:</strong><br>
+      1. <strong>XAMPP</strong> — لأنه حزمة جاهزة بكل شيء.<br>
+      2. <strong>MySQL Workbench</strong> — يحتوي على مصمم ERD مرئي.<br>
+      3. <strong>PostgreSQL</strong> — يدعم بيانات ضخمة وميزات متقدمة.
+    </div>
+  </div>
+
+  <!-- Exo 3 -->
+  <div class="exo-card">
+    <h4>التمرين 3 — رتّب الخطوات</h4>
+    <p>رتّب الخطوات التالية ترتيباً صحيحاً لتثبيت XAMPP وتشغيله:</p>
+    <p style="direction:ltr; text-align:left; margin:6px 0;">
+      A) اضغط Start أمام MySQL &nbsp;|&nbsp; B) حمّل الملف من apachefriends.org &nbsp;|&nbsp;
+      C) افتح http://localhost/phpmyadmin &nbsp;|&nbsp; D) ثبّت البرنامج &nbsp;|&nbsp;
+      E) اضغط Start أمام Apache
+    </p>
+    <div class="sol">
+      <strong>الحل:</strong> <code class="ltr">B → D → E → A → C</code><br>
+      (تحميل ← تثبيت ← تشغيل Apache ← تشغيل MySQL ← اختبار عبر phpMyAdmin)
+    </div>
+  </div>
+
+  <!-- Exo 4 -->
+  <div class="exo-card">
+    <h4>التمرين 4 — اكتب الأمر</h4>
+    <p>اكتب أمر SQL للتحقق من إصدار السيرفر، ثم أمراً لإنشاء قاعدة بيانات اسمها <code class="ltr">formation</code>.</p>
+    <div class="sol">
+      <strong>الحل:</strong>
+      <pre>SELECT VERSION();
+CREATE DATABASE formation;</pre>
+      <p>ثم للدخول إليها:</p>
+      <pre>USE formation;</pre>
+    </div>
+  </div>
+
+  <!-- Exo 5 -->
+  <div class="exo-card">
+    <h4>التمرين 5 — حدّد المنفذ</h4>
+    <p>ما هو المنفذ الافتراضي لكل من: MySQL؟ PostgreSQL؟ Apache؟</p>
+    <div class="sol">
+      <strong>الحل:</strong><br>
+      • MySQL: <code class="ltr">3306</code><br>
+      • PostgreSQL: <code class="ltr">5432</code><br>
+      • Apache: <code class="ltr">80</code>
+    </div>
+  </div>
+
+  <!-- Bonus -->
+  <div class="exo-card" style="background:#fef9c3; border-color:#facc15; border-right-color:#eab308;">
+    <h4>🌟 تمرين إضافي — صحيح أم خطأ؟</h4>
+    <ol>
+      <li>MySQL Workbench يحتوي على سيرفر MySQL بداخله. (صح / خطأ)</li>
+      <li>كلمة localhost تعني «الإنترنت». (صح / خطأ)</li>
+      <li>يمكن تشغيل XAMPP ثم فتح phpMyAdmin عبر المتصفح. (صح / خطأ)</li>
+      <li>المنفذ 3306 هو المنفذ الافتراضي لـ PostgreSQL. (صح / خطأ)</li>
+      <li>إذا كان المنفذ 80 مشغولاً، لن يبدأ Apache. (صح / خطأ)</li>
+    </ol>
+    <div class="sol">
+      <strong>الحل:</strong><br>
+      1. <strong>خطأ</strong> — Workbench عميل فقط، يحتاج سيرفراً منفصلاً.<br>
+      2. <strong>خطأ</strong> — localhost يعني «هذا الجهاز نفسه».<br>
+      3. <strong>صح</strong> — phpMyAdmin يأتي مدمجاً مع XAMPP.<br>
+      4. <strong>خطأ</strong> — 3306 لـ MySQL، أما PostgreSQL فمنفذه 5432.<br>
+      5. <strong>صح</strong> — لأن المنفذ مخصص لبرنامج آخر.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>
+    📘 <strong>مقدمة والبيئة — تثبيت سيرفر محلي</strong><br>
+    صفحة جاهزة للطباعة / الحفظ بصيغة PDF — اضغط على الزر أعلى اليسار.
+  </p>
+</footer>
+
+</div>
+</body>
+</html>

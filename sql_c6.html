@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدرس: الربط بين الجداول (Les Jointures)</title>
+<style>
+  @page { margin: 1.4cm; }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    margin: 0;
+    padding: 0 0 40px;
+    background: #f8fafc;
+    color: #1e293b;
+    line-height: 1.75;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============ BOUTON IMPRESSION ============ */
+  .print-btn {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 999;
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, .45);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, .55);
+  }
+  .print-btn:active { transform: translateY(0); }
+
+  /* ============ ANIMATIONS ============ */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -200; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .35; }
+  }
+  @keyframes ringExpand {
+    0%   { r: 6;  opacity: .9; }
+    100% { r: 26; opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+  @keyframes shimmer {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    background: linear-gradient(120deg, #1e3a8a, #2563eb, #0ea5e9, #1e40af);
+    background-size: 200% 200%;
+    animation: heroShift 9s ease infinite, fadeInUp .8s ease both;
+    color: #fff;
+    padding: 56px 24px 36px;
+    text-align: center;
+    border-radius: 0 0 28px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: .3px;
+  }
+  .hero h1::after {
+    content: "";
+    display: block;
+    height: 4px;
+    width: 130px;
+    margin: 14px auto 0;
+    border-radius: 3px;
+    background: linear-gradient(90deg, transparent, #ffffff, transparent);
+    background-size: 200% 100%;
+    animation: shimmer 2.6s linear infinite;
+  }
+  .hero .subtitle {
+    margin: 12px 0 0;
+    font-size: 16px;
+    opacity: .95;
+    font-weight: 500;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 18px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, .18);
+    border: 1px solid rgba(255, 255, 255, .4);
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    backdrop-filter: blur(2px);
+  }
+
+  /* ============ TABLE DES MATIÈRES ============ */
+  .toc {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-right: 5px solid #2563eb;
+    border-radius: 12px;
+    padding: 16px 22px;
+    margin: 22px auto;
+    max-width: 960px;
+    animation: fadeInUp .8s .12s ease both;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .05);
+  }
+  .toc h2 {
+    font-size: 17px;
+    border: none;
+    margin: 0 0 10px;
+    color: #1e40af;
+    display: block;
+    padding: 0;
+  }
+  .toc ol {
+    margin: 0;
+    padding-inline-start: 24px;
+  }
+  .toc li { margin: 7px 0; }
+  .toc a {
+    color: #1d4ed8;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color .15s;
+  }
+  .toc a:hover {
+    color: #1e3a8a;
+    text-decoration: underline;
+  }
+
+  /* ============ CONTENU ============ */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+  section {
+    animation: fadeInUp .7s ease both;
+    margin-bottom: 8px;
+  }
+
+  section[id] { --c: #2563eb; }
+  #sec1 { --c: #2563eb; }
+  #sec2 { --c: #16a34a; }
+  #sec3 { --c: #ea580c; }
+  #sec4 { --c: #7c3aed; }
+  #sec5 { --c: #dc2626; }
+  #sec6 { --c: #0d9488; }
+  #sec7 { --c: #db2777; }
+  #sec8 { --c: #475569; }
+  #sec9 { --c: #b45309; }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 20px;
+    margin: 32px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--c);
+    color: var(--c);
+    page-break-after: avoid;
+  }
+  h2 .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--c);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    flex: 0 0 auto;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, .18);
+  }
+
+  h3 {
+    border-right: 5px solid var(--c);
+    padding-right: 10px;
+    margin: 20px 0 10px;
+    font-size: 16px;
+    color: #0f172a;
+    page-break-after: avoid;
+  }
+
+  p { margin: 10px 0; }
+
+  ol, ul { padding-inline-start: 26px; }
+  li { margin: 5px 0; }
+
+  /* ============ BOÎTES ============ */
+  .box, .warn, .ok {
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin: 14px 0;
+    border-right: 5px solid;
+    page-break-inside: avoid;
+  }
+  .box  { background: #eff6ff; border-color: #2563eb; }
+  .warn { background: #fefce8; border-color: #eab308; }
+  .ok   { background: #f0fdf4; border-color: #16a34a; }
+  .box strong, .warn strong, .ok strong { display: inline-block; }
+
+  /* ============ CODE ============ */
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 18px;
+    border-radius: 10px;
+    border-right: 5px solid var(--c, #2563eb);
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    font-family: "Consolas", "Courier New", monospace;
+    background: #eef2ff;
+    color: #1e3a8a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .null { color: #dc2626; font-weight: 700; font-style: italic; }
+
+  /* ============ TABLEAUX ============ */
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 14px 0;
+    max-width: 100%;
+    padding-bottom: 4px;
+  }
+  .table-wrap > table {
+    margin: 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px auto;
+    font-size: 14px;
+    background: #fff;
+    page-break-inside: avoid;
+  }
+  th {
+    background: var(--c, #2563eb);
+    color: #fff;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    font-weight: 700;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  td {
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    text-align: center;
+  }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody tr:hover { background: #f1f5f9; }
+
+  /* ============ SVG ============ */
+  .svg-wrap {
+    margin: 20px auto;
+    text-align: center;
+    max-width: 640px;
+    page-break-inside: avoid;
+  }
+  .svg-wrap svg {
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    direction: ltr;
+  }
+  .svg-caption {
+    font-size: 13px;
+    color: #475569;
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  .flow-line {
+    stroke-dasharray: 8 8;
+    animation: flowDash 1.4s linear infinite;
+  }
+  .flow-line.slow { animation-duration: 2.6s; }
+  .flow-line.fast { animation-duration: .9s; }
+
+  .pulse-dot { animation: pulseDot 1.4s ease-in-out infinite; }
+  .floaty    { animation: floatY 3s ease-in-out infinite; }
+  .ring      { animation: ringExpand 1.8s ease-out infinite; }
+
+  /* ============ EXERCICES ============ */
+  .exo-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-right: 5px solid #db2777;
+    border-radius: 12px;
+    padding: 15px 19px;
+    margin: 16px 0;
+    page-break-inside: avoid;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+  }
+  .exo-card .q {
+    font-weight: 700;
+    color: #be185d;
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+  .exo-card .sol {
+    background: #f0fdf4;
+    border-right: 4px solid #16a34a;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .exo-card .sol::before {
+    content: "✅ الحل:";
+    display: block;
+    font-weight: 700;
+    color: #15803d;
+    margin-bottom: 5px;
+  }
+
+  /* ============ PIED DE PAGE ============ */
+  footer {
+    max-width: 960px;
+    margin: 40px auto 0;
+    padding: 16px;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    border-top: 1px dashed #cbd5e1;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 640px) {
+    body { font-size: 14px; }
+    .hero { padding: 52px 16px 26px; border-radius: 0 0 20px 20px; }
+    .hero h1 { font-size: 22px; }
+    .hero .subtitle { font-size: 14px; }
+    .print-btn {
+      top: 6px;
+      left: 6px;
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+    h2 { font-size: 17px; }
+    h3 { font-size: 15px; }
+    table { font-size: 12.5px; }
+    th, td { padding: 6px 7px; }
+    th { font-size: 12px; }
+    pre { font-size: 12px; padding: 12px 14px; }
+    .toc { padding: 14px 16px; }
+  }
+
+  /* ============ IMPRESSION ============ */
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      font-size: 12px;
+      background: #fff;
+      line-height: 1.6;
+    }
+    .print-btn { display: none !important; }
+
+    .hero {
+      background: #1e3a8a !important;
+      animation: none !important;
+      border-radius: 0 !important;
+      padding: 22px 16px 18px !important;
+    }
+    .hero h1 { font-size: 20px !important; }
+    .hero h1::after { animation: none !important; background: #ffffff !important; }
+    .hero .subtitle { font-size: 12px !important; }
+    .chip { font-size: 10px !important; padding: 3px 9px !important; }
+
+    * { animation: none !important; transition: none !important; }
+
+    main, .toc { max-width: 100%; padding: 0; }
+    .toc { box-shadow: none; margin: 10px 0; padding: 10px 14px; }
+    .toc h2 { font-size: 13px; }
+    .toc li { margin: 3px 0; }
+
+    h2 { font-size: 14.5px; margin: 18px 0 8px; padding-bottom: 5px; }
+    h2 .badge { width: 26px; height: 26px; font-size: 12px; }
+    h3 { font-size: 12.5px; margin: 12px 0 6px; }
+
+    table { font-size: 11px; margin: 8px auto; }
+    th, td { padding: 4px 6px; }
+    pre { font-size: 11px; padding: 9px 12px; margin: 9px 0; }
+    code.ltr { font-size: 10.5px; padding: 0 4px; }
+
+    .table-wrap {
+      overflow: visible !important;
+      margin: 8px 0;
+    }
+    .table-wrap > table { margin: 0; }
+
+    .box, .warn, .ok { font-size: 11.5px; padding: 9px 12px; margin: 9px 0; }
+    .exo-card { font-size: 11.5px; padding: 10px 13px; margin: 10px 0; }
+    .exo-card .q { font-size: 12px; }
+    .exo-card .sol { font-size: 11.5px; padding: 8px 11px; }
+
+    .svg-wrap { margin: 10px auto; }
+    .svg-caption { font-size: 10.5px; }
+
+    h2, h3 { page-break-after: avoid; }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap, tr, .table-wrap {
+      page-break-inside: avoid;
+    }
+    footer { font-size: 10.5px; margin-top: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<!-- ==================== HERO ==================== -->
+<header class="hero">
+  <h1>الربط بين الجداول (Les Jointures)</h1>
+  <p class="subtitle">ربط عدة جداول معاً باستعمال INNER JOIN و LEFT JOIN و RIGHT JOIN و FULL JOIN</p>
+  <div class="chips">
+    <span class="chip">INNER JOIN</span>
+    <span class="chip">LEFT JOIN</span>
+    <span class="chip">RIGHT JOIN</span>
+    <span class="chip">FULL JOIN</span>
+    <span class="chip">المفتاح الأساسي (PK)</span>
+    <span class="chip">المفتاح الأجنبي (FK)</span>
+    <span class="chip">NULL</span>
+  </div>
+</header>
+
+<!-- ==================== TOC ==================== -->
+<nav class="toc">
+  <h2>📑 جدول المحتويات</h2>
+  <ol>
+    <li><a href="#sec1">مقدمة: لماذا نحتاج الربط (Join)؟</a></li>
+    <li><a href="#sec2">الربط الداخلي (INNER JOIN)</a></li>
+    <li><a href="#sec3">الربط الأيسر (LEFT JOIN)</a></li>
+    <li><a href="#sec4">الربط الأيمن (RIGHT JOIN)</a></li>
+    <li><a href="#sec5">الربط الكامل (FULL JOIN)</a></li>
+    <li><a href="#sec6">مقارنة شاملة بين أنواع الربط</a></li>
+    <li><a href="#sec7">الأخطاء الشائعة</a></li>
+    <li><a href="#sec8">جدول ملخص نهائي</a></li>
+    <li><a href="#sec9">تمارين محلولة + تمرين إضافي</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ==================== SECTION 1 ==================== -->
+<section id="sec1">
+  <h2><span class="badge">1</span> مقدمة: لماذا نحتاج الربط (Join)؟</h2>
+
+  <p>في قواعد البيانات العلائقية (Relational Databases) نقوم عادةً بتقسيم البيانات إلى عدة جداول لتجنّب التكرار (التطبيع / Normalization). لكن عند الاستعلام نحتاج غالباً إلى <strong>جمع بيانات من عدة جداول معاً</strong> — وهذه العملية تُسمّى <strong>الربط (Join)</strong>.</p>
+
+  <div class="box">
+    <strong>تعريف:</strong> الربط (Join) هو عملية استعلامية تسمح بدمج صفوف من جدولين أو أكثر بناءً على شرط معيّن يُسمّى <em>شرط الربط (Join Condition)</em>، وهو عادةً يربط بين <em>مفتاح أساسي (Primary Key)</em> في جدول و<em>مفتاح أجنبي (Foreign Key)</em> في جدول آخر.
+  </div>
+
+  <h3>المصطلحات الأساسية</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>المصطلح</th>
+          <th>المعنى</th>
+          <th>مثال</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>المفتاح الأساسي (Primary Key)</td><td>عمود يميّز كل صف بشكل فريد</td><td><code class="ltr">students.id</code></td></tr>
+        <tr><td>المفتاح الأجنبي (Foreign Key)</td><td>عمود يشير إلى مفتاح أساسي في جدول آخر</td><td><code class="ltr">scores.student_id</code></td></tr>
+        <tr><td>الجدول الأيسر (Left Table)</td><td>الجدول المذكور أولاً في الاستعلام</td><td><code class="ltr">students</code></td></tr>
+        <tr><td>الجدول الأيمن (Right Table)</td><td>الجدول المذكور ثانياً في الاستعلام</td><td><code class="ltr">scores</code></td></tr>
+        <tr><td>شرط الربط (Join Condition)</td><td>التعبير الذي يحدّد كيف تتطابق الصفوف</td><td><code class="ltr">students.id = scores.student_id</code></td></tr>
+        <tr><td>NULL</td><td>قيمة غير معروفة / فارغة (وليست صفراً ولا نصاً فارغاً)</td><td>نتيجة عدم وجود تطابق</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>بيانات المثال (سنستعملها في كل الدرس)</h3>
+  <p>لدينا جدولان: <code class="ltr">students</code> (الطلاب) و <code class="ltr">scores</code> (النقط).</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th><code class="ltr">students.id</code></th><th><code class="ltr">students.name</code></th><th><code class="ltr">students.city</code></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>أحمد</td><td>الرباط</td></tr>
+        <tr><td>2</td><td>سلمى</td><td>الدار البيضاء</td></tr>
+        <tr><td>3</td><td>يوسف</td><td>فاس</td></tr>
+        <tr><td>4</td><td>نورة</td><td>مراكش</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th><code class="ltr">scores.id</code></th><th><code class="ltr">scores.student_id</code></th><th><code class="ltr">scores.subject</code></th><th><code class="ltr">scores.score</code></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>1</td><td>رياضيات</td><td>18</td></tr>
+        <tr><td>2</td><td>2</td><td>رياضيات</td><td>15</td></tr>
+        <tr><td>3</td><td>2</td><td>فيزياء</td><td>17</td></tr>
+        <tr><td>4</td><td>5</td><td>رياضيات</td><td>12</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn">
+    <strong>انتبه:</strong> الطالب رقم 4 (نورة) لا يوجد له أي نقط. أمّا النقطة رقم 4 فتشير إلى <code class="ltr">student_id = 5</code> وهو طالب <strong>غير موجود</strong> في جدول الطلاب. هاتان الحالتان هما بالضبط ما يفرّق بين أنواع الربط الأربعة!
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 270" role="img" aria-label="مخطط عام يوضح ربط جدول الطلاب بجدول النقط عبر المفتاح الأجنبي student_id">
+      <!-- جدول النقط -->
+      <g>
+        <rect x="30" y="45" width="225" height="180" rx="12" fill="#e0f2fe" stroke="#2563eb" stroke-width="2"/>
+        <path d="M30,57 a12,12 0 0 1 12,-12 h201 a12,12 0 0 1 12,12 v28 h-225 z" fill="#2563eb"/>
+        <text x="142" y="73" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">جدول: نقط</text>
+        <text x="48" y="108" fill="#0f172a" font-size="13">id</text>
+        <text x="48" y="132" fill="#0f172a" font-size="13">student_id</text>
+        <text x="48" y="156" fill="#0f172a" font-size="13">subject</text>
+        <text x="48" y="180" fill="#0f172a" font-size="13">score</text>
+        <text x="48" y="206" fill="#64748b" font-size="12">…</text>
+      </g>
+
+      <!-- جدول الطلاب -->
+      <g>
+        <rect x="385" y="45" width="225" height="180" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <path d="M385,57 a12,12 0 0 1 12,-12 h201 a12,12 0 0 1 12,12 v28 h-225 z" fill="#16a34a"/>
+        <text x="497" y="73" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">جدول: طلاب</text>
+        <text x="403" y="108" fill="#0f172a" font-size="13">id</text>
+        <text x="403" y="132" fill="#0f172a" font-size="13">name</text>
+        <text x="403" y="156" fill="#0f172a" font-size="13">city</text>
+        <text x="403" y="182" fill="#64748b" font-size="12">…</text>
+      </g>
+
+      <!-- الرابط -->
+      <line class="flow-line slow" x1="255" y1="135" x2="385" y2="135" stroke="#7c3aed" stroke-width="3"/>
+      <circle cx="320" cy="135" r="7" fill="#16a34a" class="pulse-dot"/>
+
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0s" path="M385,135 L255,135"/>
+      </circle>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0.7s" path="M385,135 L255,135"/>
+      </circle>
+      <circle r="5" fill="#2563eb">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="1.1s" path="M255,135 L385,135"/>
+      </circle>
+
+      <text x="320" y="113" text-anchor="middle" fill="#7c3aed" font-size="13" font-weight="700">ON student_id = id</text>
+      <text x="320" y="252" text-anchor="middle" fill="#475569" font-size="12">المفتاح الأجنبي يشير إلى المفتاح الأساسي</text>
+    </svg>
+    <div class="svg-caption">شكل 1: ربط جدول الطلاب بجدول النقط عبر المفتاح الأجنبي <code class="ltr">student_id</code>.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 2 ==================== -->
+<section id="sec2">
+  <h2><span class="badge">2</span> الربط الداخلي (INNER JOIN)</h2>
+
+  <p><strong>القاعدة:</strong> يُرجع <code class="ltr">INNER JOIN</code> الصفوف التي يوجد لها <em>تطابق في الجدولين معاً</em> فقط. أي صف لا يجد له شريكاً في الجدول الآخر يُحذف تماماً من النتيجة.</p>
+
+  <pre>SELECT s.id, s.name, sc.subject, sc.score
+FROM students s
+INNER JOIN scores sc ON s.id = sc.student_id;</pre>
+
+  <h3>خطوة بخطوة</h3>
+  <ol>
+    <li>نأخذ أول صف من <code class="ltr">students</code>: <code class="ltr">id = 1</code> (أحمد).</li>
+    <li>نبحث في <code class="ltr">scores</code> عن صفوف تحقق <code class="ltr">student_id = 1</code> ← نجد الصف (1, رياضيات, 18).</li>
+    <li>نُنتج صفاً مدمجاً: (1, أحمد, الرباط, رياضيات, 18).</li>
+    <li>نأخذ <code class="ltr">id = 2</code> (سلمى) ← نجد صفين: (رياضيات, 15) و (فيزياء, 17) ← نُنتج صفين.</li>
+    <li><code class="ltr">id = 3</code> (يوسف) ← لا يوجد تطابق ← يُحذف.</li>
+    <li><code class="ltr">id = 4</code> (نورة) ← لا يوجد تطابق ← يُحذف.</li>
+    <li>الصف (5, رياضيات, 12) في <code class="ltr">scores</code> ← لا يوجد طالب بـ <code class="ltr">id = 5</code> ← يُحذف.</li>
+  </ol>
+
+  <h3>النتيجة</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th><code class="ltr">id</code></th><th><code class="ltr">name</code></th><th><code class="ltr">city</code></th><th><code class="ltr">subject</code></th><th><code class="ltr">score</code></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>أحمد</td><td>الرباط</td><td>رياضيات</td><td>18</td></tr>
+        <tr><td>2</td><td>سلمى</td><td>الدار البيضاء</td><td>رياضيات</td><td>15</td></tr>
+        <tr><td>2</td><td>سلمى</td><td>الدار البيضاء</td><td>فيزياء</td><td>17</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ok">
+    <strong>النتيجة:</strong> 3 صفوف فقط. الطالبان 3 و 4 حُذفا، والنقطة 4 (التي تشير إلى طالب غير موجود) حُذفت أيضاً.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 420 250" role="img" aria-label="مخطط فن للربط الداخلي INNER JOIN يظهر المنطقة المشتركة فقط">
+      <defs>
+        <clipPath id="clipInner">
+          <circle cx="255" cy="120" r="78"/>
+        </clipPath>
+      </defs>
+      <circle cx="165" cy="120" r="78" fill="#e0f2fe" stroke="#2563eb" stroke-width="2.5"/>
+      <circle cx="255" cy="120" r="78" fill="#e0f2fe" stroke="#2563eb" stroke-width="2.5"/>
+      <circle cx="165" cy="120" r="78" fill="#16a34a" opacity="0.88" clip-path="url(#clipInner)"/>
+
+      <text x="105" y="88" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="700">طلاب</text>
+      <text x="320" y="88" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="700">نقط</text>
+      <text x="210" y="125" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">النتيجة</text>
+      <text x="210" y="232" text-anchor="middle" fill="#16a34a" font-size="13" font-weight="700">الصفوف المتطابقة فقط</text>
+    </svg>
+    <div class="svg-caption">شكل 2: مخطط فن (Venn) للربط الداخلي — المنطقة المشتركة فقط.</div>
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 300" role="img" aria-label="مخطط خطوة بخطوة يوضح مطابقة صفوف الطلاب مع صفوف النقط في الربط الداخلي">
+      <text x="130" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#16a34a">جدول الطلاب</text>
+      <text x="510" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#2563eb">جدول النقط</text>
+
+      <!-- صفوف الطلاب -->
+      <rect x="30" y="50" width="200" height="30" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="45" y="70" font-size="13" fill="#14532d">1 — أحمد</text>
+      <rect x="30" y="90" width="200" height="30" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="45" y="110" font-size="13" fill="#14532d">2 — سلمى</text>
+      <rect x="30" y="130" width="200" height="30" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="45" y="150" font-size="13" fill="#64748b">3 — يوسف</text>
+      <rect x="30" y="170" width="200" height="30" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="45" y="190" font-size="13" fill="#64748b">4 — نورة</text>
+
+      <!-- صفوف النقط -->
+      <rect x="410" y="50" width="200" height="30" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="425" y="70" font-size="13" fill="#14532d">طالب 1</text>
+      <rect x="410" y="90" width="200" height="30" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="425" y="110" font-size="13" fill="#14532d">طالب 2</text>
+      <rect x="410" y="130" width="200" height="30" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="425" y="150" font-size="13" fill="#14532d">طالب 2</text>
+      <rect x="410" y="170" width="200" height="30" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="425" y="190" font-size="13" fill="#64748b">طالب 5</text>
+
+      <!-- خطوط المطابقة -->
+      <path d="M230,65 L410,65" stroke="#16a34a" stroke-width="2.5" fill="none" class="flow-line"/>
+      <path d="M230,105 L410,105" stroke="#16a34a" stroke-width="2.5" fill="none" class="flow-line"/>
+      <path d="M230,105 C320,105 320,145 410,145" stroke="#16a34a" stroke-width="2.5" fill="none" class="flow-line slow"/>
+
+      <!-- حزم متحركة -->
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0s" path="M230,65 L410,65"/>
+      </circle>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0.8s" path="M230,65 L410,65"/>
+      </circle>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0.2s" path="M230,105 L410,105"/>
+      </circle>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="2.4s" repeatCount="indefinite" begin="0.5s" path="M230,105 C320,105 320,145 410,145"/>
+      </circle>
+
+      <text x="320" y="268" text-anchor="middle" font-size="13" fill="#475569">3 مطابقات ← 3 صفوف في النتيجة</text>
+    </svg>
+    <div class="svg-caption">شكل 3: خطوة بخطوة — كل صف يجد شريكه في الجدول الآخر يُنتج صفاً مدمجاً.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 3 ==================== -->
+<section id="sec3">
+  <h2><span class="badge">3</span> الربط الأيسر (LEFT JOIN)</h2>
+
+  <p><strong>القاعدة:</strong> يُرجع <code class="ltr">LEFT JOIN</code> <em>كل صفوف الجدول الأيسر</em> (الجدول الأول) + الصفوف المتطابقة من الجدول الأيمن. وإذا لم يجد الصف الأيسر أي تطابق، يُعاد الصف مع قيم <code class="ltr">NULL</code> في أعمدة الجدول الأيمن.</p>
+
+  <pre>SELECT s.id, s.name, sc.subject, sc.score
+FROM students s
+LEFT JOIN scores sc ON s.id = sc.student_id;</pre>
+
+  <h3>خطوة بخطوة</h3>
+  <ol>
+    <li>نأخذ كل صف من <code class="ltr">students</code> (الجدول الأيسر) واحداً واحداً.</li>
+    <li>إذا وُجد تطابق ← نُنتج صفاً مدمجاً كما في INNER JOIN.</li>
+    <li>إذا لم يوجد تطابق ← نُنتج الصف مع <code class="ltr">NULL</code> في أعمدة <code class="ltr">scores</code>.</li>
+  </ol>
+
+  <h3>النتيجة</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th><code class="ltr">id</code></th><th><code class="ltr">name</code></th><th><code class="ltr">city</code></th><th><code class="ltr">subject</code></th><th><code class="ltr">score</code></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>أحمد</td><td>الرباط</td><td>رياضيات</td><td>18</td></tr>
+        <tr><td>2</td><td>سلمى</td><td>الدار البيضاء</td><td>رياضيات</td><td>15</td></tr>
+        <tr><td>2</td><td>سلمى</td><td>الدار البيضاء</td><td>فيزياء</td><td>17</td></tr>
+        <tr><td>3</td><td>يوسف</td><td>فاس</td><td><span class="null">NULL</span></td><td><span class="null">NULL</span></td></tr>
+        <tr><td>4</td><td>نورة</td><td>مراكش</td><td><span class="null">NULL</span></td><td><span class="null">NULL</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ok">
+    <strong>النتيجة:</strong> 5 صفوف. كل الطلاب موجودون، حتى اللذان لا نقط لهما (يوسف ونورة). أمّا النقطة رقم 4 (student_id = 5) فاختفت لأنها لا تنتمي لأي طالب.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 420 250" role="img" aria-label="مخطط فن للربط الأيسر LEFT JOIN يظهر الدائرة اليسرى كاملة">
+      <circle cx="255" cy="120" r="78" fill="#e0f2fe" stroke="#2563eb" stroke-width="2.5"/>
+      <circle cx="165" cy="120" r="78" fill="#fb923c" stroke="#ea580c" stroke-width="2.5" opacity="0.92"/>
+
+      <text x="105" y="88" text-anchor="middle" fill="#7c2d12" font-size="14" font-weight="700">طلاب</text>
+      <text x="320" y="88" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="700">نقط</text>
+      <text x="210" y="125" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">معاً</text>
+      <text x="210" y="232" text-anchor="middle" fill="#ea580c" font-size="13" font-weight="700">كل صفوف الجدول الأيسر + المتطابقة</text>
+    </svg>
+    <div class="svg-caption">شكل 4: مخطط فن للربط الأيسر — الدائرة اليسرى كاملة.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 4 ==================== -->
+<section id="sec4">
+  <h2><span class="badge">4</span> الربط الأيمن (RIGHT JOIN)</h2>
+
+  <p><strong>القاعدة:</strong> يُرجع <code class="ltr">RIGHT JOIN</code> <em>كل صفوف الجدول الأيمن</em> + الصفوف المتطابقة من الجدول الأيسر. وإذا لم يجد الصف الأيمن أي تطابق، يُعاد مع قيم <code class="ltr">NULL</code> في أعمدة الجدول الأيسر.</p>
+
+  <pre>SELECT s.id, s.name, sc.subject, sc.score
+FROM students s
+RIGHT JOIN scores sc ON s.id = sc.student_id;</pre>
+
+  <h3>خطوة بخطوة</h3>
+  <ol>
+    <li>نأخذ كل صف من <code class="ltr">scores</code> (الجدول الأيمن) واحداً واحداً.</li>
+    <li>إذا وُجد تطابق مع <code class="ltr">students</code> ← نُنتج صفاً مدمجاً.</li>
+    <li>إذا لم يوجد تطابق ← نُنتج الصف مع <code class="ltr">NULL</code> في أعمدة <code class="ltr">students</code>.</li>
+  </ol>
+
+  <h3>النتيجة</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th><code class="ltr">id</code></th><th><code class="ltr">name</code></th><th><code class="ltr">city</code></th><th><code class="ltr">subject</code></th><th><code class="ltr">score</code></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>أحمد</td><td>الرباط</td><td>رياضيات</td><td>18</td></tr>
+        <tr><td>2</td><td>سلمى</td><td>الدار البيضاء</td><td>رياضيات</td><td>15</td></tr>
+        <tr><td>2</td><td>سلمى</td><td>الدار البيضاء</td><td>فيزياء</td><td>17</td></tr>
+        <tr><td><span class="null">NULL</span></td><td><span class="null">NULL</span></td><td><span class="null">NULL</span></td><td>رياضيات</td><td>12</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ok">
+    <strong>النتيجة:</strong> 4 صفوف. كل النقط موجودة، حتى النقطة التي تشير إلى طالب غير موجود (student_id = 5). أمّا الطالبان يوسف ونورة فاختطفا لأنهما لا يملكان نقطاً.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 420 250" role="img" aria-label="مخطط فن للربط الأيمن RIGHT JOIN يظهر الدائرة اليمنى كاملة">
+      <circle cx="165" cy="120" r="78" fill="#e0f2fe" stroke="#2563eb" stroke-width="2.5"/>
+      <circle cx="255" cy="120" r="78" fill="#a78bfa" stroke="#7c3aed" stroke-width="2.5" opacity="0.92"/>
+
+      <text x="105" y="88" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="700">طلاب</text>
+      <text x="320" y="88" text-anchor="middle" fill="#3b0764" font-size="14" font-weight="700">نقط</text>
+      <text x="210" y="125" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">معاً</text>
+      <text x="210" y="232" text-anchor="middle" fill="#7c3aed" font-size="13" font-weight="700">كل صفوف الجدول الأيمن + المتطابقة</text>
+    </svg>
+    <div class="svg-caption">شكل 5: مخطط فن للربط الأيمن — الدائرة اليمنى كاملة.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 5 ==================== -->
+<section id="sec5">
+  <h2><span class="badge">5</span> الربط الكامل (FULL JOIN)</h2>
+
+  <p><strong>القاعدة:</strong> يُرجع <code class="ltr">FULL JOIN</code> <em>كل صفوف الجدولين</em>، مع وضع <code class="ltr">NULL</code> في الجهة التي لا يوجد لها تطابق. هو ببساطة اتحاد (Union) بين نتيجة <code class="ltr">LEFT JOIN</code> ونتيجة <code class="ltr">RIGHT JOIN</code>.</p>
+
+  <pre>SELECT s.id, s.name, sc.subject, sc.score
+FROM students s
+FULL OUTER JOIN scores sc ON s.id = sc.student_id;</pre>
+
+  <h3>خطوة بخطوة</h3>
+  <ol>
+    <li>نأخذ كل صفوف <code class="ltr">students</code> (كما في LEFT JOIN).</li>
+    <li>نضيف الصفوف المتبقية من <code class="ltr">scores</code> التي لم تجد لها شريكاً (كما في RIGHT JOIN).</li>
+    <li>أي صف لا يجد تطابقاً يُعاد مع <code class="ltr">NULL</code> في الجهة المقابلة.</li>
+  </ol>
+
+  <h3>النتيجة</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th><code class="ltr">id</code></th><th><code class="ltr">name</code></th><th><code class="ltr">city</code></th><th><code class="ltr">subject</code></th><th><code class="ltr">score</code></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>أحمد</td><td>الرباط</td><td>رياضيات</td><td>18</td></tr>
+        <tr><td>2</td><td>سلمى</td><td>الدار البيضاء</td><td>رياضيات</td><td>15</td></tr>
+        <tr><td>2</td><td>سلمى</td><td>الدار البيضاء</td><td>فيزياء</td><td>17</td></tr>
+        <tr><td>3</td><td>يوسف</td><td>فاس</td><td><span class="null">NULL</span></td><td><span class="null">NULL</span></td></tr>
+        <tr><td>4</td><td>نورة</td><td>مراكش</td><td><span class="null">NULL</span></td><td><span class="null">NULL</span></td></tr>
+        <tr><td><span class="null">NULL</span></td><td><span class="null">NULL</span></td><td><span class="null">NULL</span></td><td>رياضيات</td><td>12</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ok">
+    <strong>النتيجة:</strong> 6 صفوف. لا يُحذف أي صف من أي من الجدولين: كل الطلاب + كل النقط.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 420 250" role="img" aria-label="مخطط فن للربط الكامل FULL JOIN يظهر الدائرتين كاملتين">
+      <circle cx="165" cy="120" r="78" fill="#99f6e4" stroke="#0d9488" stroke-width="2.5" opacity="0.92"/>
+      <circle cx="255" cy="120" r="78" fill="#99f6e4" stroke="#0d9488" stroke-width="2.5" opacity="0.92"/>
+
+      <text x="105" y="88" text-anchor="middle" fill="#134e4a" font-size="14" font-weight="700">طلاب</text>
+      <text x="320" y="88" text-anchor="middle" fill="#134e4a" font-size="14" font-weight="700">نقط</text>
+      <text x="210" y="125" text-anchor="middle" fill="#0f766e" font-size="12" font-weight="700">معاً</text>
+      <text x="210" y="232" text-anchor="middle" fill="#0d9488" font-size="13" font-weight="700">الجدولان كاملان</text>
+    </svg>
+    <div class="svg-caption">شكل 6: مخطط فن للربط الكامل — الدائرتان كاملتان.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 6 ==================== -->
+<section id="sec6">
+  <h2><span class="badge">6</span> مقارنة شاملة بين أنواع الربط</h2>
+
+  <p>لنقارن عدد الصفوف الناتجة عن كل نوع على نفس البيانات:</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>نوع الربط</th>
+          <th>ماذا يُرجع؟</th>
+          <th>عدد الصفوف</th>
+          <th>يحتوي NULL؟</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code class="ltr">INNER JOIN</code></td><td>المتطابقة فقط</td><td>3</td><td>لا</td></tr>
+        <tr><td><code class="ltr">LEFT JOIN</code></td><td>الأيسر كامل + المتطابقة</td><td>5</td><td>نعم (يمين)</td></tr>
+        <tr><td><code class="ltr">RIGHT JOIN</code></td><td>الأيمن كامل + المتطابقة</td><td>4</td><td>نعم (يسار)</td></tr>
+        <tr><td><code class="ltr">FULL JOIN</code></td><td>الجدولان كاملان</td><td>6</td><td>نعم (الجهتان)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 250" role="img" aria-label="مخطط أعمدة يقارن عدد الصفوف الناتجة عن كل نوع ربط">
+      <!-- INNER -->
+      <text x="620" y="22" text-anchor="end" font-size="13" font-weight="700" fill="#16a34a">INNER JOIN</text>
+      <rect x="430" y="28" width="190" height="26" rx="6" fill="#16a34a"/>
+      <text x="525" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">3</text>
+      <circle cx="435" cy="41" r="5" fill="#bbf7d0" class="pulse-dot"/>
+
+      <!-- LEFT -->
+      <text x="620" y="82" text-anchor="end" font-size="13" font-weight="700" fill="#ea580c">LEFT JOIN</text>
+      <rect x="303" y="88" width="317" height="26" rx="6" fill="#ea580c"/>
+      <text x="461" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">5</text>
+      <circle cx="308" cy="101" r="5" fill="#fed7aa" class="pulse-dot"/>
+
+      <!-- RIGHT -->
+      <text x="620" y="142" text-anchor="end" font-size="13" font-weight="700" fill="#7c3aed">RIGHT JOIN</text>
+      <rect x="367" y="148" width="253" height="26" rx="6" fill="#7c3aed"/>
+      <text x="493" y="166" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">4</text>
+      <circle cx="372" cy="161" r="5" fill="#ddd6fe" class="pulse-dot"/>
+
+      <!-- FULL -->
+      <text x="620" y="202" text-anchor="end" font-size="13" font-weight="700" fill="#0d9488">FULL JOIN</text>
+      <rect x="240" y="208" width="380" height="26" rx="6" fill="#0d9488"/>
+      <text x="430" y="226" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">6</text>
+      <circle cx="245" cy="221" r="5" fill="#99f6e4" class="pulse-dot"/>
+    </svg>
+    <div class="svg-caption">شكل 7: مقارنة عدد الصفوف الناتجة على نفس البيانات.</div>
+  </div>
+
+  <div class="box">
+    <strong>ملاحظة:</strong> <code class="ltr">LEFT JOIN</code> و <code class="ltr">RIGHT JOIN</code> متكافئان تماماً — يمكن دائماً تحويل أحدهما إلى الآخر بعكس ترتيب الجدولين. أمّا <code class="ltr">INNER JOIN</code> فهو الأكثر استعمالاً في الاستعلامات اليومية.
+  </div>
+</section>
+
+<!-- ==================== SECTION 7 ==================== -->
+<section id="sec7">
+  <h2><span class="badge">7</span> الأخطاء الشائعة</h2>
+
+  <div class="warn">
+    <strong>❌ الخطأ 1: نسيان شرط الربط (ON).</strong><br>
+    إذا كتبت <code class="ltr">SELECT * FROM students, scores;</code> بدون شرط، فستحصل على <strong>الجداء الديكارتي (Cartesian Product)</strong>: 4 صفوف × 4 صفوف = 16 صفاً بلا أي معنى!<br>
+    <strong>الصحيح:</strong> أضف دائماً <code class="ltr">ON students.id = scores.student_id</code>.
+  </div>
+
+  <div class="warn">
+    <strong>❌ الخطأ 2: الخلط بين WHERE و ON.</strong><br>
+    في <code class="ltr">LEFT JOIN</code>، إذا وضعت شرط التصفية في <code class="ltr">WHERE</code> فستفقد خاصية "الحفاظ على الجدول الأيسر":
+    <pre>-- خطأ: يُحوِّل LEFT JOIN فعلياً إلى INNER JOIN
+SELECT * FROM students s
+LEFT JOIN scores sc ON s.id = sc.student_id
+WHERE sc.score &gt; 10;</pre>
+    <strong>الصحيح:</strong> ضع شرط التصفية على الجدول الأيمن في <code class="ltr">ON</code> وليس في <code class="ltr">WHERE</code>، إن أردت الحفاظ على صفوف الجدول الأيسر.
+  </div>
+
+  <div class="warn">
+    <strong>❌ الخطأ 3: استعمال = مع NULL.</strong><br>
+    <code class="ltr">WHERE sc.score = NULL</code> لا يُرجع أبداً أي نتيجة، لأن <code class="ltr">NULL</code> لا يساوي حتى نفسه!<br>
+    <strong>الصحيح:</strong> استعمل <code class="ltr">WHERE sc.score IS NULL</code> أو <code class="ltr">IS NOT NULL</code>.
+  </div>
+</section>
+
+<!-- ==================== SECTION 8 ==================== -->
+<section id="sec8">
+  <h2><span class="badge">8</span> جدول ملخص نهائي</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>النوع</th>
+          <th>يُبقي صفوف اليسار؟</th>
+          <th>يُبقي صفوف اليمين؟</th>
+          <th>عدد الصفوف (مثالنا)</th>
+          <th>الاستعمال النموذجي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">INNER JOIN</code></td>
+          <td>المتطابقة فقط</td>
+          <td>المتطابقة فقط</td>
+          <td>3</td>
+          <td>عرض البيانات المترابطة بدقة</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">LEFT JOIN</code></td>
+          <td>✔ كلها</td>
+          <td>المتطابقة فقط</td>
+          <td>5</td>
+          <td>كشف الصفوف التي لا نظير لها (IS NULL)</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">RIGHT JOIN</code></td>
+          <td>المتطابقة فقط</td>
+          <td>✔ كلها</td>
+          <td>4</td>
+          <td>نادر الاستعمال (يُفضَّل عكس الجدولين مع LEFT)</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">FULL JOIN</code></td>
+          <td>✔ كلها</td>
+          <td>✔ كلها</td>
+          <td>6</td>
+          <td>مقارنة جدولين واكتشاف الفروقات</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <strong>تذكير بالصيغة العامة:</strong>
+    <pre>SELECT الأعمدة
+FROM الجدول_الأيسر AS a
+[INNER | LEFT | RIGHT | FULL] JOIN الجدول_الأيمن AS b
+  ON a.مفتاح = b.مفتاح_أجنبي
+[WHERE شروط_إضافية];</pre>
+  </div>
+</section>
+
+<!-- ==================== SECTION 9 ==================== -->
+<section id="sec9">
+  <h2><span class="badge">9</span> تمارين محلولة</h2>
+
+  <div class="exo-card">
+    <div class="q">تمرين 1: اكتب استعلاماً يُظهر اسم كل طالب ومادته ونقطته، مع إظهار الطلاب الذين لا نقط لهم أيضاً.</div>
+    <div class="sol">
+      <pre>SELECT s.name, sc.subject, sc.score
+FROM students s
+LEFT JOIN scores sc ON s.id = sc.student_id;</pre>
+      نستعمل <code class="ltr">LEFT JOIN</code> لأننا نريد الإبقاء على كل الطلاب حتى لو لم تكن لهم نقط. النتيجة: 5 صفوف (يوسف ونورة يظهران بقيم NULL).
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">تمرين 2: اكتب استعلاماً يُظهر أسماء الطلاب الذين <strong>لا</strong> يملكون أي نقطة.</div>
+    <div class="sol">
+      <pre>SELECT s.id, s.name
+FROM students s
+LEFT JOIN scores sc ON s.id = sc.student_id
+WHERE sc.id IS NULL;</pre>
+      نستعمل <code class="ltr">LEFT JOIN</code> ثم نُبقي فقط الصفوف التي لم تجد تطابقاً (حيث <code class="ltr">sc.id</code> يساوي <code class="ltr">NULL</code>). النتيجة: يوسف (3) ونورة (4) — صفان.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">تمرين 3: لديك نفس البيانات. كم صفاً تُرجع الاستعلامات التالية؟ (أ) <code class="ltr">INNER JOIN</code> (ب) <code class="ltr">FULL JOIN</code>؟</div>
+    <div class="sol">
+      <p><strong>(أ)</strong> <code class="ltr">INNER JOIN</code> ← 3 صفوف: (1, رياضيات), (2, رياضيات), (2, فيزياء).</p>
+      <p><strong>(ب)</strong> <code class="ltr">FULL JOIN</code> ← 6 صفوف: الثلاثة المتطابقة + (3, NULL) + (4, NULL) + (NULL, رياضيات 12).</p>
+      الحساب: <code class="ltr">3 + 2 + 1 = 6</code>.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">تمرين 4: اكتب استعلاماً يُظهر كل النقط حتى تلك التي لا تنتمي لطالب موجود، مع إظهار اسم الطالب إن وُجد.</div>
+    <div class="sol">
+      <pre>SELECT sc.id, sc.subject, sc.score, s.name
+FROM scores sc
+LEFT JOIN students s ON sc.student_id = s.id;</pre>
+      عكسنا ترتيب الجدولين واستعملنا <code class="ltr">LEFT JOIN</code> — وهي طريقة مكافئة لـ <code class="ltr">RIGHT JOIN</code> على الجدولين الأصليين. النتيجة: 4 صفوف، والنقطة الرابعة (student_id = 5) تظهر بـ <code class="ltr">name = NULL</code>.
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">تمرين 5: ما الفرق بين هذين الاستعلامين؟
+      <pre>-- أ
+SELECT * FROM students s LEFT JOIN scores sc ON s.id = sc.student_id
+WHERE sc.score &gt; 10;
+
+-- ب
+SELECT * FROM students s LEFT JOIN scores sc
+  ON s.id = sc.student_id AND sc.score &gt; 10;</pre>
+    </div>
+    <div class="sol">
+      <p><strong>الاستعلام (أ):</strong> الشرط في <code class="ltr">WHERE</code> يُطبَّق <em>بعد</em> الربط، فيحذف الصفوف التي فيها <code class="ltr">score = NULL</code>. النتيجة تصبح فعلياً مثل <code class="ltr">INNER JOIN</code>: 3 صفوف.</p>
+      <p><strong>الاستعلام (ب):</strong> الشرط في <code class="ltr">ON</code> يُطبَّق <em>أثناء</em> الربط، فيُبقي على كل الطلاب مع قيم <code class="ltr">NULL</code> لمن لا يحقق الشرط. النتيجة: 5 صفوف.</p>
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <div class="q">🎁 تمرين إضافي (صحيح / خطأ): أجب بـ «صحيح» أو «خطأ» مع التصحيح عند الحاجة.</div>
+    <div class="sol">
+      <p><strong>1.</strong> <code class="ltr">INNER JOIN</code> و <code class="ltr">JOIN</code> مترادفان. → <strong>صحيح ✅</strong></p>
+      <p><strong>2.</strong> <code class="ltr">FULL JOIN</code> يُرجع عدداً من الصفوف أكبر من أو يساوي عدد صفوف <code class="ltr">INNER JOIN</code>. → <strong>صحيح ✅</strong></p>
+      <p><strong>3.</strong> <code class="ltr">WHERE sc.score = NULL</code> يُرجع الصفوف التي قيمتها NULL. → <strong>خطأ ❌</strong> — الصحيح: <code class="ltr">WHERE sc.score IS NULL</code>.</p>
+      <p><strong>4.</strong> <code class="ltr">LEFT JOIN</code> يُرجع دائماً نفس عدد صفوف <code class="ltr">INNER JOIN</code>. → <strong>خطأ ❌</strong> — <code class="ltr">LEFT JOIN</code> يُبقي صفوف الجدول الأيسر حتى لو لم تتطابق.</p>
+      <p><strong>5.</strong> يجب دائماً كتابة شرط الربط بـ <code class="ltr">ON</code> بعد اسم نوع الربط. → <strong>صحيح ✅</strong></p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  🖨️ صفحة الدرس جاهزة للطباعة أو الحفظ بصيغة PDF — استعمل الزر في أعلى الصفحة.
+</footer>
+
+</body>
+</html>
