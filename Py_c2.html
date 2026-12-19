@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>البرمجة كائنية التوجه في بايثون — POO | ملخص شامل</title>
+<style>
+/* ===================== VARIABLES & RESET ===================== */
+:root{
+  --blue:#1565c0; --green:#2e7d32; --orange:#ef6c00; --purple:#6a1b9a;
+  --red:#c62828; --teal:#00695c; --pink:#ad1457; --slate:#37474f;
+  --indigo:#283593;
+}
+*{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{
+  font-family:"Segoe UI","Tahoma","Arial",sans-serif;
+  background:#f4f7fb;
+  color:#1e2a38;
+  margin:0;
+  padding:0 0 40px;
+  line-height:1.95;
+  font-size:16px;
+}
+
+/* ===================== PRINT BUTTON ===================== */
+.print-btn{
+  position:fixed;
+  top:14px; left:14px;
+  z-index:999;
+  background:#0d47a1;
+  color:#fff;
+  border:none;
+  border-radius:10px;
+  padding:11px 18px;
+  font-family:inherit;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 4px 16px rgba(13,71,161,.35);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.print-btn:hover{ transform:translateY(-2px); box-shadow:0 7px 20px rgba(13,71,161,.45); }
+.print-btn:active{ transform:translateY(0); }
+
+/* ===================== KEYFRAMES ===================== */
+@keyframes fadeInUp{
+  from{ opacity:0; transform:translateY(18px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+@keyframes heroShift{
+  0%{ background-position:0% 50%; }
+  50%{ background-position:100% 50%; }
+  100%{ background-position:0% 50%; }
+}
+@keyframes flowDash{
+  to{ stroke-dashoffset:-100; }
+}
+@keyframes pulseDot{
+  0%,100%{ opacity:1; }
+  50%{ opacity:.35; }
+}
+@keyframes ringExpand{
+  0%{ r:5; opacity:.9; }
+  100%{ r:26; opacity:0; }
+}
+@keyframes floatY{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(-6px); }
+}
+
+/* ===================== HERO ===================== */
+.hero{
+  background:linear-gradient(120deg,#4a148c,#6a1b9a,#8e24aa,#5e35b1);
+  background-size:200% 200%;
+  animation:fadeInUp .7s both, heroShift 12s ease infinite;
+  color:#fff;
+  text-align:center;
+  padding:42px 20px 34px;
+  border-radius:0 0 26px 26px;
+  box-shadow:0 8px 26px rgba(74,20,140,.28);
+}
+.hero h1{
+  margin:0 0 8px;
+  font-size:36px;
+  letter-spacing:.5px;
+  text-shadow:0 3px 10px rgba(0,0,0,.25);
+}
+.hero .sub{
+  margin:0 0 18px;
+  font-size:16px;
+  opacity:.95;
+}
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:9px;
+  margin-top:14px;
+}
+.chip{
+  background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.45);
+  color:#fff;
+  padding:5px 14px;
+  border-radius:999px;
+  font-size:13.5px;
+  font-weight:600;
+  backdrop-filter:blur(3px);
+}
+.live-dot{
+  display:inline-block;
+  width:9px; height:9px;
+  border-radius:50%;
+  background:#c2ff8a;
+  margin-inline-start:6px;
+  animation:pulseDot 1.4s ease-in-out infinite;
+  box-shadow:0 0 8px #c2ff8a;
+}
+
+/* ===================== TOC ===================== */
+.toc{
+  max-width:960px;
+  margin:26px auto 0;
+  background:#fff;
+  border-radius:16px;
+  padding:20px 24px;
+  box-shadow:0 3px 14px rgba(20,40,70,.08);
+  animation:fadeInUp .7s .15s both;
+  page-break-inside:avoid;
+}
+.toc h2{
+  margin:0 0 12px;
+  font-size:19px;
+  color:#4a148c;
+  border-bottom:2px dashed #e0d4f0;
+  padding-bottom:8px;
+}
+.toc ol{
+  margin:0;
+  padding:0 22px 0 0;
+  columns:2;
+  column-gap:26px;
+}
+.toc li{ margin:4px 0; break-inside:avoid; }
+.toc a{
+  color:#1b3b5f;
+  text-decoration:none;
+  font-size:14.5px;
+  border-bottom:1px dotted transparent;
+  transition:color .15s, border-color .15s;
+}
+.toc a:hover{ color:#6a1b9a; border-bottom-color:#6a1b9a; }
+
+/* ===================== SECTIONS ===================== */
+.sec{
+  max-width:960px;
+  margin:26px auto;
+  background:#fff;
+  border-radius:16px;
+  padding:22px 26px;
+  box-shadow:0 3px 14px rgba(20,40,70,.08);
+  animation:fadeInUp .6s both;
+  --accent:#6a1b9a;
+}
+.sec.c-slate{ --accent:#37474f; }
+.sec.c-blue{ --accent:#1565c0; }
+.sec.c-green{ --accent:#2e7d32; }
+.sec.c-orange{ --accent:#ef6c00; }
+.sec.c-purple{ --accent:#6a1b9a; }
+.sec.c-teal{ --accent:#00695c; }
+.sec.c-red{ --accent:#c62828; }
+.sec.c-pink{ --accent:#ad1457; }
+.sec.c-indigo{ --accent:#283593; }
+
+.sec-title{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:21px;
+  margin:0 0 14px;
+  padding-bottom:10px;
+  border-bottom:2px solid #e6edf5;
+  color:var(--accent);
+  page-break-after:avoid;
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:36px; height:36px;
+  border-radius:50%;
+  background:var(--accent);
+  color:#fff;
+  font-size:16px;
+  font-weight:800;
+  flex:none;
+  box-shadow:0 3px 10px rgba(0,0,0,.18);
+}
+h3{
+  font-size:17px;
+  color:#22364a;
+  margin:22px 0 10px;
+  padding-right:12px;
+  border-right:5px solid var(--accent);
+  page-break-after:avoid;
+}
+p{ margin:9px 0; font-size:15.2px; }
+ul,ol{ margin:8px 0; padding-right:24px; font-size:15.2px; }
+li{ margin:4px 0; }
+
+/* ===================== TABLES ===================== */
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin:14px auto;
+  font-size:15px;
+  page-break-inside:avoid;
+}
+th{
+  background:var(--accent,#6a1b9a);
+  color:#fff;
+  padding:9px 10px;
+  border:1px solid rgba(255,255,255,.28);
+  font-weight:700;
+  text-align:center;
+}
+td{
+  padding:8px 10px;
+  border:1px solid #d9e3ee;
+  text-align:center;
+  vertical-align:middle;
+}
+tbody tr:nth-child(even){ background:#f7f4fb; }
+tbody tr:hover{ background:#f1eaf7; }
+td.right{ text-align:right; }
+
+/* ===================== CODE ===================== */
+pre{
+  direction:ltr;
+  unicode-bidi:embed;
+  text-align:left;
+  background:#1e2b3a;
+  color:#e6f1ff;
+  padding:14px 16px;
+  border-radius:10px;
+  border-right:5px solid var(--accent,#6a1b9a);
+  overflow-x:auto;
+  font-family:"Consolas","Courier New",monospace;
+  font-size:13.5px;
+  line-height:1.75;
+  margin:12px 0;
+  page-break-inside:avoid;
+}
+pre .cmt{ color:#8fd6a0; }
+pre .kw{ color:#7fc4ff; }
+pre .str{ color:#ffd07a; }
+pre .num{ color:#ff9e64; }
+pre .cls{ color:#ff8bd6; }
+code.ltr{
+  direction:ltr;
+  unicode-bidi:embed;
+  display:inline-block;
+  background:#f3e9fb;
+  color:#4a148c;
+  padding:1px 7px;
+  border-radius:5px;
+  font-family:"Consolas","Courier New",monospace;
+  font-size:13px;
+}
+.ltr{ direction:ltr; unicode-bidi:embed; }
+
+/* ===================== INFO BOXES ===================== */
+.box,.warn,.ok{
+  padding:12px 16px;
+  border-radius:10px;
+  margin:14px 0;
+  font-size:14.8px;
+  page-break-inside:avoid;
+  line-height:1.85;
+}
+.box{ background:#e8f2fd; border-right:5px solid #1976d2; color:#123a63; }
+.warn{ background:#fff6dd; border-right:5px solid #ef6c00; color:#6b4200; }
+.ok{ background:#e7f7ec; border-right:5px solid #2e7d32; color:#14461f; }
+.box b,.warn b,.ok b{ display:block; margin-bottom:4px; font-size:15px; }
+
+/* ===================== SVG WRAPPER ===================== */
+.svg-wrap{
+  margin:20px auto;
+  text-align:center;
+  page-break-inside:avoid;
+}
+.svg-wrap svg{
+  max-width:640px;
+  width:100%;
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+.svg-caption{
+  font-size:13px;
+  color:#5a6b7c;
+  margin-top:7px;
+  font-style:italic;
+}
+svg text{
+  font-family:"Segoe UI","Tahoma","Arial",sans-serif;
+  font-size:14px;
+  font-weight:600;
+  fill:#1e2a38;
+}
+.flow-line{
+  stroke-dasharray:8 6;
+  animation:flowDash 1.2s linear infinite;
+  fill:none;
+}
+.flow-line.slow{ animation-duration:2.1s; }
+.flow-line.fast{ animation-duration:.7s; }
+.float{ animation:floatY 3s ease-in-out infinite; }
+
+/* ===================== EXERCISES ===================== */
+.exo-card{
+  border:1.6px solid var(--accent,#6a1b9a);
+  border-radius:12px;
+  padding:14px 18px;
+  margin:18px 0;
+  background:#fbfdff;
+  page-break-inside:avoid;
+}
+.exo-card .exo-head{
+  font-weight:800;
+  color:var(--accent,#6a1b9a);
+  font-size:16px;
+  margin-bottom:6px;
+}
+.sol{
+  background:#eefaf1;
+  border-right:5px solid #2e7d32;
+  padding:10px 14px;
+  border-radius:8px;
+  margin-top:12px;
+  font-size:14.5px;
+  page-break-inside:avoid;
+}
+.sol b{ color:#1b5e20; }
+
+/* ===================== FOOTER ===================== */
+footer{
+  max-width:960px;
+  margin:30px auto 0;
+  text-align:center;
+  color:#7d8fa3;
+  font-size:13px;
+  padding:16px;
+  border-top:1px dashed #cfdff2;
+}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width:720px){
+  body{ font-size:15px; }
+  .hero h1{ font-size:25px; }
+  .hero{ padding:30px 14px 24px; }
+  .sec{ padding:16px 14px; margin:16px 10px; }
+  .toc{ margin:16px 10px 0; padding:16px; }
+  .toc ol{ columns:1; }
+  .sec-title{ font-size:18px; }
+  h3{ font-size:15.5px; }
+  table{ font-size:13.5px; }
+  th,td{ padding:6px 5px; }
+  pre{ font-size:12px; padding:10px 12px; }
+  .print-btn{ top:8px; left:8px; padding:8px 12px; font-size:12.5px; }
+}
+
+/* ===================== PRINT ===================== */
+@page{ margin:1.4cm; }
+
+@media print{
+  *{
+    animation:none !important;
+    transition:none !important;
+    -webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important;
+  }
+  body{ background:#fff !important; font-size:12px; }
+  .print-btn{ display:none !important; }
+
+  .hero{
+    background:#4a148c !important;
+    background-image:none !important;
+    border-radius:0;
+    padding:16px 12px;
+    box-shadow:none;
+  }
+  .hero h1{ font-size:20px; }
+  .hero .sub{ font-size:11.5px; }
+  .chip{ font-size:10px; padding:2px 9px; }
+
+  .toc{ box-shadow:none; padding:9px 12px; margin:8px 0; font-size:11px; }
+  .toc h2{ font-size:13px; }
+  .toc a{ font-size:11px; }
+
+  .sec{
+    box-shadow:none;
+    padding:9px 12px;
+    margin:9px 0;
+    border-radius:0;
+    page-break-inside:auto;
+  }
+  .sec-title{ font-size:15px; margin-bottom:8px; padding-bottom:6px; }
+  .badge{ width:26px; height:26px; font-size:12px; }
+  h3{ font-size:12.5px; margin:12px 0 6px; }
+  p,ul,ol{ font-size:11.5px; }
+
+  table{ font-size:11px; }
+  th,td{ padding:4px 6px; }
+
+  pre{ font-size:11px; padding:8px 10px; line-height:1.6; }
+  code.ltr{ font-size:10.5px; }
+
+  .box,.warn,.ok{ font-size:11.5px; padding:8px 10px; }
+  .exo-card{ font-size:11.5px; padding:8px 10px; }
+  .exo-card .exo-head{ font-size:12px; }
+  .sol{ font-size:11px; padding:7px 10px; }
+  .svg-caption{ font-size:10px; }
+  .svg-wrap svg{ max-width:100%; }
+
+  h2,h3{ page-break-after:avoid; }
+  table,pre,.box,.warn,.ok,.exo-card,.toc,.svg-wrap,.sol{
+    page-break-inside:avoid;
+  }
+  footer{ font-size:10px; padding:8px; }
+}
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <h1>البرمجة كائنية التوجّه <span dir="ltr">POO</span> في بايثون</h1>
+  <p class="sub">الأصناف، الكائنات، الوراثة، تعدد الأشكال — دليل منهجي مبسّط مع أمثلة وتمارين</p>
+  <div class="chips">
+    <span class="chip">الصنف والكائن</span>
+    <span class="chip">السمات والدوال</span>
+    <span class="chip">__init__ و self</span>
+    <span class="chip">التغليف</span>
+    <span class="chip">الوراثة</span>
+    <span class="chip">تعدّد الأشكال</span>
+    <span class="chip">تمارين محلولة <span class="live-dot"></span></span>
+  </div>
+</header>
+
+<!-- ===================== TOC ===================== -->
+<nav class="toc">
+  <h2>📑 جدول المحتويات</h2>
+  <ol>
+    <li><a href="#s0">مقدمة: ما هي البرمجة الكائنية ؟</a></li>
+    <li><a href="#s1">الصنف والكائن (Classe &amp; Objet)</a></li>
+    <li><a href="#s2">السمات والدوال (Attributs &amp; Méthodes)</a></li>
+    <li><a href="#s3">الدالة البانية __init__ و self</a></li>
+    <li><a href="#s4">التغليف (Encapsulation)</a></li>
+    <li><a href="#s5">الوراثة (Héritage)</a></li>
+    <li><a href="#s6">تعدّد الأشكال (Polymorphisme)</a></li>
+    <li><a href="#s7">الدوال الخاصة (Méthodes spéciales)</a></li>
+    <li><a href="#s8">سمات الصنف مقابل سمات الكائن</a></li>
+    <li><a href="#s9">الأخطاء الشائعة للمبتدئين</a></li>
+    <li><a href="#s10">الجدول التلخيصي الشامل</a></li>
+    <li><a href="#s11">تمارين تطبيقية محلولة</a></li>
+  </ol>
+</nav>
+
+<!-- ===================== SECTION 0 ===================== -->
+<section class="sec c-slate" id="s0">
+  <h2 class="sec-title"><span class="badge">0</span> مقدمة: ما هي البرمجة الكائنية ؟</h2>
+
+  <p>البرمجة كائنية التوجّه <span dir="ltr">(POO — Programmation Orientée Objet)</span> هي نمط برمجي ينظّم البرنامج حول <b>كائنات</b> <span dir="ltr">(objets)</span> تُجسّد أشياء من الواقع، بدلاً من مجرّد دوال ومتغيّرات متفرّقة.</p>
+
+  <h3>0.1 المصطلحات الأساسية</h3>
+  <table>
+    <thead>
+      <tr><th>المصطلح</th><th>بالفرنسية</th><th>التعريف المبسّط</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>الصنف</td><td>Classe</td><td class="right">قالب أو مخطط يُعرّف بنية الكائن</td></tr>
+      <tr><td>الكائن</td><td>Objet</td><td class="right">نسخة حقيقية مُنشأة من الصنف</td></tr>
+      <tr><td>السمة</td><td>Attribut</td><td class="right">متغيّر ينتمي إلى الكائن أو الصنف</td></tr>
+      <tr><td>الدالة</td><td>Méthode</td><td class="right">دالة تنتمي إلى الصنف</td></tr>
+      <tr><td>البانية</td><td>Constructeur</td><td class="right">دالة تُستدعى عند إنشاء كائن</td></tr>
+      <tr><td>الوراثة</td><td>Héritage</td><td class="right">صنف يرث خصائص صنف آخر</td></tr>
+      <tr><td>التغليف</td><td>Encapsulation</td><td class="right">إخفاء البيانات الداخلية</td></tr>
+      <tr><td>تعدّد الأشكال</td><td>Polymorphisme</td><td class="right">الدالة نفسها تتصرّف بطرق مختلفة حسب الكائن</td></tr>
+    </tbody>
+  </table>
+
+  <h3>0.2 الفرق بين البرمجة الإجرائية والكائنية</h3>
+  <table>
+    <thead>
+      <tr><th>المعيار</th><th>الإجرائية (Procédurale)</th><th>الكائنية (POO)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>الوحدة الأساسية</td><td>الدالة</td><td>الصنف والكائن</td></tr>
+      <tr><td>البيانات</td><td>منفصلة عن المعالجة</td><td>مدمجة مع المعالجة في الكائن</td></tr>
+      <tr><td>إعادة الاستعمال</td><td>محدودة</td><td>عالية (عبر الوراثة)</td></tr>
+      <tr><td>مثال</td><td>دالة تحسب معدّل تلميذ</td><td>صنف <code class="ltr">Eleve</code> له معدّل</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    <b>💡 تشبيه بسيط</b>
+    الصنف <span dir="ltr">(classe)</span> هو <b>قالب الحلوى</b>، والكائن <span dir="ltr">(objet)</span> هو <b>الحلوى</b> التي نصنعها من هذا القالب. من قالب واحد يمكن صناعة عدد لا نهائي من الحلوى، كل واحدة لها لونها ونكهتها الخاصة.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 280" role="img" aria-label="مقارنة بين الصنف كقالب والكائنات كمخرجات">
+      <defs>
+        <marker id="arr0" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 Z" fill="#6a1b9a"/>
+        </marker>
+      </defs>
+
+      <!-- Class box -->
+      <rect x="40" y="90" width="180" height="110" rx="14" fill="#f3e8fb" stroke="#6a1b9a" stroke-width="2.5" class="float"/>
+      <text x="130" y="120" text-anchor="middle" font-size="18" fill="#6a1b9a" font-family="Consolas, monospace">class Voiture</text>
+      <text x="130" y="146" text-anchor="middle" font-size="13" fill="#4a148c">القالب (الصنف)</text>
+      <text x="130" y="170" text-anchor="middle" font-size="12" fill="#6a1b9a">couleur, vitesse()</text>
+
+      <!-- arrow -->
+      <path class="flow-line" d="M230,145 L310,145" stroke="#6a1b9a" stroke-width="2" marker-end="url(#arr0)"/>
+      <text x="270" y="135" text-anchor="middle" font-size="12" fill="#6a1b9a">instantiation</text>
+
+      <!-- Objects -->
+      <rect x="330" y="30" width="140" height="70" rx="12" fill="#2e7d32"/>
+      <text x="400" y="58" text-anchor="middle" fill="#ffffff" font-size="14" font-family="Consolas, monospace">v1 = Voiture()</text>
+      <text x="400" y="84" text-anchor="middle" fill="#c8e6c9" font-size="12">couleur = "rouge"</text>
+
+      <rect x="330" y="115" width="140" height="70" rx="12" fill="#1565c0"/>
+      <text x="400" y="143" text-anchor="middle" fill="#ffffff" font-size="14" font-family="Consolas, monospace">v2 = Voiture()</text>
+      <text x="400" y="169" text-anchor="middle" fill="#bbdefb" font-size="12">couleur = "bleu"</text>
+
+      <rect x="330" y="200" width="140" height="70" rx="12" fill="#ef6c00"/>
+      <text x="400" y="228" text-anchor="middle" fill="#ffffff" font-size="14" font-family="Consolas, monospace">v3 = Voiture()</text>
+      <text x="400" y="254" text-anchor="middle" fill="#ffe0b2" font-size="12">couleur = "noir"</text>
+
+      <!-- packets -->
+      <circle r="5" fill="#6a1b9a">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M230,145 L310,145" begin="0s"/>
+      </circle>
+      <circle r="5" fill="#2e7d32">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M310,60 L330,60" begin="0.4s"/>
+      </circle>
+      <circle r="5" fill="#1565c0">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M310,145 L330,145" begin="0.9s"/>
+      </circle>
+      <circle r="5" fill="#ef6c00">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M310,230 L330,230" begin="1.4s"/>
+      </circle>
+    </svg>
+    <p class="svg-caption">شكل 1: من صنف واحد (قالب) ننشئ عدّة كائنات مستقلة، لكل واحدة حالتها الخاصة.</p>
+  </div>
+</section>
+
+<!-- ===================== SECTION 1 ===================== -->
+<section class="sec c-purple" id="s1">
+  <h2 class="sec-title"><span class="badge">1</span> الصنف والكائن <span dir="ltr">(Classe &amp; Objet)</span></h2>
+
+  <h3>1.1 تعريف الصنف</h3>
+  <p>نُعرّف الصنف بالكلمة المفتاحية <code class="ltr">class</code>، ونكتب الاسم بحرف أول كبير (اتفاقية).</p>
+  <pre><span class="kw">class</span> <span class="cls">Eleve</span>:
+    <span class="kw">pass</span>   <span class="cmt"># صنف فارغ مؤقتاً</span></pre>
+
+  <h3>1.2 إنشاء كائن من الصنف</h3>
+  <pre>e1 = <span class="cls">Eleve</span>()   <span class="cmt"># إنشاء كائن</span>
+e2 = <span class="cls">Eleve</span>()   <span class="cmt"># كائن آخر مستقل</span>
+
+<span class="kw">print</span>(<span class="kw">type</span>(e1))   <span class="cmt"># &lt;class '__main__.Eleve'&gt;</span></pre>
+
+  <div class="box">
+    <b>💡 قاعدة</b>
+    <code class="ltr">e1</code> و <code class="ltr">e2</code> كائنان مختلفان تماماً رغم أنهما من الصنف نفسه. تغيير سمة في أحدهما <b>لا يؤثّر</b> على الآخر.
+  </div>
+
+  <h3>1.3 مثال كامل: صنف تلميذ مع سمات</h3>
+  <pre><span class="kw">class</span> <span class="cls">Eleve</span>:
+    <span class="kw">def</span> __init__(self, nom, age):
+        self.nom = nom
+        self.age = age
+
+e1 = <span class="cls">Eleve</span>(<span class="str">"Ali"</span>, <span class="num">16</span>)
+e2 = <span class="cls">Eleve</span>(<span class="str">"Sara"</span>, <span class="num">17</span>)
+
+<span class="kw">print</span>(e1.nom, e1.age)   <span class="cmt"># Ali 16</span>
+<span class="kw">print</span>(e2.nom, e2.age)   <span class="cmt"># Sara 17</span></pre>
+
+  <h3>1.4 تتبّع التنفيذ</h3>
+  <table>
+    <thead>
+      <tr><th>الخطوة</th><th>العملية</th><th>ما يحدث</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>قراءة تعريف <code class="ltr">class Eleve</code></td><td>إنشاء القالب في الذاكرة</td></tr>
+      <tr><td>2</td><td><code class="ltr">e1 = Eleve("Ali", 16)</code></td><td>استدعاء <code class="ltr">__init__</code> ← <code class="ltr">self.nom="Ali"</code> ، <code class="ltr">self.age=16</code></td></tr>
+      <tr><td>3</td><td><code class="ltr">e2 = Eleve("Sara", 17)</code></td><td>كائن جديد مستقل بنفس البنية وقيم مختلفة</td></tr>
+      <tr><td>4</td><td><code class="ltr">print(e1.nom, e1.age)</code></td><td>يقرأ من كائن <code class="ltr">e1</code> فقط</td></tr>
+    </tbody>
+  </table>
+
+  <div class="ok">
+    <b>✅ تحقّق</b>
+    <span dir="ltr">e1.nom → "Ali"</span> ، <span dir="ltr">e1.age → 16</span> ، <span dir="ltr">e2.nom → "Sara"</span> ، <span dir="ltr">e2.age → 17</span>. الكائنان مستقلان تماماً.
+  </div>
+</section>
+
+<!-- ===================== SECTION 2 ===================== -->
+<section class="sec c-blue" id="s2">
+  <h2 class="sec-title"><span class="badge">2</span> السمات والدوال <span dir="ltr">(Attributs &amp; Méthodes)</span></h2>
+
+  <h3>2.1 التعريفات</h3>
+  <table>
+    <thead>
+      <tr><th>المفهوم</th><th>التعريف</th><th>مثال</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>السمة</td><td class="right">متغيّر يُخزّن حالة الكائن</td><td><code class="ltr">self.nom</code></td></tr>
+      <tr><td>الدالة</td><td class="right">تابع يُعرّف سلوك الكائن</td><td><code class="ltr">def saluer(self):</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 مثال كامل</h3>
+  <pre><span class="kw">class</span> <span class="cls">Eleve</span>:
+    <span class="kw">def</span> __init__(self, nom, notes):
+        self.nom = nom
+        self.notes = notes
+
+    <span class="kw">def</span> moyenne(self):
+        <span class="kw">return</span> <span class="kw">sum</span>(self.notes) / <span class="kw">len</span>(self.notes)
+
+    <span class="kw">def</span> saluer(self):
+        <span class="kw">print</span>(<span class="str">"مرحبا، أنا"</span>, self.nom)
+
+e = <span class="cls">Eleve</span>(<span class="str">"Sara"</span>, [<span class="num">12</span>, <span class="num">15</span>, <span class="num">9</span>])
+e.saluer()
+<span class="kw">print</span>(<span class="str">"المعدّل ="</span>, e.moyenne())</pre>
+
+  <h3>2.3 تتبّع الحساب</h3>
+  <table>
+    <thead>
+      <tr><th>العنصر</th><th>القيمة</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">sum(self.notes)</code></td><td><code class="ltr">12 + 15 + 9 = 36</code></td></tr>
+      <tr><td><code class="ltr">len(self.notes)</code></td><td><code class="ltr">3</code></td></tr>
+      <tr><td><code class="ltr">36 / 3</code></td><td><b><code class="ltr">12.0</code></b></td></tr>
+    </tbody>
+  </table>
+
+  <div class="ok">
+    <b>✅ تحقّق</b>
+    المعدّل <span dir="ltr">36 ÷ 3 = 12.0</span>. الدالة تُرجع القيمة، ولا تطبعها إلا إذا استُدعيت داخل <code class="ltr">print()</code>.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 260" role="img" aria-label="مخطط صنف يحتوي سمات ودوال">
+      <rect x="160" y="20" width="320" height="220" rx="16" fill="#ffffff" stroke="#1565c0" stroke-width="2.5"/>
+      <!-- header -->
+      <rect x="160" y="20" width="320" height="46" rx="16" fill="#1565c0"/>
+      <rect x="160" y="46" width="320" height="20" fill="#1565c0"/>
+      <text x="320" y="52" text-anchor="middle" fill="#ffffff" font-size="17" font-family="Consolas, monospace">class Eleve</text>
+      <!-- attributes section -->
+      <line x1="160" y1="96" x2="480" y2="96" stroke="#cfdff2" stroke-width="2"/>
+      <text x="320" y="122" text-anchor="middle" font-size="13" fill="#1565c0">— السمات (Attributs) —</text>
+      <text x="320" y="148" text-anchor="middle" font-size="13" fill="#1e2a38" font-family="Consolas, monospace">self.nom : str</text>
+      <text x="320" y="170" text-anchor="middle" font-size="13" fill="#1e2a38" font-family="Consolas, monospace">self.notes : list</text>
+      <!-- methods section -->
+      <line x1="160" y1="190" x2="480" y2="190" stroke="#cfdff2" stroke-width="2"/>
+      <text x="320" y="214" text-anchor="middle" font-size="13" fill="#1565c0">— الدوال (Méthodes) —</text>
+      <text x="320" y="234" text-anchor="middle" font-size="12" fill="#1e2a38" font-family="Consolas, monospace">moyenne() , saluer()</text>
+
+      <!-- floating dot -->
+      <circle cx="500" cy="80" r="6" fill="#ef6c00" class="float"/>
+    </svg>
+    <p class="svg-caption">شكل 2: بنية الصنف — رأس الصنف، ثم السمات، ثم الدوال.</p>
+  </div>
+
+  <div class="warn">
+    <b>⚠️ انتبه</b>
+    السمة تُقرأ وتُكتب عبر <code class="ltr">e.nom</code> بدون أقواس. أمّا الدالة فتُستدعى بـ <code class="ltr">e.saluer()</code> <b>مع أقواس</b>.
+  </div>
+</section>
+
+<!-- ===================== SECTION 3 ===================== -->
+<section class="sec c-green" id="s3">
+  <h2 class="sec-title"><span class="badge">3</span> الدالة البانية <code class="ltr">__init__</code> و <code class="ltr">self</code></h2>
+
+  <h3>3.1 القاعدة</h3>
+  <p><code class="ltr">__init__</code> هي دالة خاصة تُستدعى <b>تلقائياً</b> عند إنشاء كائن. تُستعمل لتهيئة السمات.</p>
+  <p><code class="ltr">self</code> هو <b>مرجع إلى الكائن الحالي</b>. هو أول وسيط في <b>كل</b> دالة داخل الصنف.</p>
+
+  <table>
+    <thead>
+      <tr><th>النقطة</th><th>التوضيح</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>اسم الدالة</td><td><code class="ltr">__init__</code> (شرطتان قبل وبعد)</td></tr>
+      <tr><td>الوسيط الأول</td><td><code class="ltr">self</code> (إجباري)</td></tr>
+      <tr><td>التوقيت</td><td>تُستدعى عند كتابة <code class="ltr">Classe(...)</code></td></tr>
+      <tr><td>الوسائط</td><td>تمرّر بقية الوسائط بعد <code class="ltr">self</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.2 لماذا <code class="ltr">self</code> ؟</h3>
+  <pre><span class="kw">class</span> <span class="cls">Compteur</span>:
+    <span class="kw">def</span> __init__(self, depart=<span class="num">0</span>):
+        self.valeur = depart
+
+    <span class="kw">def</span> incrementer(self):
+        self.valeur = self.valeur + <span class="num">1</span>
+
+c = <span class="cls">Compteur</span>()
+c.incrementer()
+c.incrementer()
+c.incrementer()
+<span class="kw">print</span>(c.valeur)   <span class="cmt"># 3</span></pre>
+
+  <h3>3.3 تتبّع التنفيذ</h3>
+  <table>
+    <thead>
+      <tr><th>الخطوة</th><th>العملية</th><th>self.valeur</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td><code class="ltr">c = Compteur()</code></td><td><code class="ltr">0</code></td></tr>
+      <tr><td>2</td><td><code class="ltr">c.incrementer()</code></td><td><code class="ltr">1</code></td></tr>
+      <tr><td>3</td><td><code class="ltr">c.incrementer()</code></td><td><code class="ltr">2</code></td></tr>
+      <tr><td>4</td><td><code class="ltr">c.incrementer()</code></td><td><b><code class="ltr">3</code></b></td></tr>
+    </tbody>
+  </table>
+
+  <div class="ok">
+    <b>✅ تحقّق</b>
+    من <span dir="ltr">0</span> أُضيف <span dir="ltr">1</span> ثلاث مرات ← <span dir="ltr">3</span>. النتيجة صحيحة.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 220" role="img" aria-label="دور self عند استدعاء دالة داخل الصنف">
+      <defs>
+        <marker id="arr3" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 Z" fill="#2e7d32"/>
+        </marker>
+      </defs>
+
+      <!-- call -->
+      <rect x="40" y="30" width="180" height="55" rx="12" fill="#2e7d32"/>
+      <text x="130" y="63" text-anchor="middle" fill="#ffffff" font-size="14" font-family="Consolas, monospace">c.incrementer()</text>
+
+      <!-- self arrow -->
+      <path class="flow-line" d="M220,58 L310,58" stroke="#2e7d32" stroke-width="2" marker-end="url(#arr3)"/>
+      <text x="265" y="45" text-anchor="middle" font-size="12" fill="#2e7d32">self = c</text>
+
+      <!-- method body -->
+      <rect x="320" y="20" width="270" height="120" rx="12" fill="#f3e8fb" stroke="#6a1b9a" stroke-width="2.5"/>
+      <text x="455" y="50" text-anchor="middle" font-size="14" fill="#6a1b9a" font-family="Consolas, monospace">def incrementer(self):</text>
+      <text x="455" y="80" text-anchor="middle" font-size="13" fill="#1e2a38" font-family="Consolas, monospace">self.valeur += 1</text>
+      <text x="455" y="110" text-anchor="middle" font-size="13" fill="#1e2a38" font-family="Consolas, monospace">→ يقرأ ويعدّل c.valeur</text>
+
+      <!-- back arrow -->
+      <path class="flow-line slow" d="M320,155 L130,155" stroke="#2e7d32" stroke-width="2" marker-end="url(#arr3)"/>
+      <text x="225" y="175" text-anchor="middle" font-size="12" fill="#2e7d32">c.valeur = 1</text>
+
+      <circle r="5" fill="#2e7d32">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M220,58 L310,58" begin="0s"/>
+      </circle>
+      <circle r="5" fill="#6a1b9a">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M320,155 L130,155" begin="1s"/>
+      </circle>
+    </svg>
+    <p class="svg-caption">شكل 3: عند استدعاء دالة، يُمرَّر الكائن نفسه عبر <code class="ltr">self</code> إلى جسم الدالة.</p>
+  </div>
+
+  <div class="warn">
+    <b>⚠️ خطأ شائع</b>
+    نسيان كتابة <code class="ltr">self</code> كوسيط أول في تعريف الدالة يُنتج <code class="ltr">TypeError: incrementer() takes 0 positional arguments but 1 was given</code>.
+  </div>
+</section>
+
+<!-- ===================== SECTION 4 ===================== -->
+<section class="sec c-orange" id="s4">
+  <h2 class="sec-title"><span class="badge">4</span> التغليف <span dir="ltr">(Encapsulation)</span></h2>
+
+  <h3>4.1 الفكرة</h3>
+  <p>التغليف يعني <b>إخفاء البيانات الداخلية</b> للكائن وجعل الوصول إليها عبر دوال مُراقَبة. في بايثون لا يوجد <code class="ltr">private</code> حقيقي، لكن نستعمل <b>اصطلاحات</b>:</p>
+
+  <table>
+    <thead>
+      <tr><th>الاصطلاح</th><th>المعنى</th><th>مثال</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">_attribut</code></td><td>محمي (protected) — للاستعمال الداخلي</td><td><code class="ltr">self._solde</code></td></tr>
+      <tr><td><code class="ltr">__attribut</code></td><td>خاص (private) — يُخفي الاسم</td><td><code class="ltr">self.__solde</code></td></tr>
+      <tr><td><code class="ltr">get_x()</code></td><td>دالة قراءة (getter)</td><td><code class="ltr">get_solde()</code></td></tr>
+      <tr><td><code class="ltr">set_x(v)</code></td><td>دالة كتابة (setter) مع تحقّق</td><td><code class="ltr">set_solde(v)</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.2 مثال كامل: حساب بنكي</h3>
+  <pre><span class="kw">class</span> <span class="cls">Compte</span>:
+    <span class="kw">def</span> __init__(self, solde=<span class="num">0</span>):
+        self.__solde = solde          <span class="cmt"># سمة خاصة</span>
+
+    <span class="kw">def</span> get_solde(self):
+        <span class="kw">return</span> self.__solde
+
+    <span class="kw">def</span> deposer(self, montant):
+        <span class="kw">if</span> montant &gt; <span class="num">0</span>:
+            self.__solde = self.__solde + montant
+
+    <span class="kw">def</span> retirer(self, montant):
+        <span class="kw">if</span> montant &lt;= self.__solde:
+            self.__solde = self.__solde - montant
+        <span class="kw">else</span>:
+            <span class="kw">print</span>(<span class="str">"رصيد غير كافٍ"</span>)
+
+c = <span class="cls">Compte</span>(<span class="num">100</span>)
+c.deposer(<span class="num">50</span>)
+c.retirer(<span class="num">30</span>)
+<span class="kw">print</span>(c.get_solde())   <span class="cmt"># 120</span></pre>
+
+  <h3>4.3 تتبّع العمليات</h3>
+  <table>
+    <thead>
+      <tr><th>العملية</th><th>الرصيد قبل</th><th>الرصيد بعد</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">Compte(100)</code></td><td>—</td><td><code class="ltr">100</code></td></tr>
+      <tr><td><code class="ltr">deposer(50)</code></td><td><code class="ltr">100</code></td><td><code class="ltr">150</code></td></tr>
+      <tr><td><code class="ltr">retirer(30)</code></td><td><code class="ltr">150</code></td><td><b><code class="ltr">120</code></b></td></tr>
+    </tbody>
+  </table>
+
+  <div class="ok">
+    <b>✅ تحقّق</b>
+    <span dir="ltr">100 + 50 = 150</span> ← <span dir="ltr">150 − 30 = 120</span>. النتيجة صحيحة.
+  </div>
+
+  <h3>4.4 لماذا نغلّف ؟</h3>
+  <ul>
+    <li>منع الوصول العشوائي إلى البيانات الحسّاسة.</li>
+    <li>فرض قواعد على التعديل (مثل منع رصيد سالب).</li>
+    <li>التمكّن من تغيير التطبيق الداخلي دون كسر الكود الخارجي.</li>
+  </ul>
+
+  <div class="warn">
+    <b>⚠️ انتبه</b>
+    كتابة <code class="ltr">c.__solde</code> من خارج الصنف تُنتج <code class="ltr">AttributeError</code>، لأن بايثون يُخفي اسم السمة الخاصة داخلياً (يُسمّيها <code class="ltr">_Compte__solde</code>).
+  </div>
+</section>
+
+<!-- ===================== SECTION 5 ===================== -->
+<section class="sec c-red" id="s5">
+  <h2 class="sec-title"><span class="badge">5</span> الوراثة <span dir="ltr">(Héritage)</span></h2>
+
+  <h3>5.1 الفكرة</h3>
+  <p>الوراثة تُمكّن صنفاً جديداً من <b>استعمال سمات ودوال صنف آخر</b> وإعادة تعريفها أو إضافة الجديد.</p>
+
+  <table>
+    <thead>
+      <tr><th>المصطلح</th><th>المعنى</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>الصنف الأب</td><td>الصنف الذي نرث منه (base / parent)</td></tr>
+      <tr><td>الصنف الابن</td><td>الصنف الوارث (subclass / enfant)</td></tr>
+      <tr><td><code class="ltr">super()</code></td><td>الوصول إلى دوال الصنف الأب</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 مثال كامل</h3>
+  <pre><span class="kw">class</span> <span class="cls">Animal</span>:
+    <span class="kw">def</span> __init__(self, nom):
+        self.nom = nom
+
+    <span class="kw">def</span> parler(self):
+        <span class="kw">print</span>(self.nom, <span class="str">"يصدر صوتاً"</span>)
+
+<span class="kw">class</span> <span class="cls">Chien</span>(<span class="cls">Animal</span>):
+    <span class="kw">def</span> parler(self):
+        <span class="kw">print</span>(self.nom, <span class="str">"ينبح : ووف"</span>)
+
+<span class="kw">class</span> <span class="cls">Chat</span>(<span class="cls">Animal</span>):
+    <span class="kw">def</span> parler(self):
+        <span class="kw">print</span>(self.nom, <span class="str">"يموء : مياو"</span>)
+
+a = <span class="cls">Animal</span>(<span class="str">"Ali"</span>)
+c = <span class="cls">Chien</span>(<span class="str">"Rex"</span>)
+ch = <span class="cls">Chat</span>(<span class="str">"Mimi"</span>)
+
+a.parler()    <span class="cmt"># Ali يصدر صوتاً</span>
+c.parler()    <span class="cmt"># Rex ينبح : ووف</span>
+ch.parler()   <span class="cmt"># Mimi يموء : مياو</span></pre>
+
+  <h3>5.3 تتبّع التنفيذ</h3>
+  <table>
+    <thead>
+      <tr><th>الكائن</th><th>الصنف</th><th>الدالة المُستدعاة</th><th>الناتج</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">a</code></td><td><code class="ltr">Animal</code></td><td><code class="ltr">Animal.parler</code></td><td>Ali يصدر صوتاً</td></tr>
+      <tr><td><code class="ltr">c</code></td><td><code class="ltr">Chien</code></td><td><code class="ltr">Chien.parler</code> (مُعاد تعريفها)</td><td>Rex ينبح : ووف</td></tr>
+      <tr><td><code class="ltr">ch</code></td><td><code class="ltr">Chat</code></td><td><code class="ltr">Chat.parler</code> (مُعاد تعريفها)</td><td>Mimi يموء : مياو</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.4 استعمال <code class="ltr">super()</code></h3>
+  <pre><span class="kw">class</span> <span class="cls">Chien</span>(<span class="cls">Animal</span>):
+    <span class="kw">def</span> __init__(self, nom, race):
+        <span class="kw">super</span>().__init__(nom)      <span class="cmt"># استدعاء بانية الأب</span>
+        self.race = race
+
+    <span class="kw">def</span> parler(self):
+        <span class="kw">super</span>().parler()          <span class="cmt"># ثم إضافة السلوك الخاص</span>
+        <span class="kw">print</span>(<span class="str">"الكلب من نوع"</span>, self.race)</pre>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 230" role="img" aria-label="شجرة الوراثة بين الأصناف">
+      <defs>
+        <marker id="arr5" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 Z" fill="#c62828"/>
+        </marker>
+      </defs>
+
+      <!-- parent -->
+      <rect x="240" y="20" width="160" height="60" rx="12" fill="#c62828"/>
+      <text x="320" y="48" text-anchor="middle" fill="#ffffff" font-size="15" font-family="Consolas, monospace">Animal</text>
+      <text x="320" y="68" text-anchor="middle" fill="#ffcdd2" font-size="12">parler()</text>
+
+      <!-- children -->
+      <rect x="100" y="150" width="150" height="60" rx="12" fill="#1565c0"/>
+      <text x="175" y="178" text-anchor="middle" fill="#ffffff" font-size="15" font-family="Consolas, monospace">Chien</text>
+      <text x="175" y="198" text-anchor="middle" fill="#bbdefb" font-size="12">parler() ↺</text>
+
+      <rect x="390" y="150" width="150" height="60" rx="12" fill="#2e7d32"/>
+      <text x="465" y="178" text-anchor="middle" fill="#ffffff" font-size="15" font-family="Consolas, monospace">Chat</text>
+      <text x="465" y="198" text-anchor="middle" fill="#c8e6c9" font-size="12">parler() ↺</text>
+
+      <!-- arrows from child to parent (inheritance direction) -->
+      <path class="flow-line" d="M175,150 L280,80" stroke="#c62828" stroke-width="2" marker-end="url(#arr5)"/>
+      <path class="flow-line slow" d="M465,150 L360,80" stroke="#c62828" stroke-width="2" marker-end="url(#arr5)"/>
+
+      <text x="175" y="130" text-anchor="middle" font-size="12" fill="#c62828">يرث من</text>
+      <text x="465" y="130" text-anchor="middle" font-size="12" fill="#c62828">يرث من</text>
+
+      <circle r="5" fill="#c62828">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M175,150 L280,80" begin="0s"/>
+      </circle>
+      <circle r="5" fill="#c62828">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M465,150 L360,80" begin="0.7s"/>
+      </circle>
+    </svg>
+    <p class="svg-caption">شكل 4: شجرة الوراثة — <code class="ltr">Chien</code> و <code class="ltr">Chat</code> يرثان من <code class="ltr">Animal</code> ويعيدان تعريف <code class="ltr">parler()</code>.</p>
+  </div>
+
+  <div class="box">
+    <b>💡 قاعدة</b>
+    عند إعادة تعريف دالة في الابن، يُستعمل تعريف الابن <b>وليس الأب</b>. هذه هي فكرة <b>إعادة التعريف (redéfinition / overriding)</b>.
+  </div>
+</section>
+
+<!-- ===================== SECTION 6 ===================== -->
+<section class="sec c-teal" id="s6">
+  <h2 class="sec-title"><span class="badge">6</span> تعدّد الأشكال <span dir="ltr">(Polymorphisme)</span></h2>
+
+  <h3>6.1 الفكرة</h3>
+  <p>تعدّد الأشكال يعني أنّ <b>الدالة نفسها</b> (بالاسم نفسه) تتصرّف بطرق مختلفة حسب <b>نوع الكائن</b>. هذا يسمح بكتابة كود عام يتعامل مع أصناف مختلفة.</p>
+
+  <h3>6.2 مثال كامل</h3>
+  <pre><span class="kw">class</span> <span class="cls">Forme</span>:
+    <span class="kw">def</span> aire(self):
+        <span class="kw">return</span> <span class="num">0</span>
+
+<span class="kw">class</span> <span class="cls">Carre</span>(<span class="cls">Forme</span>):
+    <span class="kw">def</span> __init__(self, c):
+        self.c = c
+    <span class="kw">def</span> aire(self):
+        <span class="kw">return</span> self.c * self.c
+
+<span class="kw">class</span> <span class="cls">Rectangle</span>(<span class="cls">Forme</span>):
+    <span class="kw">def</span> __init__(self, l, h):
+        self.l = l
+        self.h = h
+    <span class="kw">def</span> aire(self):
+        <span class="kw">return</span> self.l * self.h
+
+formes = [<span class="cls">Carre</span>(<span class="num">4</span>), <span class="cls">Rectangle</span>(<span class="num">3</span>, <span class="num">5</span>)]
+
+<span class="kw">for</span> f <span class="kw">in</span> formes:
+    <span class="kw">print</span>(<span class="kw">type</span>(f).__name__, <span class="str">"مساحته ="</span>, f.aire())</pre>
+
+  <h3>6.3 تتبّع التنفيذ</h3>
+  <table>
+    <thead>
+      <tr><th>الكائن</th><th>الصنف</th><th>الدالة المُستدعاة</th><th>الحساب</th><th>النتيجة</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">f1</code></td><td><code class="ltr">Carre</code></td><td><code class="ltr">Carre.aire</code></td><td><code class="ltr">4 × 4</code></td><td><code class="ltr">16</code></td></tr>
+      <tr><td><code class="ltr">f2</code></td><td><code class="ltr">Rectangle</code></td><td><code class="ltr">Rectangle.aire</code></td><td><code class="ltr">3 × 5</code></td><td><code class="ltr">15</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="ok">
+    <b>✅ تحقّق</b>
+    <span dir="ltr">4² = 16</span> و <span dir="ltr">3 × 5 = 15</span>. الكود الخارجي (الحلقة) <b>لم يتغيّر</b>، لكنّ السلوك تغيّر حسب نوع الكائن.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 230" role="img" aria-label="تعدّد الأشكال: الدالة نفسها تعطي نتائج مختلفة">
+      <defs>
+        <marker id="arr6" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 Z" fill="#00695c"/>
+        </marker>
+      </defs>
+
+      <!-- caller -->
+      <rect x="20" y="85" width="180" height="60" rx="12" fill="#00695c"/>
+      <text x="110" y="118" text-anchor="middle" fill="#ffffff" font-size="14" font-family="Consolas, monospace">for f in formes:</text>
+
+      <!-- arrow to Carre -->
+      <path class="flow-line" d="M200,110 L290,60" stroke="#00695c" stroke-width="2" marker-end="url(#arr6)"/>
+      <!-- arrow to Rectangle -->
+      <path class="flow-line slow" d="M200,120 L290,170" stroke="#00695c" stroke-width="2" marker-end="url(#arr6)"/>
+
+      <!-- Carre -->
+      <rect x="300" y="30" width="160" height="60" rx="12" fill="#1565c0"/>
+      <text x="380" y="60" text-anchor="middle" fill="#ffffff" font-size="14" font-family="Consolas, monospace">Carre.aire()</text>
+      <text x="380" y="80" text-anchor="middle" fill="#bbdefb" font-size="12">4 × 4 = 16</text>
+
+      <!-- Rectangle -->
+      <rect x="300" y="140" width="160" height="60" rx="12" fill="#2e7d32"/>
+      <text x="380" y="170" text-anchor="middle" fill="#ffffff" font-size="14" font-family="Consolas, monospace">Rectangle.aire()</text>
+      <text x="380" y="190" text-anchor="middle" fill="#c8e6c9" font-size="12">3 × 5 = 15</text>
+
+      <!-- output -->
+      <rect x="490" y="85" width="130" height="60" rx="12" fill="#ef6c00"/>
+      <text x="555" y="118" text-anchor="middle" fill="#ffffff" font-size="14">النتيجة</text>
+
+      <circle r="5" fill="#00695c">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M200,110 L290,60" begin="0s"/>
+      </circle>
+      <circle r="5" fill="#00695c">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M200,120 L290,170" begin="0.7s"/>
+      </circle>
+    </svg>
+    <p class="svg-caption">شكل 5: نفس الاستدعاء <code class="ltr">f.aire()</code> يُنتج نتائج مختلفة حسب نوع الكائن <span dir="ltr">f</span>.</p>
+  </div>
+
+  <div class="box">
+    <b>💡 فرق مهم</b>
+    <b>إعادة التعريف (overriding)</b> = الابن يُعيد كتابة دالة الأب. <b>تعدّد الأشكال (polymorphisme)</b> = استدعاء الدالة نفسها على كائنات مختلفة، فينتج سلوك مختلف.
+  </div>
+</section>
+
+<!-- ===================== SECTION 7 ===================== -->
+<section class="sec c-pink" id="s7">
+  <h2 class="sec-title"><span class="badge">7</span> الدوال الخاصة <span dir="ltr">(Méthodes spéciales)</span></h2>
+
+  <h3>7.1 الفكرة</h3>
+  <p>الدوال الخاصة (تُسمّى أيضاً <span dir="ltr">dunder methods</span>) تبدأ وتنتهي بشرطتين <code class="ltr">__</code>. تُستدعى <b>تلقائياً</b> من طرف بايثون عند استعمال عمليات معيّنة على الكائن.</p>
+
+  <table>
+    <thead>
+      <tr><th>الدالة</th><th>متى تُستدعى ؟</th><th>مثال</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">__init__</code></td><td>عند إنشاء كائن</td><td><code class="ltr">Classe(...)</code></td></tr>
+      <tr><td><code class="ltr">__str__</code></td><td>عند استعمال <code class="ltr">print(k)</code></td><td><code class="ltr">print(c)</code></td></tr>
+      <tr><td><code class="ltr">__len__</code></td><td>عند استعمال <code class="ltr">len(k)</code></td><td><code class="ltr">len(c)</code></td></tr>
+      <tr><td><code class="ltr">__add__</code></td><td>عند استعمال <code class="ltr">+</code></td><td><code class="ltr">c1 + c2</code></td></tr>
+      <tr><td><code class="ltr">__eq__</code></td><td>عند استعمال <code class="ltr">==</code></td><td><code class="ltr">c1 == c2</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>7.2 مثال كامل: صنف نقطة مع الدوال الخاصة</h3>
+  <pre><span class="kw">class</span> <span class="cls">Point</span>:
+    <span class="kw">def</span> __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    <span class="kw">def</span> __str__(self):
+        <span class="kw">return</span> <span class="str">f"({self.x}, {self.y})"</span>
+
+    <span class="kw">def</span> __add__(self, autre):
+        <span class="kw">return</span> <span class="cls">Point</span>(self.x + autre.x, self.y + autre.y)
+
+p1 = <span class="cls">Point</span>(<span class="num">1</span>, <span class="num">2</span>)
+p2 = <span class="cls">Point</span>(<span class="num">3</span>, <span class="num">4</span>)
+p3 = p1 + p2
+<span class="kw">print</span>(p3)          <span class="cmt"># (4, 6)</span></pre>
+
+  <h3>7.3 تتبّع التنفيذ</h3>
+  <table>
+    <thead>
+      <tr><th>العملية</th><th>الدالة المُستدعاة تلقائياً</th><th>النتيجة</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">p1 = Point(1,2)</code></td><td><code class="ltr">__init__</code></td><td><code class="ltr">p1.x=1, p1.y=2</code></td></tr>
+      <tr><td><code class="ltr">p1 + p2</code></td><td><code class="ltr">__add__</code></td><td><code class="ltr">Point(4, 6)</code></td></tr>
+      <tr><td><code class="ltr">print(p3)</code></td><td><code class="ltr">__str__</code></td><td><code class="ltr">"(4, 6)"</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="ok">
+    <b>✅ تحقّق</b>
+    <span dir="ltr">1+3 = 4</span> و <span dir="ltr">2+4 = 6</span> ← النقطة الناتجة <span dir="ltr">(4, 6)</span>.
+  </div>
+
+  <div class="box">
+    <b>💡 لماذا هذا مفيد ؟</b>
+    بدون <code class="ltr">__str__</code>، طباعة <code class="ltr">print(p3)</code> تُظهر عنوان الذاكرة <code class="ltr">&lt;__main__.Point object at 0x...&gt;</code> — وهو غير مقروء. مع <code class="ltr">__str__</code> نحصل على تمثيل نصي واضح.
+  </div>
+</section>
+
+<!-- ===================== SECTION 8 ===================== -->
+<section class="sec c-indigo" id="s8">
+  <h2 class="sec-title"><span class="badge">8</span> سمات الصنف مقابل سمات الكائن</h2>
+
+  <h3>8.1 الفرق</h3>
+  <table>
+    <thead>
+      <tr><th>النوع</th><th>مكان التعريف</th><th>تُشارَك بين</th><th>مثال</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>سمة الكائن</td><td>داخل <code class="ltr">__init__</code></td><td>لا، خاصة بكل كائن</td><td><code class="ltr">self.nom</code></td></tr>
+      <tr><td>سمة الصنف</td><td>خارج الدوال</td><td>نعم، بين كل الكائنات</td><td><code class="ltr">nb_eleves = 0</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.2 مثال كامل: عدّاد كائنات</h3>
+  <pre><span class="kw">class</span> <span class="cls">Eleve</span>:
+    nb_eleves = <span class="num">0</span>                <span class="cmt"># سمة صنف مشتركة</span>
+
+    <span class="kw">def</span> __init__(self, nom):
+        self.nom = nom           <span class="cmt"># سمة كائن</span>
+        <span class="cls">Eleve</span>.nb_eleves += <span class="num">1</span>
+
+e1 = <span class="cls">Eleve</span>(<span class="str">"Ali"</span>)
+e2 = <span class="cls">Eleve</span>(<span class="str">"Sara"</span>)
+e3 = <span class="cls">Eleve</span>(<span class="str">"Nadia"</span>)
+
+<span class="kw">print</span>(<span class="cls">Eleve</span>.nb_eleves)   <span class="cmt"># 3</span>
+<span class="kw">print</span>(e1.nom, e2.nom, e3.nom)   <span class="cmt"># Ali Sara Nadia</span></pre>
+
+  <h3>8.3 تتبّع التنفيذ</h3>
+  <table>
+    <thead>
+      <tr><th>الخطوة</th><th>self.nom</th><th>Eleve.nb_eleves</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">e1 = Eleve("Ali")</code></td><td><code class="ltr">"Ali"</code></td><td><code class="ltr">1</code></td></tr>
+      <tr><td><code class="ltr">e2 = Eleve("Sara")</code></td><td><code class="ltr">"Sara"</code></td><td><code class="ltr">2</code></td></tr>
+      <tr><td><code class="ltr">e3 = Eleve("Nadia")</code></td><td><code class="ltr">"Nadia"</code></td><td><b><code class="ltr">3</code></b></td></tr>
+    </tbody>
+  </table>
+
+  <div class="ok">
+    <b>✅ تحقّق</b>
+    ثلاثة كائنات ← العدّاد <span dir="ltr">3</span>. سمة الصنف <code class="ltr">nb_eleves</code> مشتركة بين الجميع.
+  </div>
+
+  <div class="warn">
+    <b>⚠️ انتبه</b>
+    لتعديل سمة الصنف استعمل <code class="ltr">Eleve.nb_eleves += 1</code> وليس <code class="ltr">self.nb_eleves += 1</code> (الأخير يُنشئ سمة كائن تحجب سمة الصنف).
+  </div>
+</section>
+
+<!-- ===================== SECTION 9 ===================== -->
+<section class="sec c-orange" id="s9">
+  <h2 class="sec-title"><span class="badge">9</span> الأخطاء الشائعة للمبتدئين</h2>
+
+  <div class="warn">
+    <b>⚠️ الخطأ 1 — نسيان <code class="ltr">self</code></b>
+    <pre><span class="kw">class</span> <span class="cls">Eleve</span>:
+    <span class="kw">def</span> __init__(nom):      <span class="cmt"># خطأ: لا self</span>
+        self.nom = nom</pre>
+    <b>النتيجة:</b> <code class="ltr">TypeError: __init__() takes 1 positional argument but 2 were given</code><br>
+    <b>الحل:</b> <code class="ltr">def __init__(self, nom):</code>
+  </div>
+
+  <div class="warn">
+    <b>⚠️ الخطأ 2 — نسيان <code class="ltr">self.</code> داخل الدالة</b>
+    <pre><span class="kw">def</span> saluer(self):
+    <span class="kw">print</span>(<span class="str">"مرحبا"</span>, nom)   <span class="cmt"># خطأ: nom غير معرّف</span></pre>
+    <b>النتيجة:</b> <code class="ltr">NameError: name 'nom' is not defined</code><br>
+    <b>الحل:</b> <code class="ltr">print("مرحبا", self.nom)</code>
+  </div>
+
+  <div class="warn">
+    <b>⚠️ الخطأ 3 — الخلط بين الصنف والكائن</b>
+    <pre><span class="kw">class</span> <span class="cls">Eleve</span>:
+    <span class="kw">pass</span>
+<span class="kw">print</span>(<span class="cls">Eleve</span>.nom)   <span class="cmt"># خطأ: السمة على الكائن لا الصنف</span></pre>
+    <b>النتيجة:</b> <code class="ltr">AttributeError: type object 'Eleve' has no attribute 'nom'</code><br>
+    <b>الحل:</b> إنشاء كائن أولاً ← <code class="ltr">e = Eleve(); e.nom</code>
+  </div>
+
+  <div class="warn">
+    <b>⚠️ الخطأ 4 — استدعاء الدالة بدون أقواس</b>
+    <pre>e.saluer      <span class="cmt"># يعرض عنوان الدالة، لا يستدعيها</span>
+e.saluer()    <span class="cmt"># ✅ الاستدعاء الصحيح</span></pre>
+  </div>
+</section>
+
+<!-- ===================== SECTION 10 ===================== -->
+<section class="sec c-slate" id="s10">
+  <h2 class="sec-title"><span class="badge">10</span> الجدول التلخيصي الشامل</h2>
+
+  <table>
+    <thead>
+      <tr><th>المفهوم</th><th>الكتابة في بايثون</th><th>مثال</th><th>ملاحظة</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>تعريف صنف</td><td><code class="ltr">class Nom:</code></td><td><code class="ltr">class Eleve:</code></td><td>حرف أول كبير</td></tr>
+      <tr><td>إنشاء كائن</td><td><code class="ltr">Nom(...)</code></td><td><code class="ltr">e = Eleve("Ali")</code></td><td>يستدعي <code class="ltr">__init__</code></td></tr>
+      <tr><td>البانية</td><td><code class="ltr">def __init__(self, ...)</code></td><td><code class="ltr">def __init__(self, nom):</code></td><td>وسيط أول <code class="ltr">self</code></td></tr>
+      <tr><td>سمة كائن</td><td><code class="ltr">self.x = ...</code></td><td><code class="ltr">self.nom = nom</code></td><td>خاصة بالكائن</td></tr>
+      <tr><td>سمة صنف</td><td>خارج الدوال</td><td><code class="ltr">nb = 0</code></td><td>مشتركة بين الجميع</td></tr>
+      <tr><td>دالة</td><td><code class="ltr">def m(self):</code></td><td><code class="ltr">def saluer(self):</code></td><td>تُستدعى بـ <code class="ltr">e.saluer()</code></td></tr>
+      <tr><td>سمة خاصة</td><td><code class="ltr">self.__x</code></td><td><code class="ltr">self.__solde</code></td><td>مخفية عن الخارج</td></tr>
+      <tr><td>وراثة</td><td><code class="ltr">class Fils(Pere):</code></td><td><code class="ltr">class Chien(Animal):</code></td><td>يرث السمات والدوال</td></tr>
+      <tr><td>استدعاء الأب</td><td><code class="ltr">super()</code></td><td><code class="ltr">super().__init__(nom)</code></td><td>من داخل الابن</td></tr>
+      <tr><td>إعادة تعريف</td><td>نفس اسم الدالة</td><td><code class="ltr">def parler(self):</code></td><td>يحلّ محلّ دالة الأب</td></tr>
+      <tr><td><code class="ltr">__str__</code></td><td>دالة خاصة</td><td><code class="ltr">print(e)</code></td><td>تمثيل نصي</td></tr>
+      <tr><td><code class="ltr">__add__</code></td><td>دالة خاصة</td><td><code class="ltr">e1 + e2</code></td><td>لتحديد سلوك <code class="ltr">+</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================== SECTION 11 ===================== -->
+<section class="sec c-green" id="s11">
+  <h2 class="sec-title"><span class="badge">11</span> تمارين تطبيقية محلولة</h2>
+
+  <!-- EX 1 -->
+  <div class="exo-card">
+    <div class="exo-head">التمرين 1 — صنف Rect</div>
+    <p>أنشئ صنفاً باسم <code class="ltr">Rect</code> له سمات <code class="ltr">largeur</code> و <code class="ltr">hauteur</code> ودالتان: <code class="ltr">aire()</code> و <code class="ltr">perimetre()</code>.</p>
+    <div class="sol">
+      <b>الحل:</b>
+      <pre><span class="kw">class</span> <span class="cls">Rect</span>:
+    <span class="kw">def</span> __init__(self, l, h):
+        self.largeur = l
+        self.hauteur = h
+
+    <span class="kw">def</span> aire(self):
+        <span class="kw">return</span> self.largeur * self.hauteur
+
+    <span class="kw">def</span> perimetre(self):
+        <span class="kw">return</span> <span class="num">2</span> * (self.largeur + self.hauteur)
+
+r = <span class="cls">Rect</span>(<span class="num">3</span>, <span class="num">5</span>)
+<span class="kw">print</span>(r.aire())        <span class="cmt"># 15</span>
+<span class="kw">print</span>(r.perimetre())   <span class="cmt"># 16</span></pre>
+      <b>التحقّق:</b> المساحة <span dir="ltr">3 × 5 = 15</span> ، المحيط <span dir="ltr">2 × (3 + 5) = 16</span>.
+    </div>
+  </div>
+
+  <!-- EX 2 -->
+  <div class="exo-card">
+    <div class="exo-head">التمرين 2 — صنف Compte مع تغليف</div>
+    <p>أنشئ صنف <code class="ltr">Compte</code> برصيد خاص <code class="ltr">__solde</code>، ودالتان <code class="ltr">deposer(m)</code> و <code class="ltr">retirer(m)</code> مع التحقّق من أنّ الرصيد لا يصبح سالباً.</p>
+    <div class="sol">
+      <b>الحل:</b>
+      <pre><span class="kw">class</span> <span class="cls">Compte</span>:
+    <span class="kw">def</span> __init__(self, solde=<span class="num">0</span>):
+        self.__solde = solde
+
+    <span class="kw">def</span> get_solde(self):
+        <span class="kw">return</span> self.__solde
+
+    <span class="kw">def</span> deposer(self, m):
+        <span class="kw">if</span> m &gt; <span class="num">0</span>:
+            self.__solde += m
+
+    <span class="kw">def</span> retirer(self, m):
+        <span class="kw">if</span> m &lt;= self.__solde:
+            self.__solde -= m
+        <span class="kw">else</span>:
+            <span class="kw">print</span>(<span class="str">"رصيد غير كافٍ"</span>)
+
+c = <span class="cls">Compte</span>(<span class="num">100</span>)
+c.deposer(<span class="num">50</span>)
+c.retirer(<span class="num">30</span>)
+c.retirer(<span class="num">500</span>)   <span class="cmt"># رصيد غير كافٍ</span>
+<span class="kw">print</span>(c.get_solde())   <span class="cmt"># 120</span></pre>
+      <b>التحقّق:</b> <span dir="ltr">100 + 50 − 30 = 120</span>. السحب <span dir="ltr">500</span> مرفوض لأنّه أكبر من <span dir="ltr">120</span>.
+    </div>
+  </div>
+
+  <!-- EX 3 -->
+  <div class="exo-card">
+    <div class="exo-head">التمرين 3 — وراثة: Animal / Chien / Chat</div>
+    <p>أنشئ صنف <code class="ltr">Animal</code> له سمة <code class="ltr">nom</code> ودالة <code class="ltr">parler()</code>. ثم صنفان <code class="ltr">Chien</code> و <code class="ltr">Chat</code> يعيدان تعريف <code class="ltr">parler()</code>.</p>
+    <div class="sol">
+      <b>الحل:</b>
+      <pre><span class="kw">class</span> <span class="cls">Animal</span>:
+    <span class="kw">def</span> __init__(self, nom):
+        self.nom = nom
+    <span class="kw">def</span> parler(self):
+        <span class="kw">print</span>(self.nom, <span class="str">"يصدر صوتاً"</span>)
+
+<span class="kw">class</span> <span class="cls">Chien</span>(<span class="cls">Animal</span>):
+    <span class="kw">def</span> parler(self):
+        <span class="kw">print</span>(self.nom, <span class="str">"ينبح : ووف"</span>)
+
+<span class="kw">class</span> <span class="cls">Chat</span>(<span class="cls">Animal</span>):
+    <span class="kw">def</span> parler(self):
+        <span class="kw">print</span>(self.nom, <span class="str">"يموء : مياو"</span>)
+
+animaux = [<span class="cls">Chien</span>(<span class="str">"Rex"</span>), <span class="cls">Chat</span>(<span class="str">"Mimi"</span>)]
+<span class="kw">for</span> a <span class="kw">in</span> animaux:
+    a.parler()</pre>
+      <b>التحقّق:</b> <code class="ltr">Chien</code> و <code class="ltr">Chat</code> يرثان <code class="ltr">nom</code> من <code class="ltr">Animal</code> ويعيدان تعريف <code class="ltr">parler()</code>.
+    </div>
+  </div>
+
+  <!-- EX 4 -->
+  <div class="exo-card">
+    <div class="exo-head">التمرين 4 — تعدّد الأشكال: Formes</div>
+    <p>أنشئ صنفاً أساسياً <code class="ltr">Forme</code> له دالة <code class="ltr">aire()</code> تُعيد <code class="ltr">0</code>، ثم <code class="ltr">Carre</code> و <code class="ltr">Rectangle</code> يُعيدان تعريفها. اطبع مساحة قائمة من الأشكال.</p>
+    <div class="sol">
+      <b>الحل:</b>
+      <pre><span class="kw">class</span> <span class="cls">Forme</span>:
+    <span class="kw">def</span> aire(self):
+        <span class="kw">return</span> <span class="num">0</span>
+
+<span class="kw">class</span> <span class="cls">Carre</span>(<span class="cls">Forme</span>):
+    <span class="kw">def</span> __init__(self, c): self.c = c
+    <span class="kw">def</span> aire(self): <span class="kw">return</span> self.c * self.c
+
+<span class="kw">class</span> <span class="cls">Rectangle</span>(<span class="cls">Forme</span>):
+    <span class="kw">def</span> __init__(self, l, h):
+        self.l = l
+        self.h = h
+    <span class="kw">def</span> aire(self): <span class="kw">return</span> self.l * self.h
+
+formes = [<span class="cls">Carre</span>(<span class="num">4</span>), <span class="cls">Rectangle</span>(<span class="num">3</span>, <span class="num">5</span>)]
+<span class="kw">for</span> f <span class="kw">in</span> formes:
+    <span class="kw">print</span>(<span class="kw">type</span>(f).__name__, f.aire())</pre>
+      <b>التحقّق:</b> <span dir="ltr">Carre(4).aire() = 16</span> ، <span dir="ltr">Rectangle(3,5).aire() = 15</span>.
+    </div>
+  </div>
+
+  <!-- EX 5 -->
+  <div class="exo-card">
+    <div class="exo-head">التمرين 5 — الدوال الخاصة</div>
+    <p>أنشئ صنف <code class="ltr">Point</code> له <code class="ltr">x</code> و <code class="ltr">y</code>، وعرّف <code class="ltr">__str__</code> و <code class="ltr">__add__</code>. جرّب <code class="ltr">print(p1 + p2)</code>.</p>
+    <div class="sol">
+      <b>الحل:</b>
+      <pre><span class="kw">class</span> <span class="cls">Point</span>:
+    <span class="kw">def</span> __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    <span class="kw">def</span> __str__(self):
+        <span class="kw">return</span> <span class="str">f"({self.x}, {self.y})"</span>
+
+    <span class="kw">def</span> __add__(self, autre):
+        <span class="kw">return</span> <span class="cls">Point</span>(self.x + autre.x, self.y + autre.y)
+
+p1 = <span class="cls">Point</span>(<span class="num">1</span>, <span class="num">2</span>)
+p2 = <span class="cls">Point</span>(<span class="num">3</span>, <span class="num">4</span>)
+<span class="kw">print</span>(p1 + p2)   <span class="cmt"># (4, 6)</span></pre>
+      <b>التحقّق:</b> <span dir="ltr">1+3 = 4</span> ، <span dir="ltr">2+4 = 6</span> ← <code class="ltr">(4, 6)</code>.
+    </div>
+  </div>
+
+  <!-- BONUS -->
+  <div class="exo-card">
+    <div class="exo-head">تمرين إضافي — صحيح أم خطأ ؟</div>
+    <p>أجب بصحيح أو خطأ مع التعليل.</p>
+    <table>
+      <thead>
+        <tr><th>#</th><th>العبارة</th><th>الجواب</th><th>التعليل</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td class="right"><code class="ltr">__init__</code> تُستدعى تلقائياً عند إنشاء كائن</td><td>صحيح</td><td class="right">عند كتابة <code class="ltr">Classe(...)</code></td></tr>
+        <tr><td>2</td><td class="right"><code class="ltr">self</code> وسيط اختياري</td><td>خطأ</td><td class="right">وسيط إجباري في كل دالة للصنف</td></tr>
+        <tr><td>3</td><td class="right">سمة الصنف مشتركة بين كل الكائنات</td><td>صحيح</td><td class="right">مثال: <code class="ltr">nb_eleves</code></td></tr>
+        <tr><td>4</td><td class="right">بايثون يمنع الوصول إلى <code class="ltr">__solde</code> من الخارج</td><td>صحيح</td><td class="right">بسبب إخفاء الاسم (name mangling)</td></tr>
+        <tr><td>5</td><td class="right">الابن يرث دوال الأب تلقائياً</td><td>صحيح</td><td class="right">عبر <code class="ltr">class Fils(Pere):</code></td></tr>
+        <tr><td>6</td><td class="right"><code class="ltr">e.saluer</code> و <code class="ltr">e.saluer()</code> متساويان</td><td>خطأ</td><td class="right">الأولى تُرجع مرجع الدالة، والثانية تستدعيها</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  📄 صفحة جاهزة للطباعة / الحفظ بصيغة PDF — البرمجة كائنية التوجّه <span dir="ltr">POO</span> في بايثون
+</footer>
+
+</body>
+</html>

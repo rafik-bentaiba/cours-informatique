@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>البرمجة الكائنية بلغة C++ — POO en C++ | ملخص شامل</title>
+<style>
+:root{
+  --blue:#1565c0; --green:#2e7d32; --orange:#ef6c00; --purple:#6a1b9a;
+  --red:#c62828; --teal:#00695c; --pink:#ad1457; --slate:#37474f;
+  --indigo:#283593;
+}
+*{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{
+  font-family:"Segoe UI","Tahoma","Arial",sans-serif;
+  background:#f4f7fb;
+  color:#1e2a38;
+  margin:0;
+  padding:0 0 40px;
+  line-height:1.95;
+  font-size:16px;
+}
+
+/* ===== PRINT BUTTON ===== */
+.print-btn{
+  position:fixed; top:14px; left:14px; z-index:999;
+  background:#0d47a1; color:#fff; border:none; border-radius:10px;
+  padding:11px 18px; font-family:inherit; font-size:14px; font-weight:700;
+  cursor:pointer; box-shadow:0 4px 16px rgba(13,71,161,.35);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.print-btn:hover{ transform:translateY(-2px); box-shadow:0 7px 20px rgba(13,71,161,.45); }
+.print-btn:active{ transform:translateY(0); }
+
+/* ===== KEYFRAMES ===== */
+@keyframes fadeInUp{ from{opacity:0; transform:translateY(18px);} to{opacity:1; transform:translateY(0);} }
+@keyframes heroShift{ 0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;} }
+@keyframes flowDash{ to{ stroke-dashoffset:-100; } }
+@keyframes pulseDot{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+@keyframes ringExpand{ 0%{r:5; opacity:.9;} 100%{r:26; opacity:0;} }
+@keyframes floatY{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+@keyframes shimmer{ 0%{background-position:-200% 0;} 100%{background-position:200% 0;} }
+
+/* ===== HERO ===== */
+.hero{
+  background:linear-gradient(120deg,#0d47a1,#1976d2,#42a5f5,#1565c0);
+  background-size:200% 200%;
+  animation:fadeInUp .7s both, heroShift 12s ease infinite;
+  color:#fff; text-align:center; padding:42px 20px 34px;
+  border-radius:0 0 26px 26px;
+  box-shadow:0 8px 26px rgba(13,71,161,.28);
+}
+.hero h1{ margin:0 0 8px; font-size:37px; letter-spacing:.5px; text-shadow:0 3px 10px rgba(0,0,0,.22); }
+.hero .sub{ margin:0 0 18px; font-size:16px; opacity:.95; }
+.chips{ display:flex; flex-wrap:wrap; justify-content:center; gap:9px; margin-top:14px; }
+.chip{
+  background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.45);
+  color:#fff; padding:5px 14px; border-radius:999px;
+  font-size:13.5px; font-weight:600; backdrop-filter:blur(3px);
+}
+.live-dot{
+  display:inline-block; width:9px; height:9px; border-radius:50%;
+  background:#7dff9a; margin-inline-start:6px;
+  animation:pulseDot 1.4s ease-in-out infinite; box-shadow:0 0 8px #7dff9a;
+}
+
+/* ===== TOC ===== */
+.toc{
+  max-width:960px; margin:26px auto 0; background:#fff;
+  border-radius:16px; padding:20px 24px;
+  box-shadow:0 3px 14px rgba(20,40,70,.08);
+  animation:fadeInUp .7s .15s both;
+  page-break-inside:avoid;
+}
+.toc h2{ margin:0 0 12px; font-size:19px; color:#0d47a1;
+  border-bottom:2px dashed #cfdff2; padding-bottom:8px; }
+.toc ol{ margin:0; padding:0 22px 0 0; columns:2; column-gap:26px; }
+.toc li{ margin:4px 0; break-inside:avoid; }
+.toc a{ color:#1b3b5f; text-decoration:none; font-size:14.5px;
+  border-bottom:1px dotted transparent; transition:color .15s, border-color .15s; }
+.toc a:hover{ color:#1565c0; border-bottom-color:#1565c0; }
+
+/* ===== SECTIONS ===== */
+.sec{
+  max-width:960px; margin:26px auto; background:#fff;
+  border-radius:16px; padding:22px 26px;
+  box-shadow:0 3px 14px rgba(20,40,70,.08);
+  animation:fadeInUp .6s both; --accent:#1565c0;
+}
+.sec.c-slate{ --accent:#37474f; }
+.sec.c-blue{ --accent:#1565c0; }
+.sec.c-green{ --accent:#2e7d32; }
+.sec.c-orange{ --accent:#ef6c00; }
+.sec.c-purple{ --accent:#6a1b9a; }
+.sec.c-teal{ --accent:#00695c; }
+.sec.c-red{ --accent:#c62828; }
+.sec.c-pink{ --accent:#ad1457; }
+.sec.c-indigo{ --accent:#283593; }
+
+.sec-title{
+  display:flex; align-items:center; gap:12px;
+  font-size:22px; margin:0 0 14px; padding-bottom:10px;
+  border-bottom:2px solid #e6edf5; color:var(--accent);
+  page-break-after:avoid;
+}
+.badge{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:36px; height:36px; border-radius:50%;
+  background:var(--accent); color:#fff; font-size:16px; font-weight:800;
+  flex:none; box-shadow:0 3px 10px rgba(0,0,0,.18);
+}
+h3{
+  font-size:17px; color:#22364a; margin:22px 0 10px;
+  padding-right:12px; border-right:5px solid var(--accent);
+  page-break-after:avoid;
+}
+p{ margin:9px 0; font-size:15.2px; }
+ul,ol{ margin:8px 0; padding-right:24px; font-size:15.2px; }
+li{ margin:4px 0; }
+
+/* ===== TABLES ===== */
+table{ width:100%; border-collapse:collapse; margin:14px auto; font-size:15px; page-break-inside:avoid; }
+th{
+  background:var(--accent,#1565c0); color:#fff; padding:9px 10px;
+  border:1px solid rgba(255,255,255,.28); font-weight:700; text-align:center;
+}
+td{ padding:8px 10px; border:1px solid #d9e3ee; text-align:center; vertical-align:middle; }
+tbody tr:nth-child(even){ background:#f5f9ff; }
+tbody tr:hover{ background:#eaf3ff; }
+td.right{ text-align:right; }
+
+/* ===== CODE ===== */
+pre{
+  direction:ltr; unicode-bidi:embed; text-align:left;
+  background:#1e2b3a; color:#e6f1ff; padding:14px 16px;
+  border-radius:10px; border-right:5px solid var(--accent,#1565c0);
+  overflow-x:auto;
+  font-family:"Consolas","Courier New",monospace;
+  font-size:13.5px; line-height:1.75; margin:12px 0;
+  page-break-inside:avoid;
+}
+pre .cmt{ color:#8fd6a0; }
+pre .kw{ color:#7fc4ff; }
+pre .str{ color:#ffd07a; }
+pre .num{ color:#ff9e64; }
+pre .type{ color:#c792ea; }
+code.ltr{
+  direction:ltr; unicode-bidi:embed; display:inline-block;
+  background:#eef4fb; color:#0d47a1;
+  padding:1px 7px; border-radius:5px;
+  font-family:"Consolas","Courier New",monospace; font-size:13px;
+}
+.ltr{ direction:ltr; unicode-bidi:embed; }
+
+/* ===== INFO BOXES ===== */
+.box,.warn,.ok{
+  padding:12px 16px; border-radius:10px; margin:14px 0;
+  font-size:14.8px; page-break-inside:avoid; line-height:1.85;
+}
+.box{ background:#e8f2fd; border-right:5px solid #1976d2; color:#123a63; }
+.warn{ background:#fff6dd; border-right:5px solid #ef6c00; color:#6b4200; }
+.ok{ background:#e7f7ec; border-right:5px solid #2e7d32; color:#14461f; }
+.box b,.warn b,.ok b{ display:block; margin-bottom:4px; font-size:15px; }
+
+/* ===== SVG WRAPPER ===== */
+.svg-wrap{ margin:20px auto; text-align:center; page-break-inside:avoid; }
+.svg-wrap svg{ max-width:640px; width:100%; height:auto; display:block; margin:0 auto; }
+.svg-caption{ font-size:13px; color:#5a6b7c; margin-top:7px; font-style:italic; }
+svg text{ font-family:"Segoe UI","Tahoma","Arial",sans-serif; font-size:14px; font-weight:600; fill:#1e2a38; }
+.flow-line{ stroke-dasharray:8 6; animation:flowDash 1.2s linear infinite; fill:none; }
+.flow-line.slow{ animation-duration:2.1s; }
+.flow-line.fast{ animation-duration:.7s; }
+.float{ animation:floatY 3s ease-in-out infinite; }
+
+/* ===== EXERCISES ===== */
+.exo-card{
+  border:1.6px solid var(--accent,#1565c0); border-radius:12px;
+  padding:14px 18px; margin:18px 0; background:#fbfdff;
+  page-break-inside:avoid;
+}
+.exo-card .exo-head{
+  font-weight:800; color:var(--accent,#1565c0); font-size:16px; margin-bottom:6px;
+}
+.sol{
+  background:#eefaf1; border-right:5px solid #2e7d32;
+  padding:10px 14px; border-radius:8px; margin-top:12px;
+  font-size:14.5px; page-break-inside:avoid;
+}
+.sol b{ color:#1b5e20; }
+
+/* ===== FOOTER ===== */
+footer{
+  max-width:960px; margin:30px auto 0; text-align:center;
+  color:#7d8fa3; font-size:13px; padding:16px;
+  border-top:1px dashed #cfdff2;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width:720px){
+  body{ font-size:15px; }
+  .hero h1{ font-size:25px; }
+  .hero{ padding:30px 14px 24px; }
+  .sec{ padding:16px 14px; margin:16px 10px; }
+  .toc{ margin:16px 10px 0; padding:16px; }
+  .toc ol{ columns:1; }
+  .sec-title{ font-size:18px; }
+  h3{ font-size:15.5px; }
+  table{ font-size:13.5px; }
+  th,td{ padding:6px 5px; }
+  pre{ font-size:12px; padding:10px 12px; }
+  .print-btn{ top:8px; left:8px; padding:8px 12px; font-size:12.5px; }
+}
+
+/* ===== PRINT ===== */
+@page{ margin:1.4cm; }
+@media print{
+  *{
+    animation:none !important;
+    transition:none !important;
+    -webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important;
+  }
+  body{ background:#fff !important; font-size:12px; }
+  .print-btn{ display:none !important; }
+  .hero{
+    background:#0d47a1 !important; background-image:none !important;
+    border-radius:0; padding:16px 12px; box-shadow:none;
+  }
+  .hero h1{ font-size:21px; }
+  .hero .sub{ font-size:11.5px; }
+  .chip{ font-size:10px; padding:2px 9px; }
+  .toc{ box-shadow:none; padding:9px 12px; margin:8px 0; font-size:11px; }
+  .toc h2{ font-size:13px; }
+  .toc a{ font-size:11px; }
+  .sec{ box-shadow:none; padding:9px 12px; margin:9px 0; border-radius:0; page-break-inside:auto; }
+  .sec-title{ font-size:15px; margin-bottom:8px; padding-bottom:6px; }
+  .badge{ width:26px; height:26px; font-size:12px; }
+  h3{ font-size:12.5px; margin:12px 0 6px; }
+  p,ul,ol{ font-size:11.5px; }
+  table{ font-size:11px; }
+  th,td{ padding:4px 6px; }
+  pre{ font-size:11px; padding:8px 10px; line-height:1.6; }
+  code.ltr{ font-size:10.5px; }
+  .box,.warn,.ok{ font-size:11.5px; padding:8px 10px; }
+  .exo-card{ font-size:11.5px; padding:8px 10px; }
+  .exo-card .exo-head{ font-size:12px; }
+  .sol{ font-size:11px; padding:7px 10px; }
+  .svg-caption{ font-size:10px; }
+  .svg-wrap svg{ max-width:100%; }
+  h2,h3{ page-break-after:avoid; }
+  table,pre,.box,.warn,.ok,.exo-card,.toc,.svg-wrap,.sol{ page-break-inside:avoid; }
+  footer{ font-size:10px; padding:8px; }
+}
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <h1>البرمجة الكائنية بلغة <span dir="ltr">C++</span></h1>
+  <p class="sub">POO en C++ — من الأساسيات إلى الأصناف والوراثة وتعدد الأشكال</p>
+  <div class="chips">
+    <span class="chip">الأصناف والكائنات</span>
+    <span class="chip">البناء والهدم</span>
+    <span class="chip">التغليف</span>
+    <span class="chip">الوراثة</span>
+    <span class="chip">تعدد الأشكال</span>
+    <span class="chip">تحميل العمليات</span>
+    <span class="chip">تمارين محلولة <span class="live-dot"></span></span>
+  </div>
+</header>
+
+<!-- ===================== TOC ===================== -->
+<nav class="toc">
+  <h2>📑 جدول المحتويات</h2>
+  <ol>
+    <li><a href="#s0">تذكير بالقواعد الأساسية والهيكل العام</a></li>
+    <li><a href="#s1">الأصناف والكائنات: التصريح والأنواع</a></li>
+    <li><a href="#s2">البناء والهدم (Constructeur / Destructeur)</a></li>
+    <li><a href="#s3">الطرق والمؤشر this</a></li>
+    <li><a href="#s4">التغليف (Encapsulation)</a></li>
+    <li><a href="#s5">الوراثة (Héritage)</a></li>
+    <li><a href="#s6">تعدد الأشكال (Polymorphisme)</a></li>
+    <li><a href="#s7">المصفوفات ومتجهات الكائنات</a></li>
+    <li><a href="#s8">البنية struct مقابل الصنف class</a></li>
+    <li><a href="#s9">الأخطاء الشائعة للمبتدئين</a></li>
+    <li><a href="#s10">الجدول التلخيصي الشامل</a></li>
+    <li><a href="#s11">تمارين تطبيقية محلولة</a></li>
+  </ol>
+</nav>
+
+<!-- ===================== SECTION 0 ===================== -->
+<section class="sec c-slate" id="s0">
+  <h2 class="sec-title"><span class="badge">0</span> تذكير بالقواعد الأساسية والهيكل العام</h2>
+
+  <h3>0.1 مصطلحات أساسية</h3>
+  <table>
+    <thead>
+      <tr><th>المصطلح</th><th>بالفرنسية</th><th>التعريف المبسّط</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>الصنف</td><td>Classe</td><td class="right">قالب يحدّد الخصائص والطرق</td></tr>
+      <tr><td>الكائن</td><td>Objet</td><td class="right">نسخة حيّة من الصنف</td></tr>
+      <tr><td>الخاصية</td><td>Attribut</td><td class="right">متغيّر داخل الصنف</td></tr>
+      <tr><td>الطريقة</td><td>Méthode</td><td class="right">دالة داخل الصنف</td></tr>
+      <tr><td>المُنشئ</td><td>Constructeur</td><td class="right">دالة تُنفَّذ عند إنشاء الكائن</td></tr>
+      <tr><td>الهادم</td><td>Destructeur</td><td class="right">دالة تُنفَّذ عند إتلاف الكائن</td></tr>
+      <tr><td>التغليف</td><td>Encapsulation</td><td class="right">إخفاء البيانات الداخلية</td></tr>
+      <tr><td>الوراثة</td><td>Héritage</td><td class="right">صنف يرث من صنف آخر</td></tr>
+      <tr><td>تعدد الأشكال</td><td>Polymorphisme</td><td class="right">نفس النداء بسلوك مختلف</td></tr>
+    </tbody>
+  </table>
+
+  <h3>0.2 الهيكل العام لبرنامج C++</h3>
+  <pre><span class="kw">#include</span> &lt;iostream&gt;
+<span class="kw">using namespace</span> std;
+
+<span class="type">int</span> <span class="kw">main</span>() {
+    cout &lt;&lt; <span class="str">"Hello, C++ !"</span> &lt;&lt; endl;
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+
+  <table>
+    <thead>
+      <tr><th>السطر</th><th>الدور</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">#include &lt;iostream&gt;</code></td><td class="right">استيراد مكتبة الإدخال/الإخراج</td></tr>
+      <tr><td><code class="ltr">using namespace std;</code></td><td class="right">السماح باستعمال cout و endl مباشرة</td></tr>
+      <tr><td><code class="ltr">int main()</code></td><td class="right">نقطة انطلاق التنفيذ</td></tr>
+      <tr><td><code class="ltr">return 0;</code></td><td class="right">إرجاع رمز النجاح</td></tr>
+    </tbody>
+  </table>
+
+  <h3>0.3 الترجمة (Compilation)</h3>
+  <pre>g++ -o programme programme.cpp
+./programme</pre>
+
+  <div class="box">
+    <b>💡 ملاحظة</b>
+    في C++ كل سطر ينتهي بـ <code class="ltr">;</code> (نقطة فاصلة). نسيانها هو الخطأ الأول لكل مبتدئ.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 300" role="img" aria-label="مخطط الهيكل العام لبرنامج C++">
+      <defs>
+        <marker id="arr0" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 Z" fill="#37474f"/>
+        </marker>
+      </defs>
+      <path class="flow-line" d="M320,66 L320,100" stroke="#37474f" stroke-width="2" marker-end="url(#arr0)"/>
+      <path class="flow-line slow" d="M320,146 L320,180" stroke="#37474f" stroke-width="2" marker-end="url(#arr0)"/>
+      <path class="flow-line fast" d="M320,226 L320,260" stroke="#37474f" stroke-width="2" marker-end="url(#arr0)"/>
+
+      <rect x="220" y="20" width="200" height="46" rx="12" fill="#37474f"/>
+      <text x="320" y="49" text-anchor="middle" fill="#ffffff" font-size="15">مصدر #include</text>
+
+      <rect x="220" y="100" width="200" height="46" rx="12" fill="#1565c0"/>
+      <text x="320" y="129" text-anchor="middle" fill="#ffffff" font-size="15">main() البداية</text>
+
+      <rect x="220" y="180" width="200" height="46" rx="12" fill="#ef6c00"/>
+      <text x="320" y="209" text-anchor="middle" fill="#ffffff" font-size="15">التعليمات</text>
+
+      <rect x="220" y="260" width="200" height="46" rx="12" fill="#2e7d32"/>
+      <text x="320" y="289" text-anchor="middle" fill="#ffffff" font-size="15">return 0 النهاية</text>
+
+      <circle r="5" fill="#1565c0">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M320,66 L320,100" begin="0s"/>
+      </circle>
+      <circle r="5" fill="#ef6c00">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M320,146 L320,180" begin="0.6s"/>
+      </circle>
+      <circle r="5" fill="#2e7d32">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M320,226 L320,260" begin="1.2s"/>
+      </circle>
+    </svg>
+    <p class="svg-caption">شكل 1: مسار التنفيذ العام لبرنامج C++ من البداية إلى النهاية.</p>
+  </div>
+</section>
+
+<!-- ===================== SECTION 1 ===================== -->
+<section class="sec c-blue" id="s1">
+  <h2 class="sec-title"><span class="badge">1</span> الأصناف والكائنات: التصريح والأنواع</h2>
+
+  <h3>1.1 القاعدة</h3>
+  <p>الصنف <b>قالب</b>، والكائن <b>نسخة</b> منه. نصرّح بالصنف مرة واحدة، ثم ننشئ منه ما نشاء من الكائنات.</p>
+
+  <pre><span class="kw">class</span> Personne {
+<span class="kw">private</span>:
+    string nom;
+    <span class="type">int</span> age;
+
+<span class="kw">public</span>:
+    <span class="type">void</span> init(string n, <span class="type">int</span> a) {
+        nom = n;
+        age = a;
+    }
+    <span class="type">void</span> afficher() {
+        cout &lt;&lt; nom &lt;&lt; <span class="str">" "</span> &lt;&lt; age &lt;&lt; endl;
+    }
+};
+
+<span class="type">int</span> <span class="kw">main</span>() {
+    Personne p1;
+    p1.init(<span class="str">"Ali"</span>, <span class="num">20</span>);
+    p1.afficher();
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+
+  <div class="ok">
+    <b>✅ تحقّق</b>
+    الناتج على الشاشة: <code class="ltr">Ali 20</code>. الكائن <code class="ltr">p1</code> يحمل القيم <code class="ltr">"Ali"</code> و <code class="ltr">20</code>.
+  </div>
+
+  <div class="box">
+    <b>💡 نقطة أساسية</b>
+    <code class="ltr">private</code> يخفي البيانات داخل الصنف، و <code class="ltr">public</code> يفتحها للعالم الخارجي. هذا هو جوهر <b>التغليف</b>.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 340" role="img" aria-label="تشريح الصنف في C++">
+      <rect x="160" y="20" width="320" height="300" rx="14" fill="#ffffff" stroke="#1565c0" stroke-width="3"/>
+
+      <rect x="160" y="20" width="320" height="52" rx="14" fill="#1565c0"/>
+      <text x="320" y="54" text-anchor="middle" fill="#ffffff" font-size="18" font-family="Consolas, monospace">Personne</text>
+
+      <line x1="160" y1="72" x2="480" y2="72" stroke="#1565c0" stroke-width="2"/>
+      <text x="350" y="102" font-size="14" fill="#1565c0" font-family="Consolas, monospace">- nom : string</text>
+      <text x="350" y="128" font-size="14" fill="#1565c0" font-family="Consolas, monospace">- age : int</text>
+
+      <line x1="160" y1="150" x2="480" y2="150" stroke="#1565c0" stroke-width="2"/>
+      <text x="350" y="182" font-size="14" fill="#1565c0" font-family="Consolas, monospace">+ init(string,int)</text>
+      <text x="350" y="210" font-size="14" fill="#1565c0" font-family="Consolas, monospace">+ afficher()</text>
+
+      <text x="90" y="115" text-anchor="middle" font-size="14" fill="#5a6b7c">الخصائص</text>
+      <text x="90" y="190" text-anchor="middle" font-size="14" fill="#5a6b7c">الطرق</text>
+
+      <text x="530" y="115" text-anchor="middle" font-size="13" fill="#c62828">private</text>
+      <text x="530" y="190" text-anchor="middle" font-size="13" fill="#2e7d32">public</text>
+    </svg>
+    <p class="svg-caption">شكل 2: تشريح صنف Personne — الخصائص خاصة والطرق عامة.</p>
+  </div>
+
+  <h3>1.2 إنشاء الكائنات</h3>
+  <table>
+    <thead>
+      <tr><th>الطريقة</th><th>الكتابة</th><th>ملاحظة</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>على المكدّس</td><td><code class="ltr">Personne p1;</code></td><td class="right">يُتلف تلقائياً عند الخروج من النطاق</td></tr>
+      <tr><td>بمعاملات</td><td><code class="ltr">Personne p2("Sara", 22);</code></td><td class="right">يستدعي المُنشئ ذا المعاملات</td></tr>
+      <tr><td>على الكومة</td><td><code class="ltr">Personne* p3 = new Personne();</code></td><td class="right">يجب تحريره بـ <code class="ltr">delete</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn">
+    <b>⚠️ انتبه</b>
+    كل كائن يُنشأ بـ <code class="ltr">new</code> يجب أن يُحرَّر بـ <code class="ltr">delete</code>، وإلا وقع <b>تسريب ذاكرة</b> <span dir="ltr">(memory leak)</span>.
+  </div>
+</section>
+
+<!-- ===================== SECTION 2 ===================== -->
+<section class="sec c-green" id="s2">
+  <h2 class="sec-title"><span class="badge">2</span> البناء والهدم <span dir="ltr">(Constructeur / Destructeur)</span></h2>
+
+  <h3>2.1 القاعدة</h3>
+  <table>
+    <thead>
+      <tr><th>العنصر</th><th>الكتابة</th><th>متى يُنفَّذ ؟</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>المُنشئ</td><td><code class="ltr">Personne(...)</code></td><td class="right">تلقائياً عند إنشاء الكائن</td></tr>
+      <tr><td>الهادم</td><td><code class="ltr">~Personne()</code></td><td class="right">تلقائياً عند إتلاف الكائن</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 مثال كامل</h3>
+  <pre><span class="kw">class</span> Personne {
+<span class="kw">private</span>:
+    string nom;
+    <span class="type">int</span> age;
+
+<span class="kw">public</span>:
+    <span class="cmt">// Constructeur</span>
+    Personne(string n, <span class="type">int</span> a) : nom(n), age(a) {
+        cout &lt;&lt; <span class="str">"Construction de "</span> &lt;&lt; nom &lt;&lt; endl;
+    }
+
+    <span class="cmt">// Destructeur</span>
+    ~Personne() {
+        cout &lt;&lt; <span class="str">"Destruction de "</span> &lt;&lt; nom &lt;&lt; endl;
+    }
+
+    <span class="type">void</span> afficher() {
+        cout &lt;&lt; nom &lt;&lt; <span class="str">" "</span> &lt;&lt; age &lt;&lt; endl;
+    }
+};
+
+<span class="type">int</span> <span class="kw">main</span>() {
+    Personne p(<span class="str">"Ali"</span>, <span class="num">20</span>);
+    p.afficher();
+    <span class="kw">return</span> <span class="num">0</span>;  <span class="cmt">// ← هنا يُستدعى ~Personne()</span>
+}</pre>
+
+  <h3>2.3 تتبّع التنفيذ</h3>
+  <table>
+    <thead>
+      <tr><th>اللحظة</th><th>ما يحدث</th><th>الناتج</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>إنشاء <code class="ltr">p</code></td><td><code class="ltr">Personne("Ali", 20)</code></td><td><code class="ltr">Construction de Ali</code></td></tr>
+      <tr><td>نداء <code class="ltr">p.afficher()</code></td><td>طباعة الاسم والعمر</td><td><code class="ltr">Ali 20</code></td></tr>
+      <tr><td>نهاية <code class="ltr">main()</code></td><td><code class="ltr">~Personne()</code></td><td><code class="ltr">Destruction de Ali</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="ok">
+    <b>✅ تحقّق</b>
+    الترتيب دائماً: <b>بناء ← استعمال ← هدم</b>. الهادم يُنفَّذ في عكس ترتيب البناء عندما نُتلف عدّة كائنات.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 220" role="img" aria-label="دورة حياة الكائن: بناء ثم استعمال ثم هدم">
+      <defs>
+        <marker id="arr2" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 Z" fill="#2e7d32"/>
+        </marker>
+      </defs>
+
+      <path class="flow-line" d="M160,110 L200,110" stroke="#2e7d32" stroke-width="2" marker-end="url(#arr2)"/>
+      <path class="flow-line slow" d="M330,110 L370,110" stroke="#2e7d32" stroke-width="2" marker-end="url(#arr2)"/>
+
+      <rect x="30" y="70" width="130" height="80" rx="14" fill="#2e7d32"/>
+      <text x="95" y="105" text-anchor="middle" fill="#ffffff" font-size="15">المُنشئ</text>
+      <text x="95" y="130" text-anchor="middle" fill="#c8f5d3" font-size="12" font-family="Consolas, monospace">Personne()</text>
+
+      <rect x="200" y="70" width="130" height="80" rx="14" fill="#1565c0"/>
+      <text x="265" y="105" text-anchor="middle" fill="#ffffff" font-size="15">الاستعمال</text>
+      <text x="265" y="130" text-anchor="middle" fill="#cfe4ff" font-size="12" font-family="Consolas, monospace">p.afficher()</text>
+
+      <rect x="370" y="70" width="130" height="80" rx="14" fill="#c62828"/>
+      <text x="435" y="105" text-anchor="middle" fill="#ffffff" font-size="15">الهادم</text>
+      <text x="435" y="130" text-anchor="middle" fill="#ffd2d2" font-size="12" font-family="Consolas, monospace">~Personne()</text>
+
+      <circle r="5" fill="#2e7d32">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M160,110 L200,110" begin="0s"/>
+      </circle>
+      <circle r="5" fill="#c62828">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M330,110 L370,110" begin="0.8s"/>
+      </circle>
+    </svg>
+    <p class="svg-caption">شكل 3: دورة حياة الكائن — من البناء إلى الهدم.</p>
+  </div>
+
+  <h3>2.4 قائمة التهيئة (Initializer list)</h3>
+  <pre>Personne(string n, <span class="type">int</span> a) : nom(n), age(a) { }
+<span class="cmt">// أفضل من:</span>
+Personne(string n, <span class="type">int</span> a) { nom = n; age = a; }</pre>
+
+  <div class="box">
+    <b>💡 لماذا قائمة التهيئة ؟</b>
+    لأنها تُهيّئ الخصائص مباشرة عند إنشائها، بدلاً من إنشائها فارغة ثم إسناد قيمة لها. أسرع وأنظف.
+  </div>
+</section>
+
+<!-- ===================== SECTION 3 ===================== -->
+<section class="sec c-orange" id="s3">
+  <h2 class="sec-title"><span class="badge">3</span> الطرق والمؤشر <span dir="ltr">this</span></h2>
+
+  <h3>3.1 القاعدة</h3>
+  <p>الطريقة هي دالة تعمل على الكائن. داخل الطريقة، <code class="ltr">this</code> هو <b>مؤشر إلى الكائن الحالي</b>.</p>
+
+  <h3>3.2 مثال: صنف Compteur</h3>
+  <pre><span class="kw">class</span> Compteur {
+<span class="kw">private</span>:
+    <span class="type">int</span> n;
+
+<span class="kw">public</span>:
+    Compteur() : n(<span class="num">0</span>) {}
+
+    <span class="type">void</span> incrementer() {
+        this-&gt;n++;
+    }
+
+    <span class="type">void</span> incrementer(<span class="type">int</span> pas) {
+        this-&gt;n += pas;
+    }
+
+    <span class="type">int</span> get() <span class="kw">const</span> {
+        <span class="kw">return</span> this-&gt;n;
+    }
+};
+
+<span class="type">int</span> <span class="kw">main</span>() {
+    Compteur c;
+    c.incrementer();       <span class="cmt">// n = 1</span>
+    c.incrementer(<span class="num">3</span>);    <span class="cmt">// n = 4</span>
+    cout &lt;&lt; c.get() &lt;&lt; endl;
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+
+  <div class="ok">
+    <b>✅ تحقّق</b>
+    <code class="ltr">0 + 1 + 3 = 4</code> ← الناتج <code class="ltr">4</code>.
+  </div>
+
+  <h3>3.3 تحميل الطرق <span dir="ltr">(Surcharge de méthodes)</span></h3>
+  <table>
+    <thead>
+      <tr><th>الطريقة</th><th>عدد المعاملات</th><th>الفرق</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">incrementer()</code></td><td>0</td><td class="right">يزيد بـ 1</td></tr>
+      <tr><td><code class="ltr">incrementer(int pas)</code></td><td>1</td><td class="right">يزيد بالقيمة المُمرَّرة</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    <b>💡 <code class="ltr">const</code> في نهاية الطريقة</b>
+    <code class="ltr">int get() const</code> تعني: هذه الطريقة <b>لا تُعدّل</b> الكائن. محاولة كتابة <code class="ltr">this-&gt;n++;</code> داخلها تُنتج خطأ من المترجم.
+  </div>
+</section>
+
+<!-- ===================== SECTION 4 ===================== -->
+<section class="sec c-purple" id="s4">
+  <h2 class="sec-title"><span class="badge">4</span> التغليف <span dir="ltr">(Encapsulation)</span></h2>
+
+  <h3>4.1 القاعدة</h3>
+  <table>
+    <thead>
+      <tr><th>مُحدِّد الوصول</th><th>الوصول من داخل الصنف</th><th>الوصول من خارجه</th><th>الوصول من الأصناف الوريثة</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">private</code></td><td>نعم</td><td>لا</td><td>لا</td></tr>
+      <tr><td><code class="ltr">protected</code></td><td>نعم</td><td>لا</td><td>نعم</td></tr>
+      <tr><td><code class="ltr">public</code></td><td>نعم</td><td>نعم</td><td>نعم</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.2 مثال: صنف Compte مع تحقّق من القيم</h3>
+  <pre><span class="kw">class</span> Compte {
+<span class="kw">private</span>:
+    <span class="type">double</span> solde;
+
+<span class="kw">public</span>:
+    Compte(<span class="type">double</span> s) : solde(s) {}
+
+    <span class="type">double</span> getSolde() <span class="kw">const</span> { <span class="kw">return</span> solde; }
+
+    <span class="type">void</span> deposer(<span class="type">double</span> m) {
+        <span class="kw">if</span> (m &gt; <span class="num">0</span>) solde += m;
+    }
+
+    <span class="type">void</span> retirer(<span class="type">double</span> m) {
+        <span class="kw">if</span> (m &gt; <span class="num">0</span> &amp;&amp; m &lt;= solde) solde -= m;
+    }
+};
+
+<span class="type">int</span> <span class="kw">main</span>() {
+    Compte c(<span class="num">100</span>);
+    c.deposer(<span class="num">50</span>);   <span class="cmt">// solde = 150</span>
+    c.retirer(<span class="num">30</span>);  <span class="cmt">// solde = 120</span>
+    c.retirer(<span class="num">200</span>); <span class="cmt">// تجاهل: 200 > 120</span>
+    cout &lt;&lt; c.getSolde() &lt;&lt; endl;
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+
+  <h3>4.3 تتبّع الحساب</h3>
+  <table>
+    <thead>
+      <tr><th>العملية</th><th>الشرط</th><th>solde بعد</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>بناء <code class="ltr">Compte(100)</code></td><td>—</td><td><code class="ltr">100</code></td></tr>
+      <tr><td><code class="ltr">deposer(50)</code></td><td><code class="ltr">50 &gt; 0</code> ✓</td><td><code class="ltr">150</code></td></tr>
+      <tr><td><code class="ltr">retirer(30)</code></td><td><code class="ltr">30 &gt; 0 &amp;&amp; 30 &lt;= 150</code> ✓</td><td><code class="ltr">120</code></td></tr>
+      <tr><td><code class="ltr">retirer(200)</code></td><td><code class="ltr">200 &lt;= 120</code> ✗</td><td><code class="ltr">120</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="ok">
+    <b>✅ تحقّق</b>
+    النتيجة النهائية <code class="ltr">120</code>. محاولة السحب المفرط تمّت <b>رفضها</b> — وهذا بفضل التغليف: لا يمكن لأي كود خارجي أن يعدّل الرصيد مباشرة.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 260" role="img" aria-label="مبدأ التغليف: واجهة عامة حول بيانات خاصة">
+      <!-- Public interface -->
+      <rect x="120" y="20" width="400" height="80" rx="14" fill="#f3e8fb" stroke="#6a1b9a" stroke-width="2.5"/>
+      <text x="320" y="48" text-anchor="middle" font-size="14" fill="#6a1b9a" font-weight="700">الواجهة العامة (public)</text>
+      <text x="180" y="76" text-anchor="middle" font-size="13" fill="#6a1b9a" font-family="Consolas, monospace">getSolde()</text>
+      <text x="320" y="76" text-anchor="middle" font-size="13" fill="#6a1b9a" font-family="Consolas, monospace">deposer(m)</text>
+      <text x="460" y="76" text-anchor="middle" font-size="13" fill="#6a1b9a" font-family="Consolas, monospace">retirer(m)</text>
+
+      <!-- Arrow -->
+      <path class="flow-line" d="M320,100 L320,140" stroke="#6a1b9a" stroke-width="2" marker-end="url(#arr4)"/>
+      <defs>
+        <marker id="arr4" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 Z" fill="#6a1b9a"/>
+        </marker>
+      </defs>
+
+      <!-- Private data -->
+      <rect x="120" y="140" width="400" height="90" rx="14" fill="#fde8f0" stroke="#ad1457" stroke-width="2.5"/>
+      <text x="320" y="170" text-anchor="middle" font-size="14" fill="#ad1457" font-weight="700">البيانات الخاصة (private)</text>
+      <text x="320" y="200" text-anchor="middle" font-size="15" fill="#ad1457" font-family="Consolas, monospace">solde</text>
+      <text x="320" y="220" text-anchor="middle" font-size="12" fill="#ad1457">محميّة من الوصول المباشر</text>
+
+      <circle r="5" fill="#6a1b9a">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M320,100 L320,140" begin="0s"/>
+      </circle>
+    </svg>
+    <p class="svg-caption">شكل 4: التغليف — الواجهة العامة تحمي البيانات الخاصة.</p>
+  </div>
+
+  <div class="warn">
+    <b>⚠️ خطأ شائع</b>
+    ترك كل الخصائص <code class="ltr">public</code> يُفقد فائدة الصنف ويجعله مجرّد <code class="ltr">struct</code>. التغليف يعني: <b>بيانات خاصة + وصول محكوم عبر طرق</b>.
+  </div>
+</section>
+
+<!-- ===================== SECTION 5 ===================== -->
+<section class="sec c-teal" id="s5">
+  <h2 class="sec-title"><span class="badge">5</span> الوراثة <span dir="ltr">(Héritage)</span></h2>
+
+  <h3>5.1 القاعدة</h3>
+  <p>صنف <b>يرث</b> من صنف آخر كل خصائصه وطرقه العامة والمحمية. نكتب:</p>
+  <pre><span class="kw">class</span> الوريث : <span class="kw">public</span> الأب { ... };</pre>
+
+  <h3>5.2 مثال: حيوانات</h3>
+  <pre><span class="kw">class</span> Animal {
+<span class="kw">protected</span>:
+    string nom;
+<span class="kw">public</span>:
+    Animal(string n) : nom(n) {}
+    <span class="type">void</span> manger() { cout &lt;&lt; nom &lt;&lt; <span class="str">" mange"</span> &lt;&lt; endl; }
+    <span class="kw">virtual</span> <span class="type">void</span> crier() { cout &lt;&lt; <span class="str">"..."</span> &lt;&lt; endl; }
+};
+
+<span class="kw">class</span> Chien : <span class="kw">public</span> Animal {
+<span class="kw">public</span>:
+    Chien(string n) : Animal(n) {}
+    <span class="type">void</span> crier() <span class="kw">override</span> { cout &lt;&lt; nom &lt;&lt; <span class="str">" aboie"</span> &lt;&lt; endl; }
+};
+
+<span class="kw">class</span> Chat : <span class="kw">public</span> Animal {
+<span class="kw">public</span>:
+    Chat(string n) : Animal(n) {}
+    <span class="type">void</span> crier() <span class="kw">override</span> { cout &lt;&lt; nom &lt;&lt; <span class="str">" miaule"</span> &lt;&lt; endl; }
+};</pre>
+
+  <h3>5.3 تتبّع التنفيذ</h3>
+  <table>
+    <thead>
+      <tr><th>العبارة</th><th>ما يُستدعى</th><th>الناتج</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="ltr">Chien c("Rex")</code></td><td><code class="ltr">Animal("Rex")</code> ثم <code class="ltr">Chien("Rex")</code></td><td>—</td></tr>
+      <tr><td><code class="ltr">c.manger()</code></td><td><code class="ltr">Animal::manger()</code></td><td><code class="ltr">Rex mange</code></td></tr>
+      <tr><td><code class="ltr">c.crier()</code></td><td><code class="ltr">Chien::crier()</code></td><td><code class="ltr">Rex aboie</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="ok">
+    <b>✅ تحقّق</b>
+    <code class="ltr">Chien</code> يرث <code class="ltr">manger()</code> من <code class="ltr">Animal</code>، لكنه يُعيد تعريف <code class="ltr">crier()</code>.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 260" role="img" aria-label="شجرة الوراثة: Animal يرث منها Chien و Chat">
+      <defs>
+        <marker id="arr5" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 Z" fill="#00695c"/>
+        </marker>
+      </defs>
+
+      <path class="flow-line" d="M320,80 L320,120" stroke="#00695c" stroke-width="2" marker-end="url(#arr5)"/>
+      <path class="flow-line slow" d="M180,120 L180,160" stroke="#00695c" stroke-width="2" marker-end="url(#arr5)"/>
+      <path class="flow-line slow" d="M460,120 L460,160" stroke="#00695c" stroke-width="2" marker-end="url(#arr5)"/>
+
+      <!-- Base -->
+      <rect x="230" y="30" width="180" height="52" rx="12" fill="#00695c"/>
+      <text x="320" y="62" text-anchor="middle" fill="#ffffff" font-size="15" font-family="Consolas, monospace">Animal</text>
+
+      <!-- Mid connector -->
+      <line x1="180" y1="130" x2="460" y2="130" stroke="#00695c" stroke-width="2"/>
+      <line x1="320" y1="82" x2="320" y2="130" stroke="#00695c" stroke-width="2"/>
+
+      <!-- Children -->
+      <rect x="95" y="160" width="170" height="52" rx="12" fill="#2e7d32"/>
+      <text x="180" y="192" text-anchor="middle" fill="#ffffff" font-size="15" font-family="Consolas, monospace">Chien</text>
+
+      <rect x="375" y="160" width="170" height="52" rx="12" fill="#ef6c00"/>
+      <text x="460" y="192" text-anchor="middle" fill="#ffffff" font-size="15" font-family="Consolas, monospace">Chat</text>
+
+      <circle r="5" fill="#00695c">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M320,82 L320,130" begin="0s"/>
+      </circle>
+      <circle r="5" fill="#2e7d32">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M180,130 L180,160" begin="0.5s"/>
+      </circle>
+      <circle r="5" fill="#ef6c00">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M460,130 L460,160" begin="1s"/>
+      </circle>
+    </svg>
+    <p class="svg-caption">شكل 5: شجرة الوراثة — Chien و Chat يرثان من Animal.</p>
+  </div>
+
+  <div class="box">
+    <b>💡 الوراثة <code class="ltr">public</code></b>
+    الكلمة <code class="ltr">public</code> بعد النقطتين مهمّة جداً: <code class="ltr">class Chien : public Animal</code>. نسيانها يجعل الوراثة <code class="ltr">private</code> ويُخفي كل شيء.
+  </div>
+</section>
+
+<!-- ===================== SECTION 6 ===================== -->
+<section class="sec c-red" id="s6">
+  <h2 class="sec-title"><span class="badge">6</span> تعدد الأشكال <span dir="ltr">(Polymorphisme)</span></h2>
+
+  <h3>6.1 القاعدة</h3>
+  <p>الكلمة <code class="ltr">virtual</code> في الصنف الأب تجعل النداء يُحلّ <b>وقت التنفيذ</b> <span dir="ltr">(late binding)</span> بدلاً من وقت الترجمة.</p>
+
+  <h3>6.2 مثال كامل</h3>
+  <pre>Animal* a = <span class="kw">new</span> Chien(<span class="str">"Rex"</span>);
+a-&gt;crier();  <span class="cmt">// ← "Rex aboie" (وليس "..." !)</span>
+<span class="kw">delete</span> a;
+
+Animal* b = <span class="kw">new</span> Chat(<span class="str">"Mimi"</span>);
+b-&gt;crier();  <span class="cmt">// ← "Mimi miaule"</span>
+<span class="kw">delete</span> b;</pre>
+
+  <h3>6.3 الفرق بين <code class="ltr">virtual</code> وبدونه</h3>
+  <table>
+    <thead>
+      <tr><th>الحالة</th><th>النداء عبر <code class="ltr">Animal*</code></th><th>الناتج</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>مع <code class="ltr">virtual</code></td><td>يُحلّ وقت التنفيذ</td><td><code class="ltr">Rex aboie</code></td></tr>
+      <tr><td>بدون <code class="ltr">virtual</code></td><td>يُحلّ وقت الترجمة</td><td><code class="ltr">...</code> (طريقة الأب)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    <b>💡 القاعدة الذهبية</b>
+    إذا كان الصنف يحتوي على طريقة ستُعاد كتابتها في الأصناف الوريثة، ضع <code class="ltr">virtual</code> أمامها في الصنف الأب. ولا تنسَ <code class="ltr">override</code> في الوريث (تُنبّهك لأخطاء الكتابة).
+  </div>
+
+  <h3>6.4 الفائدة العملية</h3>
+  <pre><span class="type">void</span> faireCrier(Animal* a) {
+    a-&gt;crier();  <span class="cmt">// polymorphique</span>
+}
+
+<span class="type">int</span> <span class="kw">main</span>() {
+    Chien c(<span class="str">"Rex"</span>);
+    Chat  k(<span class="str">"Mimi"</span>);
+    faireCrier(&amp;c);   <span class="cmt">// Rex aboie</span>
+    faireCrier(&amp;k);   <span class="cmt">// Mimi miaule</span>
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 260" role="img" aria-label="تعدد الأشكال: نفس النداء بسلوك مختلف حسب الكائن">
+      <defs>
+        <marker id="arr6" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 Z" fill="#c62828"/>
+        </marker>
+      </defs>
+
+      <!-- Pointer -->
+      <rect x="20" y="100" width="140" height="60" rx="12" fill="#1565c0"/>
+      <text x="90" y="128" text-anchor="middle" fill="#ffffff" font-size="14" font-family="Consolas, monospace">Animal* a</text>
+      <text x="90" y="148" text-anchor="middle" fill="#cfe4ff" font-size="12">مؤشر</text>
+
+      <!-- Two targets -->
+      <rect x="280" y="40" width="150" height="60" rx="12" fill="#2e7d32"/>
+      <text x="355" y="68" text-anchor="middle" fill="#ffffff" font-size="14" font-family="Consolas, monospace">Chien</text>
+      <text x="355" y="88" text-anchor="middle" fill="#c8f5d3" font-size="12">crier() → aboie</text>
+
+      <rect x="280" y="160" width="150" height="60" rx="12" fill="#ef6c00"/>
+      <text x="355" y="188" text-anchor="middle" fill="#ffffff" font-size="14" font-family="Consolas, monospace">Chat</text>
+      <text x="355" y="208" text-anchor="middle" fill="#ffe6cc" font-size="12">crier() → miaule</text>
+
+      <!-- Lines -->
+      <path class="flow-line" d="M160,120 L280,70" stroke="#c62828" stroke-width="2" marker-end="url(#arr6)"/>
+      <path class="flow-line slow" d="M160,140 L280,190" stroke="#c62828" stroke-width="2" marker-end="url(#arr6)"/>
+
+      <!-- Result -->
+      <rect x="470" y="50" width="150" height="40" rx="10" fill="#ffffff" stroke="#2e7d32" stroke-width="2"/>
+      <text x="545" y="76" text-anchor="middle" font-size="12" fill="#2e7d32" font-family="Consolas, monospace">"Rex aboie"</text>
+
+      <rect x="470" y="170" width="150" height="40" rx="10" fill="#ffffff" stroke="#ef6c00" stroke-width="2"/>
+      <text x="545" y="196" text-anchor="middle" font-size="12" fill="#ef6c00" font-family="Consolas, monospace">"Mimi miaule"</text>
+
+      <circle r="5" fill="#2e7d32">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M160,120 L280,70" begin="0s"/>
+      </circle>
+      <circle r="5" fill="#ef6c00">
+        <animateMotion dur="2s" repeatCount="indefinite" path="M160,140 L280,190" begin="0.8s"/>
+      </circle>
+    </svg>
+    <p class="svg-caption">شكل 6: تعدد الأشكال — نفس المؤشر Animal* يستدعي سلوكاً مختلفاً حسب الكائن الفعلي.</p>
+  </div>
+
+  <div class="warn">
+    <b>⚠️ خطأ شائع</b>
+    نسيان <code class="ltr">virtual</code> في الصنف الأب ← النداء عبر المؤشر يستدعي طريقة الأب دائماً، ويضيع تعدد الأشكال.
+  </div>
+</section>
+
+<!-- ===================== SECTION 7 ===================== -->
+<section class="sec c-pink" id="s7">
+  <h2 class="sec-title"><span class="badge">7</span> المصفوفات ومتجهات الكائنات</h2>
+
+  <h3>7.1 القاعدة</h3>
+  <p>يمكن تجميع الكائنات في <b>مصفوفة</b> أو <b>متجه</b> <code class="ltr">vector</code>، والمرور عليها بحلقة <code class="ltr">for</code>.</p>
+
+  <h3>7.2 مثال: مصفوفة كائنات</h3>
+  <pre>Personne tab[<span class="num">3</span>] = {
+    Personne(<span class="str">"Ali"</span>, <span class="num">20</span>),
+    Personne(<span class="str">"Sara"</span>, <span class="num">22</span>),
+    Personne(<span class="str">"Omar"</span>, <span class="num">19</span>)
+};
+
+<span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; <span class="num">3</span>; i++) {
+    tab[i].afficher();
+}</pre>
+
+  <h3>7.3 مثال مع <code class="ltr">vector</code></h3>
+  <pre><span class="kw">#include</span> &lt;vector&gt;
+
+vector&lt;Personne&gt; v;
+v.push_back(Personne(<span class="str">"Ali"</span>, <span class="num">20</span>));
+v.push_back(Personne(<span class="str">"Sara"</span>, <span class="num">22</span>));
+
+<span class="kw">for</span> (<span class="kw">const</span> Personne&amp; p : v) {
+    p.afficher();
+}</pre>
+
+  <div class="ok">
+    <b>✅ تحقّق</b>
+    <code class="ltr">v.size()</code> تُعطي <code class="ltr">2</code>. المرور بـ <code class="ltr">const auto&amp;</code> يتجنّب النسخ ويحافظ على الأداء.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 180" role="img" aria-label="مصفوفة كائنات Personne">
+      <rect x="60" y="40" width="110" height="70" rx="10" fill="#fde8f0" stroke="#ad1457" stroke-width="2.5"/>
+      <text x="115" y="70" text-anchor="middle" font-size="14" fill="#ad1457" font-family="Consolas, monospace">tab[0]</text>
+      <text x="115" y="94" text-anchor="middle" font-size="13" fill="#ad1457">Ali, 20</text>
+
+      <rect x="180" y="40" width="110" height="70" rx="10" fill="#ad1457" stroke="#ad1457" stroke-width="2.5" class="float"/>
+      <text x="235" y="70" text-anchor="middle" font-size="14" fill="#ffffff" font-family="Consolas, monospace">tab[1]</text>
+      <text x="235" y="94" text-anchor="middle" font-size="13" fill="#ffffff">Sara, 22</text>
+
+      <rect x="300" y="40" width="110" height="70" rx="10" fill="#fde8f0" stroke="#ad1457" stroke-width="2.5"/>
+      <text x="355" y="70" text-anchor="middle" font-size="14" fill="#ad1457" font-family="Consolas, monospace">tab[2]</text>
+      <text x="355" y="94" text-anchor="middle" font-size="13" fill="#ad1457">Omar, 19</text>
+
+      <text x="235" y="140" text-anchor="middle" font-size="14" fill="#5a6b7c">الفهرس (index) — يبدأ من 0</text>
+      <text x="115" y="165" text-anchor="middle" font-size="13" fill="#5a6b7c">0</text>
+      <text x="235" y="165" text-anchor="middle" font-size="13" fill="#ad1457">1</text>
+      <text x="355" y="165" text-anchor="middle" font-size="13" fill="#5a6b7c">2</text>
+    </svg>
+    <p class="svg-caption">شكل 7: مصفوفة من الكائنات — الخانة الملوّنة هي الكائن ذو الفهرس 1.</p>
+  </div>
+
+  <div class="warn">
+    <b>⚠️ خطأ شائع</b>
+    الفهرس الأول هو <b>0</b>. في مصفوفة من 3 عناصر، آخر فهرس هو <code class="ltr">2</code>. استعمال <code class="ltr">tab[3]</code> سلوك غير محدّد <span dir="ltr">(undefined behavior)</span>.
+  </div>
+</section>
+
+<!-- ===================== SECTION 8 ===================== -->
+<section class="sec c-indigo" id="s8">
+  <h2 class="sec-title"><span class="badge">8</span> البنية <span dir="ltr">struct</span> مقابل الصنف <span dir="ltr">class</span></h2>
+
+  <h3>8.1 القاعدة</h3>
+  <table>
+    <thead>
+      <tr><th>المعيار</th><th><code class="ltr">struct</code></th><th><code class="ltr">class</code></th></tr>
+    </thead>
+    <tbody>
+      <tr><td>الوصول الافتراضي</td><td><b>public</b></td><td><b>private</b></td></tr>
+      <tr><td>الوراثة الافتراضية</td><td><b>public</b></td><td><b>private</b></td></tr>
+      <tr><td>الطرق والمنشئات</td><td>نعم</td><td>نعم</td></tr>
+      <tr><td>الاستعمال الشائع</td><td>تجميع بيانات بسيطة</td><td>كائنات كاملة مع منطق</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.2 مثال</h3>
+  <pre><span class="kw">struct</span> Point {
+    <span class="type">int</span> x;
+    <span class="type">int</span> y;
+};
+
+<span class="kw">class</span> Vecteur {
+    <span class="type">int</span> x;  <span class="cmt">// private افتراضياً</span>
+    <span class="type">int</span> y;
+<span class="kw">public</span>:
+    Vecteur(<span class="type">int</span> a, <span class="type">int</span> b) : x(a), y(b) {}
+    <span class="type">int</span> getX() <span class="kw">const</span> { <span class="kw">return</span> x; }
+};</pre>
+
+  <div class="box">
+    <b>💡 متى نستعمل ماذا ؟</b>
+    <code class="ltr">struct</code> عندما تريد تجميع بيانات فقط دون منطق (مثل <code class="ltr">Point</code>، <code class="ltr">Couleur</code>). <code class="ltr">class</code> عندما تحتاج تغليفاً وواجهة محكومة.
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 200" role="img" aria-label="مقارنة struct و class">
+      <rect x="60" y="40" width="240" height="130" rx="14" fill="#e3f0fd" stroke="#283593" stroke-width="2.5"/>
+      <text x="180" y="72" text-anchor="middle" font-size="18" fill="#283593" font-family="Consolas, monospace">struct</text>
+      <text x="180" y="102" text-anchor="middle" font-size="14" fill="#283593">أعضاء عامة افتراضياً</text>
+      <text x="180" y="128" text-anchor="middle" font-size="14" fill="#283593" font-family="Consolas, monospace">public par défaut</text>
+      <text x="180" y="152" text-anchor="middle" font-size="13" fill="#5a6b7c">مناسب لبيانات بسيطة</text>
+
+      <rect x="340" y="40" width="240" height="130" rx="14" fill="#f3e8fb" stroke="#6a1b9a" stroke-width="2.5"/>
+      <text x="460" y="72" text-anchor="middle" font-size="18" fill="#6a1b9a" font-family="Consolas, monospace">class</text>
+      <text x="460" y="102" text-anchor="middle" font-size="14" fill="#6a1b9a">أعضاء خاصة افتراضياً</text>
+      <text x="460" y="128" text-anchor="middle" font-size="14" fill="#6a1b9a" font-family="Consolas, monospace">private par défaut</text>
+      <text x="460" y="152" text-anchor="middle" font-size="13" fill="#5a6b7c">مناسب للتغليف والواجهات</text>
+    </svg>
+    <p class="svg-caption">شكل 8: الفرق الجوهري بين struct و class — القيمة الافتراضية للوصول.</p>
+  </div>
+</section>
+
+<!-- ===================== SECTION 9 ===================== -->
+<section class="sec c-orange" id="s9">
+  <h2 class="sec-title"><span class="badge">9</span> الأخطاء الشائعة للمبتدئين</h2>
+
+  <div class="warn">
+    <b>⚠️ الخطأ 1 — نسيان النقطة الفاصلة بعد الصنف</b>
+    <pre><span class="kw">class</span> Personne {
+    <span class="cmt">// ...</span>
+}  <span class="cmt">// ← خطأ: تنقص ;</span></pre>
+    <b>النتيجة:</b> <code class="ltr">error: expected ';' after class definition</code><br>
+    <b>الحل:</b> أضف <code class="ltr">;</code> بعد القوس المُغلِق.
+  </div>
+
+  <div class="warn">
+    <b>⚠️ الخطأ 2 — نسيان <code class="ltr">virtual</code></b>
+    <pre><span class="kw">class</span> Animal {
+<span class="kw">public</span>:
+    <span class="type">void</span> crier() { cout &lt;&lt; <span class="str">"..."</span>; }  <span class="cmt">// ← virtual ناقص</span>
+};
+Animal* a = <span class="kw">new</span> Chien(<span class="str">"Rex"</span>);
+a-&gt;crier();  <span class="cmt">// يطبع "..." وليس "Rex aboie" !</span></pre>
+    <b>الحل:</b> أضف <code class="ltr">virtual</code> في الأب و <code class="ltr">override</code> في الوريث.
+  </div>
+
+  <div class="warn">
+    <b>⚠️ الخطأ 3 — نسيان <code class="ltr">delete</code></b>
+    <pre>Animal* a = <span class="kw">new</span> Chien(<span class="str">"Rex"</span>);
+<span class="cmt">// ... استعمال ...</span>
+<span class="cmt">// ← delete a;  نسي</span></pre>
+    <b>النتيجة:</b> تسريب ذاكرة. الهادم <code class="ltr">~Chien()</code> لا يُستدعى.<br>
+    <b>الحل:</b> استعمل <code class="ltr">delete a;</code> أو <b>مؤشرات ذكية</b> <code class="ltr">unique_ptr</code> / <code class="ltr">shared_ptr</code>.
+  </div>
+
+  <div class="warn">
+    <b>⚠️ الخطأ 4 — نسيان <code class="ltr">public</code> في الوراثة</b>
+    <pre><span class="kw">class</span> Chien : Animal { ... };  <span class="cmt">// ← وراثة private</span></pre>
+    <b>النتيجة:</b> كل ما هو عام في الأب يصبح خاصاً في الوريث.<br>
+    <b>الحل:</b> <code class="ltr">class Chien : public Animal { ... };</code>
+  </div>
+
+  <div class="warn">
+    <b>⚠️ الخطأ 5 — خطأ في اسم المُنشئ</b>
+    <pre><span class="kw">class</span> Personne {
+<span class="kw">public</span>:
+    personne() { }  <span class="cmt">// ← حرف صغير</span>
+};</pre>
+    <b>النتيجة:</b> <code class="ltr">error: ISO C++ forbids declaration of 'personne' with no type</code>.<br>
+    <b>الحل:</b> اسم المُنشئ = اسم الصنف بالضبط (نفس حالة الأحرف).
+  </div>
+</section>
+
+<!-- ===================== SECTION 10 ===================== -->
+<section class="sec c-slate" id="s10">
+  <h2 class="sec-title"><span class="badge">10</span> الجدول التلخيصي الشامل</h2>
+
+  <table>
+    <thead>
+      <tr><th>المفهوم</th><th>الكتابة</th><th>مثال</th><th>ملاحظة</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>الصنف</td><td><code class="ltr">class Nom { ... };</code></td><td><code class="ltr">class Personne { ... };</code></td><td>نقطة فاصلة في النهاية</td></tr>
+      <tr><td>الخاصية</td><td>متغيّر داخل الصنف</td><td><code class="ltr">int age;</code></td><td>خاصة أو عامة</td></tr>
+      <tr><td>الطريقة</td><td>دالة داخل الصنف</td><td><code class="ltr">void afficher() {}</code></td><td>تعمل على الكائن</td></tr>
+      <tr><td>المُنشئ</td><td><code class="ltr">Nom(...)</code></td><td><code class="ltr">Personne(string n)</code></td><td>بلا نوع إرجاع</td></tr>
+      <tr><td>الهادم</td><td><code class="ltr">~Nom()</code></td><td><code class="ltr">~Personne()</code></td><td>يُنفَّذ عند الإتلاف</td></tr>
+      <tr><td>التغليف</td><td><code class="ltr">private / public</code></td><td><code class="ltr">private: int x;</code></td><td>إخفاء البيانات</td></tr>
+      <tr><td>الوراثة</td><td><code class="ltr">class B : public A</code></td><td><code class="ltr">class Chien : public Animal</code></td><td>public إجبارية عملياً</td></tr>
+      <tr><td>تعدد الأشكال</td><td><code class="ltr">virtual</code> / <code class="ltr">override</code></td><td><code class="ltr">virtual void crier();</code></td><td>في الأب virtual</td></tr>
+      <tr><td>الطريقة الثابتة</td><td><code class="ltr">const</code> في النهاية</td><td><code class="ltr">int get() const;</code></td><td>لا تُعدّل الكائن</td></tr>
+      <tr><td>تحميل عملية</td><td><code class="ltr">operator+</code></td><td><code class="ltr">Complexe operator+(...)</code></td><td>عملية مخصّصة</td></tr>
+      <tr><td>صنف مجرّد</td><td><code class="ltr">= 0</code></td><td><code class="ltr">virtual void f() = 0;</code></td><td>لا يُنشأ منه كائن</td></tr>
+      <tr><td>كائن على الكومة</td><td><code class="ltr">new / delete</code></td><td><code class="ltr">Personne* p = new Personne();</code></td><td>يجب تحريره</td></tr>
+      <tr><td>قائمة التهيئة</td><td><code class="ltr">: a(x), b(y)</code></td><td><code class="ltr">Personne(string n) : nom(n) {}</code></td><td>أفضل من الإسناد</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================== SECTION 11 ===================== -->
+<section class="sec c-green" id="s11">
+  <h2 class="sec-title"><span class="badge">11</span> تمارين تطبيقية محلولة</h2>
+
+  <!-- EX 1 -->
+  <div class="exo-card">
+    <div class="exo-head">التمرين 1 — صنف Rectangulaire</div>
+    <p>أنشئ صنفاً <code class="ltr">Rectangle</code> بخصائص <code class="ltr">largeur</code> و <code class="ltr">hauteur</code> (private) ومنشئ، وطرق <code class="ltr">aire()</code> و <code class="ltr">perimetre()</code>.</p>
+    <div class="sol">
+      <b>الحل:</b>
+      <pre><span class="kw">class</span> Rectangle {
+<span class="kw">private</span>:
+    <span class="type">double</span> largeur, hauteur;
+<span class="kw">public</span>:
+    Rectangle(<span class="type">double</span> l, <span class="type">double</span> h) : largeur(l), hauteur(h) {}
+    <span class="type">double</span> aire() <span class="kw">const</span>       { <span class="kw">return</span> largeur * hauteur; }
+    <span class="type">double</span> perimetre() <span class="kw">const</span>  { <span class="kw">return</span> <span class="num">2</span> * (largeur + hauteur); }
+};</pre>
+      <b>التحقّق:</b> من أجل <span dir="ltr">largeur = 5, hauteur = 3</span> ← المساحة <span dir="ltr">5 × 3 = 15</span>، المحيط <span dir="ltr">2 × (5 + 3) = 16</span>.
+    </div>
+  </div>
+
+  <!-- EX 2 -->
+  <div class="exo-card">
+    <div class="exo-head">التمرين 2 — صنف Etudiant مع مُنشئ وهادم</div>
+    <p>أنشئ صنفاً <code class="ltr">Etudiant</code> بخصائص <code class="ltr">nom</code> و <code class="ltr">note</code>، مع مُنشئ يطبع «Création» وهادم يطبع «Destruction».</p>
+    <div class="sol">
+      <b>الحل:</b>
+      <pre><span class="kw">class</span> Etudiant {
+<span class="kw">private</span>:
+    string nom;
+    <span class="type">double</span> note;
+<span class="kw">public</span>:
+    Etudiant(string n, <span class="type">double</span> m) : nom(n), note(m) {
+        cout &lt;&lt; <span class="str">"Création de "</span> &lt;&lt; nom &lt;&lt; endl;
+    }
+    ~Etudiant() {
+        cout &lt;&lt; <span class="str">"Destruction de "</span> &lt;&lt; nom &lt;&lt; endl;
+    }
+    <span class="type">void</span> afficher() <span class="kw">const</span> {
+        cout &lt;&lt; nom &lt;&lt; <span class="str">" : "</span> &lt;&lt; note &lt;&lt; endl;
+    }
+};</pre>
+      <b>التحقّق:</b> إنشاء <code class="ltr">Etudiant e("Ali", 15)</code> ← يطبع «Création de Ali» ثم عند الخروج من النطاق «Destruction de Ali».
+    </div>
+  </div>
+
+  <!-- EX 3 -->
+  <div class="exo-card">
+    <div class="exo-head">التمرين 3 — الوراثة: Forme ← Cercle</div>
+    <p>أنشئ صنفاً أساسياً <code class="ltr">Forme</code> فيه طريقة <code class="ltr">virtual void dessiner()</code>، ثم <code class="ltr">Cercle</code> يرث منه ويعيد كتابة <code class="ltr">dessiner()</code>.</p>
+    <div class="sol">
+      <b>الحل:</b>
+      <pre><span class="kw">class</span> Forme {
+<span class="kw">public</span>:
+    <span class="kw">virtual</span> <span class="type">void</span> dessiner() { cout &lt;&lt; <span class="str">"Forme"</span> &lt;&lt; endl; }
+};
+
+<span class="kw">class</span> Cercle : <span class="kw">public</span> Forme {
+<span class="kw">public</span>:
+    <span class="type">void</span> dessiner() <span class="kw">override</span> { cout &lt;&lt; <span class="str">"Cercle"</span> &lt;&lt; endl; }
+};</pre>
+      <b>التحقّق:</b> <code class="ltr">Forme* f = new Cercle(); f->dessiner();</code> ← يطبع «Cercle» بفضل <code class="ltr">virtual</code>.
+    </div>
+  </div>
+
+  <!-- EX 4 -->
+  <div class="exo-card">
+    <div class="exo-head">التمرين 4 — التغليف: Compte Bancaire</div>
+    <p>أنشئ صنفاً <code class="ltr">Compte</code> بخصائص <code class="ltr">private</code> للرصيد، مع <code class="ltr">deposer()</code> و <code class="ltr">retirer()</code> تتحققان من صحّة المبالغ.</p>
+    <div class="sol">
+      <b>الحل:</b>
+      <pre><span class="kw">class</span> Compte {
+<span class="kw">private</span>:
+    <span class="type">double</span> solde;
+<span class="kw">public</span>:
+    Compte(<span class="type">double</span> s) : solde(s) {}
+    <span class="type">double</span> getSolde() <span class="kw">const</span> { <span class="kw">return</span> solde; }
+    <span class="type">void</span> deposer(<span class="type">double</span> m) {
+        <span class="kw">if</span> (m &gt; <span class="num">0</span>) solde += m;
+    }
+    <span class="type">void</span> retirer(<span class="type">double</span> m) {
+        <span class="kw">if</span> (m &gt; <span class="num">0</span> &amp;&amp; m &lt;= solde) solde -= m;
+    }
+};</pre>
+      <b>التحقّق:</b> من أجل <code class="ltr">Compte c(100); c.deposer(50); c.retirer(30);</code> ← الرصيد <span dir="ltr">100 + 50 − 30 = 120</span>.
+    </div>
+  </div>
+
+  <!-- EX 5 -->
+  <div class="exo-card">
+    <div class="exo-head">التمرين 5 — تحميل عملية الجمع</div>
+    <p>أنشئ صنفاً <code class="ltr">Complexe</code> (جزء حقيقي + جزء تخيّلي) وحمّل العملية <code class="ltr">+</code>.</p>
+    <div class="sol">
+      <b>الحل:</b>
+      <pre><span class="kw">class</span> Complexe {
+<span class="kw">public</span>:
+    <span class="type">double</span> re, im;
+    Complexe(<span class="type">double</span> r, <span class="type">double</span> i) : re(r), im(i) {}
+    Complexe operator+(<span class="kw">const</span> Complexe&amp; c) <span class="kw">const</span> {
+        <span class="kw">return</span> Complexe(re + c.re, im + c.im);
+    }
+};
+
+<span class="type">int</span> <span class="kw">main</span>() {
+    Complexe a(<span class="num">1</span>, <span class="num">2</span>), b(<span class="num">3</span>, <span class="num">4</span>);
+    Complexe c = a + b;
+    cout &lt;&lt; c.re &lt;&lt; <span class="str">" + "</span> &lt;&lt; c.im &lt;&lt; <span class="str">"i"</span> &lt;&lt; endl;
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+      <b>التحقّق:</b> <span dir="ltr">(1 + 3) + (2 + 4)i = 4 + 6i</span> ← الناتج <code class="ltr">4 + 6i</code>.
+    </div>
+  </div>
+
+  <!-- BONUS -->
+  <div class="exo-card">
+    <div class="exo-head">تمرين إضافي — صحيح أم خطأ ؟</div>
+    <p>أجب بصحيح أو خطأ مع التعليل.</p>
+    <table>
+      <thead>
+        <tr><th>#</th><th>العبارة</th><th>الجواب</th><th>التعليل</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td class="right">المُنشئ له نوع إرجاع</td><td>خطأ</td><td class="right">لا نوع إرجاع له</td></tr>
+        <tr><td>2</td><td class="right">أعضاء <code class="ltr">class</code> خاصة افتراضياً</td><td>صحيح</td><td class="right">بخلاف <code class="ltr">struct</code></td></tr>
+        <tr><td>3</td><td class="right"><code class="ltr">virtual</code> تُستدعى دائماً عبر مؤشر الأب</td><td>صحيح</td><td class="right">هذا هو تعدد الأشكال</td></tr>
+        <tr><td>4</td><td class="right">الوراثة <code class="ltr">class B : A</code> عامة</td><td>خطأ</td><td class="right">افتراضياً <code class="ltr">private</code></td></tr>
+        <tr><td>5</td><td class="right">يجب استعمال <code class="ltr">delete</code> مع <code class="ltr">new</code></td><td>صحيح</td><td class="right">لتجنّب تسريب الذاكرة</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  📄 صفحة جاهزة للطباعة / الحفظ بصيغة PDF — البرمجة الكائنية بلغة <span dir="ltr">C++</span> (POO en C++)
+</footer>
+
+</body>
+</html>
