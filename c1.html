@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture d'un PC : composants, branchements et démarrage</title>
+<style>
+  :root{
+    --bg:#070b16; --border:#2a3a58; --text:#f1f5f9; --muted:#8fa3c0; --accent:#38bdf8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
+  body{background:radial-gradient(1200px 600px at 50% -10%,#16264a 0%,var(--bg) 60%) fixed;color:var(--text);min-height:100vh}
+  .app{max-width:1500px;margin:0 auto;padding:18px 18px 28px}
+
+  header{text-align:center;margin-bottom:12px}
+  h1{font-size:clamp(1.25rem,2.4vw,2rem);font-weight:800;background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .subtitle{color:var(--muted);font-size:.95rem;margin-top:4px}
+
+  /* ---------- Barre de contrôle ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;background:rgba(17,26,46,.85);border:1px solid var(--border);border-radius:14px;padding:10px 14px;backdrop-filter:blur(6px)}
+  .btn{background:linear-gradient(180deg,#2f7df6,#2563eb);color:#fff;border:none;padding:9px 16px;border-radius:9px;font-size:.9rem;font-weight:700;cursor:pointer;transition:transform .15s,filter .15s,opacity .15s}
+  .btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.1)}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn.ghost{background:#0f1830;border:1px solid var(--border);color:#dbe7f7}
+  .btn.ghost:hover:not(:disabled){border-color:var(--accent)}
+  .btn.go{background:linear-gradient(180deg,#22c55e,#16a34a)}
+  .btn.stop{background:linear-gradient(180deg,#ef4444,#dc2626)}
+  .sep{width:1px;height:26px;background:var(--border);margin:0 4px}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+  .chipbtn{background:#0d1426;border:1px solid var(--border);color:#cbd5e1;padding:6px 12px;border-radius:99px;font-size:.78rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px;transition:.2s}
+  .chipbtn i{width:10px;height:10px;border-radius:50%;display:block}
+  .chipbtn:hover,.chipbtn.active{border-color:#fff;background:#1a2748;color:#fff}
+
+  /* ---------- Frise des étapes ---------- */
+  .stepper{display:flex;margin:14px 6px 10px}
+  .st{flex:1;position:relative;background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-size:.74rem;font-weight:600;padding:0 2px}
+  .st::before{content:'';position:absolute;top:15px;left:-50%;width:100%;height:3px;background:var(--border);z-index:0;transition:background .4s}
+  .st:first-child::before{display:none}
+  .st .n{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;font-weight:800;background:#0d1426;z-index:1;transition:.3s;font-size:.85rem}
+  .st:hover .n{border-color:var(--accent)}
+  .st.done .n{border-color:var(--accent);color:var(--accent)}
+  .st.done::before{background:var(--accent)}
+  .st.cur .n{background:var(--accent);color:#04121f;border-color:var(--accent);box-shadow:0 0 0 5px rgba(56,189,248,.25)}
+  .st.cur{color:#fff}
+  @media (max-width:760px){ .st span.lb{display:none} }
+
+  /* ---------- Scène ---------- */
+  .stage-wrap{position:relative;width:100%;border:1px solid var(--border);border-radius:16px;background:radial-gradient(circle at 40% 35%,#15244a 0%,#0a1020 100%);overflow:hidden;box-shadow:0 24px 40px -12px rgba(0,0,0,.7)}
+  .stage{position:absolute;top:0;left:0;width:1240px;height:745px;transform-origin:0 0;
+    background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:40px 40px}
+  .case{position:absolute;left:10px;top:52px;width:942px;height:683px;border:2px dashed #3a4d73;border-radius:22px;background:rgba(255,255,255,.015)}
+  .tag{position:absolute;font-size:11px;letter-spacing:1.6px;font-weight:700;color:#9fb3d1;background:#0b1328;border:1px solid var(--border);padding:3px 11px;border-radius:99px;z-index:3}
+
+  svg.cables{position:absolute;left:0;top:0;width:1240px;height:745px;z-index:1;pointer-events:none;overflow:visible}
+  .cable-bg{fill:none;stroke:#26344f;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+  .cable-flow{fill:none;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:10 10;opacity:0;transition:opacity .4s,stroke-width .3s}
+  .cable-flow.active,.cable-flow.hl{opacity:.6;animation:flow .8s linear infinite}
+  .cable-flow.fresh,.cable-flow.hl{opacity:1;stroke-width:6.5;filter:drop-shadow(0 0 5px var(--cc))}
+  @keyframes flow{to{stroke-dashoffset:-20}}
+  .clabel{font-size:12px;font-weight:700;fill:#d6e2f3;paint-order:stroke;stroke:#0a1020;stroke-width:4px;stroke-linejoin:round}
+
+  /* Composants */
+  .component{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;
+    background:rgba(22,33,58,.95);border:2px solid #2f4266;border-radius:12px;cursor:pointer;z-index:2;outline:none;
+    transition:border-color .3s,box-shadow .3s,transform .2s,opacity .4s}
+  .stage.steps .component:not(.powered){opacity:.62}
+  .component:hover,.component:focus-visible{transform:scale(1.035);border-color:var(--c);z-index:20;opacity:1!important}
+  .component.big:hover,.component.big:focus-visible{transform:none}
+  .component.powered{border-color:var(--c);box-shadow:0 0 16px -2px var(--c)}
+  .component.fresh{animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 10px -2px var(--c)}50%{box-shadow:0 0 30px 3px var(--c)}}
+  .component.selected{outline:2px solid #fff;outline-offset:3px}
+  .component .ico{width:52px;height:52px;flex-shrink:0;margin-bottom:4px}
+  .component .ico svg,.component .ico img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+  .comp-title{font-weight:700;font-size:14px;color:#f8fafc;line-height:1.15}
+  .comp-sub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.25}
+  .badge{position:absolute;top:-10px;right:-8px;color:#06101f;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;letter-spacing:.3px}
+  .component.row{flex-direction:row;gap:10px;padding:8px 12px;text-align:left;justify-content:flex-start}
+  .component.row .ico{width:44px;height:44px;margin:0}
+  .component.chip{padding:5px;border-radius:10px}
+  .component.chip .ico{width:30px;height:30px;margin-bottom:2px}
+  .component.chip .comp-title{font-size:12px}
+  .component.chip .comp-sub{font-size:10px;margin-top:1px}
+  .component.big{background:rgba(127,29,29,.28);--c:#ef4444;border-color:#7f2d2d;justify-content:flex-start;padding-top:14px}
+  .component.big .ico{display:none}
+  .component.big .comp-title{font-size:17px;color:#fecaca}
+  .stage.steps .component.big:not(.powered){opacity:.8}
+  .spin{transform-box:fill-box;transform-origin:center}
+  .component.powered .spin{animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Écran simulé */
+  .component.mon{padding:10px}
+  .screen{width:203px;height:138px;background:#020617;border:2px solid #475569;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Consolas,'Courier New',monospace;font-size:11px;color:#64748b;padding:8px;overflow:hidden;text-align:center;transition:background .5s,border-color .5s}
+  .screen.post{align-items:flex-start;justify-content:flex-start;text-align:left;color:#22c55e;line-height:1.45}
+  .screen.load{color:#e2e8f0;background:#05080f}
+  .screen.booted{background:linear-gradient(135deg,#1d4ed8,#0f172a);border-color:var(--accent);padding:0}
+  .stand{width:34px;height:12px;background:#334155;margin:2px 0 6px;clip-path:polygon(15% 0,85% 0,100% 100%,0 100%)}
+  .pbar{width:150px;height:8px;border:1px solid #64748b;border-radius:4px;margin-top:10px;overflow:hidden}
+  .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#a78bfa);animation:load 3.2s ease-out forwards}
+  @keyframes load{to{width:100%}}
+  .desk{position:relative;width:100%;height:100%}
+  .desk .w1,.desk .w2{position:absolute;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:4px}
+  .desk .w1{left:14px;top:12px;width:92px;height:58px}
+  .desk .w2{left:70px;top:36px;width:110px;height:64px;background:rgba(255,255,255,.2)}
+  .desk .bar{position:absolute;left:0;right:0;bottom:0;height:16px;background:rgba(2,6,23,.75)}
+  .desk .bar i{display:inline-block;width:9px;height:9px;margin:3px 0 0 6px;background:#38bdf8;border-radius:2px}
+
+  /* HUD + légende dans la scène */
+  .hud{position:absolute;background:rgba(15,23,42,.92);border:1px solid var(--border);border-radius:12px;padding:8px 10px;z-index:2}
+  .hud h4{font-size:10.5px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;margin-bottom:5px}
+  .sig{display:flex;align-items:center;gap:7px;font-size:12px;font-family:Consolas,monospace;height:21px;color:#5b6b85;transition:color .3s}
+  .sig i{width:10px;height:10px;border-radius:50%;background:#334155;transition:.3s;flex-shrink:0}
+  .sig small{margin-left:auto;font-size:10px;font-family:'Segoe UI',sans-serif}
+  .sig.on{color:#e2e8f0}
+  .sig.on i{background:#22c55e;box-shadow:0 0 9px #22c55e}
+  .lg{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:11px}
+  .lg div{display:flex;align-items:center;gap:6px;color:#cbd5e1}
+  .lg i{width:11px;height:11px;border-radius:50%;display:block;flex-shrink:0}
+
+  /* ---------- Panneaux de cours ---------- */
+  .panels{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-top:14px}
+  @media (max-width:900px){.panels{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,#14203a,#101a30);border:1px solid var(--border);border-radius:14px;padding:16px 20px;min-height:170px}
+  .card h2{font-size:.74rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  .step-title{font-size:1.3rem;font-weight:800;margin-bottom:6px}
+  .step-text{line-height:1.6;color:#dbe7f7;font-size:1rem}
+  .step-text b{color:#fff}
+  .retain{margin-top:10px;background:rgba(56,189,248,.09);border-left:4px solid var(--accent);padding:8px 12px;border-radius:6px;font-size:.92rem;color:#e6f2ff}
+  .retain b{color:var(--accent)}
+  .fiche-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .fiche-head .dotc{width:14px;height:14px;border-radius:50%}
+  .fiche-head h3{font-size:1.15rem;font-weight:800}
+  .fiche p{color:#dbe7f7;line-height:1.5;margin-bottom:8px;font-size:.94rem}
+  .fiche dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:.88rem}
+  .fiche dt{color:var(--muted);font-weight:700;white-space:nowrap}
+  .fiche dd{color:#e6eefb}
+  .hint{color:var(--muted);line-height:1.6}
+  .fade{animation:fadeIn .4s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .keys{margin-top:10px;font-size:.75rem;color:var(--muted);text-align:center}
+  kbd{background:#0d1426;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:.72rem;color:#cbd5e1}
+
+  /* ---------- Mode présentation ---------- */
+  body.present{height:100vh;overflow:hidden}
+  body.present .app{height:100vh;max-width:none;display:flex;flex-direction:column;padding:10px 16px}
+  body.present header{margin-bottom:6px}
+  body.present header,body.present .filters,body.present .keys{display:none}
+  body.present .controls{padding:6px 12px}
+  body.present .stepper{margin:8px 6px 6px}
+  body.present .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,26vw,460px);grid-template-rows:minmax(0,1fr);gap:12px}
+  body.present .stage-wrap{min-height:0;height:100%}
+  body.present .panels{margin-top:0;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+  body.present .card{min-height:0;padding:12px 16px}
+  body.present .step-title{font-size:1.3rem}
+  body.present .step-text{font-size:1.02rem}
+  body.present .retain{font-size:.95rem}
+  body.present .fiche p,body.present .fiche dl{font-size:.9rem}
+
+  /* ---------- Mobile (portrait) ---------- */
+  .zoom,.mhint{display:none}
+  @media (max-width:700px){
+    .app{padding:10px 10px 96px}
+    h1{font-size:1.1rem}
+    .subtitle{font-size:.8rem}
+    .controls{position:fixed;left:0;right:0;bottom:0;z-index:50;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;border-bottom:none;background:rgba(11,17,32,.97);justify-content:space-between;flex-wrap:nowrap}
+    .btn{padding:11px 0;font-size:.95rem;flex:1;min-width:0}
+    #b-next{flex:2.2}
+    #b-present,.sep,.keys,.t{display:none}
+    .zoom{display:block}
+    .mhint{display:block;color:var(--muted);font-size:.75rem;text-align:center;margin:0 0 8px}
+    .filters{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+    .chipbtn{flex-shrink:0}
+    .stepper{margin:10px 0 8px}
+    .st .n{width:26px;height:26px;font-size:.75rem}
+    .st::before{top:12px}
+    .stage-wrap.pan{overflow:auto;-webkit-overflow-scrolling:touch}
+    .card{padding:14px;min-height:0}
+    .step-title{font-size:1.1rem}
+    .step-text{font-size:.95rem}
+    .fiche dl{grid-template-columns:1fr;gap:2px}
+    .fiche dt{margin-top:6px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .cable-flow.active,.cable-flow.hl,.component.fresh,.component.powered .spin{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <h1>Architecture interne d'un PC : composants, branchements et démarrage</h1>
+    <p class="subtitle">Schéma interactif : suivez le courant, les bus de données et la séquence de boot, étape par étape.</p>
+  </header>
+
+  <div class="controls">
+    <button class="btn ghost" id="b-prev" onclick="prev()" aria-label="Étape précédente">◀<span class="t"> Précédent</span></button>
+    <button class="btn" id="b-next" onclick="next()">Suivant ▶</button>
+    <button class="btn go" id="b-play" onclick="togglePlay()" aria-label="Lecture automatique">▶<span class="t"> Lecture auto</span></button>
+    <button class="btn ghost" onclick="reset()" aria-label="Recommencer">⟲<span class="t"> Recommencer</span></button>
+    <button class="btn ghost zoom" onclick="zoom(-0.1)" aria-label="Dézoomer">−</button>
+    <button class="btn ghost zoom" onclick="zoom(0.1)" aria-label="Zoomer">＋</button>
+    <span class="sep"></span>
+    <button class="btn ghost" id="b-present" onclick="togglePresent()">🖥 Mode présentation</button>
+  </div>
+  <div class="filters" id="filters"></div>
+
+  <div class="stepper" id="stepper"></div>
+
+  <p class="mhint">↔ Faites glisser le schéma • ＋ / − pour zoomer • glissez le texte pour changer d'étape</p>
+
+  <div class="main">
+  <div class="stage-wrap" id="wrap">
+    <div class="stage" id="stage"></div>
+  </div>
+
+  <div class="panels">
+    <div class="card">
+      <h2 id="step-kicker">Étape</h2>
+      <div id="step-box"></div>
+    </div>
+    <div class="card">
+      <h2>Fiche du composant</h2>
+      <div id="fiche" class="fiche"><p class="hint">Cliquez sur un composant du schéma : sa fiche s'affiche (rôle, branchement, débit, panne typique) et ses liaisons s'illuminent.</p></div>
+    </div>
+  </div>
+
+  </div>
+
+  <p class="keys"><kbd>←</kbd> <kbd>→</kbd> étapes &nbsp;•&nbsp; <kbd>P</kbd> lecture auto &nbsp;•&nbsp; <kbd>F</kbd> mode présentation &nbsp;•&nbsp; <kbd>Début</kbd> recommencer</p>
+</div>
+
+<script>
+/* =====================================================================
+   1. CONFIGURATION : images PNG personnelles
+   Déposez vos images détourées à côté de ce fichier (ou dans IMG_DIR) avec
+   ces noms : elles remplaceront automatiquement les icônes intégrées.
+   ===================================================================== */
+const IMG_DIR = '';   // ex. 'images/'
+const IMAGES = {
+  psu:'psu.png', cpu:'cpu.png', cooler:'ventirad.png', ram:'ram.png', mobo:'carte-mere.png',
+  chipset:'chipset.png', bios:'bios.png', cmos:'pile-cmos.png', gpu:'gpu.png', m2:'m2.png',
+  sata:'ssd-sata.png', io:'ports.png', frontpanel:'facade.png', fan:'ventilateur.png',
+  keyboard:'clavier.png', mouse:'souris.png'
+};
+
+/* =====================================================================
+   2. DONNÉES
+   ===================================================================== */
+const W = 1240, H = 745;
+
+const TYPES = {
+  power:{c:'#f59e0b', n:'Alimentation'},
+  data :{c:'#38bdf8', n:'Données'},
+  io   :{c:'#a855f7', n:'E/S & vidéo'},
+  bios :{c:'#84cc16', n:'Firmware'},
+  cool :{c:'#2dd4bf', n:'Refroidissement'},
+  ctrl :{c:'#f43f5e', n:'Signaux de contrôle'}
+};
+
+const ICON = {
+  psu:`<svg viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="38" rx="5" fill="#334155" stroke="#f59e0b" stroke-width="2.5"/><g class="spin"><circle cx="26" cy="33" r="13" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/><path d="M26 22v22M15 33h22" stroke="#94a3b8" stroke-width="2"/></g><rect x="45" y="22" width="9" height="12" rx="1" fill="#0f172a"/><path d="M47 41h5" stroke="#f59e0b" stroke-width="2"/></svg>`,
+  cpu:`<svg viewBox="0 0 64 64"><rect x="12" y="12" width="40" height="40" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/><rect x="20" y="20" width="24" height="24" rx="2" fill="#0284c7"/><path d="M18 5v7M26 5v7M34 5v7M42 5v7M18 52v7M26 52v7M34 52v7M42 52v7M5 18h7M5 26h7M5 34h7M5 42h7M52 18h7M52 26h7M52 34h7M52 42h7" stroke="#f59e0b" stroke-width="2"/></svg>`,
+  cooler:`<svg viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="6" fill="#0f172a" stroke="#2dd4bf" stroke-width="2.5"/><g class="spin"><g fill="#2dd4bf"><path d="M32 32c0-11 6-15 12-11-1 7-6 11-12 11z"/><path d="M32 32c11 0 15 6 11 12-7-1-11-6-11-12z"/><path d="M32 32c0 11-6 15-12 11 1-7 6-11 12-11z"/><path d="M32 32c-11 0-15-6-11-12 7 1 11 6 11 12z"/></g></g><circle cx="32" cy="32" r="4.5" fill="#0b1120" stroke="#2dd4bf" stroke-width="2"/></svg>`,
+  ram:`<svg viewBox="0 0 64 64"><rect x="5" y="18" width="54" height="26" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/><g fill="#38bdf8"><rect x="10" y="24" width="8" height="10"/><rect x="21" y="24" width="8" height="10"/><rect x="32" y="24" width="8" height="10"/><rect x="43" y="24" width="8" height="10"/></g><path d="M9 44v7M15 44v7M21 44v7M27 44v7M37 44v7M43 44v7M49 44v7" stroke="#f59e0b" stroke-width="2.5"/></svg>`,
+  mobo:`<svg viewBox="0 0 64 64"><rect x="8" y="5" width="48" height="54" rx="3" fill="#7f1d1d" stroke="#f87171" stroke-width="2.5"/><rect x="16" y="12" width="16" height="16" fill="#1e293b" stroke="#94a3b8"/><path d="M40 12v22M46 12v22" stroke="#38bdf8" stroke-width="3"/><path d="M14 44h36M14 51h24" stroke="#f59e0b" stroke-width="3"/></svg>`,
+  chipset:`<svg viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="4" fill="#1e293b" stroke="#fb923c" stroke-width="2.5"/><path d="M22 14V8M32 14V8M42 14V8M22 50v6M32 50v6M42 50v6M14 22H8M14 32H8M14 42H8M50 22h6M50 32h6M50 42h6" stroke="#94a3b8" stroke-width="2"/><text x="32" y="37" font-size="11" fill="#fb923c" text-anchor="middle" font-family="sans-serif" font-weight="700">PCH</text></svg>`,
+  bios:`<svg viewBox="0 0 64 64"><rect x="14" y="18" width="36" height="28" rx="3" fill="#0f172a" stroke="#84cc16" stroke-width="2.5"/><circle cx="21" cy="25" r="2.5" fill="#84cc16"/><path d="M20 18v-6M28 18v-6M36 18v-6M44 18v-6M20 46v6M28 46v6M36 46v6M44 46v6" stroke="#94a3b8" stroke-width="2"/></svg>`,
+  cmos:`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/><circle cx="32" cy="32" r="14" fill="#e2e8f0"/><text x="32" y="38" font-size="18" font-weight="700" text-anchor="middle" fill="#334155" font-family="sans-serif">+</text></svg>`,
+  gpu:`<svg viewBox="0 0 64 64"><rect x="4" y="14" width="56" height="32" rx="4" fill="#1e293b" stroke="#a855f7" stroke-width="2.5"/><g class="spin"><circle cx="22" cy="30" r="9" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 3"/></g><g class="spin"><circle cx="42" cy="30" r="9" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 3"/></g><rect x="10" y="46" width="30" height="5" fill="#f59e0b"/></svg>`,
+  m2:`<svg viewBox="0 0 64 64"><rect x="6" y="22" width="52" height="20" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/><rect x="14" y="26" width="12" height="12" fill="#334155"/><rect x="31" y="26" width="12" height="12" fill="#334155"/><rect x="2" y="26" width="5" height="12" fill="#f59e0b"/></svg>`,
+  sata:`<svg viewBox="0 0 64 64"><rect x="10" y="12" width="44" height="40" rx="4" fill="#1e293b" stroke="#ef4444" stroke-width="2.5"/><text x="32" y="38" font-size="13" fill="#f8fafc" text-anchor="middle" font-family="sans-serif" font-weight="700">SSD</text></svg>`,
+  io:`<svg viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="36" rx="3" fill="#1e293b" stroke="#a855f7" stroke-width="2.5"/><rect x="12" y="20" width="12" height="9" fill="#38bdf8"/><rect x="28" y="20" width="12" height="9" fill="#38bdf8"/><rect x="12" y="34" width="14" height="10" fill="#94a3b8"/><circle cx="38" cy="39" r="4" fill="#84cc16"/><circle cx="48" cy="39" r="4" fill="#f59e0b"/></svg>`,
+  frontpanel:`<svg viewBox="0 0 64 64"><rect x="10" y="8" width="44" height="48" rx="7" fill="#1e293b" stroke="#f43f5e" stroke-width="2.5"/><path d="M23 26a12 12 0 1 0 18 0" fill="none" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round"/><path d="M32 19v14" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  fan:`<svg viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="8" fill="#0f172a" stroke="#2dd4bf" stroke-width="2.5"/><circle cx="32" cy="32" r="19" fill="none" stroke="#2dd4bf" stroke-width="1.5" opacity=".5"/><g class="spin"><g fill="#94a3b8"><path d="M32 32c0-11 6-15 12-11-1 7-6 11-12 11z"/><path d="M32 32c11 0 15 6 11 12-7-1-11-6-11-12z"/><path d="M32 32c0 11-6 15-12 11 1-7 6-11 12-11z"/><path d="M32 32c-11 0-15-6-11-12 7 1 11 6 11 12z"/></g></g><circle cx="32" cy="32" r="4.5" fill="#0b1120" stroke="#2dd4bf" stroke-width="2"/></svg>`,
+  keyboard:`<svg viewBox="0 0 64 64"><rect x="4" y="16" width="56" height="32" rx="4" fill="#1e293b" stroke="#a855f7" stroke-width="2.5"/><g fill="#94a3b8"><rect x="10" y="22" width="6" height="6"/><rect x="19" y="22" width="6" height="6"/><rect x="28" y="22" width="6" height="6"/><rect x="37" y="22" width="6" height="6"/><rect x="46" y="22" width="8" height="6"/><rect x="16" y="33" width="32" height="7"/></g></svg>`,
+  mouse:`<svg viewBox="0 0 64 64"><rect x="18" y="6" width="28" height="52" rx="14" fill="#1e293b" stroke="#a855f7" stroke-width="2.5"/><path d="M32 6v22M18 28h28" stroke="#a855f7" stroke-width="2.5"/><rect x="29" y="12" width="6" height="9" rx="3" fill="#94a3b8"/></svg>`
+};
+
+/* Composants : position (x,y), taille (w,h), couleur d'accent (c) */
+const COMP = [
+  {id:'psu',x:45,y:85,w:160,h:130,c:'#f59e0b',badge:'Énergie',title:'Alimentation (PSU)',sub:'ATX 24 • EPS • PCIe • SATA'},
+  {id:'cpu',x:265,y:85,w:150,h:130,c:'#38bdf8',badge:'Calcul',title:'Processeur (CPU)',sub:'Socket + EPS 8 broches'},
+  {id:'cooler',x:425,y:85,w:130,h:130,c:'#2dd4bf',badge:'Froid',title:'Ventirad CPU',sub:'Radiateur + ventilateur<br>posé sur le CPU'},
+  {id:'ram',x:585,y:85,w:160,h:130,c:'#38bdf8',badge:'Mémoire',title:'Mémoire vive (RAM)',sub:'Slots DIMM DDR4 / DDR5'},
+  {id:'fan',x:785,y:85,w:150,h:130,c:'#2dd4bf',badge:'Froid',title:'Ventilation boîtier',sub:'Flux d\'air avant → arrière'},
+  {id:'sata',x:45,y:300,w:160,h:100,c:'#ef4444',row:1,title:'SSD SATA 2,5″',sub:'Câble data + alim.'},
+  {id:'mobo',x:255,y:255,w:400,h:250,c:'#ef4444',big:1,badge:'Central',title:'Carte mère',sub:'Bus • sockets • slots • connecteurs'},
+  {id:'chipset',x:385,y:330,w:130,h:70,c:'#fb923c',chip:1,title:'Chipset (PCH)',sub:'Hub des E/S'},
+  {id:'bios',x:275,y:425,w:115,h:65,c:'#84cc16',chip:1,title:'BIOS / UEFI',sub:'Flash SPI'},
+  {id:'cmos',x:520,y:425,w:115,h:65,c:'#84cc16',chip:1,title:'Pile CMOS',sub:'CR2032 • horloge'},
+  {id:'m2',x:715,y:255,w:220,h:80,c:'#38bdf8',row:1,title:'SSD M.2 NVMe',sub:'Port M.2 • PCIe x4<br>sans câble'},
+  {id:'io',x:715,y:365,w:220,h:90,c:'#a855f7',row:1,title:'Ports arrière (I/O)',sub:'USB • Ethernet • audio'},
+  {id:'frontpanel',x:715,y:480,w:220,h:100,c:'#f43f5e',row:1,title:'Panneau avant',sub:'Power • Reset • LED • USB'},
+  {id:'gpu',x:280,y:560,w:330,h:125,c:'#a855f7',badge:'Vidéo',title:'Carte graphique (GPU)',sub:'Slot PCIe x16 + alim. PCIe 6+2'},
+  {id:'keyboard',x:1000,y:70,w:225,h:105,c:'#a855f7',row:1,title:'Clavier',sub:'Port USB arrière'},
+  {id:'mouse',x:1000,y:200,w:225,h:105,c:'#a855f7',row:1,title:'Souris',sub:'Port USB arrière'},
+  {id:'monitor',x:1000,y:440,w:225,h:255,c:'#a855f7',mon:1,title:'Écran / moniteur',sub:'HDMI / DisplayPort → branché sur la GPU'}
+];
+
+/* Câbles : a = composants reliés, l = [x,y,texte,ancre] */
+const CABLES = [
+  {id:'psu-eps',t:'power',a:['psu','cpu'],d:'M205 115 L265 115',l:[235,107,'EPS 8']},
+  {id:'psu-atx',t:'power',a:['psu','mobo'],d:'M205 165 L232 165 L232 290 L255 290',l:[238,244,'ATX 24','start']},
+  {id:'psu-sata',t:'power',a:['psu','sata'],d:'M125 215 L125 300',l:[131,262,'SATA alim.','start']},
+  {id:'psu-gpu',t:'power',a:['psu','gpu'],d:'M45 190 L26 190 L26 622 L280 622',l:[150,613,'PCIe 6+2 → GPU']},
+  {id:'cpu-mobo',t:'data',a:['cpu','mobo'],d:'M340 215 L340 255',l:[347,241,'Socket','start']},
+  {id:'ram-mobo',t:'data',a:['ram','mobo'],d:'M610 215 L610 255',l:[603,241,'DDR5','end']},
+  {id:'cooler',t:'cool',a:['cooler','mobo','cpu'],d:'M490 215 L490 255',l:[497,241,'CPU_FAN','start']},
+  {id:'fan',t:'cool',a:['fan','mobo'],d:'M860 215 L860 235 L640 235 L640 255',l:[750,229,'SYS_FAN']},
+  {id:'bios',t:'bios',a:['bios','chipset'],d:'M332 425 L332 365 L385 365',l:[358,358,'SPI']},
+  {id:'cmos',t:'bios',a:['cmos','chipset'],d:'M577 425 L577 365 L515 365',l:[546,358,'RTC']},
+  {id:'m2',t:'data',a:['m2','mobo'],d:'M715 295 L655 295',l:[685,287,'PCIe x4']},
+  {id:'io',t:'io',a:['io','mobo'],d:'M715 410 L655 410',l:[685,402,'USB']},
+  {id:'fp',t:'ctrl',a:['frontpanel','mobo'],d:'M715 495 L655 495',l:[685,487,'F_PANEL']},
+  {id:'sata-data',t:'data',a:['sata','mobo'],d:'M205 350 L255 350',l:[230,342,'SATA']},
+  {id:'gpu-mobo',t:'io',a:['gpu','mobo'],d:'M440 505 L440 560',l:[448,538,'PCIe x16','start']},
+  {id:'gpu-mon',t:'io',a:['gpu','monitor'],d:'M610 622 L1000 622',l:[800,613,'HDMI / DisplayPort']},
+  {id:'kb',t:'io',a:['keyboard','io'],d:'M935 385 L965 385 L965 122 L1000 122',l:[982,114,'USB']},
+  {id:'mouse',t:'io',a:['mouse','io'],d:'M935 430 L978 430 L978 252 L1000 252',l:[989,244,'USB']}
+];
+
+const SIGNALS = [
+  ['PWR_SW','bouton'],['PS_ON','→ PSU'],['PWR_OK','tensions OK'],['RESET#','CPU libéré'],['POST','autotest'],['BOOT','OS prêt']
+];
+
+/* Contenus de l'écran simulé */
+const SCR = {
+  off0:{cls:'',html:`[ ÉCRAN EN VEILLE ]<br><span style="font-size:10px">Aucun signal</span>`},
+  off1:{cls:'',html:`Aucun signal<br><span style="font-size:10px">GPU non initialisée</span>`},
+  post:{cls:'post',html:`<b>BIOS / UEFI</b><br>CPU ........ OK<br>RAM 32768 Mo OK<br>GPU ........ OK<br>Clavier .... OK`},
+  dev:{cls:'post',html:`USB : clavier, souris OK<br>NVMe : détecté<br>SATA : détecté<br>Ordre de boot : NVMe<br><b>Appuyez sur Suppr = Setup</b>`},
+  load:{cls:'load',html:`Chargement du noyau…<div class="pbar"><i></i></div><span style="font-size:10px;margin-top:6px">SSD → RAM</span>`},
+  desk:{cls:'booted',html:`<div class="desk"><div class="w1"></div><div class="w2"></div><div class="bar"><i></i><i></i><i></i></div></div>`}
+};
+
+/* Les 9 étapes : « comps / cables » s'ajoutent de façon cumulative,
+   « fc / fk » sont mis en évidence en plus. */
+const STEPS = [
+  {n:'Veille', t:'Système hors tension',
+   h:`Le PC est branché au secteur (230 V) mais éteint. Le bloc d'alimentation fournit uniquement une petite tension de veille <b>+5VSB</b> à la carte mère : juste de quoi surveiller le bouton Power.`,
+   k:`Éteint ne veut pas dire débranché : la veille reste alimentée.`,
+   comps:[],cables:[],fc:[],fk:[],sig:[],scr:'off0'},
+  {n:'Bouton', t:'Appui sur le bouton Power',
+   h:`Le bouton de la façade ferme un contact sur le connecteur <b>PWR_SW</b> de la carte mère. Le chipset détecte l'impulsion et met le fil <b>PS_ON</b> à 0 V pour ordonner au PSU de démarrer.`,
+   k:`Le bouton Power n'alimente rien : il envoie seulement un signal.`,
+   comps:['frontpanel','mobo','chipset'],cables:['fp'],fc:[],fk:[],sig:[0,1],scr:'off0'},
+  {n:'Tensions', t:'Le PSU délivre les tensions',
+   h:`Le PSU produit <b>+12 V, +5 V et +3,3 V</b> et les distribue : <b>ATX 24 broches</b> vers la carte mère, <b>EPS</b> vers le CPU, <b>PCIe</b> vers la GPU, <b>SATA</b> vers le SSD. Les ventilateurs se mettent à tourner. Le CPU, alimenté, reste maintenu en <i>reset</i> : les tensions ne sont pas encore jugées stables.`,
+   k:`Le processeur n'a pas encore commencé à travailler.`,
+   comps:['psu','fan','cooler'],cables:['psu-atx','psu-eps','psu-gpu','psu-sata','cooler','fan'],fc:[],fk:[],sig:[0,1],scr:'off1'},
+  {n:'Power Good', t:'Signal Power Good (PWR_OK)',
+   h:`Après 100 à 500 ms, le PSU vérifie que ses tensions sont stables et envoie le signal <b>PWR_OK</b> (+5 V) via le câble ATX. Le chipset relâche alors la ligne <b>RESET</b> : le CPU est libéré et s'active.`,
+   k:`Power Good = « mes tensions sont fiables, tu peux démarrer ».`,
+   comps:['cpu'],cables:['cpu-mobo'],fc:[],fk:['psu-atx'],sig:[0,1,2],scr:'off1'},
+  {n:'BIOS', t:'Le CPU lit le BIOS / UEFI',
+   h:`Dès son réveil, le CPU exécute sa première instruction à une adresse fixe, qui pointe vers la puce <b>BIOS/UEFI</b> (mémoire flash reliée par le bus <b>SPI</b>). La <b>pile CMOS</b> alimente l'horloge et conserve les réglages quand le PC est éteint.`,
+   k:`Le BIOS est le tout premier programme exécuté.`,
+   comps:['bios','cmos'],cables:['bios','cmos'],fc:[],fk:[],sig:[0,1,2,3],scr:'off1'},
+  {n:'POST 1', t:'POST : test de la RAM et de la GPU',
+   h:`Le <b>POST</b> (Power-On Self-Test) initialise et teste la mémoire, puis la carte graphique. Dès que la GPU est prête, l'écran affiche les premiers messages. En cas de défaut, la carte mère émet des <b>bips</b> ou allume des LED de diagnostic.`,
+   k:`Pas d'image ? Vérifier que l'écran est branché sur la GPU, pas sur la carte mère.`,
+   comps:['ram','gpu','monitor'],cables:['ram-mobo','gpu-mobo','gpu-mon'],fc:[],fk:[],sig:[0,1,2,3,4],scr:'post'},
+  {n:'POST 2', t:'POST : périphériques et stockage',
+   h:`Le BIOS détecte le clavier et la souris (<b>USB</b>) puis les disques (<b>M.2 NVMe</b> et <b>SATA</b>). Il consulte l'ordre de démarrage, lit la table de partitions (<b>GPT</b> en UEFI, MBR en mode Legacy) et repère le chargeur d'amorçage.`,
+   k:`Suppr ou F2 pendant cette phase ouvre le Setup du BIOS.`,
+   comps:['io','keyboard','mouse','m2','sata'],cables:['io','kb','mouse','m2','sata-data'],fc:[],fk:[],sig:[0,1,2,3,4],scr:'dev'},
+  {n:'Boot OS', t:'Chargement du système d\'exploitation',
+   h:`Le <b>bootloader</b> (Windows Boot Manager, GRUB…) est lu depuis le SSD, puis charge le <b>noyau</b> et les pilotes essentiels dans la <b>RAM</b>. Le CPU exécute désormais le noyau : le BIOS passe la main à l'OS.`,
+   k:`Le disque est lent, la RAM est rapide : on copie dans la RAM ce que le CPU doit exécuter.`,
+   comps:[],cables:[],fc:['m2','sata','ram','cpu'],fk:['m2','sata-data','ram-mobo','cpu-mobo'],sig:[0,1,2,3,4],scr:'load'},
+  {n:'Prêt', t:'Système prêt',
+   h:`Le noyau lance les services, la <b>GPU</b> calcule l'interface et l'envoie à l'écran par HDMI/DisplayPort. Le clavier et la souris génèrent des <b>interruptions</b> que l'OS traite.`,
+   k:`Boot terminé : tous les composants travaillent ensemble.`,
+   comps:[],cables:[],fc:['gpu','monitor','keyboard','mouse'],fk:['gpu-mon','kb','mouse'],sig:[0,1,2,3,4,5],scr:'desk'}
+];
+
+const FILTERS = {
+  all:{n:'Tout afficher',c:'#ffffff',t:'Vue d\'ensemble de toutes les liaisons',h:`Chaque couleur correspond à un type de liaison. Cliquez sur un composant pour mettre en évidence celles qui le concernent.`},
+  power:{n:TYPES.power.n,c:TYPES.power.c,t:'Les liaisons d\'alimentation',h:`Le PSU est la seule source d'énergie du PC. Quatre câbles partent de lui : <b>ATX 24 broches</b> (carte mère), <b>EPS</b> (CPU), <b>PCIe</b> (GPU) et <b>SATA</b> (SSD 2,5″). Le SSD M.2 n'a pas de câble d'alimentation : il est alimenté directement par son emplacement.`},
+  data:{n:TYPES.data.n,c:TYPES.data.c,t:'Les bus de données',h:`Le CPU dialogue avec la <b>RAM</b> par le bus mémoire (DDR), avec le <b>SSD M.2</b> en PCIe, et avec le <b>SSD SATA</b> par un câble dédié. Plus le bus est large et rapide, plus le transfert est élevé.`},
+  io:{n:TYPES.io.n,c:TYPES.io.c,t:'Entrées / sorties et vidéo',h:`La <b>GPU</b> est reliée à la carte mère par le bus <b>PCIe x16</b> et à l'écran par <b>HDMI/DisplayPort</b> : l'écran se branche sur la GPU, pas sur la carte mère. Clavier et souris passent par les ports USB arrière.`},
+  bios:{n:TYPES.bios.n,c:TYPES.bios.c,t:'Firmware : BIOS et pile CMOS',h:`La puce <b>BIOS/UEFI</b> est reliée au chipset par un bus <b>SPI</b>. La <b>pile CMOS</b> alimente l'horloge temps réel (RTC) et conserve les réglages.`},
+  cool:{n:TYPES.cool.n,c:TYPES.cool.c,t:'Le refroidissement',h:`Le <b>ventirad</b> du CPU (connecteur CPU_FAN) et les <b>ventilateurs du boîtier</b> (SYS_FAN) sont pilotés par la carte mère selon la température (régulation PWM).`},
+  ctrl:{n:TYPES.ctrl.n,c:TYPES.ctrl.c,t:'Les signaux de contrôle',h:`Le bouton Power envoie une simple impulsion (<b>PWR_SW</b>). La carte mère répond par <b>PS_ON</b> pour allumer le PSU, qui répond à son tour par <b>PWR_OK</b>.`}
+};
+
+const FICHE = {
+  psu:{role:`Transforme le courant alternatif 230 V du secteur en courants continus basse tension (+12 V, +5 V, +3,3 V) et fournit une veille +5VSB permanente.`,link:`ATX 24 broches (carte mère) • EPS 4+4 (CPU) • PCIe 6+2 (GPU) • SATA (disques)`,perf:`Puissance en watts (ex. 550 à 850 W) • rendement certifié 80 PLUS`,fault:`PC totalement muet, extinctions brutales en charge, odeur de brûlé.`},
+  cpu:{role:`Cerveau du PC : il exécute les instructions des programmes et effectue les calculs.`,link:`Inséré dans le socket de la carte mère (LGA ou AM5) • alimenté par le câble EPS 8 broches`,perf:`Fréquence de 3 à 6 GHz • plusieurs cœurs • dialogue directement avec la RAM et la GPU`,fault:`Surchauffe : baisse de fréquence ou arrêt. Broches pliées : pas de démarrage.`},
+  cooler:{role:`Évacue la chaleur du processeur : un radiateur en contact avec le CPU (pâte thermique) et un ventilateur qui souffle l'air.`,link:`Fixé autour du socket • câble 4 broches vers le connecteur CPU_FAN (PWM)`,perf:`Vitesse régulée selon la température (≈ 500 à 2 000 tr/min)`,fault:`Températures supérieures à 90 °C, bruit anormal, arrêt de protection thermique.`},
+  ram:{role:`Mémoire de travail ultra-rapide et volatile : elle stocke ce que le CPU utilise en ce moment. Son contenu disparaît à l'extinction.`,link:`Barrettes DIMM dans les slots mémoire (DDR4 ou DDR5, non compatibles entre elles)`,perf:`DDR4-3200 ≈ 25,6 Go/s • DDR5-4800 ≈ 38,4 Go/s par barrette`,fault:`Bips longs au démarrage, écrans bleus, redémarrages aléatoires.`},
+  mobo:{role:`Circuit imprimé central : ses pistes de cuivre (bus) et son chipset permettent à tous les composants de communiquer, et lui servent à leur distribuer l'alimentation.`,link:`Socket CPU • slots DIMM • slot PCIe x16 • ports M.2 et SATA • connecteurs du panneau avant • ports arrière`,perf:`Définit les normes acceptées (PCIe 4.0/5.0, DDR4/DDR5, USB…)`,fault:`Aucune réaction : les LED de diagnostic (CPU, DRAM, VGA, BOOT) indiquent l'étape bloquée.`},
+  chipset:{role:`Chef d'orchestre des périphériques « lents » : il relie le CPU aux ports USB et SATA, au réseau, à l'audio et à la puce BIOS.`,link:`Soudé sur la carte mère • relié au CPU par un lien DMI (équivalent PCIe)`,perf:`Fournit des dizaines de lignes PCIe, USB et SATA supplémentaires`,fault:`Rarement défaillant ; une surchauffe peut rendre des ports USB instables.`},
+  bios:{role:`Mémoire flash non volatile contenant le micrologiciel (UEFI) : elle lance le POST, initialise le matériel puis cherche le système à démarrer.`,link:`Soudée sur la carte mère • reliée au chipset par un bus SPI`,perf:`16 à 64 Mo • mise à jour possible (flash du BIOS)`,fault:`BIOS corrompu après une mise à jour : pas de démarrage (certaines cartes ont un BIOS Flashback).`},
+  cmos:{role:`Pile bouton CR2032 de 3 V qui alimente l'horloge temps réel (RTC) et la mémoire des réglages du BIOS quand le PC est débranché.`,link:`Logée dans un support circulaire sur la carte mère`,perf:`Durée de vie ≈ 3 à 5 ans`,fault:`Date et heure remises à zéro, réglages perdus. On la retire 5 minutes pour réinitialiser le BIOS (Clear CMOS).`},
+  gpu:{role:`Processeur spécialisé dans le calcul d'images 2D/3D. Il possède sa propre mémoire vidéo (VRAM) et génère le signal envoyé à l'écran.`,link:`Slot PCIe x16 • alimentation PCIe 6+2 broches du PSU • sorties HDMI / DisplayPort`,perf:`PCIe 4.0 x16 ≈ 32 Go/s dans chaque sens`,fault:`Pas d'image, artefacts (pixels, lignes), plantages en 3D. L'écran se branche sur la GPU, pas sur la carte mère.`},
+  m2:{role:`SSD ultra-rapide au format barrette : il stocke le système et les logiciels de façon permanente.`,link:`Vissé dans le port M.2 : aucun câble, il reçoit les données (PCIe x4, protocole NVMe) et l'alimentation par le port`,perf:`PCIe 3.0 x4 ≈ 3,5 Go/s • PCIe 4.0 x4 ≈ 7 Go/s`,fault:`Non détecté dans le BIOS, surchauffe (ralentissement) : ajouter un radiateur.`},
+  sata:{role:`Disque SSD 2,5″ pour le stockage secondaire (fichiers, sauvegardes).`,link:`Deux câbles distincts : SATA data vers la carte mère + SATA alimentation vers le PSU`,perf:`SATA III = 6 Gb/s ≈ 550 Mo/s utiles`,fault:`Disque absent du BIOS : vérifier les deux câbles. Secteurs défectueux : sauvegarder.`},
+  io:{role:`Panneau de connecteurs à l'arrière du PC : USB, Ethernet, audio, parfois sorties vidéo de la carte mère.`,link:`Soudés sur la carte mère • gérés par le chipset`,perf:`USB 2.0 = 480 Mb/s • USB 3.0 = 5 Gb/s • Ethernet 1 à 2,5 Gb/s`,fault:`Périphérique non reconnu : tester un autre port ou un port USB 2.0.`},
+  frontpanel:{role:`Façade du boîtier : bouton Power, bouton Reset, LED d'état, ports USB et audio avant.`,link:`Petits fils 2 broches (PWR_SW, RESET_SW, LED) vers le connecteur F_PANEL de la carte mère`,perf:`Simple contact électrique : il ferme un circuit quelques instants`,fault:`PC qui ne démarre pas : fil PWR_SW débranché. Astuce : court-circuiter les deux broches avec un tournevis.`},
+  fan:{role:`Ventilateurs du boîtier : ils créent un flux d'air (entrée à l'avant, sortie à l'arrière ou en haut) pour évacuer la chaleur de tous les composants.`,link:`Connecteurs SYS_FAN 3 ou 4 broches de la carte mère (régulation PWM)`,perf:`≈ 800 à 1 500 tr/min en général`,fault:`Poussière, température interne élevée, ralentissements en charge.`},
+  monitor:{role:`Périphérique de sortie visuelle : il affiche l'image calculée par la GPU.`,link:`Câble HDMI ou DisplayPort branché sur la carte graphique`,perf:`HDMI 2.0 ≈ 18 Gb/s • DisplayPort 1.4 ≈ 32 Gb/s`,fault:`« No signal » : câble branché sur la carte mère au lieu de la GPU, ou mauvaise source sélectionnée.`},
+  keyboard:{role:`Périphérique d'entrée : chaque touche génère un code envoyé au PC via le contrôleur USB.`,link:`Port USB arrière géré par le chipset`,perf:`Fréquence d'interrogation de 125 à 1 000 Hz`,fault:`Inactif dans le BIOS : essayer un port USB 2.0.`},
+  mouse:{role:`Périphérique de pointage : un capteur optique mesure le déplacement et le transmet au PC.`,link:`Port USB arrière géré par le chipset`,perf:`Fréquence d'interrogation de 125 à 1 000 Hz • résolution en DPI`,fault:`Curseur saccadé : surface inadaptée ou capteur sale.`}
+};
+
+/* =====================================================================
+   3. CONSTRUCTION DE LA SCÈNE
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const stage = $('stage'), wrap = $('wrap');
+let step = 0, mode = 'step', filter = null, selected = null, playing = false, timer = null;
+
+function buildStage(){
+  let svg = `<svg class="cables" viewBox="0 0 ${W} ${H}">`;
+  CABLES.forEach(c=>{
+    const col = TYPES[c.t].c;
+    svg += `<path class="cable-bg" d="${c.d}"/><path id="c-${c.id}" class="cable-flow" style="--cc:${col}" stroke="${col}" d="${c.d}"/>`;
+  });
+  CABLES.forEach(c=>{
+    const [x,y,t,a] = c.l;
+    svg += `<text class="clabel" x="${x}" y="${y}" text-anchor="${a||'middle'}">${t}</text>`;
+  });
+  svg += '</svg>';
+
+  let html = `<div class="case"></div>
+    <span class="tag" style="left:30px;top:41px">BOÎTIER (CASE)</span>
+    <span class="tag" style="left:1000px;top:42px">PÉRIPHÉRIQUES</span>` + svg;
+
+  // HUD des signaux
+  html += `<div class="hud" style="left:45px;top:425px;width:160px;height:180px"><h4>Signaux de démarrage</h4>` +
+    SIGNALS.map((s,i)=>`<div class="sig" id="sig-${i}"><i></i>${s[0]}<small>${s[1]}</small></div>`).join('') + `</div>`;
+
+  // Légende
+  html += `<div class="hud" style="left:1000px;top:322px;width:225px;height:104px"><h4>Légende des liaisons</h4><div class="lg">` +
+    Object.values(TYPES).map(t=>`<div><i style="background:${t.c}"></i>${t.n}</div>`).join('') + `</div></div>`;
+
+  stage.innerHTML = html;
+
+  // Composants
+  COMP.forEach(c=>{
+    const d = document.createElement('div');
+    d.id = c.id;
+    d.className = 'component' + (c.row?' row':'') + (c.chip?' chip':'') + (c.big?' big':'') + (c.mon?' mon':'');
+    d.style.cssText = `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;--c:${c.c}`;
+    d.setAttribute('role','button'); d.tabIndex = 0;
+    d.setAttribute('aria-label', c.title + ' : afficher la fiche');
+    const badge = c.badge ? `<span class="badge" style="background:${c.c}">${c.badge}</span>` : '';
+    if(c.mon){
+      d.innerHTML = badge + `<div class="screen" id="screen"></div><div class="stand"></div><div class="txt"><div class="comp-title">${c.title}</div><div class="comp-sub">${c.sub}</div></div>`;
+    } else {
+      d.innerHTML = badge + `<div class="ico">${ICON[c.id]}</div><div class="txt"><div class="comp-title">${c.title}</div><div class="comp-sub">${c.sub}</div></div>`;
+    }
+    d.addEventListener('click', e=>{ e.stopPropagation(); select(c.id); });
+    d.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); select(c.id);} });
+    stage.appendChild(d);
+  });
+
+  // Images PNG personnelles (si présentes)
+  Object.entries(IMAGES).forEach(([id,file])=>{
+    const im = new Image();
+    im.onload = ()=>{ const box = document.querySelector('#'+id+' .ico'); if(box) box.innerHTML = `<img src="${IMG_DIR+file}" alt="">`; };
+    im.src = IMG_DIR + file;
+  });
+
+  stage.addEventListener('click', ()=>clearSelection());
+}
+
+function buildUI(){
+  // Frise des étapes
+  $('stepper').innerHTML = STEPS.map((s,i)=>
+    `<button class="st" id="st-${i}" onclick="goTo(${i})" aria-label="Étape ${i} : ${s.t}"><span class="n">${i}</span><span class="lb">${s.n}</span></button>`).join('');
+  // Filtres
+  $('filters').innerHTML = Object.entries(FILTERS).map(([k,f])=>
+    `<button class="chipbtn" id="f-${k}" onclick="setFilter('${k}')"><i style="background:${f.c}"></i>${f.n}</button>`).join('');
+}
+
+/* =====================================================================
+   4. AFFICHAGE
+   ===================================================================== */
+function stateAt(i){
+  const comps = new Set(), cabs = new Set();
+  for(let k=0;k<=i;k++){ STEPS[k].comps.forEach(c=>comps.add(c)); STEPS[k].cables.forEach(c=>cabs.add(c)); }
+  return {comps, cabs};
+}
+
+function setScreen(key){
+  const s = SCR[key], scr = $('screen');
+  scr.className = 'screen ' + s.cls;
+  scr.innerHTML = s.html;
+}
+
+function setSignals(list){
+  SIGNALS.forEach((_,i)=> $('sig-'+i).classList.toggle('on', list.includes(i)));
+}
+
+function showText(title, html, retain, kicker){
+  $('step-kicker').textContent = kicker;
+  const box = $('step-box');
+  box.innerHTML = `<div class="step-title">${title}</div><div class="step-text">${html}</div>` + (retain ? `<div class="retain"><b>À retenir :</b> ${retain}</div>` : '');
+  box.classList.remove('fade'); void box.offsetWidth; box.classList.add('fade');
+}
+
+function render(){
+  const s = STEPS[step];
+  const {comps, cabs} = stateAt(step);
+  mode = 'step'; filter = null;
+  stage.classList.add('steps');
+
+  CABLES.forEach(c=>{
+    const p = $('c-'+c.id), on = cabs.has(c.id);
+    p.classList.toggle('active', on);
+    p.classList.toggle('fresh', on && (s.cables.includes(c.id) || s.fk.includes(c.id)));
+  });
+  COMP.forEach(c=>{
+    const e = $(c.id), on = comps.has(c.id);
+    e.classList.toggle('powered', on);
+    e.classList.toggle('fresh', on && (s.comps.includes(c.id) || s.fc.includes(c.id)));
+  });
+
+  setScreen(s.scr);
+  setSignals(s.sig);
+  showText(s.t, s.h, s.k, step===0 ? 'Étape 0 sur 8' : `Étape ${step} sur 8`);
+
+  STEPS.forEach((_,i)=>{
+    const b = $('st-'+i);
+    b.classList.toggle('done', i<=step);
+    b.classList.toggle('cur', i===step);
+  });
+  Object.keys(FILTERS).forEach(k=>$('f-'+k).classList.remove('active'));
+  $('b-prev').disabled = step===0;
+  $('b-next').disabled = step===STEPS.length-1;
+  applyHL();
+  focusActive();
+}
+
+function setFilter(f){
+  stopPlay();
+  mode = 'filter'; filter = f;
+  stage.classList.remove('steps');
+  const linked = new Set();
+  CABLES.forEach(c=>{
+    const on = f==='all' || c.t===f, p = $('c-'+c.id);
+    p.classList.toggle('active', on); p.classList.remove('fresh');
+    if(on) c.a.forEach(x=>linked.add(x));
+  });
+  COMP.forEach(c=>{ const e=$(c.id); e.classList.toggle('powered', linked.has(c.id)); e.classList.remove('fresh'); });
+  setScreen('off0'); setSignals([]);
+  showText(FILTERS[f].t, FILTERS[f].h, '', 'Exploration par type de liaison');
+  Object.keys(FILTERS).forEach(k=>$('f-'+k).classList.toggle('active', k===f));
+  STEPS.forEach((_,i)=>$('st-'+i).classList.remove('cur'));
+  applyHL();
+}
+
+/* Sélection d'un composant */
+function select(id){
+  if(selected===id){ clearSelection(); return; }
+  selected = id;
+  const c = COMP.find(x=>x.id===id), f = FICHE[id];
+  const box = $('fiche');
+  box.innerHTML = `<div class="fiche-head"><span class="dotc" style="background:${c.c}"></span><h3>${c.title}</h3></div>
+    <p>${f.role}</p>
+    <dl><dt>🔌 Branchement</dt><dd>${f.link}</dd><dt>⚡ Débit / norme</dt><dd>${f.perf}</dd><dt>🛠️ Panne typique</dt><dd>${f.fault}</dd></dl>`;
+  box.classList.remove('fade'); void box.offsetWidth; box.classList.add('fade');
+  COMP.forEach(x=>$(x.id).classList.toggle('selected', x.id===id));
+  applyHL();
+}
+function clearSelection(){
+  if(!selected) return;
+  selected = null;
+  COMP.forEach(x=>$(x.id).classList.remove('selected'));
+  $('fiche').innerHTML = `<p class="hint">Cliquez sur un composant du schéma : sa fiche s'affiche (rôle, branchement, débit, panne typique) et ses liaisons s'illuminent.</p>`;
+  applyHL();
+}
+function applyHL(){
+  CABLES.forEach(c=>$('c-'+c.id).classList.toggle('hl', !!selected && c.a.includes(selected)));
+}
+
+/* =====================================================================
+   5. NAVIGATION
+   ===================================================================== */
+function goTo(i){ stopPlay(); step = Math.max(0, Math.min(STEPS.length-1, i)); render(); }
+function next(){ stopPlay(); if(mode==='filter'){ render(); return; } if(step<STEPS.length-1){ step++; } render(); }
+function prev(){ stopPlay(); if(mode==='filter'){ render(); return; } if(step>0){ step--; } render(); }
+function reset(){ stopPlay(); step = 0; render(); }
+
+function stopPlay(){
+  playing = false; clearInterval(timer); timer = null;
+  const b = $('b-play'); b.innerHTML = '▶<span class="t"> Lecture auto</span>'; b.classList.remove('stop'); b.classList.add('go');
+}
+function togglePlay(){
+  if(playing){ stopPlay(); return; }
+  if(step===STEPS.length-1 || mode==='filter'){ step = 0; render(); }
+  playing = true;
+  const b = $('b-play'); b.innerHTML = '⏸<span class="t"> Pause</span>'; b.classList.remove('go'); b.classList.add('stop');
+  timer = setInterval(()=>{
+    if(step>=STEPS.length-1){ stopPlay(); return; }
+    step++; render();
+  }, 5500);
+}
+
+/* =====================================================================
+   6. ADAPTATION À LA TAILLE + MODE PRÉSENTATION
+   ===================================================================== */
+/* Mobile portrait : le schéma garde une taille lisible et se fait glisser au doigt */
+let mScale = 0.65;
+function isMobile(){ return window.innerWidth <= 700 && !document.body.classList.contains('present'); }
+function zoom(d){
+  mScale = Math.max(0.3, Math.min(1, +(mScale + d).toFixed(2)));
+  fit(); focusActive();
+}
+function focusActive(){
+  if(!isMobile()) return;
+  let ids = [...document.querySelectorAll('.component.fresh')].map(e=>e.id);
+  if(!ids.length && selected) ids = [selected];
+  if(!ids.length) return;
+  const cs = ids.map(id=>COMP.find(x=>x.id===id));
+  const cx = cs.reduce((a,c)=>a+(c.x+c.w/2),0)/cs.length * mScale;
+  wrap.scrollTo({left: Math.max(0, cx - wrap.clientWidth/2), behavior:'smooth'});
+}
+
+function fit(){
+  wrap.classList.toggle('pan', isMobile());
+  const w = wrap.clientWidth;
+  let s;
+  if(document.body.classList.contains('present')){
+    wrap.style.height = '';
+    s = Math.min(w/W, wrap.clientHeight/H);
+  } else if(isMobile()){
+    s = mScale;
+    wrap.style.height = (H*s) + 'px';
+  } else {
+    s = w/W;
+    wrap.style.height = (H*s) + 'px';
+  }
+  stage.style.transform = `scale(${s})`;
+  stage.style.left = Math.max(0,(w - W*s)/2) + 'px';
+  stage.style.top = document.body.classList.contains('present') ? Math.max(0,(wrap.clientHeight - H*s)/2) + 'px' : '0px';
+}
+function togglePresent(){
+  const on = !document.body.classList.contains('present');
+  document.body.classList.toggle('present', on);
+  $('b-present').textContent = on ? '✕ Quitter la présentation' : '🖥 Mode présentation';
+  if(on){
+    const r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    if(r && r.catch) r.catch(()=>{});
+  } else if(document.fullscreenElement){
+    document.exitFullscreen();
+  }
+  fit(); setTimeout(fit, 150);
+}
+document.addEventListener('fullscreenchange', ()=>{
+  if(!document.fullscreenElement && document.body.classList.contains('present')){
+    document.body.classList.remove('present');
+    $('b-present').textContent = '🖥 Mode présentation';
+  }
+  fit(); setTimeout(fit, 150);
+});
+window.addEventListener('resize', fit);
+
+document.addEventListener('keydown', e=>{
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  switch(e.key){
+    case 'ArrowRight': case 'PageDown': e.preventDefault(); next(); break;
+    case 'ArrowLeft': case 'PageUp': e.preventDefault(); prev(); break;
+    case 'Home': e.preventDefault(); reset(); break;
+    case 'End': e.preventDefault(); goTo(STEPS.length-1); break;
+    case 'p': case 'P': togglePlay(); break;
+    case 'f': case 'F': togglePresent(); break;
+    case 'Escape':
+      if(document.body.classList.contains('present') && !document.fullscreenElement) togglePresent();
+      else clearSelection();
+      break;
+  }
+});
+
+/* Balayage horizontal sur le texte du cours : étape suivante / précédente */
+let tx = null;
+const sw = document.querySelector('.panels');
+sw.addEventListener('touchstart', e=>{ tx = e.touches[0].clientX; }, {passive:true});
+sw.addEventListener('touchend', e=>{
+  if(tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if(Math.abs(dx) > 70){ dx < 0 ? next() : prev(); }
+});
+
+/* =====================================================================
+   7. DÉMARRAGE
+   ===================================================================== */
+buildStage();
+buildUI();
+render();
+fit();
+window.addEventListener('load', fit);
+</script>
+</body>
+</html>
