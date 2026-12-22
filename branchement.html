@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>درس: منافذ توصيل الملحقات - رسومات SVG تفاعلية</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --panel-bg: #0b1120;
+            --accent: #38bdf8;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 15px;
+            line-height: 1.6;
+        }
+        body.modal-open { overflow: hidden; }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #334155;
+        }
+        header h1 {
+            color: var(--accent);
+            font-size: clamp(1.3rem, 4vw, 1.8rem);
+            margin-bottom: 5px;
+        }
+        header p {
+            color: var(--text-muted);
+            font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid #334155;
+            padding: 10px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.25s;
+            flex: 1 1 auto;
+            max-width: 280px;
+            text-align: center;
+        }
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--accent);
+            color: #0f172a;
+            border-color: var(--accent);
+        }
+
+        .section-container {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: none;
+        }
+        .section-container.active {
+            display: block;
+            animation: fadeIn 0.35s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- BARRE D'OUTILS --- */
+        .sim-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .btn-reset {
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid #475569;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+
+        .sim-legend {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+        .sim-legend .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+
+        /* --- WORKSPACE DESKTOP --- */
+        .workspace {
+            position: relative;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 25px;
+            display: grid;
+            grid-template-columns: 1.05fr 1.15fr 1.05fr;
+            gap: 20px;
+            align-items: center;
+        }
+
+        #cables-svg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: visible;
+        }
+        .cable-bg {
+            fill: none;
+            stroke: #334155;
+            stroke-width: 3;
+            stroke-dasharray: 6 6;
+        }
+        .cable-active {
+            fill: none;
+            stroke: var(--success);
+            stroke-width: 4.5;
+            stroke-linecap: round;
+            stroke-dasharray: var(--len, 1000);
+            stroke-dashoffset: var(--len, 1000);
+            transition: stroke-dashoffset 0.7s ease-in-out;
+            filter: drop-shadow(0 0 6px rgba(34, 197, 94, 0.6));
+        }
+        .cable-active.connected { stroke-dashoffset: 0; }
+        .data-flow {
+            fill: none;
+            stroke: #ffffff;
+            stroke-width: 2.5;
+            stroke-dasharray: 5 20;
+            opacity: 0;
+        }
+        .data-flow.connected {
+            opacity: 0.9;
+            animation: flowAnim 1s linear infinite;
+        }
+        @keyframes flowAnim { to { stroke-dashoffset: -25; } }
+
+        .peripherals-col {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 2;
+        }
+        .col-title {
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.12);
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .device-card {
+            background: var(--card-bg);
+            border: 2px solid #334155;
+            border-radius: 12px;
+            padding: 10px 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.25s;
+            user-select: none;
+            outline: none;
+        }
+        .device-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+        .device-card:focus-visible {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
+        }
+        .device-card:active { transform: scale(0.98); }
+        .device-card.connected {
+            border-color: var(--success);
+            background: rgba(34, 197, 94, 0.14);
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.18);
+        }
+
+        .dev-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .dev-svg-box {
+            width: 48px;
+            height: 48px;
+            background: #0f172a;
+            border-radius: 10px;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #334155;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+        .device-card.connected .dev-svg-box {
+            border-color: var(--success);
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.35);
+        }
+        .dev-svg-box svg { width: 100%; height: 100%; }
+
+        .screen-glow, .usb-led {
+            opacity: 0.25;
+            transition: opacity 0.4s;
+        }
+        .device-card.connected .screen-glow,
+        .device-card.connected .usb-led { opacity: 1; }
+
+        .dev-title { font-weight: bold; font-size: 0.9rem; }
+        .dev-sub { font-size: 0.75rem; color: var(--text-muted); direction: ltr; text-align: right; }
+
+        .led {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #475569;
+            flex-shrink: 0;
+            transition: 0.3s;
+        }
+        .device-card.connected .led {
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .pc-case {
+            z-index: 2;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border: 2px solid #475569;
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .panel-box {
+            background: var(--panel-bg);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .panel-header {
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            color: #cbd5e1;
+            border-bottom: 1px dashed #334155;
+            padding-bottom: 6px;
+        }
+        .port-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            margin-bottom: 8px;
+            background: #162032;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            transition: 0.3s;
+        }
+        .port-item:last-child { margin-bottom: 0; }
+        .port-item.active {
+            border-color: var(--success);
+            background: rgba(34, 197, 94, 0.18);
+        }
+        .port-shape-svg { width: 38px; height: 20px; }
+        .port-name {
+            font-size: 0.8rem;
+            font-family: monospace;
+            color: #e2e8f0;
+            direction: ltr;
+        }
+
+        .pedagogical-box {
+            margin-top: 18px;
+            background: var(--card-bg);
+            border-right: 4px solid var(--accent);
+            padding: 14px 16px;
+            border-radius: 10px;
+            transition: border-color 0.3s;
+        }
+        .pedagogical-box h4 {
+            color: var(--accent);
+            margin-bottom: 4px;
+            font-size: 0.95rem;
+        }
+        .pedagogical-box p { font-size: 0.88rem; color: #e2e8f0; }
+
+        /* ========================================== */
+        /* MOBILE : grille + modal                    */
+        /* ========================================== */
+        .mobile-sim { display: none; }
+        .mobile-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.88);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+        .mobile-modal.open { display: flex; }
+
+        .mobile-modal-content {
+            background: var(--card-bg);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 20px;
+            padding-top: 50px;
+            max-width: 420px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideUp 0.28s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .mobile-close {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #334155;
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .mobile-close:hover { background: var(--danger); }
+
+        .mobile-conn-visual {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 16px;
+            background: #0f172a;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+        .mobile-conn-device, .mobile-conn-port {
+            width: 80px;
+            height: 80px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 10px;
+            border: 2px solid #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .mobile-conn-visual.connected .mobile-conn-device,
+        .mobile-conn-visual.connected .mobile-conn-port {
+            border-color: var(--success);
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.35);
+        }
+        .mobile-conn-device svg, .mobile-conn-port svg {
+            width: 100%; height: 100%;
+        }
+        .mobile-conn-device.connected .screen-glow,
+        .mobile-conn-device.connected .usb-led { opacity: 1; }
+
+        .mobile-conn-cable {
+            width: 40px;
+            height: 60px;
+            overflow: visible;
+            flex-shrink: 0;
+        }
+        .mobile-cable-bg {
+            fill: none;
+            stroke: #334155;
+            stroke-width: 3;
+            stroke-dasharray: 5 5;
+        }
+        .mobile-cable-active {
+            fill: none;
+            stroke: var(--success);
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-dasharray: 100;
+            stroke-dashoffset: 100;
+            transition: stroke-dashoffset 0.6s ease-out;
+            filter: drop-shadow(0 0 5px rgba(34, 197, 94, 0.6));
+        }
+        .mobile-cable-active.connected { stroke-dashoffset: 0; }
+
+        .mobile-conn-port-name {
+            text-align: center;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--accent);
+            margin-bottom: 8px;
+            direction: ltr;
+        }
+        .mobile-conn-status {
+            text-align: center;
+            font-size: 0.88rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: var(--text-muted);
+        }
+        .mobile-conn-status.connected { color: var(--success); }
+
+        .mobile-conn-explanation {
+            background: #0f172a;
+            border-right: 3px solid var(--accent);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-size: 0.86rem;
+        }
+        .mobile-conn-explanation h4 {
+            color: var(--accent);
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+        }
+        .mobile-conn-explanation p { color: #e2e8f0; margin: 0; }
+
+        .btn-action {
+            width: 100%;
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+        .btn-action.btn-disconnect {
+            background: var(--danger);
+            color: white;
+        }
+
+        .mobile-section-title {
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.12);
+            padding: 8px;
+            border-radius: 8px;
+            margin: 15px 0 10px;
+        }
+        .mobile-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .mobile-chip {
+            background: var(--card-bg);
+            border: 2px solid #334155;
+            border-radius: 12px;
+            padding: 12px 8px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            color: var(--text-main);
+            font-family: inherit;
+            position: relative;
+        }
+        .mobile-chip:active { transform: scale(0.97); }
+        .mobile-chip.connected {
+            border-color: var(--success);
+            background: rgba(34, 197, 94, 0.14);
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.2);
+        }
+        .mobile-chip.connected::after {
+            content: '✓';
+            position: absolute;
+            top: 4px;
+            left: 6px;
+            width: 18px;
+            height: 18px;
+            background: var(--success);
+            color: white;
+            border-radius: 50%;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .mobile-chip-icon {
+            width: 40px;
+            height: 40px;
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #334155;
+        }
+        .mobile-chip.connected .mobile-chip-icon { border-color: var(--success); }
+        .mobile-chip-icon svg { width: 100%; height: 100%; }
+        .mobile-chip-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* ========================================== */
+        /* RESPONSIVE                                 */
+        /* ========================================== */
+        @media (max-width: 850px) {
+            .workspace { display: none; }
+            .pedagogical-box { display: none; }
+            .sim-toolbar { justify-content: center; }
+            .sim-toolbar .sim-legend { display: none; }
+            .mobile-sim { display: block; }
+        }
+
+        /* --- ONGLET 2 --- */
+        .ports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 15px;
+        }
+        .port-card-detail {
+            background: var(--card-bg);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .port-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #334155;
+        }
+        .port-card-top h3 { color: var(--accent); font-size: 1.05rem; }
+        .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 6px; background: #334155; }
+
+        /* --- ONGLET 3 --- */
+        .calc-box {
+            background: var(--card-bg);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 18px;
+            max-width: 750px;
+            margin: 0 auto;
+        }
+        .formula-banner {
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px dashed var(--accent);
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-bottom: 18px;
+            color: var(--accent);
+        }
+        .calc-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 600px) {
+            .calc-controls { grid-template-columns: 1fr; }
+        }
+        .input-group label { display: block; margin-bottom: 6px; font-size: 0.88rem; color: #cbd5e1; }
+        .input-group select, .input-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: white;
+            font-size: 1rem;
+        }
+        .results-steps {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+        }
+        .step-row {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding: 8px 0;
+            border-bottom: 1px solid #1e293b;
+            font-size: 0.9rem;
+        }
+        .step-row:last-child { border-bottom: none; }
+        .progress-track {
+            width: 100%;
+            height: 22px;
+            background: #0f172a;
+            border-radius: 11px;
+            overflow: hidden;
+            border: 1px solid #334155;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            transition: width 0.1s linear;
+        }
+        .note-box {
+            margin-top: 12px;
+            background: rgba(234, 179, 8, 0.1);
+            border-right: 3px solid #eab308;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            color: #fde68a;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .cable-active, .data-flow, .progress-fill,
+            .device-card, .device-card .dev-svg-box,
+            .led, .screen-glow, .usb-led,
+            .mobile-modal-content, .mobile-cable-active {
+                transition: none !important;
+                animation: none !important;
+            }
+            .section-container.active { animation: none; }
+        }
+    </style>
+<style>
+#cables-svg { z-index: 3; }
+.ex-bar { max-width:1120px; margin:0 auto 12px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; }
+.ex-bar button { background:var(--card-bg); color:var(--text-main); border:1px solid #475569; border-radius:8px; padding:8px 14px; cursor:pointer; font-weight:600; }
+.ex-bar button.on { background:var(--accent); color:#0f172a; }
+#ex-score { font-weight:bold; color:var(--success); }
+#ex-msg { width:100%; text-align:center; min-height:1.6em; color:#fde68a; font-size:.9rem; }
+body.exercise .dev-sub, body.exercise .cable-bg { display:none; }
+.device-card.selected, .port-item.selectable:hover { border-color:var(--accent); box-shadow:0 0 0 3px rgba(56,189,248,.35); }
+.port-item.selectable { cursor:pointer; }
+.port-item.wrong, .sheet-port.wrong { border-color:var(--danger) !important; background:rgba(239,68,68,.25) !important; }
+#sheet-ports { display:none; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:12px; }
+.sheet-port { background:#162032; color:var(--text-main); border:2px solid #334155; border-radius:10px; min-height:56px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; direction:ltr; cursor:pointer; }
+.sheet-port:disabled { opacity:.35; }
+@media (max-width:850px) {
+  .mobile-modal { align-items:flex-end; padding:0; }
+  .mobile-modal-content { max-width:none; border-radius:18px 18px 0 0; max-height:88vh; }
+  .mobile-conn-visual { padding:8px; }
+  .mobile-conn-cable { height:32px; }
+}
+</style>
+</head>
+<body>
+
+    <header>
+        <h1>منافذ توصيل الملحقات (Les ports de connexion)</h1>
+        <p>اضغط على أي ملحق لمحاكاة توصيله ومشاهدة انتقال البيانات</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('sim', this)">1. محاكاة التوصيل</button>
+        <button class="tab-btn" onclick="switchTab('ports', this)">2. أشكال المنافذ</button>
+        <button class="tab-btn" onclick="switchTab('calc', this)">3. حساب سرعة USB</button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- ONGLET 1 : SIMULATEUR                      -->
+    <!-- ========================================== -->
+    <div id="tab-sim" class="section-container active">
+
+        <div class="ex-bar">
+            <button id="mode-free" onclick="setMode(false)">استكشاف</button>
+            <button id="mode-ex" onclick="setMode(true)">تمرين</button>
+            <span id="ex-score"></span>
+            <div id="ex-msg" aria-live="polite"></div>
+        </div>
+
+        <div class="sim-toolbar">
+            <button class="btn-reset" onclick="resetAll()" title="فصل جميع الملحقات">↺ إعادة تعيين</button>
+            <div class="sim-legend">
+                <span><i class="dot" style="background:#3b82f6"></i>USB 3.0</span>
+                <span><i class="dot" style="background:#64748b"></i>USB 2.0</span>
+                <span><i class="dot" style="background:#a855f7"></i>PS/2</span>
+                <span><i class="dot" style="background:#22c55e"></i>Audio</span>
+                <span><i class="dot" style="background:#eab308"></i>HDMI</span>
+            </div>
+        </div>
+
+        <!-- ===== DESKTOP WORKSPACE ===== -->
+        <div class="workspace" id="workspace">
+            <svg id="cables-svg" aria-hidden="true"></svg>
+
+            <div class="peripherals-col">
+                <div class="col-title">ملحقات مؤقتة (اللوحة الأمامية)</div>
+
+                <div class="device-card" data-dev="flash" onclick="toggleConnect('flash')">
+                    <div class="dev-meta">
+                        <div class="dev-svg-box">
+                            <svg viewBox="0 0 64 64" aria-hidden="true">
+                                <rect x="40" y="22" width="18" height="20" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+                                <rect x="44" y="25" width="4" height="4" fill="#334155"/>
+                                <rect x="44" y="35" width="4" height="4" fill="#334155"/>
+                                <rect x="52" y="24" width="4" height="16" fill="#3b82f6"/>
+                                <rect x="8" y="18" width="34" height="28" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+                                <circle class="usb-led" cx="18" cy="32" r="4" fill="#22c55e"/>
+                                <line x1="26" y1="26" x2="34" y2="26" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="26" y1="32" x2="34" y2="32" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="dev-title">فلاش ديسك (Clé USB)</div>
+                            <div class="dev-sub">USB 3.0 (أزرق) • Hot-plug</div>
+                        </div>
+                    </div>
+                    <div class="led"></div>
+                </div>
+
+                <div class="device-card" data-dev="usbc" onclick="toggleConnect('usbc')">
+                    <div class="dev-meta">
+                        <div class="dev-svg-box">
+                            <svg viewBox="0 0 64 64" aria-hidden="true">
+                                <rect x="18" y="6" width="28" height="46" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+                                <rect class="screen-glow" x="22" y="12" width="20" height="32" rx="2" fill="#38bdf8"/>
+                                <circle cx="32" cy="49" r="1.5" fill="#94a3b8"/>
+                                <rect x="27" y="52" width="10" height="8" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                                <rect x="29" y="54" width="6" height="4" rx="2" fill="#0f172a"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="dev-title">هاتف / USB-C</div>
+                            <div class="dev-sub">USB Type-C • قابل للقلب</div>
+                        </div>
+                    </div>
+                    <div class="led"></div>
+                </div>
+
+                <div class="device-card" data-dev="headset" onclick="toggleConnect('headset')">
+                    <div class="dev-meta">
+                        <div class="dev-svg-box">
+                            <svg viewBox="0 0 64 64" aria-hidden="true">
+                                <path d="M14 34 V28 C14 16 22 10 32 10 C42 10 50 16 50 28 V34" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                                <rect x="10" y="30" width="9" height="18" rx="4" fill="#22c55e" stroke="#f8fafc" stroke-width="1.5"/>
+                                <rect x="45" y="30" width="9" height="18" rx="4" fill="#22c55e" stroke="#f8fafc" stroke-width="1.5"/>
+                                <line x1="32" y1="48" x2="32" y2="58" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="dev-title">سماعات الرأس</div>
+                            <div class="dev-sub">Audio Jack 3.5mm (أخضر)</div>
+                        </div>
+                    </div>
+                    <div class="led"></div>
+                </div>
+
+                <div class="device-card" data-dev="mic" onclick="toggleConnect('mic')">
+                    <div class="dev-meta">
+                        <div class="dev-svg-box">
+                            <svg viewBox="0 0 64 64" aria-hidden="true">
+                                <rect x="24" y="10" width="16" height="26" rx="8" fill="#ec4899" stroke="#f8fafc" stroke-width="2"/>
+                                <line x1="26" y1="18" x2="38" y2="18" stroke="#0f172a" stroke-width="2"/>
+                                <line x1="26" y1="24" x2="38" y2="24" stroke="#0f172a" stroke-width="2"/>
+                                <path d="M18 28 C18 38 24 44 32 44 C40 44 46 38 46 28" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+                                <line x1="32" y1="44" x2="32" y2="54" stroke="#94a3b8" stroke-width="3"/>
+                                <line x1="22" y1="54" x2="42" y2="54" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="dev-title">ميكروفون المحادثات</div>
+                            <div class="dev-sub">Audio Jack 3.5mm (وردي)</div>
+                        </div>
+                    </div>
+                    <div class="led"></div>
+                </div>
+            </div>
+
+            <div class="pc-case">
+                <div class="panel-box">
+                    <div class="panel-header">
+                        <span>اللوحة الأمامية (Front)</span>
+                        <span>⚡ Power</span>
+                    </div>
+                    <div class="port-item" id="port-flash">
+                        <span class="port-name">USB 3.0</span>
+                        <svg class="port-shape-svg" viewBox="0 0 40 20" aria-hidden="true">
+                            <rect x="2" y="3" width="36" height="14" rx="2" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                            <rect x="5" y="6" width="30" height="4" fill="#3b82f6"/>
+                        </svg>
+                    </div>
+                    <div class="port-item" id="port-usbc">
+                        <span class="port-name">USB-C</span>
+                        <svg class="port-shape-svg" viewBox="0 0 40 20" aria-hidden="true">
+                            <rect x="5" y="6" width="30" height="8" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                            <rect x="9" y="9" width="22" height="2" fill="#38bdf8"/>
+                        </svg>
+                    </div>
+                    <div class="port-item" id="port-headset">
+                        <span class="port-name">Audio Out</span>
+                        <svg class="port-shape-svg" viewBox="0 0 40 20" aria-hidden="true">
+                            <circle cx="20" cy="10" r="8" fill="#22c55e" stroke="#cbd5e1" stroke-width="1.5"/>
+                            <circle cx="20" cy="10" r="3.5" fill="#0f172a"/>
+                        </svg>
+                    </div>
+                    <div class="port-item" id="port-mic">
+                        <span class="port-name">Mic In</span>
+                        <svg class="port-shape-svg" viewBox="0 0 40 20" aria-hidden="true">
+                            <circle cx="20" cy="10" r="8" fill="#ec4899" stroke="#cbd5e1" stroke-width="1.5"/>
+                            <circle cx="20" cy="10" r="3.5" fill="#0f172a"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="panel-box">
+                    <div class="panel-header">
+                        <span>اللوحة الخلفية (Rear)</span>
+                        <span>🔌 ثابتة</span>
+                    </div>
+                    <div class="port-item" id="port-hdmi">
+                        <span class="port-name">HDMI</span>
+                        <svg class="port-shape-svg" viewBox="0 0 40 20" aria-hidden="true">
+                            <polygon points="3,4 37,4 37,12 32,16 8,16 3,12" fill="#0f172a" stroke="#eab308" stroke-width="2"/>
+                            <line x1="8" y1="10" x2="32" y2="10" stroke="#eab308" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="port-item" id="port-vga">
+                        <span class="port-name">VGA</span>
+                        <svg class="port-shape-svg" viewBox="0 0 40 20" aria-hidden="true">
+                            <polygon points="4,3 36,3 33,17 7,17" fill="#0f172a" stroke="#3b82f6" stroke-width="2"/>
+                            <g fill="#fff">
+                                <circle cx="9" cy="6" r="0.8"/><circle cx="14" cy="6" r="0.8"/><circle cx="19" cy="6" r="0.8"/><circle cx="24" cy="6" r="0.8"/><circle cx="29" cy="6" r="0.8"/>
+                                <circle cx="9" cy="10" r="0.8"/><circle cx="14" cy="10" r="0.8"/><circle cx="19" cy="10" r="0.8"/><circle cx="24" cy="10" r="0.8"/><circle cx="29" cy="10" r="0.8"/>
+                                <circle cx="9" cy="14" r="0.8"/><circle cx="14" cy="14" r="0.8"/><circle cx="19" cy="14" r="0.8"/><circle cx="24" cy="14" r="0.8"/><circle cx="29" cy="14" r="0.8"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="port-item" id="port-rj45">
+                        <span class="port-name">RJ45</span>
+                        <svg class="port-shape-svg" viewBox="0 0 40 20" aria-hidden="true">
+                            <path d="M8,3 H32 V14 H25 V17 H15 V14 H8 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="port-item" id="port-db9">
+                        <span class="port-name">Série DB9</span>
+                        <svg class="port-shape-svg" viewBox="0 0 40 20" aria-hidden="true">
+                            <polygon points="4,4 36,4 32,16 8,16" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+                            <circle cx="12" cy="8" r="1" fill="#fff"/><circle cx="16" cy="8" r="1" fill="#fff"/>
+                            <circle cx="20" cy="8" r="1" fill="#fff"/><circle cx="24" cy="8" r="1" fill="#fff"/>
+                            <circle cx="28" cy="8" r="1" fill="#fff"/>
+                            <circle cx="14" cy="12" r="1" fill="#fff"/><circle cx="18" cy="12" r="1" fill="#fff"/>
+                            <circle cx="22" cy="12" r="1" fill="#fff"/><circle cx="26" cy="12" r="1" fill="#fff"/>
+                        </svg>
+                    </div>
+                    <div class="port-item" id="port-usb2">
+                        <span class="port-name">USB 2.0</span>
+                        <svg class="port-shape-svg" viewBox="0 0 40 20" aria-hidden="true">
+                            <rect x="2" y="3" width="36" height="14" rx="2" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                            <rect x="5" y="6" width="30" height="4" fill="#64748b"/>
+                        </svg>
+                    </div>
+                    <div class="port-item" id="port-ps2">
+                        <span class="port-name">PS/2</span>
+                        <svg class="port-shape-svg" viewBox="0 0 40 20" aria-hidden="true">
+                            <circle cx="20" cy="10" r="8" fill="#a855f7" stroke="#cbd5e1" stroke-width="1.5"/>
+                            <circle cx="20" cy="10" r="3" fill="#0f172a"/>
+                            <g fill="#0f172a">
+                                <circle cx="20" cy="4" r="1"/>
+                                <circle cx="25.5" cy="7" r="1"/>
+                                <circle cx="25.5" cy="13" r="1"/>
+                                <circle cx="20" cy="16" r="1"/>
+                                <circle cx="14.5" cy="13" r="1"/>
+                                <circle cx="14.5" cy="7" r="1"/>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="peripherals-col">
+                <div class="col-title">ملحقات دائمة (اللوحة الخلفية)</div>
+
+                <div class="device-card" data-dev="hdmi" onclick="toggleConnect('hdmi')">
+                    <div class="dev-meta">
+                        <div class="dev-svg-box">
+                            <svg viewBox="0 0 64 64" aria-hidden="true">
+                                <rect x="8" y="10" width="48" height="34" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
+                                <rect class="screen-glow" x="12" y="14" width="40" height="26" fill="#38bdf8"/>
+                                <line x1="32" y1="44" x2="32" y2="53" stroke="#94a3b8" stroke-width="4"/>
+                                <line x1="20" y1="53" x2="44" y2="53" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="dev-title">الشاشة / Data Show</div>
+                            <div class="dev-sub">كابل HDMI (صورة + صوت)</div>
+                        </div>
+                    </div>
+                    <div class="led"></div>
+                </div>
+
+                <div class="device-card" data-dev="vga" onclick="toggleConnect('vga')">
+                    <div class="dev-meta">
+                        <div class="dev-svg-box">
+                            <svg viewBox="0 0 64 64" aria-hidden="true">
+                                <rect x="6" y="8" width="52" height="38" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
+                                <rect class="screen-glow" x="10" y="12" width="44" height="30" rx="2" fill="#38bdf8"/>
+                                <line x1="32" y1="46" x2="32" y2="54" stroke="#94a3b8" stroke-width="4"/>
+                                <line x1="16" y1="54" x2="48" y2="54" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+                                <rect x="22" y="58" width="20" height="4" rx="1" fill="#3b82f6"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="dev-title">شاشة قديمة (VGA)</div>
+                            <div class="dev-sub">VGA — صورة فقط بدون صوت</div>
+                        </div>
+                    </div>
+                    <div class="led"></div>
+                </div>
+
+                <div class="device-card" data-dev="rj45" onclick="toggleConnect('rj45')">
+                    <div class="dev-meta">
+                        <div class="dev-svg-box">
+                            <svg viewBox="0 0 64 64" aria-hidden="true">
+                                <circle cx="24" cy="26" r="14" fill="none" stroke="#38bdf8" stroke-width="2"/>
+                                <ellipse cx="24" cy="26" rx="6" ry="14" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+                                <line x1="10" y1="26" x2="38" y2="26" stroke="#38bdf8" stroke-width="1.5"/>
+                                <rect x="38" y="34" width="16" height="14" rx="2" fill="#eab308" stroke="#f8fafc" stroke-width="1.5"/>
+                                <line x1="42" y1="34" x2="42" y2="40" stroke="#0f172a" stroke-width="1.5"/>
+                                <line x1="46" y1="34" x2="46" y2="40" stroke="#0f172a" stroke-width="1.5"/>
+                                <line x1="50" y1="34" x2="50" y2="40" stroke="#0f172a" stroke-width="1.5"/>
+                                <path d="M24 40 V48 H38" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="dev-title">كابل الشبكة (Ethernet)</div>
+                            <div class="dev-sub">منفذ RJ45 للإنترنت السلكي</div>
+                        </div>
+                    </div>
+                    <div class="led"></div>
+                </div>
+
+                <div class="device-card" data-dev="db9" onclick="toggleConnect('db9')">
+                    <div class="dev-meta">
+                        <div class="dev-svg-box">
+                            <svg viewBox="0 0 64 64" aria-hidden="true">
+                                <rect x="12" y="14" width="40" height="24" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+                                <line x1="18" y1="22" x2="46" y2="22" stroke="#ef4444" stroke-width="2.5"/>
+                                <polygon points="18,42 46,42 42,54 22,54" fill="#1e293b" stroke="#eab308" stroke-width="2"/>
+                                <circle cx="14" cy="48" r="2" fill="#cbd5e1"/>
+                                <circle cx="50" cy="48" r="2" fill="#cbd5e1"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="dev-title">معدات صناعية / باركود</div>
+                            <div class="dev-sub">المنفذ التسلسلي DB9 (9 إبر)</div>
+                        </div>
+                    </div>
+                    <div class="led"></div>
+                </div>
+
+                <div class="device-card" data-dev="usb2" onclick="toggleConnect('usb2')">
+                    <div class="dev-meta">
+                        <div class="dev-svg-box">
+                            <svg viewBox="0 0 64 64" aria-hidden="true">
+                                <rect x="6" y="18" width="36" height="26" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                                <rect x="10" y="23" width="5" height="4" fill="#cbd5e1"/>
+                                <rect x="18" y="23" width="5" height="4" fill="#cbd5e1"/>
+                                <rect x="26" y="23" width="5" height="4" fill="#cbd5e1"/>
+                                <rect x="33" y="23" width="5" height="4" fill="#cbd5e1"/>
+                                <rect x="12" y="36" width="24" height="4" rx="1" fill="#cbd5e1"/>
+                                <rect x="46" y="22" width="12" height="20" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                                <line x1="52" y1="25" x2="52" y2="30" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="dev-title">لوحة المفاتيح والفأرة</div>
+                            <div class="dev-sub">USB 2.0 (أسود/أبيض)</div>
+                        </div>
+                    </div>
+                    <div class="led"></div>
+                </div>
+
+                <div class="device-card" data-dev="ps2" onclick="toggleConnect('ps2')">
+                    <div class="dev-meta">
+                        <div class="dev-svg-box">
+                            <svg viewBox="0 0 64 64" aria-hidden="true">
+                                <rect x="4" y="14" width="56" height="30" rx="3" fill="#334155" stroke="#a855f7" stroke-width="2.5"/>
+                                <g fill="#cbd5e1">
+                                    <rect x="8" y="18" width="5" height="4" rx="0.5"/>
+                                    <rect x="15" y="18" width="5" height="4" rx="0.5"/>
+                                    <rect x="22" y="18" width="5" height="4" rx="0.5"/>
+                                    <rect x="29" y="18" width="5" height="4" rx="0.5"/>
+                                    <rect x="36" y="18" width="5" height="4" rx="0.5"/>
+                                    <rect x="43" y="18" width="5" height="4" rx="0.5"/>
+                                    <rect x="50" y="18" width="6" height="4" rx="0.5"/>
+                                    <rect x="8" y="24" width="5" height="4" rx="0.5"/>
+                                    <rect x="15" y="24" width="5" height="4" rx="0.5"/>
+                                    <rect x="22" y="24" width="5" height="4" rx="0.5"/>
+                                    <rect x="29" y="24" width="5" height="4" rx="0.5"/>
+                                    <rect x="36" y="24" width="5" height="4" rx="0.5"/>
+                                    <rect x="43" y="24" width="13" height="4" rx="0.5"/>
+                                    <rect x="8" y="30" width="8" height="4" rx="0.5"/>
+                                    <rect x="18" y="30" width="28" height="4" rx="0.5"/>
+                                    <rect x="48" y="30" width="8" height="4" rx="0.5"/>
+                                    <rect x="8" y="36" width="6" height="4" rx="0.5"/>
+                                    <rect x="16" y="36" width="6" height="4" rx="0.5"/>
+                                    <rect x="24" y="36" width="24" height="4" rx="0.5"/>
+                                    <rect x="50" y="36" width="6" height="4" rx="0.5"/>
+                                </g>
+                                <circle cx="32" cy="52" r="7" fill="#a855f7" stroke="#f8fafc" stroke-width="1.5"/>
+                                <circle cx="32" cy="52" r="2.5" fill="#0f172a"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="dev-title">لوحة مفاتيح PS/2</div>
+                            <div class="dev-sub">PS/2 (بنفسجي) • قديم</div>
+                        </div>
+                    </div>
+                    <div class="led"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MOBILE SIMULATOR (visibile uniquement sur mobile) ===== -->
+        <div class="mobile-sim" id="mobile-sim">
+            <div class="mobile-section-title">اللوحة الأمامية (ملحقات مؤقتة)</div>
+            <div class="mobile-grid" id="mobile-grid-front"></div>
+            <div class="mobile-section-title">اللوحة الخلفية (ملحقات دائمة)</div>
+            <div class="mobile-grid" id="mobile-grid-rear"></div>
+        </div>
+
+        <div class="pedagogical-box" id="pedagogical-box" aria-live="polite">
+            <h4>💡 اضغط على أي ملحق لمحاكاة توصيله:</h4>
+            <p>عند الضغط على ملحق، يمتد الكابل نحو المنفذ المناسب وتظهر القاعدة التطبيقية هنا.</p>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- ONGLET 2 : GUIDE DES PORTS                 -->
+    <!-- ========================================== -->
+    <div id="tab-ports" class="section-container">
+        <div class="ports-grid">
+            <div class="port-card-detail">
+                <div class="port-card-top">
+                    <h3>أ) منفذ USB (A)</h3>
+                    <span class="badge">Hot-plug</span>
+                </div>
+                <p>الأكثر انتشاراً لتوصيل الفأرة، لوحة المفاتيح، الطابعة، والفلاش ديسك. يدعم التوصيل أثناء تشغيل الحاسوب.</p>
+                <p style="margin-top:8px; color:#38bdf8; font-size:0.85rem;">• الأسود/الأبيض: USB 2.0<br>• الأزرق: USB 3.0 (أسرع بكثير)</p>
+            </div>
+            <div class="port-card-detail">
+                <div class="port-card-top">
+                    <h3>ب) منفذ USB-C</h3>
+                    <span class="badge">قابل للقلب</span>
+                </div>
+                <p>صغير بيضوي الشكل، يمكن إدخاله في أي اتجاه (لا يوجد «أعلى» و«أسفل»). ينقل البيانات، يشحن الجهاز، ويدعم الصوت والفيديو (DisplayPort Alt Mode).</p>
+            </div>
+            <div class="port-card-detail">
+                <div class="port-card-top">
+                    <h3>ج) المنفذ التسلسلي (DB9)</h3>
+                    <span class="badge">RS-232 / 9 إبر</span>
+                </div>
+                <p>ينقل البيانات بتّاً تلو الآخر (bit par bit). شكله شبه منحرف ويحتوي على 9 إبر وبرغيين جانبيين للتثبيت.</p>
+            </div>
+            <div class="port-card-detail">
+                <div class="port-card-top">
+                    <h3>د) منفذ HDMI</h3>
+                    <span class="badge">صورة + صوت</span>
+                </div>
+                <p>ينقل الصورة عالية الدقة والصوت الرقمي معاً عبر كابل واحد لربط الحاسوب بالشاشة أو التلفاز أو جهاز العرض.</p>
+            </div>
+            <div class="port-card-detail">
+                <div class="port-card-top">
+                    <h3>VGA & DisplayPort</h3>
+                    <span class="badge">فيديو</span>
+                </div>
+                <p><strong>VGA:</strong> أزرق بـ 15 ثقباً (3 صفوف × 5)، صورة فقط بدون صوت.<br>
+                <strong>DisplayPort:</strong> فيديو وصوت بدقة عالية جداً (إحدى زواياه مشطوفة).</p>
+            </div>
+            <div class="port-card-detail">
+                <div class="port-card-top">
+                    <h3>RJ45 & Audio 3.5mm</h3>
+                    <span class="badge">شبكة وصوت</span>
+                </div>
+                <p><strong>RJ45:</strong> فتحة مربعة بمشبك للإنترنت السلكي.<br>
+                <strong>Audio Jack:</strong> أخضر (سماعات)، وردي (ميكروفون)، أزرق (دخول صوت).</p>
+            </div>
+            <div class="port-card-detail">
+                <div class="port-card-top">
+                    <h3>منفذ PS/2 (قديم)</h3>
+                    <span class="badge">6 إبر</span>
+                </div>
+                <p>دائري صغير بـ 6 إبر: بنفسجي للوحة المفاتيح، وأخضر للفأرة. ظهر قبل USB وتراجع استعماله.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- ONGLET 3 : CALCULATEUR USB                 -->
+    <!-- ========================================== -->
+    <div id="tab-calc" class="section-container">
+        <div class="calc-box">
+            <div class="formula-banner">
+                القانون: السرعة بـ (Mo/s) = السرعة بـ (Mbps) ÷ 8
+            </div>
+            <div class="calc-controls">
+                <div class="input-group">
+                    <label>نوع منفذ USB:</label>
+                    <select id="usb-speed" onchange="calculateTransfer()">
+                        <option value="480" selected>USB 2.0 — 480 Mbps (مثال الدرس)</option>
+                        <option value="5000">USB 3.0 — 5000 Mbps</option>
+                        <option value="10000">USB 3.1 — 10000 Mbps</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>حجم الملف (Mo):</label>
+                    <input type="number" id="file-size" value="600" min="1" max="50000" oninput="calculateTransfer()">
+                </div>
+            </div>
+            <div class="results-steps">
+                <div class="step-row">
+                    <span>1. السرعة بالبت/ثانية:</span>
+                    <strong id="res-mbps">480 Mbps</strong>
+                </div>
+                <div class="step-row">
+                    <span>2. القسمة على 8 (Mo/s):</span>
+                    <strong id="res-mos" style="color: var(--accent);">480 ÷ 8 = 60 Mo/s</strong>
+                </div>
+                <div class="step-row">
+                    <span>3. الزمن النظري للنقل:</span>
+                    <strong id="res-time" style="color: var(--success);">600 ÷ 60 = 10 s</strong>
+                </div>
+            </div>
+            <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                    <span>محاكاة النقل العملي:</span>
+                    <span id="sim-timer">0.0 s</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <button class="btn-action" onclick="startTransferSim()">▶ بدء محاكاة النقل</button>
+            </div>
+            <div class="note-box">
+                ⚠️ ملاحظة: السرعات المذكورة هي <strong>قيم نظرية قصوى</strong>. في الواقع، USB 2.0 لا يتجاوز عادةً 30–35 Mo/s بسبب البروتوكول والتحكم.
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL MOBILE                                -->
+    <!-- ========================================== -->
+    <div class="mobile-modal" id="mobile-modal" role="dialog" aria-modal="true" aria-label="محاكاة التوصيل">
+        <div class="mobile-modal-content">
+            <button class="mobile-close" onclick="closeMobileModal()" aria-label="إغلاق">✕</button>
+            <div class="mobile-conn-visual" id="mobile-conn-visual">
+                <div class="mobile-conn-device" id="mobile-conn-device"></div>
+                <svg class="mobile-conn-cable" viewBox="0 0 40 60" aria-hidden="true">
+                    <path class="mobile-cable-bg" d="M 20 0 L 20 60"/>
+                    <path class="mobile-cable-active" id="mobile-cable-active" d="M 20 0 L 20 60"/>
+                </svg>
+                <div class="mobile-conn-port" id="mobile-conn-port"></div>
+            </div>
+            <div class="mobile-conn-port-name" id="mobile-conn-port-name"></div>
+            <div class="mobile-conn-status" id="mobile-conn-status">⚪ غير متصل</div>
+            <div class="mobile-conn-explanation" id="mobile-conn-explanation"></div>
+            <button class="btn-action" id="mobile-conn-toggle" onclick="toggleMobileConnection()">🔌 توصيل</button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           CONFIGURATION
+        ========================================================= */
+        const DEVICES = {
+            flash: {
+                title: "✅ فلاش ديسك (USB 3.0 - اللوحة الأمامية):",
+                text: "1) تأكد من اتجاه اللسان الأزرق. 2) أدخل الفلاش ديسك برفق (Hot-plug). 3) يضيء المصباح الأخضر ويظهر في مستكشف الملفات."
+            },
+            usbc: {
+                title: "✅ هاتف / USB-C (اللوحة الأمامية):",
+                text: "منفذ USB-C صغير بيضوي الشكل وقابل للقلب: يُدخل في أي اتجاه. ينقل البيانات، يشحن الجهاز، ويمكنه نقل الصوت والفيديو."
+            },
+            headset: {
+                title: "✅ سماعات الرأس (Audio Jack 3.5mm - أخضر):",
+                text: "تُوصل في المنفذ الدائري الأخضر باللوحة الأمامية للاستعمال السريع."
+            },
+            mic: {
+                title: "✅ الميكروفون (Audio Jack 3.5mm - وردي):",
+                text: "يُوصل في المنفذ الدائري الوردي باللوحة الأمامية لإدخال الصوت."
+            },
+            hdmi: {
+                title: "✅ الشاشة (HDMI - اللوحة الخلفية):",
+                text: "ينقل الصورة عالية الدقة والصوت الرقمي معاً عبر كابل واحد، ويُوصل باللوحة الخلفية."
+            },
+            vga: {
+                title: "✅ شاشة قديمة (VGA - اللوحة الخلفية):",
+                text: "منفذ VGA أزرق بـ 15 ثقباً (3 صفوف × 5). ينقل الصورة فقط بدون صوت. يُستخدم مع الشاشات القديمة."
+            },
+            rj45: {
+                title: "✅ كابل الشبكة (RJ45 - اللوحة الخلفية):",
+                text: "فتحة مربعة بمشبك بلاستيكي للاتصال بالإنترنت السلكي."
+            },
+            db9: {
+                title: "✅ المنفذ التسلسلي (Série DB9 / RS-232):",
+                text: "ينقل البيانات بتّاً تلو الآخر (9 إبر على شكل شبه منحرف) مع شدّ البرغيين الجانبيين."
+            },
+            usb2: {
+                title: "✅ لوحة المفاتيح والفأرة (USB 2.0 - اللوحة الخلفية):",
+                text: "ملحقات ثابتة ودائمة تُوصل في منافذ USB الخلفية المتصلة باللوحة الأم."
+            },
+            ps2: {
+                title: "✅ لوحة مفاتيح PS/2 (اللوحة الخلفية):",
+                text: "منفذ دائري صغير بـ 6 إبر (بنفسجي للوحة المفاتيح). تقنية قديمة سبقت USB."
+            }
+        };
+
+        const SHORT_NAMES = {
+            flash: 'فلاش ديسك',
+            usbc: 'هاتف USB-C',
+            headset: 'سماعات',
+            mic: 'ميكروفون',
+            hdmi: 'شاشة HDMI',
+            vga: 'شاشة VGA',
+            rj45: 'كابل شبكة',
+            db9: 'DB9',
+            usb2: 'لوحة/فأرة',
+            ps2: 'لوحة PS/2'
+        };
+
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        const devicesList = Object.keys(DEVICES);
+        const state = {};
+        devicesList.forEach(d => state[d] = false);
+
+        const MOBILE_BREAKPOINT = 850;
+        let DEFAULT_PEDAGOGICAL_HTML = '';
+        let currentMobileDev = null;
+        let simInterval;
+
+        /* =========================================================
+           NAVIGATION
+        ========================================================= */
+        function switchTab(tabId, btn) {
+            clearInterval(simInterval);
+            closeMobileModal();
+            document.querySelectorAll('.section-container').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            btn.classList.add('active');
+            if (tabId === 'sim') setTimeout(drawCables, 50);
+        }
+
+        /* =========================================================
+           ACCESSIBILITÉ CARTES DESKTOP
+        ========================================================= */
+        function setupCards() {
+            document.querySelectorAll('.device-card').forEach(card => {
+                const dev = card.dataset.dev;
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+                card.setAttribute('aria-pressed', 'false');
+                card.setAttribute('aria-label', DEVICES[dev].title.replace(/[✅:]/g, '').trim());
+                card.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggleConnect(dev);
+                    }
+                });
+            });
+        }
+
+        /* =========================================================
+           DESSIN DES CÂBLES (DESKTOP)
+        ========================================================= */
+        function drawCables() {
+            const svg = document.getElementById('cables-svg');
+            const workspace = document.getElementById('workspace');
+            if (!svg || !workspace) return;
+
+            const wsRect = svg.getBoundingClientRect();
+            if (wsRect.width === 0) return;
+
+            while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+            devicesList.forEach(dev => {
+                const card = document.querySelector(`.device-card[data-dev="${dev}"]`);
+                const port = document.getElementById(`port-${dev}`);
+                if (!card || !port) return;
+
+                const cRect = card.getBoundingClientRect();
+                const pRect = port.getBoundingClientRect();
+                const isRightSide = cRect.left > pRect.right;
+
+                const startX = (isRightSide ? cRect.left : cRect.right) - wsRect.left;
+                const startY = cRect.top + cRect.height / 2 - wsRect.top;
+                const endX   = (isRightSide ? pRect.right : pRect.left) - wsRect.left;
+                const endY   = pRect.top + pRect.height / 2 - wsRect.top;
+
+                const midX = startX + (endX - startX) * 0.5;
+                const d = `M ${startX} ${startY} C ${midX} ${startY}, ${midX} ${endY}, ${endX} ${endY}`;
+
+                const bgPath = document.createElementNS(SVG_NS, 'path');
+                bgPath.setAttribute('d', d);
+                bgPath.setAttribute('class', 'cable-bg');
+                svg.appendChild(bgPath);
+
+                const actPath = document.createElementNS(SVG_NS, 'path');
+                actPath.setAttribute('d', d);
+                actPath.setAttribute('id', `cable-act-${dev}`);
+                actPath.setAttribute('class', `cable-active ${state[dev] ? 'connected' : ''}`);
+                svg.appendChild(actPath);
+                const len = actPath.getTotalLength ? actPath.getTotalLength() : 1000;
+                actPath.style.setProperty('--len', len || 1000);
+
+                const flowPath = document.createElementNS(SVG_NS, 'path');
+                flowPath.setAttribute('d', d);
+                flowPath.setAttribute('id', `cable-flow-${dev}`);
+                flowPath.setAttribute('class', `data-flow ${state[dev] ? 'connected' : ''}`);
+                svg.appendChild(flowPath);
+            });
+        }
+
+        /* =========================================================
+           CONNEXION DESKTOP
+        ========================================================= */
+        function toggleConnect(dev) {
+            state[dev] = !state[dev];
+            const isConn = state[dev];
+
+            const cardEl = document.querySelector(`.device-card[data-dev="${dev}"]`);
+            cardEl.classList.toggle('connected', isConn);
+            cardEl.setAttribute('aria-pressed', String(isConn));
+
+            const portEl = document.getElementById(`port-${dev}`);
+            if (portEl) portEl.classList.toggle('active', isConn);
+
+            const actCable = document.getElementById(`cable-act-${dev}`);
+            const flowCable = document.getElementById(`cable-flow-${dev}`);
+            if (actCable) actCable.classList.toggle('connected', isConn);
+            if (flowCable) flowCable.classList.toggle('connected', isConn);
+
+            const box = document.getElementById('pedagogical-box');
+            if (isConn) {
+                box.style.borderRightColor = 'var(--success)';
+                box.innerHTML = `<h4>${DEVICES[dev].title}</h4><p>${DEVICES[dev].text}</p>`;
+            } else {
+                box.style.borderRightColor = 'var(--danger)';
+                box.innerHTML = `<h4>🔌 تم فصل الملحق</h4><p>اضغط مرة أخرى لإعادة توصيله.</p>`;
+            }
+        }
+
+        /* =========================================================
+           RÉINITIALISATION
+        ========================================================= */
+        function resetAll() {
+            devicesList.forEach(dev => {
+                state[dev] = false;
+                const card = document.querySelector(`.device-card[data-dev="${dev}"]`);
+                const port = document.getElementById(`port-${dev}`);
+                if (card) { card.classList.remove('connected'); card.setAttribute('aria-pressed', 'false'); }
+                if (port) port.classList.remove('active');
+            });
+            drawCables();
+            updateMobileGridState();
+            const box = document.getElementById('pedagogical-box');
+            if (box) {
+                box.style.borderRightColor = 'var(--accent)';
+                box.innerHTML = DEFAULT_PEDAGOGICAL_HTML;
+            }
+        }
+
+        /* =========================================================
+           MOBILE : GRILLE
+        ========================================================= */
+        function buildMobileGrid() {
+            const front = ['flash', 'usbc', 'headset', 'mic'];
+            const rear = ['hdmi', 'vga', 'rj45', 'db9', 'usb2', 'ps2'];
+            const frontGrid = document.getElementById('mobile-grid-front');
+            const rearGrid = document.getElementById('mobile-grid-rear');
+            front.forEach(dev => frontGrid.appendChild(createMobileChip(dev)));
+            rear.forEach(dev => rearGrid.appendChild(createMobileChip(dev)));
+        }
+
+        function createMobileChip(dev) {
+            const chip = document.createElement('button');
+            chip.className = 'mobile-chip';
+            chip.dataset.dev = dev;
+            chip.setAttribute('aria-label', SHORT_NAMES[dev]);
+            const devSvg = document.querySelector(`.device-card[data-dev="${dev}"] .dev-svg-box`).innerHTML;
+            chip.innerHTML = `
+                <div class="mobile-chip-icon">${devSvg}</div>
+                <div class="mobile-chip-title">${SHORT_NAMES[dev]}</div>
+            `;
+            chip.addEventListener('click', () => openMobileModal(dev));
+            return chip;
+        }
+
+        function updateMobileGridState() {
+            document.querySelectorAll('.mobile-chip').forEach(chip => {
+                const dev = chip.dataset.dev;
+                chip.classList.toggle('connected', state[dev]);
+            });
+        }
+
+        /* =========================================================
+           MOBILE : MODAL
+        ========================================================= */
+        function openMobileModal(dev) {
+            currentMobileDev = dev;
+
+            const deviceSvgEl = document.querySelector(`.device-card[data-dev="${dev}"] .dev-svg-box`);
+            const portShapeEl = document.querySelector(`#port-${dev} .port-shape-svg`);
+            const portNameEl = document.querySelector(`#port-${dev} .port-name`);
+
+            document.getElementById('mobile-conn-device').innerHTML = deviceSvgEl.innerHTML;
+            document.getElementById('mobile-conn-port').innerHTML = portShapeEl.outerHTML;
+            document.getElementById('mobile-conn-port-name').textContent = portNameEl.textContent;
+            document.getElementById('mobile-conn-explanation').innerHTML =
+                `<h4>${DEVICES[dev].title}</h4><p>${DEVICES[dev].text}</p>`;
+
+            updateMobileModalState();
+            document.getElementById('mobile-modal').classList.add('open');
+            document.body.classList.add('modal-open');
+        }
+
+        function closeMobileModal() {
+            document.getElementById('mobile-modal').classList.remove('open');
+            document.body.classList.remove('modal-open');
+            currentMobileDev = null;
+        }
+
+        function updateMobileModalState() {
+            const dev = currentMobileDev;
+            if (!dev) return;
+            const isConn = state[dev];
+            const btn = document.getElementById('mobile-conn-toggle');
+            const status = document.getElementById('mobile-conn-status');
+            const cableActive = document.getElementById('mobile-cable-active');
+            const connVisual = document.getElementById('mobile-conn-visual');
+            const devContainer = document.getElementById('mobile-conn-device');
+
+            if (isConn) {
+                status.textContent = '✅ متصل';
+                status.className = 'mobile-conn-status connected';
+                btn.textContent = '🔌 فصل';
+                btn.className = 'btn-action btn-disconnect';
+                cableActive.classList.add('connected');
+                connVisual.classList.add('connected');
+                devContainer.classList.add('connected');
+            } else {
+                status.textContent = '⚪ غير متصل';
+                status.className = 'mobile-conn-status';
+                btn.textContent = '🔌 توصيل';
+                btn.className = 'btn-action';
+                cableActive.classList.remove('connected');
+                connVisual.classList.remove('connected');
+                devContainer.classList.remove('connected');
+            }
+        }
+
+        function toggleMobileConnection() {
+            if (!currentMobileDev) return;
+            const dev = currentMobileDev;
+            state[dev] = !state[dev];
+
+            // Sync desktop UI
+            const cardEl = document.querySelector(`.device-card[data-dev="${dev}"]`);
+            const portEl = document.getElementById(`port-${dev}`);
+            if (cardEl) {
+                cardEl.classList.toggle('connected', state[dev]);
+                cardEl.setAttribute('aria-pressed', String(state[dev]));
+            }
+            if (portEl) portEl.classList.toggle('active', state[dev]);
+
+            updateMobileModalState();
+            updateMobileGridState();
+        }
+
+        /* =========================================================
+           CALCULATEUR USB
+        ========================================================= */
+        function calculateTransfer() {
+            const mbps = parseFloat(document.getElementById('usb-speed').value);
+            const rawSize = parseFloat(document.getElementById('file-size').value);
+            const sizeMo = Math.min(50000, Math.max(1, isFinite(rawSize) ? rawSize : 600));
+            const speedMoS = mbps / 8;
+            const timeSec = sizeMo / speedMoS;
+
+            document.getElementById('res-mbps').textContent = `${mbps} Mbps`;
+            document.getElementById('res-mos').textContent = `${mbps} ÷ 8 = ${speedMoS} Mo/s`;
+            document.getElementById('res-time').textContent = `${sizeMo} ÷ ${speedMoS} = ${timeSec.toFixed(2)} ثانية (s)`;
+
+            clearInterval(simInterval);
+            document.getElementById('progress-fill').style.width = '0%';
+            document.getElementById('sim-timer').textContent = '0.0 s';
+        }
+
+        function startTransferSim() {
+            clearInterval(simInterval);
+            const mbps = parseFloat(document.getElementById('usb-speed').value);
+            const rawSize = parseFloat(document.getElementById('file-size').value);
+            const sizeMo = Math.min(50000, Math.max(1, isFinite(rawSize) ? rawSize : 600));
+            const totalTime = sizeMo / (mbps / 8);
+            const visualDuration = Math.min(Math.max(totalTime, 1.5), 10);
+            const startTime = Date.now();
+
+            simInterval = setInterval(() => {
+                const elapsed = (Date.now() - startTime) / 1000;
+                const progress = Math.min((elapsed / visualDuration) * 100, 100);
+                const simulatedSeconds = (progress / 100) * totalTime;
+                document.getElementById('progress-fill').style.width = progress + '%';
+                document.getElementById('sim-timer').textContent = `${simulatedSeconds.toFixed(1)} s / ${totalTime.toFixed(1)} s`;
+                if (progress >= 100) clearInterval(simInterval);
+            }, 50);
+        }
+
+        /* =========================================================
+           INITIALISATION
+        ========================================================= */
+        let resizeTimer;
+        window.addEventListener('load', () => {
+            DEFAULT_PEDAGOGICAL_HTML = document.getElementById('pedagogical-box').innerHTML;
+            setupCards();
+            buildMobileGrid();
+            drawCables();
+            calculateTransfer();
+
+            // Fermer le modal si clic sur le fond
+            document.getElementById('mobile-modal').addEventListener('click', e => {
+                if (e.target.id === 'mobile-modal') closeMobileModal();
+            });
+            // Fermer avec Échap
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && currentMobileDev) closeMobileModal();
+            });
+        });
+
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (window.innerWidth > MOBILE_BREAKPOINT) closeMobileModal();
+                drawCables();
+            }, 120);
+        });
+    </script>
+<script>
+let exercise = true, selected = null, errors = 0, sheetPushed = false;
+const HINTS = {
+  flash:'ابحث عن المنفذ ذي اللسان الأزرق في الأمام.', usbc:'منفذ صغير بيضوي الشكل.',
+  headset:'منفذ دائري أخضر.', mic:'منفذ دائري وردي.', hdmi:'منفذ رقمي مشطوف الزاويتين من الأسفل.',
+  vga:'شبه منحرف أزرق بثلاثة صفوف.', rj45:'فتحة مربعة بمشبك.', db9:'شبه منحرف بتسع إبر.',
+  usb2:'منفذ USB غير أزرق في الخلف.', ps2:'منفذ دائري بنفسجي.'
+};
+const $ = id => document.getElementById(id);
+const card = d => document.querySelector(`.device-card[data-dev="${d}"]`);
+const msg = t => { $('ex-msg').textContent = t; };
+
+function updateScore() {
+  const n = devicesList.filter(d => state[d]).length;
+  $('ex-score').textContent = `${n} / ${devicesList.length} متصلة` + (exercise ? ` • الأخطاء: ${errors}` : '');
+}
+function showInfo(dev) {
+  const box = $('pedagogical-box');
+  box.style.borderRightColor = dev ? 'var(--success)' : 'var(--accent)';
+  box.innerHTML = dev ? `<h4>${DEVICES[dev].title}</h4><p>${DEVICES[dev].text}</p>` : DEFAULT_PEDAGOGICAL_HTML;
+}
+function setConnected(dev, value) {
+  state[dev] = value;
+  card(dev).classList.toggle('connected', value);
+  card(dev).setAttribute('aria-pressed', String(value));
+  $('port-' + dev).classList.toggle('active', value);
+  ['cable-act-', 'cable-flow-'].forEach(p => $(p + dev) && $(p + dev).classList.toggle('connected', value));
+  updateMobileGridState();
+  updateScore();
+  showInfo(value ? dev : null);
+}
+function select(dev) {
+  if (selected) card(selected).classList.remove('selected');
+  selected = dev;
+  if (dev) card(dev).classList.add('selected');
+}
+toggleConnect = function (dev) {
+  if (!exercise || state[dev]) { select(null); msg(''); setConnected(dev, !state[dev]); return; }
+  select(dev);
+  msg('اختر الآن المنفذ المناسب في الحاسوب.');
+};
+function flashWrong(el) {
+  el.classList.add('wrong');
+  setTimeout(() => el.classList.remove('wrong'), 700);
+}
+function tryPort(portId, el) {
+  const dev = currentMobileDev || selected;
+  if (!exercise) return;
+  if (!dev) { msg('اختر ملحقاً أولاً.'); return; }
+  if (dev !== portId) {
+    errors++; flashWrong(el); updateScore();
+    msg('❌ ليس هذا المنفذ. ' + HINTS[dev]);
+    if (currentMobileDev) $('mobile-conn-status').textContent = '❌ ' + HINTS[dev];
+    return;
+  }
+  select(null);
+  setConnected(dev, true);
+  msg(devicesList.every(d => state[d]) ? '🎉 أحسنت! وصلت كل الملحقات.' : '✅ صحيح!');
+  if (currentMobileDev) updateMobileModalState();
+}
+
+const openSheet = openMobileModal;
+openMobileModal = function (dev) {
+  msg('');
+  openSheet(dev);
+  if (!sheetPushed) { history.pushState({ sheet: true }, ''); sheetPushed = true; }
+};
+const hideSheet = closeMobileModal;
+closeMobileModal = function () {
+  hideSheet();
+  if (sheetPushed) { sheetPushed = false; history.back(); }
+};
+window.addEventListener('popstate', () => { sheetPushed = false; hideSheet(); });
+
+const paintSheet = updateMobileModalState;
+updateMobileModalState = function () {
+  paintSheet();
+  const dev = currentMobileDev;
+  if (!dev) return;
+  const asking = exercise && !state[dev];
+  ['mobile-conn-port', 'mobile-conn-port-name', 'mobile-conn-explanation', 'mobile-conn-toggle']
+    .forEach(id => $(id).style.display = asking ? 'none' : '');
+  const grid = $('sheet-ports');
+  grid.style.display = asking ? 'grid' : 'none';
+  grid.innerHTML = '';
+  if (!asking) return;
+  $('mobile-conn-status').textContent = 'اختر المنفذ المناسب:';
+  [...devicesList].sort(() => Math.random() - 0.5).forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'sheet-port';
+    b.disabled = state[p];
+    b.innerHTML = document.querySelector(`#port-${p} .port-shape-svg`).outerHTML +
+      `<span>${document.querySelector(`#port-${p} .port-name`).textContent}</span>`;
+    b.onclick = () => tryPort(p, b);
+    grid.appendChild(b);
+  });
+};
+toggleMobileConnection = function () {
+  const dev = currentMobileDev;
+  if (!dev) return;
+  setConnected(dev, !state[dev]);
+  updateMobileModalState();
+};
+
+const oldReset = resetAll;
+resetAll = function () { select(null); errors = 0; oldReset(); msg(''); updateScore(); };
+function setMode(ex) {
+  exercise = ex;
+  document.body.classList.toggle('exercise', ex);
+  $('mode-ex').classList.toggle('on', ex);
+  $('mode-free').classList.toggle('on', !ex);
+  resetAll();
+}
+
+window.addEventListener('load', () => {
+  $('mobile-conn-status').after(Object.assign(document.createElement('div'), { id: 'sheet-ports' }));
+  devicesList.forEach(d => {
+    const port = $('port-' + d);
+    port.classList.add('selectable');
+    port.tabIndex = 0;
+    port.setAttribute('role', 'button');
+    port.onclick = () => tryPort(d, port);
+    port.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tryPort(d, port); } };
+  });
+  setMode(true);
+});
+</script>
+</body>
+</html>
