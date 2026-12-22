@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animation : La Chaîne de Démarrage d'un PC (v2)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --blue: #38bdf8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .container { width: 100%; max-width: 1060px; }
+
+  header { text-align: center; margin-bottom: 14px; }
+  header h1 { font-size: 1.5rem; color: var(--blue); margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.92rem; }
+
+  .control-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+  .main-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    background: #0f172a;
+    color: #f8fafc;
+    font-weight: bold;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .btn:hover { background: #334155; }
+  .btn-start { border-color: var(--green); background: #14532d; color: #dcfce7; }
+  .btn-start:hover { background: #166534; }
+  .btn-reset { border-color: #64748b; }
+
+  .toggle-igpu {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #0f172a;
+    border: 1.5px solid var(--blue);
+    color: #e0f2fe;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .fault-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; }
+  .fault-label { color: #fca5a5; font-weight: bold; }
+  select {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1.5px solid var(--amber);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
+  .canvas-box {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  svg { width: 100%; height: auto; display: block; }
+
+  @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+  .flow-active { stroke-dasharray: 8 4; animation: dashFlow 0.5s linear infinite; }
+
+  .steps-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .step-pill {
+    flex: 1 1 130px;
+    background: #0f172a;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+    text-align: center;
+    color: var(--muted);
+  }
+  .step-pill.done { border-color: var(--green); color: #bbf7d0; background: rgba(34,197,94,0.12); }
+  .step-pill.current { border-color: var(--blue); color: #ffffff; background: rgba(56,189,248,0.2); font-weight: bold; }
+  .step-pill.error { border-color: var(--red); color: #fecaca; background: rgba(239,68,68,0.22); font-weight: bold; }
+
+  .narration-box {
+    margin-top: 14px;
+    background: var(--card);
+    border-left: 6px solid var(--blue);
+    border-radius: 10px;
+    padding: 15px 18px;
+  }
+  .narration-title { font-size: 1.1rem; font-weight: bold; color: var(--blue); margin-bottom: 5px; }
+  .narration-text { font-size: 0.95rem; color: #e2e8f0; line-height: 1.45; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Chaîne de Démarrage d'un PC : Du Bouton Power à Windows</h1>
+    <p>Signal PWR_SW &rarr; Chipset (PS_ON=0V) &rarr; Firmware/POST &rarr; Noyau OS &rarr; Affichage (GPU ou iGPU)</p>
+  </header>
+
+  <div class="control-panel">
+    <div class="main-actions">
+      <button type="button" class="btn btn-start" id="btn-play">&#x25B6; Démarrer le PC</button>
+      <button type="button" class="btn" id="btn-step">&#x23ED; Étape par étape</button>
+      <button type="button" class="btn btn-reset" id="btn-reset">&#x21BA; Réinitialiser</button>
+      <label class="toggle-igpu">
+        <input type="checkbox" id="chk-igpu">
+        <span>Utiliser iGPU (intégré CPU)</span>
+      </label>
+    </div>
+
+    <div class="fault-group">
+      <span class="fault-label">Simuler une panne :</span>
+      <select id="fault-select">
+        <option value="none">Aucune panne (PC 100% fonctionnel)</option>
+        <option value="psu">Panne 1 : PSU grillée / pas de 5VSB</option>
+        <option value="ram">Panne 2 : Échec initialisation RAM (POST)</option>
+        <option value="gpu">Panne 3 : GPU dédié / HDMI HS</option>
+        <option value="ssd">Panne 4 : Bootloader / SSD absent</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="canvas-box">
+    <svg viewBox="0 0 980 390" xmlns="http://www.w3.org/2000/svg">
+      <!-- 1. BOUTON POWER -->
+      <g id="node-pwr">
+        <rect x="20" y="30" width="130" height="75" rx="10" fill="#0f172a" stroke="#475569" stroke-width="2.5"/>
+        <circle id="pwr-led" cx="85" cy="58" r="14" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+        <text x="85" y="63" font-size="12" font-weight="bold" text-anchor="middle" fill="#cbd5e1">O/I</text>
+        <text x="85" y="92" font-size="10" font-weight="bold" text-anchor="middle" fill="#e2e8f0">1. PWR_SW</text>
+      </g>
+
+      <!-- Impulsion PWR_SW -> Carte Mère (Chipset) -->
+      <line id="link-pwr-mb" x1="150" y1="67" x2="205" y2="67" stroke="#475569" stroke-width="3.5"/>
+
+      <!-- 2. ALIMENTATION (PSU) -->
+      <g id="node-psu">
+        <rect x="20" y="155" width="130" height="125" rx="10" fill="#0f172a" stroke="#475569" stroke-width="2.5"/>
+        <text x="85" y="178" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#e2e8f0">2. ALIM (PSU)</text>
+        <text x="85" y="193" font-size="9" text-anchor="middle" fill="#94a3b8">5VSB &rarr; PS_ON=0V</text>
+        <circle cx="85" cy="232" r="26" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+        <g id="psu-fan">
+          <rect x="65" y="229" width="40" height="6" rx="3" fill="#64748b"/>
+          <rect x="82" y="212" width="6" height="40" rx="3" fill="#64748b"/>
+        </g>
+        <text id="psu-status" x="85" y="272" font-size="9" font-weight="bold" text-anchor="middle" fill="#64748b">Veille 5VSB</text>
+      </g>
+
+      <!-- Rails PSU -> Carte Mère -->
+      <line id="link-psu-mb" x1="150" y1="215" x2="205" y2="215" stroke="#475569" stroke-width="5"/>
+
+      <!-- 3. CARTE MÈRE -->
+      <rect id="mb-frame" x="205" y="25" width="510" height="340" rx="14" fill="#0b1120" stroke="#334155" stroke-width="3"/>
+      <text x="460" y="47" font-size="11.5" font-weight="bold" text-anchor="middle" fill="#94a3b8">CARTE MÈRE (Chipset / EC, SPI Firmware &amp; Bus)</text>
+
+      <!-- 3A. FIRMWARE UEFI / BIOS -->
+      <g id="node-bios">
+        <rect x="225" y="65" width="135" height="75" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+        <text x="292" y="87" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#e2e8f0">3. UEFI / BIOS</text>
+        <text x="292" y="102" font-size="8.5" text-anchor="middle" fill="#94a3b8">Reset &amp; POST</text>
+        <text id="bios-status" x="292" y="125" font-size="9" font-weight="bold" text-anchor="middle" fill="#64748b">Inactif</text>
+      </g>
+
+      <line id="link-bios-cpu" x1="292" y1="140" x2="292" y2="180" stroke="#475569" stroke-width="3.5"/>
+
+      <!-- 3B. CPU -->
+      <g id="node-cpu">
+        <rect x="225" y="180" width="135" height="105" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2.5"/>
+        <rect x="255" y="195" width="75" height="45" rx="4" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+        <text x="292" y="216" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffffff">4. CPU</text>
+        <text id="cpu-sub" x="292" y="230" font-size="8" text-anchor="middle" fill="#94a3b8">(+ iGPU optionnel)</text>
+        <text id="cpu-status" x="292" y="265" font-size="9" font-weight="bold" text-anchor="middle" fill="#64748b">Éteint</text>
+      </g>
+
+      <!-- 3C. SSD -->
+      <g id="node-ssd">
+        <rect x="405" y="265" width="135" height="80" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+        <text x="472" y="287" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#e2e8f0">5. SSD / NVMe</text>
+        <text x="472" y="302" font-size="8.5" text-anchor="middle" fill="#94a3b8">Bootloader &amp; OS</text>
+        <text id="ssd-status" x="472" y="328" font-size="9" font-weight="bold" text-anchor="middle" fill="#64748b">En attente</text>
+      </g>
+
+      <line id="link-ssd-ram" x1="472" y1="265" x2="472" y2="165" stroke="#475569" stroke-width="4"/>
+      <text id="lbl-transfer" x="480" y="220" font-size="8.5" font-weight="bold" fill="#64748b">Noyau &rarr; RAM</text>
+
+      <!-- 3D. RAM -->
+      <g id="node-ram">
+        <rect x="405" y="65" width="135" height="100" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+        <text x="472" y="87" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#e2e8f0">6. RAM</text>
+        <text x="472" y="102" font-size="8.5" text-anchor="middle" fill="#94a3b8">Noyau &amp; buffers</text>
+        <rect x="420" y="114" width="105" height="14" rx="3" fill="#0f172a" stroke="#475569"/>
+        <rect id="ram-bar" x="422" y="116" width="0" height="10" rx="2" fill="#22c55e"/>
+        <text id="ram-status" x="472" y="148" font-size="9" font-weight="bold" text-anchor="middle" fill="#64748b">Vide (0%)</text>
+      </g>
+
+      <line id="link-cpu-ram" x1="360" y1="205" x2="405" y2="135" stroke="#475569" stroke-width="3.5"/>
+
+      <!-- 3E. GPU -->
+      <g id="node-gpu">
+        <rect x="570" y="145" width="130" height="105" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+        <text id="gpu-title" x="635" y="168" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#e2e8f0">7. GPU DÉDIÉ</text>
+        <text id="gpu-sub" x="635" y="183" font-size="8.5" text-anchor="middle" fill="#94a3b8">(VRAM / PCIe)</text>
+        <text id="gpu-status" x="635" y="220" font-size="9" font-weight="bold" text-anchor="middle" fill="#64748b">Aucun signal</text>
+      </g>
+
+      <line id="link-ram-gpu" x1="540" y1="120" x2="570" y2="175" stroke="#475569" stroke-width="3.5"/>
+
+      <!-- 4. ÉCRAN -->
+      <line id="link-gpu-scr" x1="700" y1="195" x2="770" y2="195" stroke="#475569" stroke-width="5"/>
+      <text id="lbl-cable" x="735" y="185" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#94a3b8">HDMI/DP</text>
+
+      <g id="node-screen">
+        <rect x="770" y="95" width="190" height="145" rx="10" fill="#0f172a" stroke="#475569" stroke-width="3"/>
+        <rect id="lcd-screen" x="782" y="107" width="166" height="110" rx="4" fill="#020617"/>
+        <text id="scr-line1" x="865" y="155" font-size="12" font-weight="bold" text-anchor="middle" fill="#334155">ÉCRAN NOIR</text>
+        <text id="scr-line2" x="865" y="175" font-size="9" text-anchor="middle" fill="#334155">(Pas de signal)</text>
+        <rect x="850" y="240" width="30" height="25" fill="#475569"/>
+        <rect x="820" y="265" width="90" height="8" rx="4" fill="#64748b"/>
+        <text x="865" y="292" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#e2e8f0">8. ÉCRAN PC</text>
+      </g>
+    </svg>
+
+    <div class="steps-bar">
+      <div class="step-pill" id="st-1">1. PWR_SW &rarr; PS_ON</div>
+      <div class="step-pill" id="st-2">2. Rails &rarr; CPU</div>
+      <div class="step-pill" id="st-3">3. UEFI &amp; POST</div>
+      <div class="step-pill" id="st-4">4. Boot &rarr; RAM</div>
+      <div class="step-pill" id="st-5">5. Sortie vidéo</div>
+      <div class="step-pill" id="st-6">6. Bureau OS</div>
+    </div>
+  </div>
+
+  <div class="narration-box" id="narration-box">
+    <div class="narration-title" id="nar-title">Prêt pour la démonstration</div>
+    <div class="narration-text" id="nar-text">
+      Sélectionnez une panne ou activez l'iGPU pour comparer les comportements de démarrage.
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    var currentStep = 0;
+    var timer = null;
+    var fanAngle = 0;
+    var fanRunning = false;
+
+    function el(id) { return document.getElementById(id); }
+
+    setInterval(function() {
+      if (fanRunning) {
+        fanAngle = (fanAngle + 18) % 360;
+        var fan = el('psu-fan');
+        if (fan) fan.setAttribute('transform', 'rotate(' + fanAngle + ' 85 232)');
+      }
+    }, 30);
+
+    function setBoxState(groupId, borderColor) {
+      var g = el(groupId);
+      if (!g) return;
+      var rect = g.querySelector('rect');
+      if (rect) rect.setAttribute('stroke', borderColor);
+    }
+
+    function setLink(id, color, active) {
+      var l = el(id);
+      if (!l) return;
+      l.setAttribute('stroke', color);
+      if (active) l.classList.add('flow-active');
+      else l.classList.remove('flow-active');
+    }
+
+    function syncGpuLabel() {
+      var useIgpu = el('chk-igpu').checked;
+      el('gpu-title').textContent = useIgpu ? '7. iGPU (CPU)' : '7. GPU DÉDIÉ';
+      el('gpu-sub').textContent = useIgpu ? '(Mémoire partagée)' : '(VRAM / PCIe)';
+      el('lbl-cable').textContent = useIgpu ? 'HDMI Carte Mère' : 'HDMI/DP GPU';
+    }
+
+    function resetAll() {
+      if (timer) { clearInterval(timer); timer = null; }
+      currentStep = 0;
+      fanRunning = false;
+      syncGpuLabel();
+
+      ['node-pwr', 'node-psu', 'node-bios', 'node-cpu', 'node-ssd', 'node-ram', 'node-gpu', 'node-screen'].forEach(function(id) {
+        setBoxState(id, '#475569');
+      });
+      el('mb-frame').setAttribute('stroke', '#334155');
+      el('pwr-led').setAttribute('fill', '#1e293b');
+      el('pwr-led').setAttribute('stroke', '#64748b');
+
+      ['link-pwr-mb', 'link-psu-mb', 'link-bios-cpu', 'link-ssd-ram', 'link-cpu-ram', 'link-ram-gpu', 'link-gpu-scr'].forEach(function(id) {
+        setLink(id, '#475569', false);
+      });
+
+      el('psu-status').textContent = 'Veille 5VSB'; el('psu-status').setAttribute('fill', '#64748b');
+      el('bios-status').textContent = 'Inactif'; el('bios-status').setAttribute('fill', '#64748b');
+      el('cpu-status').textContent = 'Éteint'; el('cpu-status').setAttribute('fill', '#64748b');
+      el('ssd-status').textContent = 'En attente'; el('ssd-status').setAttribute('fill', '#64748b');
+      el('lbl-transfer').setAttribute('fill', '#64748b');
+      el('ram-bar').setAttribute('width', '0');
+      el('ram-status').textContent = 'Vide (0%)'; el('ram-status').setAttribute('fill', '#64748b');
+      el('gpu-status').textContent = 'Aucun signal'; el('gpu-status').setAttribute('fill', '#64748b');
+
+      el('lcd-screen').setAttribute('fill', '#020617');
+      el('scr-line1').textContent = 'ÉCRAN NOIR'; el('scr-line1').setAttribute('fill', '#334155');
+      el('scr-line2').textContent = '(Pas de signal)'; el('scr-line2').setAttribute('fill', '#334155');
+
+      for (var i = 1; i <= 6; i++) el('st-' + i).className = 'step-pill';
+
+      el('narration-box').style.borderLeftColor = '#38bdf8';
+      el('nar-title').style.color = '#38bdf8';
+      el('nar-title').textContent = 'PC Éteint — Prêt pour la démonstration';
+      el('nar-text').textContent = "Cliquez sur « Démarrer le PC » ou « Étape par étape ».";
+    }
+
+    function updateStepPills(step, isError) {
+      for (var i = 1; i <= 6; i++) {
+        var pill = el('st-' + i);
+        if (i < step) pill.className = 'step-pill done';
+        else if (i === step) pill.className = isError ? 'step-pill error' : 'step-pill current';
+        else pill.className = 'step-pill';
+      }
+    }
+
+    function executeStep(step) {
+      var fault = el('fault-select').value;
+      var useIgpu = el('chk-igpu').checked;
+
+      if (step === 1) {
+        setBoxState('node-pwr', '#22c55e');
+        el('pwr-led').setAttribute('fill', '#22c55e');
+        el('pwr-led').setAttribute('stroke', '#bbf7d0');
+        setLink('link-pwr-mb', '#38bdf8', true);
+        el('mb-frame').setAttribute('stroke', '#38bdf8');
+
+        if (fault === 'psu') {
+          setBoxState('node-psu', '#ef4444');
+          el('psu-status').textContent = 'PANNE (0 V)'; el('psu-status').setAttribute('fill', '#ef4444');
+          updateStepPills(1, true);
+          el('narration-box').style.borderLeftColor = '#ef4444';
+          el('nar-title').style.color = '#f87171';
+          el('nar-title').textContent = "BLOQUÉ À L'ÉTAPE 1 : Alimentation (PSU) défaillante";
+          el('nar-text').textContent = "L'impulsion PWR_SW atteint le chipset, mais la PSU ne délivre pas les rails principaux (ou le 5VSB est absent). Aucun démarrage.";
+          return false;
+        }
+
+        fanRunning = true;
+        setBoxState('node-psu', '#22c55e');
+        el('psu-status').textContent = 'PS_ON=0V (OK)'; el('psu-status').setAttribute('fill', '#4ade80');
+        updateStepPills(1, false);
+        el('narration-box').style.borderLeftColor = '#38bdf8';
+        el('nar-title').style.color = '#38bdf8';
+        el('nar-title').textContent = "Étape 1 : Impulsion PWR_SW -> Chipset met PS_ON à 0 V";
+        el('nar-text').textContent = "Le bouton Power n'allume pas la PSU en direct : le chipset/EC de la carte mère ramène PS_ON à la masse (0 V), déclenchant l'alimentation.";
+        return true;
+      }
+
+      if (step === 2) {
+        setLink('link-psu-mb', '#22c55e', true);
+        el('mb-frame').setAttribute('stroke', '#22c55e');
+        setBoxState('node-cpu', '#22c55e');
+        el('cpu-status').textContent = 'VRM OK'; el('cpu-status').setAttribute('fill', '#4ade80');
+        updateStepPills(2, false);
+        el('nar-title').textContent = 'Étape 2 : Rails principaux & VRM alimentent le CPU';
+        el('nar-text').textContent = "Les étages d'alimentation (VRM) stabilisent la tension du processeur ; le signal de reset est libéré.";
+        return true;
+      }
+
+      if (step === 3) {
+        setLink('link-bios-cpu', '#38bdf8', true);
+        setBoxState('node-bios', '#38bdf8');
+        el('bios-status').textContent = 'Init MRC / POST'; el('bios-status').setAttribute('fill', '#38bdf8');
+
+        if (fault === 'ram') {
+          setBoxState('node-bios', '#ef4444');
+          el('bios-status').textContent = 'ÉCHEC MÉMOIRE'; el('bios-status').setAttribute('fill', '#ef4444');
+          setBoxState('node-ram', '#ef4444');
+          el('ram-status').textContent = 'RAM HS / ABSENTE'; el('ram-status').setAttribute('fill', '#ef4444');
+          updateStepPills(3, true);
+          el('narration-box').style.borderLeftColor = '#ef4444';
+          el('nar-title').style.color = '#f87171';
+          el('nar-title').textContent = "BLOQUÉ À L'ÉTAPE 3 : Échec d'initialisation mémoire (POST)";
+          el('nar-text').textContent = "Sans mémoire valide, le firmware stoppe le POST (LED DRAM / codes). Aucun affichage fiable n'est garanti.";
+          return false;
+        }
+
+        setBoxState('node-bios', '#22c55e');
+        el('bios-status').textContent = 'POST OK'; el('bios-status').setAttribute('fill', '#4ade80');
+        setBoxState('node-ram', '#38bdf8');
+        el('ram-status').textContent = 'Prête (0%)'; el('ram-status').setAttribute('fill', '#38bdf8');
+        updateStepPills(3, false);
+        el('nar-title').textContent = 'Étape 3 : Firmware UEFI/BIOS & initialisation mémoire';
+        el('nar-text').textContent = "Le CPU lit le firmware SPI, initialise la mémoire (POST) et prépare l'affichage de démarrage.";
+        el('lcd-screen').setAttribute('fill', '#0f172a');
+        el('scr-line1').textContent = 'LOGO UEFI / BIOS'; el('scr-line1').setAttribute('fill', '#38bdf8');
+        el('scr-line2').textContent = 'POST OK'; el('scr-line2').setAttribute('fill', '#94a3b8');
+        return true;
+      }
+
+      if (step === 4) {
+        if (fault === 'ssd') {
+          setBoxState('node-ssd', '#ef4444');
+          el('ssd-status').textContent = 'PAS DE BOOT'; el('ssd-status').setAttribute('fill', '#ef4444');
+          updateStepPills(4, true);
+          el('narration-box').style.borderLeftColor = '#ef4444';
+          el('nar-title').style.color = '#f87171';
+          el('nar-title').textContent = "BLOQUÉ À L'ÉTAPE 4 : Aucun chargeur d'amorçage (Boot)";
+          el('nar-text').textContent = "Le matériel a passé le POST, mais le SSD est absent ou sans partition EFI/boot : retour vers l'UEFI/BIOS.";
+          el('lcd-screen').setAttribute('fill', '#020617');
+          el('scr-line1').textContent = 'NO BOOT DEVICE'; el('scr-line1').setAttribute('fill', '#ef4444');
+          el('scr-line2').textContent = 'Vérifier SSD / Ordre boot'; el('scr-line2').setAttribute('fill', '#fca5a5');
+          return false;
+        }
+
+        setBoxState('node-ssd', '#22c55e');
+        el('ssd-status').textContent = 'Bootloader OK'; el('ssd-status').setAttribute('fill', '#4ade80');
+        setLink('link-ssd-ram', '#f59e0b', true);
+        el('lbl-transfer').setAttribute('fill', '#fbbf24');
+        setLink('link-cpu-ram', '#22c55e', true);
+
+        setBoxState('node-ram', '#22c55e');
+        el('ram-bar').setAttribute('width', '101');
+        el('ram-status').textContent = 'Noyau chargé'; el('ram-status').setAttribute('fill', '#4ade80');
+        updateStepPills(4, false);
+        el('nar-title').textContent = 'Étape 4 : Chargement du bootloader et du noyau en RAM';
+        el('nar-text').textContent = "Le SSD n'est pas copié en entier : le chargeur charge le noyau et les pilotes essentiels en RAM, puis lit le reste à la demande.";
+        el('scr-line1').textContent = 'CHARGEMENT OS'; el('scr-line1').setAttribute('fill', '#f8fafc');
+        el('scr-line2').textContent = 'Noyau & services...'; el('scr-line2').setAttribute('fill', '#38bdf8');
+        return true;
+      }
+
+      if (step === 5) {
+        setLink('link-ram-gpu', '#38bdf8', true);
+
+        if (fault === 'gpu' && !useIgpu) {
+          setBoxState('node-gpu', '#ef4444');
+          el('gpu-status').textContent = 'GPU / CÂBLE HS'; el('gpu-status').setAttribute('fill', '#ef4444');
+          setLink('link-gpu-scr', '#ef4444', false);
+          updateStepPills(5, true);
+          el('narration-box').style.borderLeftColor = '#ef4444';
+          el('nar-title').style.color = '#f87171';
+          el('nar-title').textContent = "BLOQUÉ À L'ÉTAPE 5 : Panne GPU dédié / câble vidéo";
+          el('nar-text').textContent = "Le système démarre, mais la sortie dédiée n'envoie plus de signal. Astuce TP : cochez « Utiliser iGPU » pour voir le contournement via la carte mère.";
+          el('lcd-screen').setAttribute('fill', '#020617');
+          el('scr-line1').textContent = 'NO SIGNAL'; el('scr-line1').setAttribute('fill', '#ef4444');
+          el('scr-line2').textContent = 'Tester iGPU ou câble'; el('scr-line2').setAttribute('fill', '#fca5a5');
+          return false;
+        }
+
+        setBoxState('node-gpu', '#22c55e');
+        el('gpu-status').textContent = useIgpu ? 'iGPU actif' : 'VRAM active'; el('gpu-status').setAttribute('fill', '#4ade80');
+        setLink('link-gpu-scr', '#22c55e', true);
+        updateStepPills(5, false);
+        el('nar-title').textContent = useIgpu
+          ? "Étape 5 : Rendu vidéo via l'iGPU (mémoire partagée)"
+          : "Étape 5 : Rendu vidéo via le GPU dédié (VRAM)";
+        el('nar-text').textContent = useIgpu
+          ? "Le processeur graphique intégré génère l'image en utilisant une portion de la RAM système."
+          : "Le CPU envoie les commandes/buffers et le GPU calcule l'image dans sa VRAM vers le moniteur.";
+        return true;
+      }
+
+      if (step === 6) {
+        setBoxState('node-screen', '#22c55e');
+        el('lcd-screen').setAttribute('fill', '#0284c7');
+        el('scr-line1').textContent = 'BUREAU OS'; el('scr-line1').setAttribute('fill', '#ffffff');
+        el('scr-line2').textContent = 'Session prête'; el('scr-line2').setAttribute('fill', '#e0f2fe');
+        updateStepPills(6, false);
+        el('st-6').className = 'step-pill done';
+        el('narration-box').style.borderLeftColor = '#22c55e';
+        el('nar-title').style.color = '#4ade80';
+        el('nar-title').textContent = 'Étape 6 : Démarrage terminé';
+        el('nar-text').textContent = "Chaîne complète validée. En TP, comparez l'arrêt de la chaîne avec les symptômes observés (LED debug, bips, absence de 5VSB).";
+        if (timer) { clearInterval(timer); timer = null; }
+        return false;
+      }
+      return false;
+    }
+
+    el('btn-play').onclick = function() {
+      resetAll();
+      currentStep = 1;
+      if (!executeStep(currentStep)) return;
+      timer = setInterval(function() {
+        currentStep++;
+        if (currentStep > 6 || !executeStep(currentStep)) {
+          clearInterval(timer);
+          timer = null;
+        }
+      }, 2200);
+    };
+
+    el('btn-step').onclick = function() {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (currentStep >= 6) resetAll();
+      currentStep++;
+      executeStep(currentStep);
+    };
+
+    el('btn-reset').onclick = resetAll;
+    el('fault-select').onchange = resetAll;
+    el('chk-igpu').onchange = resetAll;
+
+    resetAll();
+  })();
+</script>
+</body>
+</html>
