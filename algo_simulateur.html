@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dans la machine : exécution d'un algorithme</title>
+<style>
+:root{--bg:#0f172a;--panel:#1e293b;--line:#334155;--txt:#f8fafc;--muted:#94a3b8;
+--blue:#38bdf8;--green:#4ade80;--yellow:#facc15;--purple:#c084fc;--red:#f87171}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5;padding:16px}
+.mono,.code,#screen,.val,table{font-family:Consolas,'Courier New',monospace}
+header{text-align:center;margin-bottom:12px}
+h1{font-size:1.5rem;color:var(--blue)}
+header p{color:var(--muted);font-size:.9rem}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+button{border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:8px;padding:9px 16px;font-weight:700;font-size:.95rem;cursor:pointer}
+button.main{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.wrap{max-width:1400px;margin:0 auto}
+#concepts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px}
+.chip{border:1px solid var(--line);border-radius:20px;padding:3px 12px;font-size:.8rem;color:var(--muted)}
+.chip.on{background:var(--yellow);border-color:var(--yellow);color:var(--bg);font-weight:700}
+#explain{background:var(--panel);border-left:5px solid var(--yellow);border-radius:8px;padding:10px 14px;margin-bottom:14px;min-height:76px}
+#explain b{color:var(--yellow)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:14px;align-items:start}
+.machine{display:grid;grid-template-columns:1fr 1.4fr 1fr;grid-template-areas:"kbd cpu scr" "ram ram ram" "trace trace trace";gap:14px}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px;min-width:0;transition:border-color .3s,box-shadow .3s}
+.panel h2{font-size:1rem;margin-bottom:8px}
+.panel small{display:block;color:var(--muted);font-weight:400;font-size:.75rem}
+.panel.on{border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent)}
+#p-kbd{grid-area:kbd;--c:var(--purple)}#p-cpu{grid-area:cpu;--c:var(--yellow)}
+#p-scr{grid-area:scr;--c:var(--green)}#p-ram{grid-area:ram;--c:var(--blue)}
+#p-trace{grid-area:trace}#p-code{--c:var(--blue)}
+.code{background:#0b1120;border-radius:8px;padding:8px 4px;font-size:.85rem;overflow-x:auto}
+.cl{display:flex;white-space:pre;border-left:4px solid transparent;padding:1px 4px}
+.cl i{width:26px;color:var(--muted);font-style:normal;flex:none}
+.cl.on{background:rgba(56,189,248,.25);border-left-color:var(--blue);font-weight:700}
+.kw{color:var(--purple)}
+.unit{background:var(--bg);border-radius:8px;padding:7px 10px;margin-bottom:7px;font-size:.85rem}
+.unit span{display:block;color:var(--muted);font-size:.72rem}
+#alu{color:var(--yellow);font-size:1.05rem;font-weight:700}
+#kbd{display:flex;flex-direction:column;gap:8px;text-align:center;color:var(--muted);font-size:.85rem}
+#kbd input{width:100%;background:var(--bg);color:var(--txt);border:2px solid var(--purple);border-radius:8px;padding:8px;font-size:1.3rem;text-align:center}
+#screen{background:#000;color:var(--green);border-radius:8px;padding:8px;height:190px;overflow-y:auto;font-size:.85rem}
+.cells{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.cell{background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:6px 10px;min-width:96px;text-align:center;transition:.3s}
+.cell.arr{border-radius:0;margin-right:-8px}
+.cell.on{border-color:var(--yellow);background:#3b3412;transform:translateY(-4px)}
+.cell small{font-size:.68rem}
+.name{color:var(--blue);font-weight:700}
+.val{font-size:1.3rem}
+.ptr{color:var(--red);font-size:.75rem;height:18px;font-weight:700}
+.empty{color:var(--muted);font-size:.85rem}
+.scroll{max-height:220px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.8rem;text-align:center}
+th,td{border:1px solid var(--line);padding:3px 6px;white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel);color:var(--blue)}
+#packet{position:fixed;left:0;top:0;z-index:10;background:var(--yellow);color:var(--bg);font-weight:700;border-radius:20px;padding:4px 12px;pointer-events:none;opacity:0;font-family:Consolas,monospace}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.machine{grid-template-columns:minmax(0,1fr);grid-template-areas:"kbd" "cpu" "ram" "scr" "trace"}}
+@media(max-width:620px){
+body{padding:8px 8px 130px;font-size:14px}
+header p,.panel small,h2 small,#p-code h2{display:none}
+h1{font-size:1.1rem}
+.bar{position:fixed;left:0;right:0;bottom:0;top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.bar button{padding:9px 2px;font-size:.78rem;min-height:44px}
+#next{grid-column:1/-1;order:-1;font-size:1rem}
+.bar label{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.7rem}
+.bar input{width:100%}
+#concepts{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}
+.chip{white-space:nowrap}
+#explain{padding:8px 10px;margin-bottom:8px;font-size:.88rem}
+.grid,.machine{gap:8px}
+.panel{padding:8px}
+.panel h2{font-size:.85rem;margin-bottom:4px}
+.code{max-height:152px;overflow:auto;font-size:.74rem}
+.machine{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"cpu cpu" "ram ram" "kbd scr" "trace trace"}
+.unit{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;padding:4px 8px;font-size:.75rem}
+.unit span{flex:none;width:34%}
+#alu{font-size:.9rem}
+.cells{gap:6px;margin-bottom:6px;flex-wrap:nowrap}
+#arr>div,#vars>.cell{flex:1;min-width:0}
+.cell{min-width:0;width:100%;padding:3px 2px;font-size:.8rem}
+.cell.arr{margin:0}
+.val{font-size:1.05rem}
+#screen{height:130px;font-size:.72rem}
+#kbd input{font-size:1.1rem}
+table{font-size:.68rem}th,td{padding:2px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>🖥️ Dans la peau d'un ordinateur</h1>
+<p>Suivez un algorithme ligne par ligne : clavier → CPU ↔ RAM → écran</p>
+</header>
+
+<div class="bar">
+<button id="prev">⏮ Étape précédente</button>
+<button id="next" class="main">▶ Étape suivante</button>
+<button id="auto">⏩ Lecture auto</button>
+<button id="reset">🔄 Recommencer</button>
+<label class="empty">Vitesse <input type="range" id="speed" min="1" max="5" value="2"></label>
+</div>
+
+<div id="concepts"></div>
+<div id="explain" aria-live="polite"></div>
+
+<div class="grid">
+  <section class="panel" id="p-code">
+    <h2>📜 L'algorithme<small>La ligne bleue est celle qui vient d'être traitée</small></h2>
+    <div class="code" id="code"></div>
+  </section>
+
+  <div class="machine">
+    <section class="panel" id="p-kbd">
+      <h2>⌨️ Clavier<small>Entrée</small></h2>
+      <div id="kbd"></div>
+    </section>
+    <section class="panel" id="p-cpu">
+      <h2>🧠 Processeur (CPU)<small>Il lit, calcule et décide</small></h2>
+      <div class="unit"><span>Compteur ordinal : ligne en cours</span><div id="pc" class="mono">-</div></div>
+      <div class="unit"><span>Registre d'instruction : ordre à exécuter</span><div id="ir" class="mono">-</div></div>
+      <div class="unit"><span>UAL : calculs et comparaisons</span><div id="alu" class="mono">-</div></div>
+    </section>
+    <section class="panel" id="p-scr">
+      <h2>🖥️ Écran<small>Sortie</small></h2>
+      <div id="screen"></div>
+    </section>
+    <section class="panel" id="p-ram">
+      <h2>🗄️ Mémoire vive (RAM)<small>Les adresses sont simplifiées. La RAM se vide quand le programme se termine.</small></h2>
+      <div class="empty">Variables simples</div><div class="cells" id="vars"></div>
+      <div class="empty">Tableau : cases voisines, indices 0, 1, 2</div><div class="cells" id="arr"></div>
+    </section>
+    <section class="panel" id="p-trace">
+      <h2>📋 Tableau de trace<small>Les valeurs après chaque étape</small></h2>
+      <div class="scroll" id="trace"></div>
+    </section>
+  </div>
+</div>
+</div>
+<div id="packet"></div>
+
+<script>
+const CODE = [
+ "Algorithme AnalyseNotes",
+ "Variables",
+ "  notes : Tableau[3] de Réels",
+ "  i, admis : Entier",
+ "  seuil : Réel",
+ "Début",
+ "  admis ← 0",
+ "  Afficher(\"Note de passage ?\")",
+ "  Lire(seuil)",
+ "  Pour i de 0 à 2 Faire",
+ "    Afficher(\"Note n°\", i+1, \" ?\")",
+ "    Lire(notes[i])",
+ "  FinPour",
+ "  Pour i de 0 à 2 Faire",
+ "    Si notes[i] >= seuil Alors",
+ "      admis ← admis + 1",
+ "      Si notes[i] >= 16 Alors",
+ "        Afficher(notes[i], \" : Très Bien\")",
+ "      Sinon",
+ "        Afficher(notes[i], \" : Admis\")",
+ "      FinSi",
+ "    Sinon",
+ "      Afficher(notes[i], \" : Rattrapage\")",
+ "    FinSi",
+ "  FinPour",
+ "  Afficher(\"Nombre d'admis : \", admis)",
+ "Fin"
+];
+const CONCEPTS = ["Variable","Tableau","Affectation","Entrée","Sortie","Boucle","Condition","Condition imbriquée"];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+let S, history = [], timer = null;
+
+function fresh(){
+  return {next:1, line:0, vars:{}, arr:null, screen:[], waiting:null, done:false,
+    alu:"-", text:"Cliquez sur <b>Étape suivante</b> pour lancer le programme.",
+    concepts:[], units:[], hot:null, move:null, trace:[]};
+}
+
+/* Chaque fonction exécute UNE ligne (numérotée à partir de 1) et fixe la suivante */
+function step(n){
+  const v = S.vars, t = S.arr;
+  const say = (text, concepts=[], units=["cpu"]) => { S.text=text; S.concepts=concepts; S.units=units; };
+  const print = (msg, value) => { S.screen.push(msg); S.move=["cpu","scr",value ?? "texte"]; };
+  switch(n){
+    case 1: say("Le programme est chargé du disque dur vers la RAM. Le CPU commence à le lire, de haut en bas."); S.next=2; break;
+    case 2: say("La partie <b>Variables</b> annonce les boîtes dont le programme aura besoin.",["Variable"]); S.next=3; break;
+    case 3: S.arr=["?","?","?"]; say("La RAM réserve <b>3 cases voisines</b> sous un seul nom : <b>notes</b>. On distingue les cases par leur indice : 0, 1 et 2.",["Tableau"],["ram"]); S.next=4; break;
+    case 4: v.i="?"; v.admis="?"; say("La RAM réserve deux boîtes pour des nombres entiers : <b>i</b> et <b>admis</b>. Leur contenu est encore inconnu (?).",["Variable"],["ram"]); S.next=5; break;
+    case 5: v.seuil="?"; say("Une boîte pour un nombre à virgule : <b>seuil</b>.",["Variable"],["ram"]); S.next=6; break;
+    case 6: say("<b>Début</b> : les instructions à exécuter commencent ici."); S.next=7; break;
+    case 7: v.admis=0; S.hot="admis"; S.move=["cpu","ram",0]; say("Le symbole <b>←</b> veut dire « reçoit ». Le CPU écrit 0 dans <b>admis</b> avant de compter.",["Affectation","Variable"],["cpu","ram"]); S.next=8; break;
+    case 8: print("Note de passage ?"); say("Le CPU envoie un message à l'écran.",["Sortie"],["cpu","scr"]); S.next=9; break;
+    case 9: S.waiting="seuil"; say("Le programme <b>s'arrête et attend</b>. Tapez la note de passage au clavier, puis validez.",["Entrée"],["kbd"]); break;
+    case 10: case 14: {
+      if(!S.again) v.i=0;   /* première entrée dans la boucle */
+      S.again=false;
+      const ok=v.i<=2; S.hot="i"; S.alu=`${v.i} <= 2 → ${ok?"VRAI":"FAUX"}`;
+      say(ok?`<b>Boucle Pour</b>, tour n°${v.i+1} : i vaut ${v.i}. C'est ≤ 2, donc on entre dans la boucle.`
+            :`i vaut ${v.i}, ce qui dépasse 2 : <b>la boucle est terminée</b>. Le CPU saute après le FinPour.`,["Boucle"],["cpu","ram"]);
+      S.next = ok ? n+1 : (n===10?14:26);
+      break; }
+    case 11: print(`Note n°${v.i+1} ?`); S.hot="i"; say(`Le CPU calcule i+1 = ${v.i+1} pour afficher une question lisible (on compte à partir de 1, le tableau à partir de 0).`,["Sortie","Boucle"],["cpu","scr"]); S.next=12; break;
+    case 12: S.waiting="note"; say(`Le programme attend la note à ranger dans <b>notes[${v.i}]</b>. La même ligne sert à chaque tour, mais la case change avec i.`,["Entrée","Tableau","Boucle"],["kbd"]); break;
+    case 13: case 25: S.again=true; v.i++; S.hot="i"; S.alu=`i = ${v.i-1} + 1 = ${v.i}`; say(`<b>FinPour</b> : le CPU ajoute 1 à i, puis <b>remonte</b> au début de la boucle pour refaire le test.`,["Boucle"],["cpu","ram"]); S.next=n===13?10:14; break;
+    case 15: { const x=t[v.i], ok=x>=v.seuil; S.hot="n"+v.i; S.move=["ram","cpu",x]; S.alu=`${x} >= ${v.seuil} → ${ok?"VRAI":"FAUX"}`;
+      say(`Le CPU lit notes[${v.i}] et seuil, puis les compare. ${ok?"C'est <b>VRAI</b> : on exécute le bloc <b>Alors</b>.":"C'est <b>FAUX</b> : on saute directement au bloc <b>Sinon</b>."}`,["Condition","Tableau"],["cpu","ram"]); S.next=ok?16:23; break; }
+    case 16: v.admis++; S.hot="admis"; S.move=["cpu","ram",v.admis]; S.alu=`${v.admis-1} + 1 = ${v.admis}`; say("Le CPU lit <b>admis</b>, ajoute 1 dans l'UAL, puis remplace l'ancienne valeur en RAM.",["Affectation","Variable"],["cpu","ram"]); S.next=17; break;
+    case 17: { const x=t[v.i], ok=x>=16; S.hot="n"+v.i; S.alu=`${x} >= 16 → ${ok?"VRAI":"FAUX"}`;
+      say(`<b>Condition imbriquée</b> : un 2ᵉ test à l'intérieur du 1ᵉʳ. On n'arrive ici que si la note est déjà admise. ${ok?"Elle vaut aussi 16 ou plus.":"Elle est inférieure à 16 : on va au Sinon intérieur."}`,["Condition imbriquée","Condition"],["cpu","ram"]); S.next=ok?18:20; break; }
+    case 18: print(`${t[v.i]} : Très Bien`, t[v.i]); say("Les deux conditions sont vraies : affichage de « Très Bien ».",["Sortie","Condition imbriquée"],["cpu","scr"]); S.next=25; break;
+    case 20: print(`${t[v.i]} : Admis`, t[v.i]); say("1ᵉʳ test vrai, 2ᵉ test faux : la note est simplement « Admis ».",["Sortie","Condition imbriquée"],["cpu","scr"]); S.next=25; break;
+    case 23: print(`${t[v.i]} : Rattrapage`, t[v.i]); say("Branche <b>Sinon</b> du 1ᵉʳ test : la note est sous le seuil. Le 2ᵉ test n'est même pas lu.",["Sortie","Condition"],["cpu","scr"]); S.next=25; break;
+    case 26: print(`Nombre d'admis : ${v.admis}`, v.admis); S.hot="admis"; say("Le CPU lit la valeur finale de <b>admis</b> en RAM et l'affiche.",["Sortie","Variable"],["ram","cpu","scr"]); S.next=27; break;
+    case 27: S.done=true; say("<b>Fin</b> du programme. Le système libère la mémoire utilisée. Recommencez avec d'autres notes !"); break;
+  }
+}
+
+function record(){
+  const show = x => x===undefined ? "" : x;
+  S.trace.push([S.line, show(S.vars.i), show(S.vars.seuil), ...(S.arr||["","",""]), show(S.vars.admis)]);
+}
+
+function forward(){
+  if(S.done || S.waiting) return;
+  history.push(structuredClone(S));
+  S.line=S.next; S.alu="-"; S.hot=null; S.move=null;
+  step(S.line);
+  if(!S.waiting) record();
+  render(true);
+}
+
+function submit(){
+  const input=$("in"); if(!input || !S.waiting) return;
+  const raw=input.value.trim().replace(",","."), x=Number(raw);
+  if(raw==="" || !(x>=0 && x<=20)){ $("err").textContent="Tapez un nombre entre 0 et 20."; return; }
+  history.push(structuredClone(S));
+  let dest;
+  if(S.waiting==="seuil"){ S.vars.seuil=x; S.hot="seuil"; dest="seuil"; S.next=10; }
+  else { S.arr[S.vars.i]=x; S.hot="n"+S.vars.i; dest=`notes[${S.vars.i}]`; S.next=13; }
+  S.waiting=null; S.screen.push("> "+x); S.move=["kbd","ram",x];
+  S.text=`La valeur <b>${x}</b> part du clavier, passe par le CPU et se range dans <b>${dest}</b> en RAM.`;
+  S.concepts=["Entrée","Affectation"]; S.units=["kbd","cpu","ram"];
+  record(); render(true);
+}
+
+function back(){ if(history.length){ stop(); S=history.pop(); S.move=null; render(); } }
+function reset(){ stop(); S=fresh(); history=[]; render(); }
+function stop(){ clearTimeout(timer); timer=null; $("auto").textContent="⏩ Lecture auto"; }
+function delay(){ return [2800,2100,1500,1000,600][$("speed").value-1]; }
+function tick(){
+  if(S.done){ stop(); return; }
+  forward();                      /* en attente clavier : la lecture patiente */
+  timer=setTimeout(tick,delay());
+}
+function toggleAuto(){
+  if(timer){ stop(); return; }
+  $("auto").textContent="⏸ Pause"; tick();
+}
+
+function fly([from,to,value]){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const p=$("packet"), c=id=>{const r=$("p-"+id).getBoundingClientRect();return `translate(${r.left+r.width/2-20}px,${r.top+r.height/2}px)`};
+  p.textContent=value;
+  p.animate([{transform:c(from),opacity:1},{transform:c(to),opacity:1}],{duration:550,easing:"ease-in-out"});
+}
+
+function cell(name,value,addr,on,extra=""){
+  return `<div class="cell ${extra} ${on?"on":""}"><small>${addr}</small><div class="name">${name}</div><div class="val">${value}</div></div>`;
+}
+
+function render(animate){
+  $("code").innerHTML=CODE.map((l,k)=>{
+    const html=esc(l).replace(/\b(Algorithme|Variables|Début|Fin|Pour|FinPour|Faire|Si|Alors|Sinon|FinSi|Afficher|Lire)(?![\wé])/g,'<span class="kw">$1</span>');
+    return `<div class="cl ${k+1===S.line?"on":""}"><i>${k+1}</i><span>${html}</span></div>`;
+  }).join("");
+  const box=$("code"), cur=box.querySelector(".cl.on");
+  if(cur) box.scrollTop += cur.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight/2;
+  else box.scrollTop=0;
+  $("concepts").innerHTML=CONCEPTS.map(c=>`<span class="chip ${S.concepts.includes(c)?"on":""}">${c}</span>`).join("");
+  $("explain").innerHTML=S.text;
+  $("pc").textContent=S.line||"-";
+  $("ir").textContent=S.line?CODE[S.line-1].trim():"-";
+  $("alu").textContent=S.alu;
+  ["kbd","cpu","scr","ram"].forEach(u=>$("p-"+u).classList.toggle("on",S.units.includes(u)));
+
+  const addr={i:"@100",admis:"@104",seuil:"@108"};
+  const names=Object.keys(S.vars);
+  $("vars").innerHTML=names.length?names.map(k=>cell(k,S.vars[k],addr[k],S.hot===k)).join(""):'<span class="empty">Mémoire vide</span>';
+  const showPtr = [11,12,15,16,17,18,20,23].includes(S.line);
+  $("arr").innerHTML=S.arr?S.arr.map((x,k)=>`<div>${cell(`notes[${k}]`,x,"@"+(200+4*k),S.hot==="n"+k,"arr")}<div class="ptr" style="text-align:center">${showPtr&&S.vars.i===k?"▲ i = "+k:""}</div></div>`).join(""):'<span class="empty">Aucun tableau réservé</span>';
+
+  $("screen").innerHTML=S.screen.map(l=>`<div>${esc(l)}</div>`).join("");
+  $("screen").scrollTop=$("screen").scrollHeight;
+
+  if(S.waiting){
+    const def = S.waiting==="seuil" ? 10 : [14,8,17][S.vars.i];
+    $("kbd").innerHTML=`<div>Saisissez ${S.waiting==="seuil"?"le seuil":"notes["+S.vars.i+"]"} (0 à 20)</div><input id="in" inputmode="decimal" value="${def}"><button id="ok" class="main">Entrée ↵</button><div id="err" style="color:var(--red)"></div>`;
+    $("ok").onclick=submit;
+    $("in").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); submit(); } };
+    if(matchMedia("(max-width:620px)").matches) $("p-kbd").scrollIntoView({block:"center",behavior:"smooth"});
+    else { $("in").focus({preventScroll:true}); $("in").select(); }
+  } else $("kbd").innerHTML="Le programme n'attend rien du clavier.";
+
+  $("trace").innerHTML=`<table><tr><th>Ligne</th><th>i</th><th>seuil</th><th>notes[0]</th><th>notes[1]</th><th>notes[2]</th><th>admis</th></tr>${S.trace.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+  $("trace").scrollTop=$("trace").scrollHeight;
+
+  $("next").disabled=S.done||!!S.waiting;
+  $("prev").disabled=!history.length;
+  if(animate && S.move) fly(S.move);
+}
+
+$("next").onclick=()=>{ stop(); forward(); };
+$("prev").onclick=back;
+$("auto").onclick=toggleAuto;
+$("reset").onclick=reset;
+reset();
+</script>
+</body>
+</html>
