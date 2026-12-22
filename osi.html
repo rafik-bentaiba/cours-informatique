@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animation Complète du Modèle OSI - Bilingue FR / AR</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: #131b2e;
+      --panel-inner: #0d1322;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --border: #23304a;
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', 'Cairo', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* En-tête et Contrôles */
+    header {
+      background: linear-gradient(135deg, #162038 0%, #0d1322 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    header h2 {
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.45rem;
+      color: #e2e8f0;
+      margin-bottom: 18px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: var(--accent);
+      color: #090d16;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-family: 'Poppins', 'Cairo', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+
+    button.secondary {
+      background: #1e293b;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: #2b3b55;
+      box-shadow: none;
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-inner);
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    /* Scène d'animation : Émetteur -> Réseau -> Récepteur */
+    .simulation-stage {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1050px) {
+      .simulation-stage {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .host-column {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .host-header {
+      text-align: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+
+    .host-header h3 {
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+
+    .host-header span {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    /* Cartes des couches */
+    .layer-item {
+      background: var(--panel-inner);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .layer-item:hover {
+      border-color: var(--l-color);
+    }
+
+    .layer-item.active {
+      border-color: var(--l-color);
+      background: color-mix(in srgb, var(--l-color) 15%, var(--panel-inner));
+      box-shadow: 0 0 18px color-mix(in srgb, var(--l-color) 40%, transparent);
+      transform: scale(1.03);
+      z-index: 2;
+    }
+
+    .layer-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--l-color);
+      color: #090d16;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .layer-names {
+      flex-grow: 1;
+      margin: 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .layer-names .ar {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    /* Colonne Centrale : Détails & Paquet animé */
+    .center-stage {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .step-indicator {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-inner);
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .step-badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .bilingual-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .info-card {
+      background: var(--panel-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      animation: fadeSlide 0.35s ease;
+    }
+
+    .info-card.ar {
+      direction: rtl;
+      text-align: right;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .info-card h4 {
+      color: var(--accent);
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-card p {
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+
+    .meta-tags {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #38bdf8;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-family: monospace;
+    }
+
+    /* Visualisation de l'Encapsulation (PDU) */
+    .pdu-viewer {
+      background: #070b14;
+      border: 1px dashed #334155;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .pdu-header-text {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .pdu-blocks {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-height: 48px;
+    }
+
+    .block {
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #090d16;
+      animation: popScale 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .block.removing {
+      text-decoration: line-through 3px;
+      overflow: hidden;
+      white-space: nowrap;
+      max-width: 160px;
+      animation: removeHeader var(--remove-time, 1.2s) ease forwards;
+    }
+
+    @keyframes removeHeader {
+      0%, 45% { opacity: 1; max-width: 160px; }
+      70% { opacity: 0.35; }
+      100% { opacity: 0; max-width: 0; padding-left: 0; padding-right: 0; }
+    }
+
+    @media (max-width: 1050px) {
+      .simulation-stage { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .center-stage { grid-column: 1 / -1; order: -1; padding: 12px; }
+      .host-column { padding: 8px; min-width: 0; }
+      .host-header h3 { font-size: 0.82rem; }
+      .layer-item { padding: 6px; }
+      .layer-names { flex-direction: column; align-items: flex-start; margin: 0 6px; font-size: 0.72rem; line-height: 1.3; min-width: 0; }
+    }
+
+    .bits-stream {
+      font-family: monospace;
+      font-size: 1rem;
+      letter-spacing: 3px;
+      color: var(--success);
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid var(--success);
+      padding: 8px 16px;
+      border-radius: 8px;
+      animation: pulseGlow 1s infinite;
+    }
+
+    /* Câble Réseau en bas reliant Émetteur et Récepteur */
+    .physical-medium {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .cable-track {
+      flex-grow: 1;
+      height: 12px;
+      background: #070b14;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .signal-pulse {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 25%;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--success), transparent);
+      border-radius: 10px;
+      left: -30%;
+      opacity: 0;
+    }
+
+    .signal-pulse.transmitting {
+      opacity: 1;
+      animation: transmitSignal 1.6s linear infinite;
+    }
+
+    @keyframes transmitSignal {
+      0% { left: -25%; }
+      100% { left: 100%; }
+    }
+
+    @keyframes popScale {
+      0% { transform: scale(0.4); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Affichage compact (ordinateur) */
+    body { padding: 10px; line-height: 1.45; }
+    .container { max-width: 1100px; gap: 10px; }
+    header { padding: 10px; }
+    header h1 { font-size: 1.15rem; margin: 0; }
+    header h2 { font-size: 0.95rem; margin-bottom: 8px; }
+    .toolbar { gap: 6px; }
+    button { padding: 6px 10px; font-size: 0.76rem; }
+    .speed-control { padding: 4px 8px; font-size: 0.76rem; }
+    .simulation-stage { gap: 10px; }
+    .host-column { padding: 10px; gap: 4px; }
+    .host-header { padding-bottom: 4px; margin-bottom: 2px; }
+    .host-header h3 { font-size: 0.85rem; }
+    .host-header span { font-size: 0.78rem; }
+    #sender-stack, #receiver-stack { gap: 5px !important; }
+    .layer-item { padding: 5px 8px; }
+    .layer-names { font-size: 0.74rem; margin: 0 6px; }
+    .layer-badge { width: 22px; height: 22px; font-size: 0.75rem; }
+    .center-stage { padding: 10px; gap: 8px; justify-content: flex-start; }
+    .step-indicator { padding: 5px 10px; gap: 8px; }
+    .step-badge { white-space: nowrap; }
+    .bilingual-cards { gap: 6px; }
+    .info-card { padding: 7px 10px; }
+    .info-card h4 { font-size: 0.82rem; margin-bottom: 2px; }
+    .info-card p { font-size: 0.8rem; }
+    .meta-tags { margin-top: 3px; }
+    .pdu-viewer { padding: 8px; }
+    .pdu-header-text { margin-bottom: 6px; gap: 8px; }
+    .pdu-blocks { min-height: 34px; }
+    .block { padding: 5px 8px; font-size: 0.72rem; }
+    .physical-medium { padding: 7px 14px; }
+
+    /* Ce qui se passe à cette étape */
+    .action-box { border: 2px solid var(--a-color, var(--accent)); border-radius: 10px; padding: 6px 10px; text-align: center; font-weight: 700; font-size: 0.92rem; }
+    .action-box div + div { font-family: 'Cairo', sans-serif; direction: rtl; }
+    .mini-layers { display: none; }
+
+    /* Téléphone : tout ce qu'il faut suivre sur un seul écran */
+    @media (max-width: 700px) {
+      body { padding: 8px 8px 70px; }
+      header { padding: 6px; }
+      header h1 { font-size: 0.9rem; }
+      header h2 { display: none; }
+      .toolbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #0d1322; border-top: 1px solid var(--border); padding: 8px; flex-wrap: nowrap; }
+      .toolbar button { font-size: 0; padding: 10px 14px; }
+      .toolbar button::before { font-size: 1.1rem; content: attr(data-icon); }
+      .speed-control { padding: 6px; }
+      .speed-control label { display: none; }
+      .speed-control select { width: 88px; }
+      .simulation-stage { grid-template-columns: 1fr; }
+      .host-column, .physical-medium, .meta-tags, .info-card div:not(.meta-tags) { display: none; }
+      .mini-layers { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+      .mini-layers span { text-align: center; border-radius: 6px; padding: 4px 0; font-weight: 700; border: 2px solid var(--c); color: var(--c); }
+      .mini-layers span.on { background: var(--c); color: #090d16; }
+    }
+
+    .simulation-stage { grid-template-columns: 1fr 1.8fr 1fr; }
+    header h1, header h2 { display: inline-block; margin: 0 8px 6px; }
+    .info-card.ar div { display: none; }
+    @media (max-width: 1050px) { .simulation-stage { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 700px) {
+      .simulation-stage { grid-template-columns: 1fr; }
+      header h2 { display: none; }
+      .center-stage { gap: 6px; padding: 8px; }
+      .info-card { padding: 5px 8px; }
+      .info-card p { font-size: 0.76rem; line-height: 1.4; }
+      .info-card h4 { display: none; }
+      #direction-label { font-size: 0.75rem !important; }
+    }
+
+    @media (max-width: 700px) {
+      .toolbar { gap: 4px; padding: 6px; }
+      .toolbar button { padding: 8px 0; flex: 1; justify-content: center; }
+      .speed-control select { width: 76px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- En-tête -->
+    <header>
+      <h1>Animation Interactive du Modèle OSI (Émission → Réception)</h1>
+      <h2>محاكاة تفاعلية لنموذج OSI (الإرسال والاستقبال عبر الشبكة)</h2>
+      <div class="toolbar">
+        <button onclick="playFullSimulation()" data-icon="▶" aria-label="playFullSimulation">▶ Lancer l'animation complète / تشغيل المحاكاة الكاملة</button>
+        <button class="secondary" onclick="stopTimer()" data-icon="⏸" aria-label="stopTimer">⏸ Pause / إيقاف مؤقت</button>
+        <button class="secondary" onclick="stepBackward()" data-icon="⏮" aria-label="stepBackward">⏮ Étape précédente / الخطوة السابقة</button>
+        <button class="secondary" onclick="stepForward()" data-icon="⏭" aria-label="stepForward">⏭ Étape suivante / الخطوة التالية</button>
+        <button class="secondary" onclick="resetSimulation()" data-icon="↺" aria-label="resetSimulation">↺ Réinitialiser / إعادة</button>
+        <div class="speed-control">
+          <label for="speed">Vitesse / السرعة :</label>
+          <select id="speed" onchange="changeSpeed()" style="background:#131b2e; color:#fff; border:none; outline:none; font-family:inherit;">
+            <option value="2500">Lente / بطيئة</option>
+            <option value="1600" selected>Normale / عادية</option>
+            <option value="900">Rapide / سريعة</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- Scène Principale -->
+    <div class="simulation-stage">
+      
+      <!-- Colonne Gauche : Émetteur (Encapsulation) -->
+      <div class="host-column">
+        <div class="host-header">
+          <h3>💻 Émetteur (Encapsulation)</h3>
+          <span>المُرسِل (تغليف البيانات 7 → 1)</span>
+        </div>
+        <div id="sender-stack" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <!-- Colonne Centrale : Explication Bilingue + Paquet -->
+      <div class="center-stage">
+        <div class="step-indicator">
+          <span class="step-badge" id="step-counter">Étape 1 / 15</span>
+          <span id="direction-label" style="font-weight:600; font-size:0.9rem; color:#4ade80;">
+            ⬇ Encapsulation (Émission)
+          </span>
+        </div>
+
+        <div class="mini-layers" id="mini-layers"></div>
+        <div class="action-box" id="action-box" aria-live="polite"><div id="action-fr"></div><div id="action-ar"></div></div>
+        <!-- Visualisation PDU -->
+        <div class="pdu-viewer">
+          <div class="pdu-header-text">
+            <span id="pdu-name-fr">Unité : Données</span>
+            <span id="pdu-name-ar" style="font-family:'Cairo', sans-serif;">وحدة البيانات : بيانات</span>
+          </div>
+          <div class="pdu-blocks" id="pdu-visual"></div>
+        </div>
+
+        <div class="bilingual-cards" id="explanation-area">
+          <!-- Français -->
+          <div class="info-card">
+            <h4 id="title-fr">🇫🇷 7. Couche Application</h4>
+            <p id="desc-fr"></p>
+            <div style="margin-top:10px; font-size:0.78rem; color:var(--text-muted);">Protocoles et technologies :</div>
+            <div class="meta-tags" id="tags-fr"></div>
+          </div>
+
+          <!-- Arabe -->
+          <div class="info-card ar">
+            <h4 id="title-ar">🇩🇿 7. طبقة التطبيقات</h4>
+            <p id="desc-ar"></p>
+            <div style="margin-top:10px; font-size:0.78rem; color:var(--text-muted);">البروتوكولات والتقنيات:</div>
+            <div class="meta-tags" id="tags-ar"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Colonne Droite : Récepteur (Désencapsulation) -->
+      <div class="host-column">
+        <div class="host-header">
+          <h3>🖥️ Récepteur (Désencapsulation)</h3>
+          <span>المُستقبِل (فك التغليف 1 → 7)</span>
+        </div>
+        <div id="receiver-stack" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+    </div>
+
+    <!-- Câble / Support Physique -->
+    <div class="physical-medium">
+      <div style="font-size:0.85rem; font-weight:600;">💻 PC Émetteur</div>
+      <div class="cable-track">
+        <div class="signal-pulse" id="cable-signal"></div>
+      </div>
+      <div style="font-size:0.85rem; font-weight:600; font-family:'Cairo', sans-serif;">الحاسوب المستقبل 🖥️</div>
+    </div>
+
+  </div>
+
+  <script>
+    const layersData = [
+      {
+        num: 7, color: "#f43f5e",
+        frName: "Couche Application", arName: "طبقة التطبيقات",
+        pduFr: "Données", pduAr: "بيانات",
+        frSend: "L'utilisateur rédige un message ou ouvre une page web. L'application prépare les données à envoyer sur le réseau.",
+        arSend: "يقوم المستخدم بكتابة رسالة أو فتح صفحة ويب. يقوم التطبيق بتجهيز البيانات لإرسالها عبر الشبكة.",
+        frRecv: "L'application réceptrice reçoit le message final déchiffré et l'affiche à l'utilisateur sur son écran.",
+        arRecv: "يستقبل التطبيق النهائي الرسالة المفكوكة التشفير ويعرضها للمستخدم على شاشته.",
+        protocols: ["HTTP", "HTTPS", "DNS", "SMTP", "FTP"],
+        blocks: [{ text: "DATA (Message)", bg: "#f43f5e" }]
+      },
+      {
+        num: 6, color: "#fb923c",
+        frName: "Couche Présentation", arName: "طبقة التقديم",
+        pduFr: "Données", pduAr: "بيانات",
+        frSend: "Les données sont traduites dans un format standard (UTF-8), compressées et chiffrées (TLS/SSL) pour la sécurité. Placer TLS ici est une simplification : le modèle TCP/IP ne découpe pas ainsi.",
+        arSend: "تُترجم البيانات إلى تنسيق قياسي، وتُضغط وتُشفر (TLS/SSL) لضمان الأمان والسرية. وضع TLS هنا تبسيط، فنموذج TCP/IP لا يعتمد هذا التقسيم.",
+        frRecv: "La couche déchiffre les données sécurisées et les décompresse pour qu'elles soient lisibles par l'application.",
+        arRecv: "تقوم الطبقة بفك تشفير البيانات المؤمنة وفك ضغطها لتصبح قابلة للقراءة بواسطة التطبيق.",
+        protocols: ["SSL/TLS", "UTF-8", "JPEG", "ASCII"],
+        blocks: [{ text: "H6 (TLS)", bg: "#fb923c" }, { text: "DATA", bg: "#f43f5e" }]
+      },
+      {
+        num: 5, color: "#facc15",
+        frName: "Couche Session", arName: "طبقة الجلسة",
+        pduFr: "Données", pduAr: "بيانات",
+        frSend: "Ouverture et synchronisation d'une session de dialogue entre l'ordinateur émetteur et le serveur distant.",
+        arSend: "فتح ومزامنة جلسة حوار واتصال بين الحاسوب المرسل والخادم البعيد.",
+        frRecv: "Vérification de l'identifiant de session pour associer les données à la bonne conversation en cours.",
+        arRecv: "التحقق من معرف الجلسة لربط البيانات الواردة بالمحادثة الصحيحة المفتوحة حالياً.",
+        protocols: ["NetBIOS", "RPC", "Sockets"],
+        blocks: [{ text: "H5 (Session)", bg: "#facc15" }, { text: "H6 (TLS)", bg: "#fb923c" }, { text: "DATA", bg: "#f43f5e" }]
+      },
+      {
+        num: 4, color: "#4ade80",
+        frName: "Couche Transport", arName: "طبقة النقل",
+        pduFr: "Segment (TCP) / Datagramme (UDP)", pduAr: "مقطع (TCP) / رزمة بيانات (UDP)",
+        frSend: "Découpage des données en segments et ajout des numéros de ports (ex: Port 443) et contrôle d'erreurs TCP.",
+        arSend: "تقسيم البيانات إلى مقاطع وإضافة أرقام المنافذ (مثل المنفذ 443) والتحكم في الأخطاء عبر TCP.",
+        frRecv: "Réassemblage des segments dans le bon ordre et vérification qu'aucun morceau n'a été perdu en route.",
+        arRecv: "إعادة تجميع المقاطع بالترتيب الصحيح والتأكد من عدم فقدان أي جزء أثناء النقل.",
+        protocols: ["TCP", "UDP", "Numéros de port"],
+        blocks: [{ text: "TCP (Port)", bg: "#4ade80" }, { text: "H5 (Session)", bg: "#facc15" }, { text: "H6 (TLS)", bg: "#fb923c" }, { text: "DATA", bg: "#f43f5e" }]
+      },
+      {
+        num: 3, color: "#38bdf8",
+        frName: "Couche Réseau", arName: "طبقة الشبكة",
+        pduFr: "Paquet", pduAr: "حزمة",
+        frSend: "Ajout des adresses IP source et destination pour permettre aux routeurs de trouver le chemin sur Internet.",
+        arSend: "إضافة عنوان IP للمرسل والمستقبل لتمكين أجهزة التوجيه (الراوتر) من إيجاد المسار عبر الإنترنت.",
+        frRecv: "Lecture de l'adresse IP de destination : le récepteur confirme que le paquet lui est bien destiné et retire l'en-tête IP.",
+        arRecv: "قراءة عنوان IP الوجهة: يؤكد المستقبل أن الحزمة موجهة إليه ويزيل ترويسة IP.",
+        protocols: ["IPv4", "IPv6", "ICMP", "OSPF"],
+        blocks: [{ text: "IP Src/Dst", bg: "#38bdf8" }, { text: "TCP (Port)", bg: "#4ade80" }, { text: "H5 (Session)", bg: "#facc15" }, { text: "H6 (TLS)", bg: "#fb923c" }, { text: "DATA", bg: "#f43f5e" }]
+      },
+      {
+        num: 2, color: "#818cf8",
+        frName: "Couche Liaison de données", arName: "طبقة ربط البيانات",
+        pduFr: "Trame", pduAr: "إطار",
+        frSend: "Encapsulation dans une trame avec les adresses physiques (MAC) et ajout d'un code de détection d'erreurs (FCS).",
+        arSend: "تغليف الحزمة داخل إطار مع العناوين الفيزيائية (MAC) وإضافة رمز اكتشاف الأخطاء (FCS).",
+        frRecv: "Vérification de l'adresse MAC et contrôle d'intégrité (FCS). Si la trame est intacte, l'en-tête MAC est retiré.",
+        arRecv: "التحقق من عنوان MAC وسلامة الإطار (FCS). إذا كان سليماً، تتم إزالة ترويسة MAC.",
+        protocols: ["Ethernet", "Wi-Fi", "MAC", "ARP"],
+        blocks: [{ text: "MAC", bg: "#818cf8" }, { text: "IP Src/Dst", bg: "#38bdf8" }, { text: "TCP (Port)", bg: "#4ade80" }, { text: "H5 (Session)", bg: "#facc15" }, { text: "H6 (TLS)", bg: "#fb923c" }, { text: "DATA", bg: "#f43f5e" }, { text: "FCS (queue)", bg: "#818cf8" }]
+      },
+      {
+        num: 1, color: "#c084fc",
+        frName: "Couche Physique", arName: "الطبقة الفيزيائية",
+        pduFr: "Bits (0 et 1)", pduAr: "بتات (0 و 1)",
+        frSend: "Conversion de la trame en signaux électriques, lumineux (fibre) ou radio pour l'envoyer sur le support physique.",
+        arSend: "تحويل الإطار إلى إشارات كهربائية أو ضوئية (ألياف بصرية) أو موجات راديو لإرسالها عبر الكابل.",
+        frRecv: "Réception des signaux physiques depuis le câble/Wi-Fi et reconversion des impulsions en suite binaire (0 et 1).",
+        arRecv: "استقبال الإشارات الفيزيائية من الكابل أو الواي فاي وإعادة تحويلها إلى سلسلة ثنائية (0 و 1).",
+        protocols: ["RJ45", "Fibre Optique", "Ondes Radio"],
+        isBits: true
+      }
+    ];
+
+    // Construction des 15 étapes : 0..6 (Émetteur 7->1), 7 (Transit Câble), 8..14 (Récepteur 1->7)
+    const timeline = [];
+    for (let i = 0; i < 7; i++) timeline.push({ side: 'sender', layerIndex: i });
+    timeline.push({ side: 'cable', layerIndex: 6 });
+    for (let i = 6; i >= 0; i--) timeline.push({ side: 'receiver', layerIndex: i });
+
+    // Phrase simple : ce que fait la couche (indices 0..6 = couches 7..1)
+    const actions = {
+      send: [
+        ["La couche 7 crée le message", "الطبقة 7 تنشئ الرسالة"],
+        ["La couche 6 chiffre et ajoute H6", "الطبقة 6 تشفر وتضيف H6"],
+        ["La couche 5 ouvre la session et ajoute H5", "الطبقة 5 تفتح الجلسة وتضيف H5"],
+        ["La couche 4 découpe et ajoute les ports", "الطبقة 4 تقسم وتضيف أرقام المنافذ"],
+        ["La couche 3 ajoute les adresses IP", "الطبقة 3 تضيف عناوين IP"],
+        ["La couche 2 ajoute MAC et FCS", "الطبقة 2 تضيف MAC و FCS"],
+        ["La couche 1 transforme la trame en signaux", "الطبقة 1 تحول الإطار إلى إشارات"]
+      ],
+      recv: [
+        ["La couche 7 affiche le message", "الطبقة 7 تعرض الرسالة"],
+        ["La couche 6 déchiffre et retire H6", "الطبقة 6 تفك التشفير وتزيل H6"],
+        ["La couche 5 vérifie la session et retire H5", "الطبقة 5 تتحقق من الجلسة وتزيل H5"],
+        ["La couche 4 réassemble et retire l'en-tête TCP", "الطبقة 4 تعيد التجميع وتزيل ترويسة TCP"],
+        ["La couche 3 vérifie l'IP et la retire", "الطبقة 3 تتحقق من IP وتزيلها"],
+        ["La couche 2 vérifie et retire MAC et FCS", "الطبقة 2 تتحقق وتزيل MAC و FCS"],
+        ["La couche 1 reconvertit les signaux en bits", "الطبقة 1 تعيد الإشارات إلى بتات"]
+      ]
+    };
+
+    function showAction(step) {
+      const layer = layersData[step.layerIndex];
+      const cable = step.side === 'cable';
+      const text = cable ? ["Les bits voyagent vers le récepteur", "البتات تنتقل نحو المستقبل"] : actions[step.side === 'sender' ? 'send' : 'recv'][step.layerIndex];
+      document.getElementById('action-fr').textContent = text[0];
+      document.getElementById('action-ar').textContent = text[1];
+      document.getElementById('action-box').style.setProperty('--a-color', cable ? '#4ade80' : layer.color);
+      document.getElementById('mini-layers').innerHTML = layersData.map((l, i) =>
+        `<span class="${!cable && i === step.layerIndex ? 'on' : ''}" style="--c:${l.color}">${l.num}</span>`).join('');
+    }
+
+    let currentStep = 0;
+    let timer = null;
+
+    function buildUI() {
+      const senderEl = document.getElementById('sender-stack');
+      const receiverEl = document.getElementById('receiver-stack');
+      senderEl.innerHTML = '';
+      receiverEl.innerHTML = '';
+
+      layersData.forEach((l, idx) => {
+        // Émetteur
+        const sCard = document.createElement('div');
+        sCard.className = 'layer-item';
+        sCard.id = `sender-${idx}`;
+        sCard.style.setProperty('--l-color', l.color);
+        sCard.onclick = () => { stopTimer(); goToStep(idx); };
+        sCard.innerHTML = `
+          <div class="layer-badge">${l.num}</div>
+          <div class="layer-names">
+            <span>${l.frName}</span>
+            <span class="ar">${l.arName}</span>
+          </div>
+        `;
+        senderEl.appendChild(sCard);
+
+        // Récepteur
+        const rCard = document.createElement('div');
+        rCard.className = 'layer-item';
+        rCard.id = `receiver-${idx}`;
+        rCard.style.setProperty('--l-color', l.color);
+        const targetStep = 8 + (6 - idx);
+        rCard.onclick = () => { stopTimer(); goToStep(targetStep); };
+        rCard.innerHTML = `
+          <div class="layer-badge">${l.num}</div>
+          <div class="layer-names">
+            <span>${l.frName}</span>
+            <span class="ar">${l.arName}</span>
+          </div>
+        `;
+        receiverEl.appendChild(rCard);
+      });
+
+      goToStep(0);
+    }
+
+    function goToStep(stepIdx) {
+      currentStep = stepIdx;
+      const step = timeline[stepIdx];
+      const layer = layersData[step.layerIndex];
+
+      showAction(step);
+
+      // Reset classes actives
+      document.querySelectorAll('.layer-item').forEach(el => el.classList.remove('active'));
+      const cableEl = document.getElementById('cable-signal');
+      cableEl.classList.remove('transmitting');
+
+      document.getElementById('step-counter').textContent = `Étape ${stepIdx + 1} / ${timeline.length}`;
+      const dirLabel = document.getElementById('direction-label');
+
+      if (step.side === 'sender') {
+        document.getElementById(`sender-${step.layerIndex}`).classList.add('active');
+        dirLabel.textContent = "⬇ Encapsulation (Émission / الإرسال)";
+        dirLabel.style.color = "#38bdf8";
+        updateTexts(layer, 'send');
+      } else if (step.side === 'cable') {
+        document.getElementById(`sender-6`).classList.add('active');
+        document.getElementById(`receiver-6`).classList.add('active');
+        cableEl.classList.add('transmitting');
+        dirLabel.textContent = "⚡ Transmission sur le réseau / النقل عبر الشبكة";
+        dirLabel.style.color = "#4ade80";
+        updateCableText();
+      } else {
+        document.getElementById(`receiver-${step.layerIndex}`).classList.add('active');
+        dirLabel.textContent = "⬆ Désencapsulation (Réception / الاستقبال)";
+        dirLabel.style.color = "#fb923c";
+        updateTexts(layer, 'recv');
+      }
+    }
+
+    function updateTexts(layer, mode) {
+      document.getElementById('title-fr').textContent = `🇫🇷 ${layer.num}. ${layer.frName}`;
+      document.getElementById('title-fr').style.color = layer.color;
+      document.getElementById('title-ar').textContent = `🇩🇿 ${layer.num}. ${layer.arName}`;
+      document.getElementById('title-ar').style.color = layer.color;
+
+      document.getElementById('desc-fr').textContent = mode === 'send' ? layer.frSend : layer.frRecv;
+      document.getElementById('desc-ar').textContent = mode === 'send' ? layer.arSend : layer.arRecv;
+
+      const tagsHtml = layer.protocols.map(p => `<span class="tag">${p}</span>`).join('');
+      document.getElementById('tags-fr').innerHTML = tagsHtml;
+      document.getElementById('tags-ar').innerHTML = tagsHtml;
+
+      document.getElementById('pdu-name-fr').textContent = `PDU : ${layer.pduFr}`;
+      document.getElementById('pdu-name-ar').textContent = `وحدة البيانات : ${layer.pduAr}`;
+
+      const visual = document.getElementById('pdu-visual');
+      visual.innerHTML = '';
+      if (layer.isBits) {
+        visual.innerHTML = `<div class="bits-stream">01001111 01010011 01001001 11010010</div>`;
+      } else {
+        // en-têtes retirés par chaque couche à la réception
+        const removed = { 2: ['MAC', 'FCS'], 3: ['IP'], 4: ['TCP'], 5: ['H5'], 6: ['H6'] };
+        visual.style.setProperty('--remove-time', (getSpeed() * 0.75) + 'ms');
+        layer.blocks.forEach(b => {
+          const div = document.createElement('div');
+          div.className = 'block';
+          if (mode === 'recv' && (removed[layer.num] || []).some(h => b.text.startsWith(h))) {
+            div.classList.add('removing');
+          }
+          div.style.backgroundColor = b.bg;
+          div.textContent = b.text;
+          visual.appendChild(div);
+        });
+      }
+    }
+
+    function updateCableText() {
+      document.getElementById('title-fr').textContent = "🇫🇷 Transit Physique (Support de transmission)";
+      document.getElementById('title-fr').style.color = "#4ade80";
+      document.getElementById('title-ar').textContent = "🇩🇿 النقل الفيزيائي عبر وسائط الاتصال";
+      document.getElementById('title-ar').style.color = "#4ade80";
+
+      document.getElementById('desc-fr').textContent = "Les bits (0 et 1) voyagent sous forme d'impulsions électriques (câble cuivre), d'impulsions lumineuses (fibre optique) ou d'ondes électromagnétiques (Wi-Fi) jusqu'à la machine destinataire.";
+      document.getElementById('desc-ar').textContent = "تنتقل البتات (0 و 1) على شكل نبضات كهربائية (كابل نحاسي) أو نبضات ضوئية (ألياف بصرية) أو موجات كهرومغناطيسية (واي فاي) نحو الجهاز المستقبل.";
+
+      document.getElementById('tags-fr').innerHTML = `<span class="tag">Câble RJ45</span><span class="tag">Fibre Optique</span><span class="tag">Wi-Fi</span>`;
+      document.getElementById('tags-ar').innerHTML = `<span class="tag">كابل الشبكة</span><span class="tag">ألياف بصرية</span><span class="tag">واي فاي</span>`;
+
+      document.getElementById('pdu-name-fr').textContent = "Signal Physique : Flux binaire";
+      document.getElementById('pdu-name-ar').textContent = "إشارة فيزيائية : تدفق ثنائي";
+      document.getElementById('pdu-visual').innerHTML = `<div class="bits-stream">⚡ 01001111 01010011 01001001 ⚡</div>`;
+    }
+
+    function stopTimer() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function playFullSimulation() {
+      stopTimer();
+      if (currentStep >= timeline.length - 1) currentStep = 0;
+      goToStep(currentStep);
+
+      startTimer();
+    }
+
+    function getSpeed() {
+      return parseInt(document.getElementById('speed').value, 10);
+    }
+
+    function changeSpeed() {
+      if (timer) { stopTimer(); startTimer(); }
+    }
+
+    function stepBackward() {
+      stopTimer();
+      goToStep(Math.max(currentStep - 1, 0));
+    }
+
+    function startTimer() {
+      timer = setInterval(() => {
+        if (currentStep < timeline.length - 1) {
+          currentStep++;
+          goToStep(currentStep);
+        } else {
+          stopTimer();
+        }
+      }, getSpeed());
+    }
+
+    function stepForward() {
+      stopTimer();
+      currentStep = (currentStep + 1) % timeline.length;
+      goToStep(currentStep);
+    }
+
+    function resetSimulation() {
+      stopTimer();
+      goToStep(0);
+    }
+
+    buildUI();
+  </script>
+</body>
+</html>
