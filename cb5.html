@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الأمن السيبراني: تصليد الأنظمة (Durcissement / Hardening)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --text: #1e293b;
+    --muted: #64748b;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --orange: #d97706;
+    --orange-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --teal: #0d9488;
+    --teal-bg: #f0fdfa;
+    --pink: #db2777;
+    --pink-bg: #fdf2f8;
+    --slate: #475569;
+    --slate-bg: #f1f5f9;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+  }
+
+  .ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    font-family: Consolas, "Courier New", monospace;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.92em;
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 1000;
+    background: #1e293b;
+    color: #ffffff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25);
+    transition: transform 0.2s, background 0.2s;
+  }
+  .print-btn:hover {
+    background: #0f172a;
+    transform: translateY(-2px);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes flowDash {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  @keyframes ringExpand {
+    0% {
+      transform: scale(0.8);
+      opacity: 0.85;
+    }
+    100% {
+      transform: scale(2.1);
+      opacity: 0;
+    }
+  }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes shimmer {
+    0% { opacity: 0.85; }
+    50% { opacity: 1; }
+    100% { opacity: 0.85; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 8 4;
+    animation: flowDash 1.2s linear infinite;
+  }
+  .flow-line.slow {
+    animation-duration: 2.2s;
+  }
+  .flow-line.fast {
+    animation-duration: 0.7s;
+  }
+  .live-dot {
+    animation: pulseDot 1.5s infinite ease-in-out;
+  }
+  .radar-ring {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: ringExpand 2s infinite ease-out;
+  }
+  .float-box {
+    animation: floatY 3s infinite ease-in-out;
+  }
+
+  /* Container */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #0f172a, #1d4ed8, #0284c7, #1e3a8a);
+    background-size: 200% 200%;
+    animation: heroShift 9s ease infinite, fadeInUp 0.6s ease-out;
+    color: #ffffff;
+    padding: 48px 32px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(29, 78, 216, 0.25);
+    margin-bottom: 30px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: 2.2rem;
+    letter-spacing: -0.5px;
+  }
+  .hero p {
+    margin: 0 0 24px;
+    font-size: 1.15rem;
+    color: #e0f2fe;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+  }
+
+  /* TOC */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 28px;
+    margin-bottom: 34px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    animation: fadeInUp 0.7s ease-out;
+  }
+  .toc-title {
+    font-weight: bold;
+    font-size: 1.15rem;
+    margin-bottom: 12px;
+    color: #0f172a;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .toc ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 20px;
+  }
+  .toc a {
+    text-decoration: none;
+    color: var(--blue);
+    font-weight: 600;
+    display: block;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+  .toc a:hover {
+    background: var(--blue-bg);
+  }
+
+  /* Sections */
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 1.55rem;
+    margin-top: 0;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  /* Section Theme Colors */
+  .sec-green h2 { color: var(--green); border-color: #a7f3d0; }
+  .sec-green .badge { background: var(--green); }
+  .sec-green h3 { border-right-color: var(--green); }
+
+  .sec-orange h2 { color: var(--orange); border-color: #fde68a; }
+  .sec-orange .badge { background: var(--orange); }
+  .sec-orange h3 { border-right-color: var(--orange); }
+
+  .sec-purple h2 { color: var(--purple); border-color: #ddd6fe; }
+  .sec-purple .badge { background: var(--purple); }
+  .sec-purple h3 { border-right-color: var(--purple); }
+
+  .sec-blue h2 { color: var(--blue); border-color: #bfdbfe; }
+  .sec-blue .badge { background: var(--blue); }
+  .sec-blue h3 { border-right-color: var(--blue); }
+
+  .sec-red h2 { color: var(--red); border-color: #fecaca; }
+  .sec-red .badge { background: var(--red); }
+  .sec-red h3 { border-right-color: var(--red); }
+
+  .sec-teal h2 { color: var(--teal); border-color: #99f6e4; }
+  .sec-teal .badge { background: var(--teal); }
+  .sec-teal h3 { border-right-color: var(--teal); }
+
+  .sec-pink h2 { color: var(--pink); border-color: #fbcfe8; }
+  .sec-pink .badge { background: var(--pink); }
+  .sec-pink h3 { border-right-color: var(--pink); }
+
+  .sec-slate h2 { color: var(--slate); border-color: #cbd5e1; }
+  .sec-slate .badge { background: var(--slate); }
+  .sec-slate h3 { border-right-color: var(--slate); }
+
+  h3 {
+    font-size: 1.2rem;
+    margin-top: 24px;
+    margin-bottom: 12px;
+    padding-right: 12px;
+    border-right: 4px solid var(--blue);
+    color: #0f172a;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px auto;
+    font-size: 0.96rem;
+    text-align: center;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 11px 14px;
+  }
+  th {
+    background-color: #1e293b;
+    color: #ffffff;
+    font-weight: bold;
+  }
+  .sec-green th { background-color: var(--green); }
+  .sec-orange th { background-color: var(--orange); }
+  .sec-purple th { background-color: var(--purple); }
+  .sec-blue th { background-color: var(--blue); }
+  .sec-teal th { background-color: var(--teal); }
+  .sec-pink th { background-color: var(--pink); }
+  .sec-slate th { background-color: var(--slate); }
+
+  tr:nth-child(even) td {
+    background-color: #f8fafc;
+  }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    padding: 15px 18px;
+    border-radius: 10px;
+    margin: 16px 0;
+    border-right: 5px solid;
+  }
+  .box {
+    background-color: var(--blue-bg);
+    border-right-color: var(--blue);
+    color: #1e3a8a;
+  }
+  .warn {
+    background-color: var(--orange-bg);
+    border-right-color: var(--orange);
+    color: #78350f;
+  }
+  .ok {
+    background-color: var(--green-bg);
+    border-right-color: var(--green);
+    color: #064e3b;
+  }
+  .box strong, .warn strong, .ok strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 1.02rem;
+  }
+
+  /* Code / Pre Blocks */
+  pre {
+    background: #0f172a;
+    color: #f8fafc;
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border-right: 6px solid #38bdf8;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 18px 14px 12px;
+    margin: 22px auto;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 0.92rem;
+    font-weight: bold;
+    color: var(--slate);
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 2px solid #cbd5e1;
+    border-right: 6px solid var(--pink);
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+  .exo-title {
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: var(--pink);
+    margin-bottom: 8px;
+  }
+  .sol {
+    margin-top: 12px;
+    background: #f0fdf4;
+    border: 1px dashed var(--green);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: #064e3b;
+  }
+  .sol-label {
+    font-weight: bold;
+    color: var(--green);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Responsive */
+  @media (max-width: 650px) {
+    .hero { padding: 34px 18px; }
+    .hero h1 { font-size: 1.65rem; }
+    section { padding: 20px 16px; }
+    .print-btn { top: 10px; left: 10px; padding: 9px 14px; font-size: 13px; }
+  }
+
+  /* Print Rules */
+  @page {
+    margin: 1.4cm;
+  }
+
+  @media print {
+    body {
+      background: #ffffff;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+    .hero {
+      background: #1d4ed8 !important;
+      box-shadow: none;
+      padding: 24px 20px;
+      margin-bottom: 18px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .hero h1 { font-size: 1.6rem; }
+    .hero p { font-size: 1rem; margin-bottom: 12px; }
+    section {
+      box-shadow: none;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    h2 {
+      font-size: 1.25rem;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    h3 {
+      font-size: 1.08rem;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    table {
+      font-size: 11px;
+    }
+    pre {
+      font-size: 11px;
+      padding: 10px 14px;
+    }
+    .box, .warn, .ok, .exo-card {
+      font-size: 11.5px;
+      padding: 10px 14px;
+    }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .badge, th, .box, .warn, .ok, pre, svg, .hero, .chip {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>الأمن السيبراني: تصليد الأنظمة (Durcissement)</h1>
+    <p>درس تطبيقي مبسط حول التحديثات الأمنية، الجدار الناري، مبدأ أقل الامتيازات، وإزالة البرامج غير الضرورية</p>
+    <div class="chips">
+      <span class="chip">🔄 التحديثات الأمنية (Mises à jour)</span>
+      <span class="chip">🧱 الجدار الناري (Pare-feu / Firewall)</span>
+      <span class="chip">🔑 أقل الامتيازات (Moindre privilège)</span>
+      <span class="chip">🧹 تقليص سطح الهجوم (Suppression logiciels)</span>
+    </div>
+  </header>
+
+  <!-- TOC -->
+  <nav class="toc" aria-label="فهرس المحتويات">
+    <div class="toc-title">📑 فهرس محتويات الدرس</div>
+    <ul>
+      <li><a href="#sec1">1. المفاهيم الأساسية ومصطلحات التصليد</a></li>
+      <li><a href="#sec2">2. التحديثات الأمنية وسد الثغرات (Mises à jour)</a></li>
+      <li><a href="#sec3">3. الجدار الناري وتصفية الشبكة (Pare-feu)</a></li>
+      <li><a href="#sec4">4. إدارة الصلاحيات ومبدأ أقل الامتيازات</a></li>
+      <li><a href="#sec5">5. إزالة البرامج والخدمات غير الضرورية</a></li>
+      <li><a href="#sec6">6. الأخطاء الشائعة التي يجب تجنبها</a></li>
+      <li><a href="#sec7">7. جدول ملخص شامل للدرس</a></li>
+      <li><a href="#sec8">8. تمارين تطبيقية محلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1: BASICS -->
+  <section id="sec1" class="sec-green">
+    <h2><span class="badge">1</span>المفاهيم الأساسية ومصطلحات التصليد (Vocabulaire de base)</h2>
+    <p>
+      <strong>تصليد الأنظمة (Durcissement / System Hardening)</strong> هو مجموعة من الإجراءات التقنية والوقائية التي تهدف إلى <strong>تقوية إعدادات الحاسوب أو الخادم وتقليص نقاط ضعفه</strong> ليصبح مقاوماً للهجمات السيبرانية.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>المصطلح بالعربية</th>
+          <th>المصطلح الأجنبي</th>
+          <th>التعريف المبسط</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>تصليد النظام</strong></td>
+          <td><code class="ltr">Durcissement / Hardening</code></td>
+          <td>تأمين النظام عبر إغلاق الثغرات، تعطيل الخدمات غير اللازمة، وتقييد الصلاحيات.</td>
+        </tr>
+        <tr>
+          <td><strong>سطح الهجوم</strong></td>
+          <td><code class="ltr">Surface d'attaque</code></td>
+          <td>مجموع النقاط والمنافذ والبرامج التي يمكن للمخترق استغلالها للدخول إلى النظام.</td>
+        </tr>
+        <tr>
+          <td><strong>ثغرة أمنية</strong></td>
+          <td><code class="ltr">Vulnérabilité (CVE)</code></td>
+          <td>خطأ برمجي في نظام التشغيل أو تطبيق يسمح للمهاجم بتنفيذ أوامر غير مصرح بها.</td>
+        </tr>
+        <tr>
+          <td><strong>رقعة أمنية (تحديث)</strong></td>
+          <td><code class="ltr">Correctif / Patch</code></td>
+          <td>تحديث برمجي يصدره المطور لإصلاح ثغرة أمنية مكتشفة.</td>
+        </tr>
+        <tr>
+          <td><strong>مبدأ أقل الامتيازات</strong></td>
+          <td><code class="ltr">Moindre privilège (Least Privilege)</code></td>
+          <td>منح كل مستخدم أو برنامج الحد الأدنى فقط من الصلاحيات اللازمة لأداء عمله.</td>
+        </tr>
+        <tr>
+          <td><strong>البرامج المثبتة مسبقاً</strong></td>
+          <td><code class="ltr">Bloatware</code></td>
+          <td>برامج غير ضرورية تأتي مثبتة مع الجهاز وتزيد من استهلاك الموارد وسطح الهجوم.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box">
+      <strong>💡 القاعدة الذهبية للتصليد:</strong>
+      كلما قلّت البرامج والخدمات والمنافذ المفتوحة على جهازك، صغر <strong>سطح الهجوم (<code class="ltr">Surface d'attaque</code>)</strong> وأصبح اختراق النظام أصعب بكثير.
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 220" role="img" aria-label="الركائز الأربع لتصليد النظام وتقليص سطح الهجوم">
+        <!-- Center System -->
+        <rect x="240" y="65" width="160" height="90" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="3"/>
+        <circle cx="320" cy="110" r="38" fill="none" stroke="#10b981" stroke-width="2" class="radar-ring"/>
+        <text x="320" y="105" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">🛡️ نظام مُصلَّد</text>
+        <text x="320" y="126" text-anchor="middle" font-size="11" fill="#047857">(Hardened System)</text>
+
+        <!-- Pillar 1: Updates -->
+        <rect x="25" y="20" width="165" height="55" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <text x="107" y="44" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#92400e">1. التحديثات الأمنية</text>
+        <text x="107" y="62" text-anchor="middle" font-size="10.5" fill="#b45309">سد الثغرات (Patching)</text>
+
+        <!-- Pillar 2: Firewall -->
+        <rect x="450" y="20" width="165" height="55" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="532" y="44" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#5b21b6">2. الجدار الناري</text>
+        <text x="532" y="62" text-anchor="middle" font-size="10.5" fill="#6d28d9">تصفية المنافذ (Firewall)</text>
+
+        <!-- Pillar 3: Least Privilege -->
+        <rect x="25" y="145" width="165" height="55" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="107" y="169" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1e40af">3. أقل الامتيازات</text>
+        <text x="107" y="187" text-anchor="middle" font-size="10.5" fill="#1d4ed8">حساب قياسي (Standard)</text>
+
+        <!-- Pillar 4: Remove Bloatware -->
+        <rect x="450" y="145" width="165" height="55" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="532" y="169" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#115e59">4. إزالة البرامج الزائدة</text>
+        <text x="532" y="187" text-anchor="middle" font-size="10.5" fill="#0f766e">تقليص سطح الهجوم</text>
+
+        <!-- Flow Lines -->
+        <line x1="190" y1="55" x2="240" y2="85" stroke="#d97706" stroke-width="2" class="flow-line"/>
+        <line x1="450" y1="55" x2="400" y2="85" stroke="#7c3aed" stroke-width="2" class="flow-line"/>
+        <line x1="190" y1="165" x2="240" y2="135" stroke="#2563eb" stroke-width="2" class="flow-line"/>
+        <line x1="450" y1="165" x2="400" y2="135" stroke="#0d9488" stroke-width="2" class="flow-line"/>
+
+        <!-- Packets -->
+        <circle r="4.5" fill="#d97706">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M190,55 L240,85"/>
+        </circle>
+        <circle r="4.5" fill="#7c3aed">
+          <animateMotion dur="2s" begin="0.5s" repeatCount="indefinite" path="M450,55 L400,85"/>
+        </circle>
+        <circle r="4.5" fill="#2563eb">
+          <animateMotion dur="2s" begin="1s" repeatCount="indefinite" path="M190,165 L240,135"/>
+        </circle>
+        <circle r="4.5" fill="#0d9488">
+          <animateMotion dur="2s" begin="1.5s" repeatCount="indefinite" path="M450,165 L400,135"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 1: الركائز الأربع الأساسية لتصليد نظام المعلومات وحمايته</div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: UPDATES -->
+  <section id="sec2" class="sec-orange">
+    <h2><span class="badge">2</span>التحديثات الأمنية وسد الثغرات (Mises à jour)</h2>
+    <p>
+      لا يوجد برنامج خالٍ من الأخطاء البرمجية بنسبة 100%. عندما يكتشف الباحثون أو المطورون خللاً أمنياً (<code class="ltr">Vulnérabilité</code>)، يصدرون <strong>تحديثاً أمنياً (<code class="ltr">Patch</code>)</strong> لإغلاقه قبل أن يستغله المخترقون.
+    </p>
+
+    <h3>ماذا يجب أن نُحدّث بانتظام؟</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>العنصر</th>
+          <th>أمثلة</th>
+          <th>أهمية التحديث</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>نظام التشغيل (<code class="ltr">OS</code>)</strong></td>
+          <td><code class="ltr">Windows Update</code>, <code class="ltr">Ubuntu/Debian</code>, <code class="ltr">macOS</code></td>
+          <td>يُصلح ثغرات نواة النظام (<code class="ltr">Kernel</code>) والشبكة وإدارة الذاكرة.</td>
+        </tr>
+        <tr>
+          <td><strong>المتصفحات (<code class="ltr">Navigateurs</code>)</strong></td>
+          <td><code class="ltr">Firefox</code>, <code class="ltr">Chrome</code>, <code class="ltr">Edge</code></td>
+          <td>المتصفح هو البوابة الأولى للإنترنت وأكثر البرامج تعرضاً لهجمات الويب.</td>
+        </tr>
+        <tr>
+          <td><strong>التطبيقات والمكتبات</strong></td>
+          <td>قارئ <code class="ltr">PDF</code>، حزم <code class="ltr">Office</code>، برامج الوسائط</td>
+          <td>يمنع استغلال الملفات الملغومة عند فتح مستند أو فيديو.</td>
+        </tr>
+        <tr>
+          <td><strong>البرامج الثابتة (<code class="ltr">Firmware</code>)</strong></td>
+          <td>جهاز التوجيه (<code class="ltr">Routeur Wi-Fi</code>)، <code class="ltr">BIOS/UEFI</code></td>
+          <td>يحمي الشبكة المنزلية والمكونات المادية من الاختراق العميق.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>مثال تطبيقي: تحديث نظام Linux عبر الطرفية (Terminal)</h3>
+    <pre># 1. تحديث قائمة الحزم المتوفرة من المستودعات الرسمية
+sudo apt update
+
+# 2. تثبيت التحديثات والترقيعات الأمنية الجديدة
+sudo apt upgrade -y</pre>
+
+    <div class="warn">
+      <strong>⚠️ خطر الثغرات غير المرقعة (Unpatched Vulnerabilities):</strong>
+      في عام 2017، تسبب فيروس الفدية الشهير <code class="ltr">WannaCry</code> في شلّ مئات الآلاف من الحواسيب حول العالم رغم أن شركة مايكروسوفت كانت قد أصدرت التحديث الأمني (<code class="ltr">MS17-010</code>) لإغلاق الثغرة قبل شهرين، لكن المستخدمين أهملوا التحديث!
+    </div>
+  </section>
+
+  <!-- SECTION 3: FIREWALL -->
+  <section id="sec3" class="sec-purple">
+    <h2><span class="badge">3</span>الجدار الناري وتصفية الشبكة (Pare-feu / Firewall)</h2>
+    <p>
+      <strong>الجدار الناري (<code class="ltr">Pare-feu / Firewall</code>)</strong> هو حارس أمني (برمجي أو مادي) يراقب حركة البيانات الداخلة (<code class="ltr">Trafic entrant</code>) والخارجة (<code class="ltr">Trafic sortant</code>) بين جهازك وشبكة الإنترنت، ويقرر السماح بها أو حظرها وفق قواعد محددة.
+    </p>
+
+    <h3>كيف يعمل الجدار الناري؟ (التصفية حسب المنافذ - Ports)</h3>
+    <p>
+      كل خدمة شبكة في الحاسوب تستخدم رقماً خاصاً يُسمى <strong>المنفذ (<code class="ltr">Port</code>)</strong>. يقوم الجدار الناري بإغلاق المنافذ غير الضرورية وفتح المنافذ المطلوبة فقط:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>رقم المنفذ (<code class="ltr">Port</code>)</th>
+          <th>البروتوكول / الخدمة</th>
+          <th>الحالة الموصى بها في الجدار الناري (لحاسوب شخصي)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">80 / 443</code></td>
+          <td>تصفح الويب (<code class="ltr">HTTP / HTTPS</code>)</td>
+          <td>مسموح للخروج (<code class="ltr">Sortant</code>)، ومغلق للدخول (<code class="ltr">Entrant</code>).</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">22</code></td>
+          <td>الاتصال الآمن عن بُعد (<code class="ltr">SSH</code>)</td>
+          <td>مغلق افتراضياً (يُفتح فقط في الخوادم عند الحاجة).</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">23</code></td>
+          <td>بروتوكول <code class="ltr">Telnet</code> القديم (غير مشفر)</td>
+          <td><strong>محظور تماماً (<code class="ltr">BLOCK</code>)</strong> لأنه يرسل كلمات المرور كنص واضح.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">3389</code></td>
+          <td>سطح المكتب البعيد (<code class="ltr">RDP</code>)</td>
+          <td><strong>محظور من الإنترنت الخارجي</strong> لأنه هدف مفضل لبرامج الفدية.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <pre># مثال عملي لتفعيل الجدار الناري UFW في نظام Ubuntu Linux
+sudo ufw default deny incoming   # منع كل الاتصالات الداخلة افتراضياً
+sudo ufw default allow outgoing  # السماح بالاتصالات الخارجة للتصفح
+sudo ufw enable                  # تفعيل الجدار الناري</pre>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 220" role="img" aria-label="آلية عمل الجدار الناري في السماح بالحزم الآمنة وحظر الحزم المشبوهة">
+        <defs>
+          <marker id="arrowGreen2" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#059669"/>
+          </marker>
+        </defs>
+
+        <!-- Internet -->
+        <rect x="20" y="55" width="130" height="110" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+        <text x="85" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e293b">🌐 الإنترنت</text>
+        <text x="85" y="118" text-anchor="middle" font-size="11" fill="#475569">حزم بيانات متنوعة</text>
+        <text x="85" y="138" text-anchor="middle" font-size="10.5" fill="#dc2626">هجمات + طلبات شرعية</text>
+
+        <!-- Firewall Wall -->
+        <rect x="245" y="30" width="135" height="160" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="3"/>
+        <text x="312" y="65" text-anchor="middle" font-size="14" font-weight="bold" fill="#5b21b6">🧱 الجدار الناري</text>
+        <text x="312" y="88" text-anchor="middle" font-size="11" fill="#6d28d9">(Firewall)</text>
+        <line x1="265" y1="105" x2="360" y2="105" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="312" y="128" text-anchor="middle" font-size="11" font-weight="bold" fill="#059669">✔️ HTTPS (443)</text>
+        <text x="312" y="152" text-anchor="middle" font-size="11" font-weight="bold" fill="#dc2626">❌ RDP (3389)</text>
+
+        <!-- Protected PC -->
+        <rect x="475" y="55" width="140" height="110" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+        <text x="545" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">💻 جهازك الآمن</text>
+        <text x="545" y="118" text-anchor="middle" font-size="11" fill="#047857">يستقبل البيانات</text>
+        <text x="545" y="138" text-anchor="middle" font-size="11" fill="#059669">المصرح بها فقط</text>
+
+        <!-- Safe Path -->
+        <line x1="150" y1="90" x2="245" y2="90" stroke="#059669" stroke-width="2.5" class="flow-line"/>
+        <line x1="380" y1="90" x2="471" y2="90" stroke="#059669" stroke-width="2.5" class="flow-line" marker-end="url(#arrowGreen2)"/>
+
+        <!-- Blocked Path -->
+        <line x1="150" y1="145" x2="242" y2="145" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5 5"/>
+        <text x="235" y="150" font-size="16" font-weight="bold" fill="#dc2626">✖</text>
+
+        <!-- Animated Safe Packet -->
+        <circle r="5" fill="#10b981">
+          <animateMotion dur="2.6s" repeatCount="indefinite" path="M150,90 L475,90"/>
+        </circle>
+        <!-- Animated Blocked Packet -->
+        <circle r="5" fill="#dc2626">
+          <animateMotion dur="1.8s" repeatCount="indefinite" path="M150,145 L240,145"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: الجدار الناري يسمح بمرور البيانات المصرح بها ويصدّ الاتصالات غير المرغوب فيها</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: LEAST PRIVILEGE -->
+  <section id="sec4" class="sec-blue">
+    <h2><span class="badge">4</span>إدارة الصلاحيات ومبدأ أقل الامتيازات (Moindre privilège)</h2>
+    <p>
+      ينص <strong>مبدأ أقل الامتيازات (<code class="ltr">Principe du moindre privilège</code>)</strong> على أن يعمل المستخدم في حياته اليومية بحساب ذي صلاحيات محدودة، وألا يستخدم حساب <strong>المدير (<code class="ltr">Administrateur / Root</code>)</strong> إلا عند الضرورة القصوى (مثل تثبيت برنامج موثوق أو تعديل إعدادات النظام).
+    </p>
+
+    <h3>مقارنة بين الحساب القياسي وحساب المدير</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>المعيار</th>
+          <th>الحساب القياسي (<code class="ltr">Utilisateur Standard</code>)</th>
+          <th>حساب المدير (<code class="ltr">Administrateur / Root</code>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>تصفح الويب والعمل اليومي</strong></td>
+          <td><strong>موصى به بشدة</strong> لجميع المهام اليومية.</td>
+          <td><strong>خطير جداً</strong> للاستخدام اليومي.</td>
+        </tr>
+        <tr>
+          <td><strong>تعديل ملفات النظام الحساسة</strong></td>
+          <td>ممنوع (يتطلب موافقة وكلمة مرور المدير).</td>
+          <td>مسموح بالكامل بدون قيود.</td>
+        </tr>
+        <tr>
+          <td><strong>تأثير تشغيل ملف خبيث بالخطأ</strong></td>
+          <td>محدود بملفات المستخدم فقط، ولا يصل لنواة النظام.</td>
+          <td>كارثي؛ الفيروس يرث صلاحيات المدير ويسيطر على الجهاز كله.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box">
+      <strong>🛡️ ميزة التحكم في حساب المستخدم (UAC في Windows و sudo في Linux):</strong>
+      حتى لو كان حسابك مديراً، تحافظ خاصية <code class="ltr">UAC (User Account Control)</code> في ويندوز وأمر <code class="ltr">sudo</code> في لينكس على تشغيل البرامج بصلاحيات قياسية افتراضياً، وتطلب تأكيدك الصريح قبل إجراء أي تغيير حساس على النظام.
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 225" role="img" aria-label="مقارنة تأثير البرمجيات الخبيثة بين الحساب القياسي وحساب المدير">
+        <!-- Left: Standard Account -->
+        <rect x="20" y="20" width="285" height="185" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+        <text x="162" y="46" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#065f46">✅ حساب قياسي (Standard)</text>
+        <rect x="55" y="65" width="215" height="45" rx="8" fill="#ffffff" stroke="#10b981"/>
+        <text x="162" y="92" text-anchor="middle" font-size="12" fill="#047857">🦠 ملف مشبوه تم تشغيله</text>
+        <line x1="162" y1="110" x2="162" y2="138" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4 4"/>
+        <text x="162" y="135" text-anchor="middle" font-size="15" font-weight="bold" fill="#dc2626">⛔ حاجز الصلاحيات</text>
+        <rect x="55" y="148" width="215" height="42" rx="8" fill="#d1fae5" stroke="#059669"/>
+        <text x="162" y="173" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#064e3b">نواة النظام محمية وسليمة</text>
+
+        <!-- Right: Admin Account -->
+        <rect x="335" y="20" width="285" height="185" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="477" y="46" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#991b1b">❌ حساب مدير (Admin / Root)</text>
+        <rect x="370" y="65" width="215" height="45" rx="8" fill="#ffffff" stroke="#ef4444"/>
+        <text x="477" y="92" text-anchor="middle" font-size="12" fill="#b91c1c">🦠 ملف مشبوه تم تشغيله</text>
+        <line x1="477" y1="110" x2="477" y2="148" stroke="#dc2626" stroke-width="2.5" class="flow-line"/>
+        <rect x="370" y="148" width="215" height="42" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+        <text x="477" y="173" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#7f1d1d">⚠️ سيطرة كاملة على النظام!</text>
+
+        <!-- Animated Threat Packet on Right -->
+        <circle r="5" fill="#dc2626">
+          <animateMotion dur="1.8s" repeatCount="indefinite" path="M477,110 L477,148"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 3: كيف يحدّ الحساب القياسي من أضرار البرمجيات الخبيثة مقارنة بحساب المدير</div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: REMOVE UNNECESSARY SOFTWARE -->
+  <section id="sec5" class="sec-teal">
+    <h2><span class="badge">5</span>إزالة البرامج والخدمات غير الضرورية (Suppression des logiciels inutiles)</h2>
+    <p>
+      كل برنامج مثبت على جهازك هو بمثابة <strong>باب إضافي</strong> قد يحتوي على ثغرات أمنية. إزالة البرامج التي لا تستخدمها تحقق فائدتين مزدوجتين: <strong>رفع مستوى الأمان</strong> و<strong>تسريع أداء الحاسوب</strong>.
+    </p>
+
+    <h3>حساب عملي لتقليص سطح الهجوم</h3>
+    <p>
+      لنفترض أن حاسوباً جديداً يحتوي على <strong>40 برنامجاً وخدمة</strong> مثبتة مسبقاً، وأن المستخدم لا يحتاج فعلياً إلا إلى <strong>15 برنامجاً</strong> منها. إذا قمنا بحذف البرامج الـ 25 غير الضرورية، فما هي نسبة تقليص سطح الهجوم؟
+    </p>
+
+    <pre>المعطيات:
+  العدد الكلي للبرامج قبل التصليد = 40 برنامجاً
+  عدد البرامج المحذوفة (غير الضرورية) = 25 برنامجاً
+
+الحساب المفصل:
+  نسبة التقليص = (عدد البرامج المحذوفة ÷ العدد الكلي) × 100
+               = (25 ÷ 40) × 100
+               = 0.625 × 100
+               = 62.5 %</pre>
+
+    <table>
+      <thead>
+        <tr>
+          <th>المرحلة</th>
+          <th>عدد البرامج النشطة</th>
+          <th>مستوى سطح الهجوم</th>
+          <th>أداء الجهاز</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>قبل التصليد</strong></td>
+          <td>40 برنامجاً</td>
+          <td>مرتفع (100%)</td>
+          <td>بطيء بسبب العمليات الخلفية</td>
+        </tr>
+        <tr>
+          <td><strong>بعد إزالة الزوائد</strong></td>
+          <td>15 برنامجاً</td>
+          <td>منخفض (37.5% فقط)</td>
+          <td>سريع ومستقر وسهل التحديث</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="ok">
+      <strong>✅ التحقق والنتيجة:</strong>
+      بحذف البرامج غير المستعملة، نجحنا في تقليص سطح الهجوم بنسبة <strong>62.5%</strong> وتخفيف عبء التحديثات الأمنية الشهرية!
+    </div>
+  </section>
+
+  <!-- SECTION 6: COMMON MISTAKES -->
+  <section id="sec6" class="sec-red">
+    <h2><span class="badge">6</span>الأخطاء الشائعة التي يجب تجنبها (Erreurs fréquentes)</h2>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ الأول: تأجيل التحديثات الأمنية باستمرار («ذكرني لاحقاً»)</strong>
+      المخترقون يراقبون إعلانات التحديثات الأمنية (<code class="ltr">Patch Tuesday</code>) ويصنعون أدوات هجوم فورية لاستهداف الأجهزة التي لم تُحدّث بعد. فعّل التحديث التلقائي دائماً.
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ الثاني: إيقاف الجدار الناري لتشغيل برنامج أو لعبة مقرصنة</strong>
+      كثيراً ما تطلب البرامج المقرصنة (<code class="ltr">Cracks</code>) تعطيل الجدار الناري ومضاد الفيروسات بحجة أنها «إنذار كاذب»، بينما الهدف الحقيقي هو السماح لبرنامج التجسس بالاتصال بخادم المخترق بحرية!
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ الثالث: العمل الدائم بحساب المدير (Administrator / Root) أو تعطيل UAC</strong>
+      استخدام صلاحيات المدير أثناء تصفح الإنترنت العادي يشبه قيادة السيارة بدون حزام أمان؛ أي نقرة خاطئة تمنح الفيروس مفاتيح النظام بالكامل.
+    </div>
+  </section>
+
+  <!-- SECTION 7: SUMMARY TABLE -->
+  <section id="sec7" class="sec-slate">
+    <h2><span class="badge">7</span>جدول ملخص شامل للدرس (Tableau récapitulatif)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>إجراء التصليد</th>
+          <th>الهدف الأمني</th>
+          <th>التطبيق العملي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>التحديثات (<code class="ltr">Mises à jour</code>)</strong></td>
+          <td>سد الثغرات البرمجية المعروفة (<code class="ltr">CVE</code>).</td>
+          <td>تفعيل التحديث التلقائي للنظام والمتصفح والتطبيقات.</td>
+        </tr>
+        <tr>
+          <td><strong>الجدار الناري (<code class="ltr">Pare-feu</code>)</strong></td>
+          <td>تصفية حركة الشبكة وإغلاق المنافذ غير اللازمة.</td>
+          <td>حظر الاتصالات الداخلة غير المصرح بها (<code class="ltr">Deny Incoming</code>).</td>
+        </tr>
+        <tr>
+          <td><strong>أقل الامتيازات (<code class="ltr">Moindre privilège</code>)</strong></td>
+          <td>حصر الأضرار ومنع التعديل غير المصرح به للنظام.</td>
+          <td>استخدام حساب قياسي يومياً، واستعمال <code class="ltr">sudo / UAC</code> عند الحاجة.</td>
+        </tr>
+        <tr>
+          <td><strong>إزالة البرامج الزائدة</strong></td>
+          <td>تقليص سطح الهجوم (<code class="ltr">Surface d'attaque</code>).</td>
+          <td>حذف <code class="ltr">Bloatware</code> وتعطيل الخدمات غير المستعملة.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 8: EXERCISES -->
+  <section id="sec8" class="sec-pink">
+    <h2><span class="badge">8</span>تمارين تطبيقية محلولة (Exercices corrigés)</h2>
+
+    <!-- Exo 1 -->
+    <div class="exo-card">
+      <div class="exo-title">التمرين 1: حساب نسبة تقليص سطح الهجوم</div>
+      <p>
+        يحتوي خادم شركة على <strong>20 خدمة شبكة</strong> نشطة. بعد عملية التدقيق الأمني، تبين أن <strong>14 خدمة</strong> منها غير ضرورية فتم تعطيلها وإزالتها.<br>
+        احسب نسبة تقليص سطح الهجوم (عدد الخدمات المحذوفة كنسبة مئوية).
+      </p>
+      <div class="sol">
+        <span class="sol-label">✅ الحل المفصل:</span>
+        عدد الخدمات المحذوفة = 14 ، والعدد الكلي الأصلي = 20.<br>
+        النسبة المئوية = <code class="ltr">(14 ÷ 20) × 100 = 0.70 × 100 = 70%</code>.<br>
+        لقد تم تقليص سطح الهجوم بنسبة <strong>70%</strong> ولم يتبقَّ سوى 6 خدمات ضرورية فقط.
+      </div>
+    </div>
+
+    <!-- Exo 2 -->
+    <div class="exo-card">
+      <div class="exo-title">التمرين 2: تطبيق مبدأ أقل الامتيازات</div>
+      <p>
+        في مخبر الإعلام الآلي بالثانوية، يريد الأستاذ إنشاء حسابات للتلاميذ على الحواسيب لكتابة البرامج وتصفح المواقع التعليمية.<br>
+        هل يجب منح التلاميذ حسابات <strong>مدير (<code class="ltr">Administrateur</code>)</strong> أم حسابات <strong>قياسية (<code class="ltr">Standard</code>)</strong>؟ علل إجابتك.
+      </p>
+      <div class="sol">
+        <span class="sol-label">✅ الحل المفصل:</span>
+        يجب منح التلاميذ <strong>حسابات قياسية (<code class="ltr">Standard</code>)</strong> تطبيقاً لمبدأ أقل الامتيازات (<code class="ltr">Moindre privilège</code>)؛ وذلك لمنعهم من تثبيت برامج غير موثوقة أو حذف ملفات النظام عن طريق الخطأ، ولحماية الشبكة المدرسية من انتشار الفيروسات.
+      </div>
+    </div>
+
+    <!-- Exo 3 -->
+    <div class="exo-card">
+      <div class="exo-title">التمرين 3: إعداد قواعد الجدار الناري (Firewall)</div>
+      <p>
+        أكمل الجدول التالي بتحديد الإجراء المناسب للجدار الناري (<code class="ltr">السماح ALLOW</code> أو <code class="ltr">الحظر BLOCK</code>) لحاسوب شخصي منزلي:
+      </p>
+      <div class="sol">
+        <span class="sol-label">✅ الحل المفصل:</span>
+        1. اتصال خارج (<code class="ltr">Sortant</code>) عبر المنفذ <code class="ltr">443 (HTTPS)</code> لتصفح موقع تعليمي: <strong><code class="ltr">ALLOW</code> (سماح)</strong>.<br>
+        2. اتصال داخل (<code class="ltr">Entrant</code>) مجهول عبر المنفذ <code class="ltr">3389 (RDP)</code> من الإنترنت: <strong><code class="ltr">BLOCK</code> (حظر)</strong>.<br>
+        3. اتصال داخل (<code class="ltr">Entrant</code>) عبر المنفذ <code class="ltr">23 (Telnet)</code>: <strong><code class="ltr">BLOCK</code> (حظر)</strong>.
+      </div>
+    </div>
+
+    <!-- Exo 4 -->
+    <div class="exo-card">
+      <div class="exo-title">التمرين 4: ربط المشكلة بالحل المناسب في التصليد</div>
+      <p>
+        اربط كل وضعية بإجراء التصليد الأنسب لها:<br>
+        - (1) اكتشاف ثغرة خطيرة في متصفح الويب.<br>
+        - (2) وجود 10 ألعاب وبرامج تجريبية لم تُستخدم منذ شراء الحاسوب.<br>
+        - (3) محاولة برنامج مجهول تعديل إعدادات بدء التشغيل في الويندوز.
+      </p>
+      <div class="sol">
+        <span class="sol-label">✅ الحل المفصل:</span>
+        - (1) ➔ <strong>التحديث الفوري للمتصفح (<code class="ltr">Mise à jour / Patch</code>)</strong>.<br>
+        - (2) ➔ <strong>إزالة البرامج غير الضرورية (<code class="ltr">Suppression des Bloatwares</code>)</strong>.<br>
+        - (3) ➔ <strong>مبدأ أقل الامتيازات وتفعيل نافذة التأكيد (<code class="ltr">UAC / Standard User</code>)</strong>.
+      </div>
+    </div>
+
+    <!-- Bonus Exo -->
+    <div class="exo-card">
+      <div class="exo-title">تمرين إضافي (Bonus): أجب بـ صحيح (Vrai) أو خطأ (Faux) مع التصحيح</div>
+      <p>
+        1. كلما زاد عدد البرامج المثبتة على الحاسوب، زاد أمان النظام.<br>
+        2. الجدار الناري (<code class="ltr">Pare-feu</code>) يراقب حركة البيانات الداخلة والخارجة من الجهاز.<br>
+        3. في نظام لينكس، يُستخدم أمر <code class="ltr">sudo</code> لتنفيذ أوامر إدارية مؤقتة دون الحاجة للبقاء متصلاً بحساب <code class="ltr">root</code> طوال الوقت.
+      </p>
+      <div class="sol">
+        <span class="sol-label">✅ الحل المفصل:</span>
+        1. <strong>خطأ:</strong> زيادة البرامج توسّع <strong>سطح الهجوم (<code class="ltr">Surface d'attaque</code>)</strong> وتزيد احتمال وجود ثغرات.<br>
+        2. <strong>صحيح:</strong> الجدار الناري يصفّي الاتصالات الداخلة والخارجة وفق قواعد الأمان.<br>
+        3. <strong>صحيح:</strong> أمر <code class="ltr">sudo</code> يطبق مبدأ أقل الامتيازات بفعالية وأمان.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    وثيقة تعليمية في مادة المعلوماتية — الأمن السيبراني (تصليد الأنظمة Durcissement) • جاهزة للطباعة أو الحفظ بصيغة PDF
+  </footer>
+
+</div>
+
+</body>
+</html>

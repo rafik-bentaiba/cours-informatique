@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درس: الأمن السيبراني — ثالوث CIA، أنواع التهديدات، والنظافة الرقمية</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --c-blue: #2563eb;
+    --c-green: #16a34a;
+    --c-orange: #ea580c;
+    --c-purple: #7c3aed;
+    --c-red: #dc2626;
+    --c-teal: #0d9488;
+    --c-pink: #db2777;
+    --c-slate: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 16px;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--surface);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 9999;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45);
+  }
+
+  /* Keyframes */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -40; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @keyframes ringExpand {
+    0% { transform: scale(0.8); opacity: 0.85; }
+    100% { transform: scale(1.85); opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes shimmer {
+    0% { opacity: 0.88; }
+    50% { opacity: 1; }
+    100% { opacity: 0.88; }
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #0f172a, #1e3a8a, #2563eb, #0284c7, #1e3a8a);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.7s ease-out both;
+    color: #ffffff;
+    padding: 46px 36px;
+    text-align: center;
+    position: relative;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-size: 2.35rem;
+    margin-bottom: 10px;
+    font-weight: 800;
+  }
+  .hero p {
+    font-size: 1.08rem;
+    opacity: 0.92;
+    max-width: 740px;
+    margin: 0 auto 22px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    animation: shimmer 3s ease-in-out infinite;
+  }
+
+  /* Content */
+  .content {
+    padding: 32px 36px;
+  }
+
+  /* TOC */
+  .toc {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-right: 5px solid var(--c-blue);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 34px;
+    animation: fadeInUp 0.8s ease-out both;
+  }
+  .toc-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 12px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 8px 18px;
+    list-style: none;
+  }
+  .toc-grid a {
+    text-decoration: none;
+    color: #1e40af;
+    font-weight: 600;
+    font-size: 14.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+  .toc-grid a:hover {
+    background: #e0e7ff;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 42px;
+    animation: fadeInUp 0.85s ease-out both;
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.48rem;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+  }
+  .badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .sec-blue h2 { color: var(--c-blue); border-color: #bfdbfe; }
+  .sec-blue .badge { background: var(--c-blue); }
+  .sec-blue h3 { border-right-color: var(--c-blue); color: #1e40af; }
+
+  .sec-green h2 { color: var(--c-green); border-color: #bbf7d0; }
+  .sec-green .badge { background: var(--c-green); }
+  .sec-green h3 { border-right-color: var(--c-green); color: #15803d; }
+
+  .sec-orange h2 { color: var(--c-orange); border-color: #fed7aa; }
+  .sec-orange .badge { background: var(--c-orange); }
+  .sec-orange h3 { border-right-color: var(--c-orange); color: #c2410c; }
+
+  .sec-purple h2 { color: var(--c-purple); border-color: #ddd6fe; }
+  .sec-purple .badge { background: var(--c-purple); }
+  .sec-purple h3 { border-right-color: var(--c-purple); color: #5b21b6; }
+
+  .sec-teal h2 { color: var(--c-teal); border-color: #99f6e4; }
+  .sec-teal .badge { background: var(--c-teal); }
+  .sec-teal h3 { border-right-color: var(--c-teal); color: #0f766e; }
+
+  .sec-red h2 { color: var(--c-red); border-color: #fecaca; }
+  .sec-red .badge { background: var(--c-red); }
+  .sec-red h3 { border-right-color: var(--c-red); color: #b91c1c; }
+
+  .sec-slate h2 { color: var(--c-slate); border-color: #cbd5e1; }
+  .sec-slate .badge { background: var(--c-slate); }
+  .sec-slate h3 { border-right-color: var(--c-slate); color: #1e293b; }
+
+  .sec-pink h2 { color: var(--c-pink); border-color: #fbcfe8; }
+  .sec-pink .badge { background: var(--c-pink); }
+  .sec-pink h3 { border-right-color: var(--c-pink); color: #9d174d; }
+
+  h3 {
+    font-size: 1.15rem;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--c-blue);
+  }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul, ol {
+    margin: 10px 24px 16px 0;
+  }
+  li {
+    margin-bottom: 6px;
+  }
+
+  /* LTR Code & Math */
+  .ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    font-family: "Consolas", "Courier New", monospace;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 0.92em;
+    border: 1px solid #e2e8f0;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 14px 0 18px;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px auto 22px;
+    font-size: 14.5px;
+    text-align: center;
+    border: 1px solid #cbd5e1;
+  }
+  th {
+    background: #1e3a8a;
+    color: #ffffff;
+    padding: 11px 12px;
+    font-weight: 700;
+    border: 1px solid #1e40af;
+  }
+  td {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+  }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  .tbl-green th { background: #15803d; border-color: #166534; }
+  .tbl-orange th { background: #c2410c; border-color: #9a3412; }
+  .tbl-purple th { background: #6d28d9; border-color: #5b21b6; }
+  .tbl-teal th { background: #0f766e; border-color: #115e59; }
+  .tbl-slate th { background: #334155; border-color: #1e293b; }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    padding: 15px 18px;
+    border-radius: 10px;
+    margin: 14px 0 18px;
+    border-right: 5px solid;
+  }
+  .box {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+  .warn {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #713f12;
+  }
+  .ok {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+  .box-title {
+    font-weight: 800;
+    display: block;
+    margin-bottom: 5px;
+    font-size: 1.02rem;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 20px auto;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* SVG Animation Classes */
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.4s linear infinite;
+  }
+  .flow-line-slow {
+    stroke-dasharray: 10 8;
+    animation: flowDash 2.6s linear infinite;
+  }
+  .pulse-dot {
+    animation: pulseDot 1.4s ease-in-out infinite;
+  }
+  .ring-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ringExpand 2.2s ease-out infinite;
+  }
+  .float-anim {
+    animation: floatY 3s ease-in-out infinite;
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 1px solid #f9a8d4;
+    border-right: 5px solid var(--c-pink);
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+  }
+  .exo-title {
+    font-weight: 800;
+    color: #9d174d;
+    margin-bottom: 8px;
+    font-size: 1.05rem;
+  }
+  .sol {
+    margin-top: 12px;
+    padding: 12px 15px;
+    background: #fdf2f8;
+    border-radius: 8px;
+    border: 1px dashed #f472b6;
+    font-size: 14.5px;
+  }
+  .sol strong {
+    color: #831843;
+  }
+
+  /* Footer */
+  footer {
+    background: #f1f5f9;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 18px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  /* Responsive */
+  @media (max-width: 680px) {
+    body { padding: 8px; }
+    .hero { padding: 34px 18px; }
+    .hero h1 { font-size: 1.75rem; }
+    .content { padding: 20px 16px; }
+    .print-btn { padding: 9px 14px; font-size: 13px; top: 10px; left: 10px; }
+  }
+
+  /* Print Rules */
+  @page {
+    margin: 1.4cm;
+  }
+  @media print {
+    body {
+      background: #ffffff;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    .container {
+      box-shadow: none;
+      border: none;
+      max-width: 100%;
+    }
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+    .hero {
+      background: #1e3a8a !important;
+      color: #ffffff !important;
+      padding: 24px 20px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .chip, .hero-badge {
+      background: rgba(255, 255, 255, 0.2) !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .badge, th, .box, .warn, .ok, pre, .exo-card, .sol, .toc, .svg-wrap {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    table { font-size: 11px; }
+    pre { font-size: 11px; padding: 10px 14px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; padding: 10px 14px; }
+    .content { padding: 16px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()" title="طباعة الدرس أو حفظه بصيغة PDF">
+  🖨️ طباعة / حفظ PDF
+</button>
+
+<div class="container">
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-badge">مادة المعلوماتية • مستوى المبتدئين • ملخص تفاعلي جاهز للطباعة</div>
+    <h1>الأمن السيبراني (<span dir="ltr">Cybersécurité</span>)</h1>
+    <p>دراسة شاملة ومبسّطة لثالوث الأمن السيبراني (CIA)، أنواع التهديدات الرقمية، وقواعد النظافة الرقمية لحماية الأفراد والأنظمة.</p>
+    <div class="chips">
+      <span class="chip">🔺 ثالوث الحماية (<span dir="ltr">Triade CIA</span>)</span>
+      <span class="chip">🦠 أنواع التهديدات (<span dir="ltr">Types de menaces</span>)</span>
+      <span class="chip">🧼 النظافة الرقمية (<span dir="ltr">Hygiène numérique</span>)</span>
+      <span class="chip">📐 حسابات وتحقق (<span dir="ltr">Calculs & Vérification</span>)</span>
+    </div>
+  </header>
+
+  <div class="content">
+    <!-- TABLE OF CONTENTS -->
+    <nav class="toc" aria-label="فهرس الدرس">
+      <div class="toc-title">📑 فهرس محتويات الدرس</div>
+      <ul class="toc-grid">
+        <li><a href="#sec1">1. القواعد والمصطلحات الأساسية</a></li>
+        <li><a href="#sec2">2. ثالوث الأمن السيبراني (Triade CIA)</a></li>
+        <li><a href="#sec3">3. أنواع التهديدات الرقمية ومراحل الهجوم</a></li>
+        <li><a href="#sec4">4. النظافة الرقمية (Hygiène numérique)</a></li>
+        <li><a href="#sec5">5. الأخطاء الشائعة والتحذيرات</a></li>
+        <li><a href="#sec6">6. الجدول الملخص الشامل للدرس</a></li>
+        <li><a href="#sec7">7. تمارين تطبيقية محلولة</a></li>
+      </ul>
+    </nav>
+
+    <!-- SECTION 1: VOCABULARY -->
+    <section id="sec1" class="sec-blue">
+      <h2><span class="badge">1</span> القواعد والمصطلحات الأساسية</h2>
+      <p><strong>الأمن السيبراني (<span dir="ltr">Cybersécurité</span>)</strong> هو مجموع التدابير التقنية والتنظيمية والسلوكية التي تهدف إلى حماية الأنظمة المعلوماتية والشبكات والبيانات من أي وصول غير مشروع أو تخريب أو تعطيل.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح بالعربية</th>
+            <th>المقابل بالفرنسية / الإنجليزية</th>
+            <th>التعريف المبسط للمبتدئين</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>الأصل المعلوماتي</strong></td>
+            <td><span class="ltr">Actif / Asset</span></td>
+            <td>كل عنصر ذي قيمة يحتاج إلى حماية (حاسوب، هاتف، قاعدة بيانات، حساب بنكي).</td>
+          </tr>
+          <tr>
+            <td><strong>الثغرة الأمنية</strong></td>
+            <td><span class="ltr">Vulnérabilité / Vulnerability</span></td>
+            <td>نقطة ضعف في نظام أو برنامج أو إعدادات قد يستغلها المهاجم للتسلل.</td>
+          </tr>
+          <tr>
+            <td><strong>التهديد</strong></td>
+            <td><span class="ltr">Menace / Threat</span></td>
+            <td>كل مصدر محتمل للضرر قد يستغل ثغرة (برمجية خبيثة، مخترق، تصيد احتيالي).</td>
+          </tr>
+          <tr>
+            <td><strong>النظافة الرقمية</strong></td>
+            <td><span class="ltr">Hygiène numérique</span></td>
+            <td>مجموعة العادات الوقائية اليومية التي تحافظ على سلامة الأجهزة والحسابات.</td>
+          </tr>
+          <tr>
+            <td><strong>سطح الهجوم</strong></td>
+            <td><span class="ltr">Surface d'attaque</span></td>
+            <td>مجموع النقاط والمنافذ التي يمكن للمهاجم استغلالها للدخول إلى النظام.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="box">
+        <span class="box-title">💡 القاعدة الذهبية للوقاية:</span>
+        الحماية الفعّالة لا تعتمد على البرامج وحدها، بل تجمع بين <strong>التقنية</strong> (التشفير، التحديثات) و<strong>السلوك الواعي</strong> للمستخدم (النظافة الرقمية).
+      </div>
+    </section>
+
+    <!-- SECTION 2: CIA TRIAD -->
+    <section id="sec2" class="sec-green">
+      <h2><span class="badge">2</span> ثالوث الأمن السيبراني (<span dir="ltr">La triade CIA</span>)</h2>
+      <p><strong>القاعدة البسيطة:</strong> يقوم أمن أي نظام معلوماتي على ثلاث ركائز أساسية تُختصر بالحروف <code class="ltr">CIA</code>. أي خلل في ركيزة واحدة يعني وجود ثغرة أمنية خطيرة:</p>
+
+      <ul>
+        <li><strong>السرية (<span dir="ltr">Confidentialité / Confidentiality</span>):</strong> ضمان ألا يطّلع على المعلومات إلا الأشخاص المخوّلون فقط (عبر التشفير وصلاحيات الدخول).</li>
+        <li><strong>السلامة أو النزاهة (<span dir="ltr">Intégrité / Integrity</span>):</strong> ضمان بقاء البيانات صحيحة ودقيقة دون تعديل أو عبث أثناء تخزينها أو نقلها.</li>
+        <li><strong>التوافرية (<span dir="ltr">Disponibilité / Availability</span>):</strong> ضمان استمرارية عمل الأنظمة وتوفر البيانات عند حاجة المستخدمين الشرعيين إليها.</li>
+      </ul>
+
+      <h3>مثال تطبيقي مفصل: إرسال ملف درجات التلاميذ من الأستاذ إلى الإدارة</h3>
+      <ol>
+        <li><strong>السرية:</strong> يتم تشفير الملف بحيث لا يستطيع أي متطفل على الشبكة قراءة العلامات.</li>
+        <li><strong>السلامة:</strong> يُرفق الملف ببصمة رقمية (<span class="ltr">Hash</span>) للتأكد من أن الإدارة استلمت نفس الأرقام دون أي تغيير.</li>
+        <li><strong>التوافرية:</strong> خادم المدرسة يعمل بشكل مستقر ويحتفظ بنسخة احتياطية حتى لا تضيع العلامات.</li>
+      </ol>
+
+      <h3>التحقق الرياضي من السلامة (<span dir="ltr">Vérification d'intégrité par Somme de contrôle / Checksum</span>)</h3>
+      <p>للتحقق من سلامة رسالة رقمية مكونة من البايتات العشرية <code class="ltr">[72, 101, 108, 111]</code>، نستخدم مجموع التحقق البسيط <code class="ltr">Checksum = (Somme) mod 256</code>:</p>
+
+      <pre>--- الحساب المفصل (Calcul posé) ---
+1) عند الإرسال (البيانات الأصلية):
+   72 + 101 + 108 + 111 = 392
+   392 ÷ 256 = 1  والباقي (Reste) = 136  --> Checksum_Envoi = 136
+
+2) عند الاستقبال (افترضنا تعديل الرقم الأول من 72 إلى 73 أثناء النقل):
+   73 + 101 + 108 + 111 = 393
+   393 ÷ 256 = 1  والباقي (Reste) = 137  --> Checksum_Réception = 137</pre>
+
+      <table class="tbl-green">
+        <thead>
+          <tr>
+            <th>المرحلة</th>
+            <th>البيانات المنقولة</th>
+            <th>المجموع العشري</th>
+            <th>باقي القسمة (<span class="ltr">mod 256</span>)</th>
+            <th>حالة السلامة (<span class="ltr">Intégrité</span>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>الإرسال الأصلي</strong></td>
+            <td><code class="ltr">[72, 101, 108, 111]</code></td>
+            <td><code class="ltr">392</code></td>
+            <td><code class="ltr">136</code></td>
+            <td>مرجع معتمد 📌</td>
+          </tr>
+          <tr>
+            <td><strong>استقبال سليم</strong></td>
+            <td><code class="ltr">[72, 101, 108, 111]</code></td>
+            <td><code class="ltr">392</code></td>
+            <td><code class="ltr">136</code></td>
+            <td>مطابق (<code class="ltr">136 == 136</code>) ✅</td>
+          </tr>
+          <tr>
+            <td><strong>استقبال معدّل</strong></td>
+            <td><code class="ltr">[73, 101, 108, 111]</code></td>
+            <td><code class="ltr">393</code></td>
+            <td><code class="ltr">137</code></td>
+            <td>تلاعب مكتشف (<code class="ltr">137 != 136</code>) ❌</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- SVG 1: CIA TRIAD GLOBAL -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 310" role="img" aria-label="مخطط عام لثالوث الأمن السيبراني CIA: السرية والسلامة والتوافرية">
+          <defs>
+            <linearGradient id="ciaCore" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#16a34a"/>
+              <stop offset="100%" stop-color="#0d9488"/>
+            </linearGradient>
+          </defs>
+
+          <rect x="10" y="10" width="620" height="290" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+
+          <!-- Animated Triangle Links -->
+          <path d="M 320 68 L 140 245" stroke="#16a34a" stroke-width="3" fill="none" class="flow-line"/>
+          <path d="M 140 245 L 500 245" stroke="#0284c7" stroke-width="3" fill="none" class="flow-line"/>
+          <path d="M 500 245 L 320 68" stroke="#7c3aed" stroke-width="3" fill="none" class="flow-line"/>
+
+          <!-- Moving Packets -->
+          <circle r="5" fill="#16a34a">
+            <animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M 320 68 L 140 245"/>
+          </circle>
+          <circle r="5" fill="#0284c7">
+            <animateMotion dur="2.4s" begin="0.8s" repeatCount="indefinite" path="M 140 245 L 500 245"/>
+          </circle>
+          <circle r="5" fill="#7c3aed">
+            <animateMotion dur="2.4s" begin="1.6s" repeatCount="indefinite" path="M 500 245 L 320 68"/>
+          </circle>
+
+          <!-- Center Radar & Core -->
+          <circle cx="320" cy="180" r="35" fill="none" stroke="#16a34a" stroke-width="2" class="ring-pulse"/>
+          <circle cx="320" cy="180" r="44" fill="url(#ciaCore)" class="float-anim"/>
+          <text x="320" y="176" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">البيانات</text>
+          <text x="320" y="194" text-anchor="middle" fill="#dcfce7" font-size="11" font-weight="bold">والأنظمة</text>
+
+          <!-- Top Node: Confidentiality -->
+          <rect x="215" y="25" width="210" height="58" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+          <circle cx="408" cy="40" r="5" fill="#16a34a" class="pulse-dot"/>
+          <text x="320" y="49" text-anchor="middle" fill="#14532d" font-size="14" font-weight="bold">السرية (Confidentialité)</text>
+          <text x="320" y="69" text-anchor="middle" fill="#166534" font-size="11.5">التشفير والتحكم في الصلاحيات</text>
+
+          <!-- Bottom Left Node: Integrity -->
+          <rect x="40" y="218" width="200" height="58" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+          <circle cx="224" cy="233" r="5" fill="#0284c7" class="pulse-dot"/>
+          <text x="140" y="242" text-anchor="middle" fill="#0c4a6e" font-size="14" font-weight="bold">السلامة (Intégrité)</text>
+          <text x="140" y="262" text-anchor="middle" fill="#0369a1" font-size="11.5">التحقق من عدم تعديل البيانات</text>
+
+          <!-- Bottom Right Node: Availability -->
+          <rect x="400" y="218" width="200" height="58" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+          <circle cx="584" cy="233" r="5" fill="#7c3aed" class="pulse-dot"/>
+          <text x="500" y="242" text-anchor="middle" fill="#4c1d95" font-size="14" font-weight="bold">التوافرية (Disponibilité)</text>
+          <text x="500" y="262" text-anchor="middle" fill="#5b21b6" font-size="11.5">استمرارية الخدمة والنسخ الاحتياطي</text>
+        </svg>
+        <div class="svg-caption">شكل 1: المخطط العام لثالوث الأمن السيبراني (Triade CIA) وتكامل ركائزه الثلاث لحماية المعلومات.</div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: TYPES OF THREATS -->
+    <section id="sec3" class="sec-orange">
+      <h2><span class="badge">3</span> أنواع التهديدات الرقمية (<span dir="ltr">Types de menaces</span>)</h2>
+      <p><strong>القاعدة البسيطة:</strong> تتعدد التهديدات السيبرانية بين برمجيات ضارة تستهدف الأجهزة، وهجمات شبكية تعطل الخدمات، وأساليب نفسية تخدع البشر.</p>
+
+      <table class="tbl-orange">
+        <thead>
+          <tr>
+            <th>نوع التهديد</th>
+            <th>الآلية والهدف</th>
+            <th>الركيزة المتضررة (<span class="ltr">CIA</span>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>البرمجيات الخبيثة (<span class="ltr">Malware</span>)</strong></td>
+            <td>فيروسات، أحصنة طروادة (<span class="ltr">Trojan</span>)، وبرامج تجسس تتسلل لتخريب النظام أو سرقة الملفات.</td>
+            <td>السرية + السلامة</td>
+          </tr>
+          <tr>
+            <td><strong>برمجيات الفدية (<span class="ltr">Ransomware</span>)</strong></td>
+            <td>تشفّر ملفات الضحية وتقفل الجهاز وتطلب فدية مالية مقابل مفتاح فك التشفير.</td>
+            <td>التوافرية + السرية</td>
+          </tr>
+          <tr>
+            <td><strong>التصيد الاحتيالي (<span class="ltr">Phishing</span>)</strong></td>
+            <td>رسائل أو روابط مزيفة تنتحل صفة جهة رسمية لسرقة كلمات المرور والبطاقات البنكية.</td>
+            <td>السرية</td>
+          </tr>
+          <tr>
+            <td><strong>حجب الخدمة (<span class="ltr">DDoS</span>)</strong></td>
+            <td>إغراق الخادم بملايين الطلبات الوهمية في الثانية لإيقافه عن العمل أمام المستخدمين.</td>
+            <td>التوافرية</td>
+          </tr>
+          <tr>
+            <td><strong>اعتراض الاتصال (<span class="ltr">Man-in-the-Middle</span>)</strong></td>
+            <td>توسّط المهاجم بين المستخدم والخادم (خاصة في شبكات <span class="ltr">Wi-Fi</span> العامة) للتنصت أو التعديل.</td>
+            <td>السرية + السلامة</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>مثال تطبيقي: كيف يتسلل هجوم تصيد مرفق ببرمجية فدية؟ (خطوة بخطوة)</h3>
+      <ol>
+        <li><strong>الاستدراج (<span class="ltr">Hameçonnage</span>):</strong> يصل بريد إلكتروني مزيف بعنوان «فاتورة غير مدفوعة» مع ملف مرفق <code class="ltr">Facture.zip</code>.</li>
+        <li><strong>التنفيذ (<span class="ltr">Exécution</span>):</strong> يفتح المستخدم الملف فيشتغل برنامج خبيث مخفي داخل الحاسوب.</li>
+        <li><strong>التشفير والابتزاز (<span class="ltr">Chiffrement</span>):</strong> يقوم البرنامج بتشفير جميع المستندات والصور ويطلب فدية مالية.</li>
+      </ol>
+
+      <!-- SVG 2: STEP BY STEP ATTACK FLOW -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 220" role="img" aria-label="مخطط خطوة بخطوة لسير هجوم سيبراني عبر التصيد والبرمجيات الخبيثة">
+          <rect x="8" y="8" width="624" height="204" rx="14" fill="#fff7ed" stroke="#fed7aa"/>
+
+          <!-- Step 1 -->
+          <rect x="20" y="65" width="120" height="85" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+          <text x="80" y="96" text-anchor="middle" fill="#9a3412" font-size="13" font-weight="bold">1. المهاجم</text>
+          <text x="80" y="116" text-anchor="middle" fill="#1e293b" font-size="11">إرسال بريد مزيف</text>
+          <text x="80" y="135" text-anchor="middle" fill="#dc2626" font-size="10.5" font-family="monospace">Phishing Mail</text>
+
+          <!-- Step 2 -->
+          <rect x="182" y="65" width="120" height="85" rx="10" fill="#ea580c"/>
+          <text x="242" y="96" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="bold">2. الضحية</text>
+          <text x="242" y="116" text-anchor="middle" fill="#ffedd5" font-size="11">النقر وفتح المرفق</text>
+          <text x="242" y="135" text-anchor="middle" fill="#ffffff" font-size="10.5" font-family="monospace">Facture.exe</text>
+
+          <!-- Step 3 -->
+          <rect x="344" y="65" width="120" height="85" rx="10" fill="#dc2626"/>
+          <text x="404" y="96" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="bold">3. الإصابة</text>
+          <text x="404" y="116" text-anchor="middle" fill="#fee2e2" font-size="11">تشغيل البرمجية</text>
+          <text x="404" y="135" text-anchor="middle" fill="#ffffff" font-size="10.5" font-family="monospace">Ransomware</text>
+
+          <!-- Step 4 -->
+          <rect x="506" y="65" width="114" height="85" rx="10" fill="#1e293b"/>
+          <text x="563" y="96" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="bold">4. الضرر</text>
+          <text x="563" y="116" text-anchor="middle" fill="#cbd5e1" font-size="11">تشفير الملفات</text>
+          <text x="563" y="135" text-anchor="middle" fill="#f87171" font-size="10.5">فقدان التوافرية 🔒</text>
+
+          <!-- Links -->
+          <line x1="140" y1="107" x2="182" y2="107" stroke="#ea580c" stroke-width="2.5" class="flow-line"/>
+          <line x1="302" y1="107" x2="344" y2="107" stroke="#dc2626" stroke-width="2.5" class="flow-line"/>
+          <line x1="464" y1="107" x2="506" y2="107" stroke="#1e293b" stroke-width="2.5" class="flow-line"/>
+
+          <!-- Animated Packets -->
+          <circle r="5" fill="#ea580c">
+            <animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M 140 107 L 506 107"/>
+          </circle>
+          <circle r="5" fill="#dc2626">
+            <animateMotion dur="2.4s" begin="0.8s" repeatCount="indefinite" path="M 140 107 L 506 107"/>
+          </circle>
+          <circle r="5" fill="#1e293b">
+            <animateMotion dur="2.4s" begin="1.6s" repeatCount="indefinite" path="M 140 107 L 506 107"/>
+          </circle>
+
+          <text x="320" y="185" text-anchor="middle" fill="#9a3412" font-size="12" font-weight="bold">كسر هذه السلسلة يبدأ بعدم النقر على الروابط والمرفقات المشبوهة في المرحلة (2) 🛑</text>
+        </svg>
+        <div class="svg-caption">شكل 2: تسلسل مراحل الهجوم السيبراني خطوة بخطوة من لحظة إرسال رسالة التصيد حتى تشفير الملفات.</div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: DIGITAL HYGIENE -->
+    <section id="sec4" class="sec-teal">
+      <h2><span class="badge">4</span> النظافة الرقمية (<span dir="ltr">L'hygiène numérique</span>)</h2>
+      <p><strong>القاعدة البسيطة:</strong> تماماً كما تحمي النظافة الجسدية الإنسان من الأمراض، فإن <strong>النظافة الرقمية</strong> هي مجموعة السلوكيات الوقائية اليومية التي تحمي أجهزتك وحساباتك من الاختراق.</p>
+
+      <h3>الركائز الخمس للنظافة الرقمية السليمة</h3>
+      <ol>
+        <li><strong>كلمات مرور قوية وفريدة:</strong> استخدام 12 محرفاً على الأقل لكل حساب، والاستعانة بمدير كلمات مرور (<span class="ltr">Password Manager</span>).</li>
+        <li><strong>المصادقة الثنائية (<span class="ltr">2FA / MFA</span>):</strong> تفعيل التحقق بخطوتين في البريد الإلكتروني والحسابات المهمة.</li>
+        <li><strong>التحديث الفوري (<span class="ltr">Mises à jour</span>):</strong> تثبيت تحديثات النظام والمتصفح والتطبيقات لإغلاق الثغرات الأمنية.</li>
+        <li><strong>النسخ الاحتياطي الدوري (<span class="ltr">Sauvegarde 3-2-1</span>):</strong> الاحتفاظ بـ 3 نسخ من البيانات على وسيلتين مختلفتين مع نسخة خارجية/سحابية.</li>
+        <li><strong>الحذر في التصفح والشبكات:</strong> التأكد من <code class="ltr">https://</code> واسم النطاق، وتجنب إدخال بيانات حساسة عبر شبكات <span class="ltr">Wi-Fi</span> العامة.</li>
+      </ol>
+
+      <h3>حساب قوة كلمة المرور (<span dir="ltr">Calcul de l'espace de clés / Keyspace</span>)</h3>
+      <p>نحسب عدد الاحتمالات الممكنة لكلمة مرور طولها <code class="ltr">L</code> من مجموعة محارف حجمها <code class="ltr">R</code> بالقانون <code class="ltr">N = R^L</code>. لنقارن بين كلمة مرور ضعيفة (<code class="ltr">6</code> حروف صغيرة فقط: <code class="ltr">R=26, L=6</code>) وكلمة مرور نظيفة رقمياً (<code class="ltr">10</code> محارف متنوعة: <code class="ltr">R=94, L=10</code>):</p>
+
+      <pre>--- الحساب المفصل (Calcul posé) ---
+1) كلمة مرور ضعيفة (6 حروف صغيرة: R = 26 , L = 6)
+   N1 = 26^6 = 26 × 26 × 26 × 26 × 26 × 26 = 308,915,776 احتمال
+   بسرعة تخمين 10^8 محاولة/ثانية --> تُكسر في: 3.08 ثانية فقط!
+
+2) كلمة مرور قوية (10 محارف متنوعة: R = 94 , L = 10)
+   N2 = 94^10 = 53,861,511,409,489,970,176 احتمال (أكثر من 53 كوينتيليون)</pre>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق من أثر النظافة الرقمية:</span>
+        زيادة الطول وتنويع المحارف يضاعف صعوبة الكسر بمليارات المرات، وعند إضافة <strong>المصادقة الثنائية (<span class="ltr">2FA</span>)</strong> يصبح الحساب محمياً حتى لو تسرّبت كلمة المرور.
+      </div>
+
+      <!-- SVG 3: COMPARATIVE DIAGRAM -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 245" role="img" aria-label="مقارنة بصرية بين السلوك الرقمي المحفوف بالمخاطر والنظافة الرقمية السليمة">
+          <rect x="8" y="8" width="624" height="229" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+
+          <!-- Left Side: Poor Hygiene -->
+          <rect x="24" y="24" width="280" height="196" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+          <text x="164" y="48" text-anchor="middle" fill="#7f1d1d" font-size="14" font-weight="bold">❌ سلوك رقمي مهمل (هشّ)</text>
+          <text x="164" y="78" text-anchor="middle" fill="#991b1b" font-size="12">• نفس كلمة المرور لجميع الحسابات</text>
+          <text x="164" y="102" text-anchor="middle" fill="#991b1b" font-size="12">• تأجيل تحديثات النظام والتطبيقات</text>
+          <text x="164" y="126" text-anchor="middle" fill="#991b1b" font-size="12">• عدم وجود نسخ احتياطية للملفات</text>
+          <text x="164" y="150" text-anchor="middle" fill="#991b1b" font-size="12">• فتح الروابط والمرفقات دون فحص</text>
+          <rect x="74" y="168" width="180" height="32" rx="8" fill="#dc2626"/>
+          <text x="164" y="188" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">عرضة للاختراق والفدية 🚨</text>
+
+          <!-- Right Side: Good Digital Hygiene -->
+          <rect x="336" y="24" width="280" height="196" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+          <text x="476" y="48" text-anchor="middle" fill="#115e59" font-size="14" font-weight="bold">✅ نظافة رقمية سليمة (حصينة)</text>
+          <text x="476" y="78" text-anchor="middle" fill="#0f766e" font-size="12">• كلمات مرور قوية + مصادقة ثنائية 2FA</text>
+          <text x="476" y="102" text-anchor="middle" fill="#0f766e" font-size="12">• تحديث تلقائي وفوري للبرامج</text>
+          <text x="476" y="126" text-anchor="middle" fill="#0f766e" font-size="12">• نسخ احتياطي منتظم (قاعدة 3-2-1)</text>
+          <text x="476" y="150" text-anchor="middle" fill="#0f766e" font-size="12">• التحقق الدائم من الروابط والنطاقات</text>
+          <rect x="386" y="168" width="180" height="32" rx="8" fill="#0d9488"/>
+          <text x="476" y="188" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">بيئة رقمية آمنة ومستقرة 🛡️ <tspan class="pulse-dot">●</tspan></text>
+        </svg>
+        <div class="svg-caption">شكل 3: مخطط مقارن بين عواقب الإهمال الرقمي وفوائد الالتزام بقواعد النظافة الرقمية.</div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: COMMON MISTAKES -->
+    <section id="sec5" class="sec-red">
+      <h2><span class="badge">5</span> الأخطاء الشائعة والتحذيرات</h2>
+      <p>احذر من هذه الأخطاء الثلاثة الشائعة التي يقع فيها المبتدئون في مجال الأمن السيبراني:</p>
+
+      <div class="warn">
+        <span class="box-title">⚠️ الخطأ 1: الخلط بين السلامة (<span class="ltr">Intégrité</span>) والسرية (<span class="ltr">Confidentialité</span>)</span>
+        السرية تعني منع قراءة البيانات من غير المخوّلين، أما السلامة فتعني منع تعديلها أو تخريبها. قد تكون البيانات <strong>علنية</strong> (غير سرية) مثل موقع إخباري، لكنها تحتاج إلى <strong>سلامة عالية</strong> حتى لا يغيّر المخترق محتوى الأخبار.
+      </div>
+
+      <div class="warn">
+        <span class="box-title">⚠️ الخطأ 2: الاعتقاد بأن التصفح الخفي (<span class="ltr">Navigation privée</span>) يحمي من الاختراق</span>
+        وضع التصفح الخفي يمنع المتصفح فقط من حفظ سجل الزيارات على جهازك المحلي، لكنه <strong>لا يخفي هويتك</strong> على الشبكة ولا يحميك من التصيد الاحتيالي أو البرمجيات الخبيثة.
+      </div>
+
+      <div class="warn">
+        <span class="box-title">⚠️ الخطأ 3: الاكتفاء بمضاد الفيروسات وإهمال النسخ الاحتياطي</span>
+        إذا أصاب جهازك برنامج فدية حديث (<span class="ltr">Ransomware</span>) وشفّر ملفاتك، فإن الوسيلة الوحيدة المضمونة لاسترجاعها دون دفع الفدية هي وجود <strong>نسخة احتياطية نظيفة ومنفصلة</strong> عن الحاسوب.
+      </div>
+    </section>
+
+    <!-- SECTION 6: SUMMARY TABLE -->
+    <section id="sec6" class="sec-slate">
+      <h2><span class="badge">6</span> الجدول الملخص الشامل للدرس</h2>
+      <table class="tbl-slate">
+        <thead>
+          <tr>
+            <th>المحور</th>
+            <th>المفهوم الأساسي</th>
+            <th>المخاطر المرتبطة</th>
+            <th>إجراءات الحماية والنظافة الرقمية</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>السرية (<span class="ltr">Confidentialité</span>)</strong></td>
+            <td>حصر الاطلاع على المخوّلين فقط</td>
+            <td>التجسس، التصيد الاحتيالي، تسريب البيانات</td>
+            <td>التشفير، كلمات مرور قوية، المصادقة <span class="ltr">2FA</span></td>
+          </tr>
+          <tr>
+            <td><strong>السلامة (<span class="ltr">Intégrité</span>)</strong></td>
+            <td>حماية البيانات من التعديل غير المشروع</td>
+            <td>التلاعب بالملفات، هجوم <span class="ltr">Man-in-the-Middle</span></td>
+            <td>التوقيع الرقمي، البصمة <span class="ltr">Hash</span>، بروتوكول <span class="ltr">HTTPS</span></td>
+          </tr>
+          <tr>
+            <td><strong>التوافرية (<span class="ltr">Disponibilité</span>)</strong></td>
+            <td>استمرارية عمل النظام والوصول للبيانات</td>
+            <td>هجمات <span class="ltr">DDoS</span>، برمجيات الفدية، الأعطال</td>
+            <td>النسخ الاحتياطي <span class="ltr">3-2-1</span>، التحديثات، جدار الحماية</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 7: EXERCISES -->
+    <section id="sec7" class="sec-pink">
+      <h2><span class="badge">7</span> تمارين تطبيقية محلولة</h2>
+
+      <!-- EXO 1 -->
+      <div class="exo-card">
+        <div class="exo-title">التمرين 1: تحديد ركيزة ثالوث الأمن (<span class="ltr">Triade CIA</span>)</div>
+        <p>حدّد أي ركيزة من ركائز <code class="ltr">CIA</code> (السرية، السلامة، التوافرية) استُهدفت في كل حالة:</p>
+        <ol>
+          <li>هجوم <span class="ltr">DDoS</span> يوقف منصة التعليم عن بُعد عن العمل يوم الامتحان.</li>
+          <li>متسلل يقوم بتغيير المبلغ المالي في أمر تحويل إلكتروني قبل وصوله للبنك.</li>
+          <li>موظف يرسل قائمة أرقام هواتف وعناوين الزبائن إلى شركة منافسة.</li>
+        </ol>
+        <div class="sol">
+          <strong>الحل المفصل:</strong><br>
+          1) <strong>التوافرية (<span class="ltr">Disponibilité</span>)</strong>: لأن المنصة توقفت وأصبحت غير متاحة للطلبة.<br>
+          2) <strong>السلامة (<span class="ltr">Intégrité</span>)</strong>: لأن البيانات تم تعديلها وتزويرها أثناء النقل.<br>
+          3) <strong>السرية (<span class="ltr">Confidentialité</span>)</strong>: لأن معلومات خاصة انكشفت لطرف غير مخوّل.
+        </div>
+      </div>
+
+      <!-- EXO 2 -->
+      <div class="exo-card">
+        <div class="exo-title">التمرين 2: التحقق من سلامة البيانات (<span class="ltr">Checksum</span>)</div>
+        <p>أرسل حاسوب سلسلة البايتات العشرية <code class="ltr">[50, 120, 90, 40]</code> مرفقة بمجموع التحقق المحسوب بالعلاقة <code class="ltr">Checksum = (Somme) mod 256</code>. استلم الحاسوب الثاني السلسلة <code class="ltr">[50, 125, 90, 40]</code> مع قيمة التحقق الأصلية. احسب مجموع التحقق عند الإرسال وعند الاستقبال، واستنتج هل الرسالة سليمة أم لا.</p>
+        <div class="sol">
+          <strong>الحل المفصل:</strong><br>
+          • <strong>عند الإرسال:</strong> <code class="ltr">50 + 120 + 90 + 40 = 300</code> ← <code class="ltr">300 mod 256 = 44</code>.<br>
+          • <strong>عند الاستقبال:</strong> <code class="ltr">50 + 125 + 90 + 40 = 305</code> ← <code class="ltr">305 mod 256 = 49</code>.<br>
+          • <strong>الاستنتاج:</strong> بما أن <code class="ltr">49 ≠ 44</code>، فقد تم اكتشاف <strong>تعديل في البيانات (فقدان السلامة <span class="ltr">Intégrité</span>)</strong> ❌.
+        </div>
+      </div>
+
+      <!-- EXO 3 -->
+      <div class="exo-card">
+        <div class="exo-title">التمرين 3: تصنيف التهديدات الرقمية</div>
+        <p>سمّ نوع التهديد المناسب لكل وصف مما يلي: (<strong>برمجية فدية <span class="ltr">Ransomware</span></strong>، <strong>تصيد احتيالي <span class="ltr">Phishing</span></strong>، <strong>اعتراض الاتصال <span class="ltr">MitM</span></strong>):</p>
+        <ol>
+          <li>رسالة نصية تدّعي أنك ربحت جائزة وتطلب إدخال رقم بطاقتك البنكية في رابط مشبوه.</li>
+          <li>برنامج يشفر كل ملفات الحاسوب ويظهر شاشة تطلب الدفع بعملة رقمية لفكها.</li>
+          <li>مخترق يتصل بشبكة <span class="ltr">Wi-Fi</span> مقهى غير مشفرة ويتنصت على بيانات المتصلين.</li>
+        </ol>
+        <div class="sol">
+          <strong>الحل المفصل:</strong><br>
+          1) <strong>تصيد احتيالي (<span class="ltr">Phishing</span>)</strong>.<br>
+          2) <strong>برمجية فدية (<span class="ltr">Ransomware</span>)</strong>.<br>
+          3) <strong>اعتراض الاتصال (<span class="ltr">Man-in-the-Middle</span>)</strong>.
+        </div>
+      </div>
+
+      <!-- EXO 4 -->
+      <div class="exo-card">
+        <div class="exo-title">التمرين 4: تطبيق قواعد النظافة الرقمية</div>
+        <p>اشترى زميلك حاسوباً جديداً ويريد تأمينه وفق قواعد النظافة الرقمية. اقترح عليه <strong>4 إجراءات عملية</strong> مرتبة حسب الأولوية.</p>
+        <div class="sol">
+          <strong>الحل المفصل:</strong><br>
+          1) <strong>تحديث النظام والبرامج فوراً</strong> لإغلاق الثغرات الأمنية المعروفة.<br>
+          2) <strong>إنشاء كلمة مرور قوية</strong> لحساب المستخدم وتفعيل جدار الحماية ومضاد الفيروسات.<br>
+          3) <strong>تفعيل المصادقة الثنائية (<span class="ltr">2FA</span>)</strong> على بريده الإلكتروني وحساباته الأساسية.<br>
+          4) <strong>إعداد النسخ الاحتياطي الدوري (<span class="ltr">3-2-1</span>)</strong> لحماية ملفاته المهمة من الضياع أو الفدية.
+        </div>
+      </div>
+
+      <!-- BONUS EXO -->
+      <div class="exo-card">
+        <div class="exo-title">⭐ تمرين إضافي (صحيح أم خطأ مع التعليل)</div>
+        <ol>
+          <li>برمجيات الفدية (<span class="ltr">Ransomware</span>) تؤثر بشكل مباشر على ركيزة التوافرية (<span class="ltr">Disponibilité</span>).</li>
+          <li>قاعدة النسخ الاحتياطي <code class="ltr">3-2-1</code> تعني الاحتفاظ بـ 3 نسخ في نفس القرص الصلب.</li>
+          <li>التصفح الخفي (<span class="ltr">Navigation privée</span>) يحمي الحاسوب من الفيروسات والتصيد الاحتيالي.</li>
+        </ol>
+        <div class="sol">
+          <strong>الحل:</strong><br>
+          1) <strong>صحيح ✅:</strong> لأنها تمنع المستخدم من الوصول إلى ملفاته واستخدامها.<br>
+          2) <strong>خطأ ❌:</strong> تعني 3 نسخ على <strong>وسيلتي تخزين مختلفتين</strong> على الأقل مع نسخة واحدة خارج الموقع.<br>
+          3) <strong>خطأ ❌:</strong> التصفح الخفي يحذف سجل التصفح محلياً فقط ولا يوفر حماية أمنية ضد الهجمات.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    درس مادة المعلوماتية: <strong>الأمن السيبراني (<span dir="ltr">Cybersécurité</span>)</strong> • هذه الصفحة مهيأة وجاهزة للطباعة أو الحفظ مباشرة بصيغة <span class="ltr">PDF (A4)</span>.
+  </footer>
+</div>
+
+</body>
+</html>
