@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الأول: مدخل إلى النمذجة كائنية التوجه ولغة UML</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --blue: #1d4ed8;
+    --green: #047857;
+    --orange: #c2410c;
+    --purple: #6d28d9;
+    --red: #b91c1c;
+    --teal: #0f766e;
+    --pink: #be185d;
+    --slate: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    padding: 20px;
+    font-size: 15px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.55);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -40; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.9; }
+    100% { r: 22; opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes shimmer {
+    0% { opacity: 0.85; }
+    50% { opacity: 1; }
+    100% { opacity: 0.85; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 10 10;
+    animation: flowDash 1.4s linear infinite;
+  }
+  .flow-line.slow {
+    animation-duration: 2.5s;
+  }
+  .flow-line.fast {
+    animation-duration: 0.8s;
+  }
+  .pulse-dot {
+    animation: pulseDot 1.5s infinite ease-in-out;
+  }
+  .ring-expand {
+    animation: ringExpand 2s infinite ease-out;
+  }
+  .float-y {
+    animation: floatY 3s infinite ease-in-out;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #0f172a, #1e3a8a, #2563eb, #0284c7, #1e3a8a);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.7s ease-out;
+    color: #ffffff;
+    padding: 48px 36px 38px;
+    text-align: center;
+    position: relative;
+  }
+  .hero .badge-top {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    animation: shimmer 3s infinite;
+  }
+  .hero h1 {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  .hero p.subtitle {
+    font-size: 16px;
+    color: #dbeafe;
+    max-width: 720px;
+    margin: 0 auto 22px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* Content Padding */
+  .content {
+    padding: 30px 36px;
+  }
+
+  /* TOC */
+  .toc {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-right: 5px solid var(--blue);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    animation: fadeInUp 0.8s ease-out;
+  }
+  .toc h2 {
+    font-size: 18px;
+    color: var(--blue);
+    margin-bottom: 12px;
+  }
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 18px;
+  }
+  .toc a {
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .toc a:hover {
+    background: #e0e7ff;
+    color: var(--blue);
+  }
+  .toc-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 38px;
+    animation: fadeInUp 0.8s ease-out;
+  }
+  .sec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: 800;
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .sec-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  /* Section Colors */
+  .sec-green .sec-title { color: var(--green); border-color: #a7f3d0; }
+  .sec-green .sec-badge { background: var(--green); }
+  .sec-green h3 { border-right: 4px solid var(--green); color: #065f46; }
+
+  .sec-orange .sec-title { color: var(--orange); border-color: #fed7aa; }
+  .sec-orange .sec-badge { background: var(--orange); }
+  .sec-orange h3 { border-right: 4px solid var(--orange); color: #9a3412; }
+
+  .sec-purple .sec-title { color: var(--purple); border-color: #ddd6fe; }
+  .sec-purple .sec-badge { background: var(--purple); }
+  .sec-purple h3 { border-right: 4px solid var(--purple); color: #5b21b6; }
+
+  .sec-blue .sec-title { color: var(--blue); border-color: #bfdbfe; }
+  .sec-blue .sec-badge { background: var(--blue); }
+  .sec-blue h3 { border-right: 4px solid var(--blue); color: #1e40af; }
+
+  .sec-teal .sec-title { color: var(--teal); border-color: #99f6e4; }
+  .sec-teal .sec-badge { background: var(--teal); }
+  .sec-teal h3 { border-right: 4px solid var(--teal); color: #115e59; }
+
+  .sec-red .sec-title { color: var(--red); border-color: #fecaca; }
+  .sec-red .sec-badge { background: var(--red); }
+  .sec-red h3 { border-right: 4px solid var(--red); color: #991b1b; }
+
+  .sec-pink .sec-title { color: var(--pink); border-color: #fbcfe8; }
+  .sec-pink .sec-badge { background: var(--pink); }
+  .sec-pink h3 { border-right: 4px solid var(--pink); color: #9d174d; }
+
+  .sec-slate .sec-title { color: var(--slate); border-color: #cbd5e1; }
+  .sec-slate .sec-badge { background: var(--slate); }
+  .sec-slate h3 { border-right: 4px solid var(--slate); color: #1e293b; }
+
+  h3 {
+    font-size: 17px;
+    font-weight: 700;
+    padding-right: 12px;
+    margin: 22px 0 12px;
+  }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul.styled-list, ol.styled-list {
+    margin: 10px 24px 16px 0;
+  }
+  ul.styled-list li, ol.styled-list li {
+    margin-bottom: 6px;
+  }
+
+  /* LTR Code */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.92em;
+    border: 1px solid #e2e8f0;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 16px 18px;
+    border-radius: 8px;
+    border-right: 5px solid #38bdf8;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13.5px;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 14px 0 18px;
+  }
+  .kw { color: #38bdf8; font-weight: bold; }
+  .cls { color: #a78bfa; font-weight: bold; }
+  .str { color: #4ade80; }
+  .cmt { color: #94a3b8; font-style: italic; }
+  .num { color: #fbbf24; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 22px;
+    font-size: 14px;
+    text-align: center;
+  }
+  th {
+    background: #1e3a8a;
+    color: #ffffff;
+    padding: 11px 10px;
+    font-weight: 700;
+    border: 1px solid #1e3a8a;
+  }
+  .sec-green th { background: var(--green); border-color: var(--green); }
+  .sec-orange th { background: var(--orange); border-color: var(--orange); }
+  .sec-purple th { background: var(--purple); border-color: var(--purple); }
+  .sec-teal th { background: var(--teal); border-color: var(--teal); }
+  .sec-slate th { background: var(--slate); border-color: var(--slate); }
+
+  td {
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    vertical-align: middle;
+  }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  td.right-align {
+    text-align: right;
+  }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin: 14px 0 18px;
+    border-right: 5px solid;
+    font-size: 14.5px;
+  }
+  .box {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+  .warn {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #854d0e;
+  }
+  .ok {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+  }
+  .box-title {
+    font-weight: 800;
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 18px auto 24px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* Exercises */
+  .exo-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-right: 5px solid var(--pink);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  }
+  .exo-header {
+    font-weight: 800;
+    color: var(--pink);
+    font-size: 16px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .exo-tag {
+    background: #fce7f3;
+    color: var(--pink);
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 12px;
+  }
+  .sol {
+    background: #f0fdf4;
+    border: 1px dashed #22c55e;
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin-top: 12px;
+    color: #14532d;
+    font-size: 14px;
+  }
+  .sol strong.sol-title {
+    color: #15803d;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Footer */
+  footer {
+    background: #f1f5f9;
+    border-top: 1px solid #cbd5e1;
+    text-align: center;
+    padding: 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    body { padding: 10px; }
+    .hero { padding: 36px 18px 28px; }
+    .hero h1 { font-size: 22px; }
+    .content { padding: 20px 18px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 12px; }
+  }
+
+  /* Print Rules */
+  @page {
+    margin: 1.4cm;
+  }
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+    body {
+      background: #ffffff;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .container {
+      box-shadow: none;
+      border: none;
+      max-width: 100%;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    .hero {
+      background: #1e3a8a !important;
+      padding: 24px 20px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .hero h1 { font-size: 20px; }
+    .hero p.subtitle { font-size: 13px; margin-bottom: 12px; }
+    .chip { font-size: 11px; padding: 3px 10px; }
+    .content { padding: 16px 0; }
+    h2, h3 { page-break-after: avoid; }
+    .sec-title { font-size: 17px; margin-bottom: 12px; }
+    h3 { font-size: 14px; margin: 14px 0 8px; }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    table { font-size: 11px; }
+    th, td { padding: 6px 8px; }
+    pre { font-size: 11px; padding: 10px 12px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; padding: 10px 12px; }
+    .sol { font-size: 11px; padding: 8px 10px; }
+    .svg-wrap { padding: 10px; }
+    .svg-wrap svg { max-width: 520px; }
+    .sec-badge, th, .toc-num, .exo-tag {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+  <!-- HERO -->
+  <header class="hero">
+    <div class="badge-top">مقياس هندسة البرمجيات والنمذجة — المستوى الجامعي / المبتدئ</div>
+    <h1>الفصل الأول: مدخل إلى النمذجة كائنية التوجه ولغة UML</h1>
+    <p class="subtitle">دليل بيداغوجي مبسّط وشامل لفهم مفاهيم البرمجة كائنية التوجه (POO)، معمارية مخططات UML، ومنهجية التطوير الموحدة (UP).</p>
+    <div class="chips">
+      <span class="chip">الكائن (Objet) والفئة (Classe)</span>
+      <span class="chip">التغليف (Encapsulation)</span>
+      <span class="chip">الوراثة (Héritage)</span>
+      <span class="chip">تعدد الأشكال (Polymorphisme)</span>
+      <span class="chip">مخططات UML 2.5</span>
+      <span class="chip">العملية الموحدة (UP)</span>
+    </div>
+  </header>
+
+  <div class="content">
+    <!-- TABLE OF CONTENTS -->
+    <nav class="toc">
+      <h2>📑 فهرس محتويات الدرس</h2>
+      <ul>
+        <li><a href="#sec1"><span class="toc-num">1</span>تذكير بالمفاهيم والمصطلحات الأساسية</a></li>
+        <li><a href="#sec2"><span class="toc-num">2</span>أساسيات المقاربة كائنية التوجه (POO)</a></li>
+        <li><a href="#sec3"><span class="toc-num">3</span>تقديم عام للغة النمذجة الموحدة (UML)</a></li>
+        <li><a href="#sec4"><span class="toc-num">4</span>أنواع مخططات UML الـ 14 (الهيكلية والسلوكية)</a></li>
+        <li><a href="#sec5"><span class="toc-num">5</span>منهجيات التطوير مع UML (العملية الموحدة UP)</a></li>
+        <li><a href="#sec6"><span class="toc-num">6</span>الأخطاء الشائعة التي يجب تجنبها</a></li>
+        <li><a href="#sec7"><span class="toc-num">7</span>الجدول التلخيصي الشامل للفصل</a></li>
+        <li><a href="#sec8"><span class="toc-num">8</span>تمارين تطبيقية محلولة + تمرين إضافي</a></li>
+      </ul>
+    </nav>
+
+    <!-- SECTION 1: VOCABULARY -->
+    <section id="sec1" class="sec-green">
+      <h2 class="sec-title"><span class="sec-badge">1</span>تذكير بالمفاهيم والمصطلحات الأساسية</h2>
+      <p>قبل الغوص في تفاصيل البرمجة كائنية التوجه ولغة UML، نبدأ بضبط المصطلحات التقنية الأساسية التي سترافقنا طوال هذا المقياس:</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح بالعربية</th>
+            <th>المقابل بالفرنسية / الإنجليزية</th>
+            <th>التعريف المبسط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>النمذجة</strong></td>
+            <td><code class="ltr">Modélisation / Modeling</code></td>
+            <td class="right-align">إنشاء تمثيل مبسّط وتجريدي لنظام حقيقي (مثل مخطط بناء منزل قبل تشييده) لفهمه وتصميمه قبل كتابة الكود.</td>
+          </tr>
+          <tr>
+            <td><strong>الكائن</strong></td>
+            <td><code class="ltr">Objet / Object</code></td>
+            <td class="right-align">كيان برمجي ملموس يمثل شيئاً من الواقع (سيارة، طالب، حساب بنكي)، يملك خصائص وسلوكاً وهوية فريدة.</td>
+          </tr>
+          <tr>
+            <td><strong>الفئة (الصنف)</strong></td>
+            <td><code class="ltr">Classe / Class</code></td>
+            <td class="right-align">القالب أو المخطط العام الذي تُنشأ انطلاقاً منه الكائنات؛ تحدد نوع البيانات والعمليات المشتركة.</td>
+          </tr>
+          <tr>
+            <td><strong>الخاصية (السمة)</strong></td>
+            <td><code class="ltr">Attribut / Attribute</code></td>
+            <td class="right-align">متغير داخل الفئة يصف حالة الكائن (مثل: الاسم، الرصيد، اللون).</td>
+          </tr>
+          <tr>
+            <td><strong>العملية (الدالة)</strong></td>
+            <td><code class="ltr">Méthode / Method</code></td>
+            <td class="right-align">إجراء أو سلوك يستطيع الكائن تنفيذه (مثل: سحب مال، حساب المعدل، تشغيل المحرك).</td>
+          </tr>
+          <tr>
+            <td><strong>لغة UML</strong></td>
+            <td><code class="ltr">Unified Modeling Language</code></td>
+            <td class="right-align">لغة نمذجة رسومية قياسية وليست لغة برمجة، تُستخدم لرسم وتوثيق هيكلة وسلوك الأنظمة البرمجية.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="box">
+        <span class="box-title">💡 قاعدة ذهبية للمبتدئين:</span>
+        تذكّر دائماً أن <strong>الفئة (Classe)</strong> هي مثل "قالب الحلوى" (Moule)، بينما <strong>الكائنات (Objets)</strong> هي قطع الحلوى الفعلية التي نخرجها من ذلك القالب!
+      </div>
+    </section>
+
+    <!-- SECTION 2: OOP BASICS -->
+    <section id="sec2" class="sec-orange">
+      <h2 class="sec-title"><span class="sec-badge">2</span>أساسيات المقاربة كائنية التوجه (POO)</h2>
+      <p>تعتمد المقاربة كائنية التوجه (<code class="ltr">Programmation Orientée Objet</code>) على تنظيم البرنامج كمجموعة من الكائنات المتفاعلة فيما بينها، بدلاً من كتابة سلسلة طويلة من التعليمات المتفرقة. ترتكز هذه المقاربة على <strong>أربعة مبادئ أساسية</strong>:</p>
+
+      <h3>أولاً: الفئة والكائن (Classe &amp; Objet) والتجريد (Abstraction)</h3>
+      <p><strong>القاعدة:</strong> التجريد هو استخراج الخصائص الأساسية فقط التي تهم نظامنا وتجاهل التفاصيل غير الضرورية. نجمع هذه الخصائص والعمليات في قالب يُسمى <strong>الفئة</strong>، وعند حجز مكان في الذاكرة لنسخة حقيقية منها نحصل على <strong>كائن (Instance)</strong>.</p>
+
+      <h3>ثانياً: التغليف (Encapsulation)</h3>
+      <p><strong>القاعدة:</strong> التغليف هو تجميع البيانات (الخصائص) والدوال التي تعالجها داخل كبسولة واحدة (الفئة)، مع <strong>حماية البيانات</strong> ومنع الوصول المباشر إليها من الخارج إلا عبر بوابات آمنة (<code class="ltr">Getters / Setters</code>).</p>
+      <ul class="styled-list">
+        <li><code class="ltr">+ public</code> (عام): متاح للجميع داخل وخارج الفئة.</li>
+        <li><code class="ltr">- private</code> (خاص): محمي ومخفي، لا يمكن الوصول إليه إلا من داخل الفئة نفسها.</li>
+        <li><code class="ltr"># protected</code> (محمي): متاح للفئة نفسها وللفئات التي ترث منها فقط.</li>
+      </ul>
+
+      <h3>ثالثاً: الوراثة (Héritage)</h3>
+      <p><strong>القاعدة:</strong> الوراثة تسمح بإنشاء فئة جديدة (فئة ابنة <code class="ltr">Sous-classe</code>) انطلاقاً من فئة موجودة مسبقاً (فئة أم <code class="ltr">Super-classe</code>)، فتكتسب تلقائياً جميع خصائصها وعملياتها العامة والمحمية، مع إمكانية إضافة ميزات جديدة. تُعبّر الوراثة عن علاقة <strong>"هو نوع من" (est un / is-a)</strong>.</p>
+
+      <h3>رابعاً: تعدد الأشكال (Polymorphisme)</h3>
+      <p><strong>القاعدة:</strong> تعدد الأشكال يعني قدرة عملية تحمل <strong>نفس الاسم</strong> على التصرف بطرق مختلفة حسب الكائن الذي يستدعيها (إعادة التعريف <code class="ltr">Redéfinition / Overriding</code>).</p>
+
+      <!-- SVG 1: OOP Pillars & Inheritance -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 290" role="img" aria-label="رسم تخطيطي يوضح الفئة الأم والفئات الابنة ومبادئ الوراثة وتعدد الأشكال">
+          <!-- Superclass -->
+          <rect x="200" y="15" width="240" height="95" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="2.5"/>
+          <rect x="200" y="15" width="240" height="28" rx="6" fill="#c2410c"/>
+          <text x="320" y="34" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">الفئة الأم: CompteBancaire</text>
+          <text x="215" y="62" text-anchor="start" fill="#7c2d12" font-size="12" direction="ltr">- solde : double (مغلف private)</text>
+          <line x1="200" y1="72" x2="440" y2="72" stroke="#fdba74" stroke-width="1"/>
+          <text x="215" y="92" text-anchor="start" fill="#7c2d12" font-size="12" direction="ltr">+ calculerInteret() : double</text>
+          <circle cx="425" cy="29" r="5" fill="#4ade80" class="pulse-dot"/>
+
+          <!-- Inheritance Lines -->
+          <path d="M 155 175 L 155 140 L 280 140 L 280 112" fill="none" stroke="#c2410c" stroke-width="2" class="flow-line"/>
+          <path d="M 485 175 L 485 140 L 360 140 L 360 112" fill="none" stroke="#c2410c" stroke-width="2" class="flow-line"/>
+          <!-- Inheritance Triangle -->
+          <polygon points="280,111 273,123 287,123" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+          <polygon points="360,111 353,123 367,123" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+
+          <!-- Animated Data Packets -->
+          <circle r="4.5" fill="#ea580c">
+            <animateMotion dur="2.2s" repeatCount="indefinite" path="M 155 175 L 155 140 L 280 140 L 280 112"/>
+          </circle>
+          <circle r="4.5" fill="#ea580c">
+            <animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite" path="M 485 175 L 485 140 L 360 140 L 360 112"/>
+          </circle>
+
+          <!-- Subclass 1 -->
+          <rect x="40" y="175" width="230" height="90" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <rect x="40" y="175" width="230" height="26" rx="5" fill="#d97706"/>
+          <text x="155" y="193" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="13">فئة ابنة: CompteEpargne</text>
+          <text x="52" y="218" text-anchor="start" fill="#78350f" font-size="11.5" direction="ltr">- tauxInteret : double = 0.05</text>
+          <text x="52" y="242" text-anchor="start" fill="#92400e" font-weight="bold" font-size="11.5" direction="ltr">+ calculerInteret() → solde * 0.05</text>
+
+          <!-- Subclass 2 -->
+          <rect x="370" y="175" width="230" height="90" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <rect x="370" y="175" width="230" height="26" rx="5" fill="#d97706"/>
+          <text x="485" y="193" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="13">فئة ابنة: CompteCourant</text>
+          <text x="382" y="218" text-anchor="start" fill="#78350f" font-size="11.5" direction="ltr">- decouvertMax : double = 5000</text>
+          <text x="382" y="242" text-anchor="start" fill="#92400e" font-weight="bold" font-size="11.5" direction="ltr">+ calculerInteret() → 0.0 (بدون فائدة)</text>
+        </svg>
+        <div class="svg-caption">شكل 1: تمثيل التغليف (<code class="ltr">- solde</code>)، الوراثة (الأسهم المثلثة)، وتعدد الأشكال في دالة <code class="ltr">calculerInteret()</code>.</div>
+      </div>
+
+      <h3>مثال تطبيقي مفصّل خطوة بخطوة (مع التحقق الحسابي)</h3>
+      <p>لنفترض أن لدينا كائنين في البنك: حساب توفير <code class="ltr">c1</code> برصيد ابتدائي <code class="ltr">20000 DA</code> ونسبة فائدة <code class="ltr">5%</code> (<code class="ltr">0.05</code>)، وحساب جاري <code class="ltr">c2</code> برصيد <code class="ltr">20000 DA</code>. نريد حساب الرصيد الجديد بعد سنة واحدة.</p>
+
+      <pre><span class="cmt">// مثال برمجي بلغة قريبة من Java / C# يوضح التغليف والوراثة وتعدد الأشكال</span>
+<span class="kw">class</span> <span class="cls">CompteBancaire</span> {
+    <span class="kw">protected double</span> solde;
+    <span class="kw">public</span> CompteBancaire(<span class="kw">double</span> s) { <span class="kw">this</span>.solde = s; }
+    <span class="kw">public double</span> calculerInteret() { <span class="kw">return</span> <span class="num">0</span>; }
+    <span class="kw">public double</span> getSolde() { <span class="kw">return</span> <span class="kw">this</span>.solde; }
+}
+
+<span class="kw">class</span> <span class="cls">CompteEpargne</span> <span class="kw">extends</span> <span class="cls">CompteBancaire</span> {
+    <span class="kw">private double</span> taux = <span class="num">0.05</span>;
+    <span class="kw">public</span> CompteEpargne(<span class="kw">double</span> s) { <span class="kw">super</span>(s); }
+    <span class="kw">public double</span> calculerInteret() { <span class="kw">return</span> solde * taux; } <span class="cmt">// تعدد الأشكال</span>
+}</pre>
+
+      <table>
+        <thead>
+          <tr>
+            <th>الخطوة</th>
+            <th>العملية المنفذة</th>
+            <th>حساب التوفير (<code class="ltr">c1</code>)</th>
+            <th>الحساب الجاري (<code class="ltr">c2</code>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. الإنشاء (Instanciation)</strong></td>
+            <td>تهيئة الرصيد الابتدائي</td>
+            <td><code class="ltr">solde = 20000.00</code></td>
+            <td><code class="ltr">solde = 20000.00</code></td>
+          </tr>
+          <tr>
+            <td><strong>2. استدعاء الدالة</strong></td>
+            <td>تطبيق <code class="ltr">calculerInteret()</code></td>
+            <td><code class="ltr">20000 × 0.05 = 1000.00</code></td>
+            <td><code class="ltr">0.00</code></td>
+          </tr>
+          <tr>
+            <td><strong>3. تحديث الحالة</strong></td>
+            <td>إضافة الفائدة للرصيد</td>
+            <td><code class="ltr">20000 + 1000 = 21000.00</code></td>
+            <td><code class="ltr">20000 + 0 = 20000.00</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="ok">
+        <span class="box-title">✅ التحقق الحسابي (العملية العمودية للتحقق من الفائدة):</span>
+        لدينا: <code class="ltr">20000 × 0.05 = 20000 × (5 / 100) = (20000 / 100) × 5 = 200 × 5 = 1000 DA</code>.<br>
+        إذن الرصيد النهائي المؤكد لكائن التوفير <code class="ltr">c1</code> يساوي <strong><code class="ltr">21000 DA</code></strong>، بينما يبقى <code class="ltr">c2</code> عند <strong><code class="ltr">20000 DA</code></strong> بفضل تعدد الأشكال.
+      </div>
+    </section>
+
+    <!-- SECTION 3: UML OVERVIEW -->
+    <section id="sec3" class="sec-purple">
+      <h2 class="sec-title"><span class="sec-badge">3</span>تقديم عام للغة النمذجة الموحدة (UML)</h2>
+      
+      <h3>تاريخ ونشأة لغة UML</h3>
+      <p>في أواخر الثمانينيات وبداية التسعينيات، ظهرت عشرات الطرق والرموز المختلفة للنمذجة كائنية التوجه (تُعرف بـ "حرب المنهجيات")، مما جعل التواصل بين المطورين صعباً. في عام <strong>1994</strong>، اجتمع ثلاثة من كبار مهندسي البرمجيات في شركة <em>Rational Software</em> (وهم: <strong>Grady Booch</strong>، <strong>James Rumbaugh</strong>، و<strong>Ivar Jacobson</strong> — ويُلقبون بـ "الأصدقاء الثلاثة") لتوحيد منهجياتهم (Booch, OMT, OOSE) في لغة واحدة.</p>
+      <ul class="styled-list">
+        <li><strong>1997:</strong> اعتماد الإصدار <strong>UML 1.1</strong> كمعيار رسمي من طرف منظمة <code class="ltr">OMG (Object Management Group)</code>.</li>
+        <li><strong>2005:</strong> صدور الثورة الكبرى <strong>UML 2.0</strong> التي حسّنت دقة المخططات وأضافت مخططات جديدة.</li>
+        <li><strong>2017 حتى اليوم:</strong> الإصدار القياسي المعتمد هو <strong>UML 2.5.1</strong> ويضم 14 مخططاً رسمياً.</li>
+      </ul>
+
+      <h3>دور وأهمية لغة النمذجة</h3>
+      <p>لغة UML ليست لغة برمجة (لا نكتب بها برنامجاً قابلاً للتنفيذ مباشرة)، بل هي <strong>لغة بصرية (Visuelle)</strong> تؤدي أربعة أدوار محورية في هندسة البرمجيات:</p>
+      <ol class="styled-list">
+        <li><strong>التصور (Visualiser):</strong> تحويل الأفكار المجردة إلى رسوم واضحة يفهمها الزبون والمبرمج معاً.</li>
+        <li><strong>التحديد (Spécifier):</strong> بناء نماذج دقيقة وكاملة وخالية من الغموض قبل بدء البرمجة.</li>
+        <li><strong>البناء (Construire):</strong> إمكانية توليد الهيكل الأولي للكود (<code class="ltr">Java, C++, Python</code>) آلياً من مخططات UML.</li>
+        <li><strong>التوثيق (Documenter):</strong> ترك مرجع هندسي يسهل صيانة البرنامج وتطويره مستقبلاً.</li>
+      </ol>
+
+      <!-- SVG 2: Step-by-Step UML Transformation Pipeline -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 190" role="img" aria-label="مخطط يوضح مسار التحول خطوة بخطوة من متطلبات الزبون إلى مخططات UML ثم الكود البرمجي">
+          <!-- Step 1 -->
+          <rect x="460" y="45" width="155" height="90" rx="10" fill="#f3e8ff" stroke="#6d28d9" stroke-width="2"/>
+          <text x="537" y="75" text-anchor="middle" fill="#4c1d95" font-weight="bold" font-size="13">1. دفتر الشروط</text>
+          <text x="537" y="96" text-anchor="middle" fill="#6b21a8" font-size="11">متطلبات الزبون</text>
+          <text x="537" y="114" text-anchor="middle" fill="#6b21a8" font-size="11">(نص غير مهيكل)</text>
+
+          <!-- Step 2 (Center) -->
+          <rect x="240" y="35" width="160" height="110" rx="12" fill="#6d28d9" stroke="#4c1d95" stroke-width="2.5" class="float-y"/>
+          <text x="320" y="70" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">2. نمذجة UML</text>
+          <text x="320" y="92" text-anchor="middle" fill="#ede9fe" font-size="11.5">مخططات هيكلية وسلوكية</text>
+          <text x="320" y="112" text-anchor="middle" fill="#ddd6fe" font-size="11">(تصميم معياري دقيق)</text>
+          <circle cx="320" cy="130" r="5" fill="#4ade80" class="pulse-dot"/>
+          <circle cx="320" cy="130" r="6" fill="none" stroke="#4ade80" stroke-width="1.5" class="ring-expand"/>
+
+          <!-- Step 3 -->
+          <rect x="25" y="45" width="155" height="90" rx="10" fill="#f3e8ff" stroke="#6d28d9" stroke-width="2"/>
+          <text x="102" y="75" text-anchor="middle" fill="#4c1d95" font-weight="bold" font-size="13">3. التوليد والبرمجة</text>
+          <text x="102" y="96" text-anchor="middle" fill="#6b21a8" font-size="11" direction="ltr">Java / C++ / Python</text>
+          <text x="102" y="114" text-anchor="middle" fill="#6b21a8" font-size="11">(تطبيق برمجي جاهز)</text>
+
+          <!-- Connecting Lines (Right to Left) -->
+          <line x1="460" y1="90" x2="402" y2="90" stroke="#7c3aed" stroke-width="2.5" class="flow-line"/>
+          <line x1="240" y1="90" x2="182" y2="90" stroke="#7c3aed" stroke-width="2.5" class="flow-line"/>
+
+          <!-- Moving Packets -->
+          <circle r="5" fill="#f59e0b">
+            <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 460 90 L 402 90"/>
+          </circle>
+          <circle r="5" fill="#f59e0b">
+            <animateMotion dur="2s" begin="0.7s" repeatCount="indefinite" path="M 460 90 L 402 90"/>
+          </circle>
+          <circle r="5" fill="#10b981">
+            <animateMotion dur="2s" begin="0.3s" repeatCount="indefinite" path="M 240 90 L 182 90"/>
+          </circle>
+          <circle r="5" fill="#10b981">
+            <animateMotion dur="2s" begin="1.1s" repeatCount="indefinite" path="M 240 90 L 182 90"/>
+          </circle>
+        </svg>
+        <div class="svg-caption">شكل 2: مسار التحويل التدريجي من احتياجات الزبون إلى الكود البرمجي مروراً بلغة UML.</div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: UML DIAGRAMS -->
+    <section id="sec4" class="sec-blue">
+      <h2 class="sec-title"><span class="sec-badge">4</span>أنواع مخططات UML الـ 14 (الهيكلية والسلوكية)</h2>
+      <p>تقسم مواصفة <code class="ltr">UML 2.5</code> المخططات الأربعة عشر إلى <strong>عائلتين كبيرتين</strong> حسب زاوية النظر إلى النظام:</p>
+
+      <!-- SVG 3: Comparative Taxonomy SVG -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 270" role="img" aria-label="مخطط مقارن بين المخططات الهيكلية والمخططات السلوكية في لغة UML">
+          <!-- Root Node -->
+          <rect x="210" y="12" width="220" height="44" rx="22" fill="#1d4ed8"/>
+          <text x="320" y="39" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">مخططات لغة UML 2.5 (14 مخططاً)</text>
+
+          <!-- Branch Lines -->
+          <path d="M 320 56 L 320 75 L 480 75 L 480 95" fill="none" stroke="#1d4ed8" stroke-width="2.2" class="flow-line"/>
+          <path d="M 320 56 L 320 75 L 160 75 L 160 95" fill="none" stroke="#0f766e" stroke-width="2.2" class="flow-line"/>
+
+          <!-- Moving Packets -->
+          <circle r="4.5" fill="#3b82f6">
+            <animateMotion dur="2s" repeatCount="indefinite" path="M 320 56 L 320 75 L 480 75 L 480 95"/>
+          </circle>
+          <circle r="4.5" fill="#14b8a6">
+            <animateMotion dur="2s" begin="0.8s" repeatCount="indefinite" path="M 320 56 L 320 75 L 160 75 L 160 95"/>
+          </circle>
+
+          <!-- Right Box: Structural -->
+          <rect x="340" y="95" width="280" height="160" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+          <rect x="340" y="95" width="280" height="32" rx="8" fill="#1d4ed8"/>
+          <text x="480" y="116" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="13">1. المخططات الهيكلية (7 مخططات)</text>
+          <text x="480" y="144" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="bold">تصف الجانب الثابت (البنية ومكونات النظام):</text>
+          <text x="605" y="166" text-anchor="start" fill="#1e40af" font-size="11">• مخطط الفئات (Diagramme de classes) ★</text>
+          <text x="605" y="185" text-anchor="start" fill="#1e40af" font-size="11">• مخطط الكائنات (Diagramme d'objets)</text>
+          <text x="605" y="204" text-anchor="start" fill="#1e40af" font-size="11">• مخطط المكونات (Composants)</text>
+          <text x="605" y="223" text-anchor="start" fill="#1e40af" font-size="11">• مخطط النشر (Déploiement)</text>
+          <text x="605" y="242" text-anchor="start" fill="#1e40af" font-size="11">• الحزم، البنية المركبة، والملفات الجانبية.</text>
+
+          <!-- Left Box: Behavioral -->
+          <rect x="20" y="95" width="280" height="160" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+          <rect x="20" y="95" width="280" height="32" rx="8" fill="#0f766e"/>
+          <text x="160" y="116" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="13">2. المخططات السلوكية (7 مخططات)</text>
+          <text x="160" y="144" text-anchor="middle" fill="#115e59" font-size="11.5" font-weight="bold">تصف الجانب الديناميكي (التفاعل والزمن):</text>
+          <text x="285" y="166" text-anchor="start" fill="#0f766e" font-size="11">• مخطط حالات الاستخدام (Cas d'utilisation) ★</text>
+          <text x="285" y="185" text-anchor="start" fill="#0f766e" font-size="11">• مخطط التسلسل (Séquence) ★</text>
+          <text x="285" y="204" text-anchor="start" fill="#0f766e" font-size="11">• مخطط النشاط (Activité) ★</text>
+          <text x="285" y="223" text-anchor="start" fill="#0f766e" font-size="11">• مخطط الآلة ذات الحالات (États-transitions)</text>
+          <text x="285" y="242" text-anchor="start" fill="#0f766e" font-size="11">• التواصل، التوقيت، ونظرة عامة على التفاعل.</text>
+        </svg>
+        <div class="svg-caption">شكل 3: مقارنة شاملة بين المخططات الهيكلية (الثابتة) والمخططات السلوكية (الديناميكية) في UML 2.5.</div>
+      </div>
+
+      <h3>أهم 4 مخططات أساسية للمبتدئين (القاعدة العملية 80/20)</h3>
+      <p>في الواقع المهني، تمثل المخططات الأربعة التالية (المميزة بنجمة ★ أعلاه) أكثر من 80% من الاستخدام اليومي:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>اسم المخطط</th>
+            <th>التصنيف</th>
+            <th>السؤال الذي يجيب عنه</th>
+            <th>مثال تطبيقي بسيط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>حالات الاستخدام</strong><br><code class="ltr">Use Case</code></td>
+            <td>سلوكي</td>
+            <td><strong>ماذا</strong> يفعل النظام ومن يستخدمه؟</td>
+            <td class="right-align">الزبون يسحب النقود من الصراف الآلي، والتقني يزود الآلة بالأوراق النقدية.</td>
+          </tr>
+          <tr>
+            <td><strong>مخطط الفئات</strong><br><code class="ltr">Class Diagram</code></td>
+            <td>هيكلي</td>
+            <td><strong>ما هي</strong> مكونات النظام وعلاقاتها؟</td>
+            <td class="right-align">فئة <code class="ltr">Etudiant</code> مرتبطة بفئة <code class="ltr">Module</code> بعلاقة تسجيل.</td>
+          </tr>
+          <tr>
+            <td><strong>مخطط التسلسل</strong><br><code class="ltr">Sequence</code></td>
+            <td>سلوكي</td>
+            <td><strong>كيف ومتى</strong> تتبادل الكائنات الرسائل؟</td>
+            <td class="right-align">الزبون يدخل البطاقة ← الصراف يتحقق من الرمز ← البنك يوافق.</td>
+          </tr>
+          <tr>
+            <td><strong>مخطط النشاط</strong><br><code class="ltr">Activity</code></td>
+            <td>سلوكي</td>
+            <td><strong>ما هو</strong> تسلسل الخطوات والقرارات؟</td>
+            <td class="right-align">خوارزمية معالجة طلب شراء إلكتروني من الدفع حتى الشحن.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 5: METHODOLOGIES (UP) -->
+    <section id="sec5" class="sec-teal">
+      <h2 class="sec-title"><span class="sec-badge">5</span>منهجيات التطوير مع UML (العملية الموحدة UP)</h2>
+      <p><strong>القاعدة:</strong> لغة UML هي مجرد "أداة رسم ومفردات"، وليست طريقة عمل! لكي نعرف <em>متى</em> نرسم كل مخطط وكيف نقود المشروع من البداية إلى التسليم، نحتاج إلى <strong>منهجية تطوير (Méthodologie)</strong>. أشهر منهجية صُممت خصيصاً لمرافقة UML هي <strong>العملية الموحدة (<code class="ltr">UP - Unified Process</code>)</strong> ونسختها الشهيرة <code class="ltr">RUP (Rational Unified Process)</code>.</p>
+
+      <h3>الخصائص الثلاث الكبرى للعملية الموحدة (UP)</h3>
+      <ul class="styled-list">
+        <li><strong>موجهة بحالات الاستخدام (<code class="ltr">Piloté par les cas d'utilisation</code>):</strong> احتياجات المستخدم الحقيقية هي البوصلة التي توجه كل مراحل التحليل والبرمجة والاختبار.</li>
+        <li><strong>متمحورة حول المعمارية (<code class="ltr">Centré sur l'architecture</code>):</strong> يتم بناء الهيكل الصلب للنظام مبكراً قبل الدخول في التفاصيل.</li>
+        <li><strong>تكرارية وتزايدية (<code class="ltr">Itératif et incrémental</code>):</strong> نقسم المشروع الكبير إلى دورات صغيرة (Iterations)؛ في كل دورة نضيف جزءاً وظيفياً جديداً (Incrément) ونختبره مع الزبون.</li>
+      </ul>
+
+      <!-- SVG 4: UP Lifecycle -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 210" role="img" aria-label="دورة حياة العملية الموحدة UP بمراحلها الأربع والطبيعة التكرارية">
+          <!-- Phase 1 -->
+          <rect x="480" y="35" width="135" height="85" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+          <text x="547" y="60" text-anchor="middle" fill="#115e59" font-weight="bold" font-size="13">1. الاستهلال</text>
+          <text x="547" y="78" text-anchor="middle" fill="#0f766e" font-size="11" direction="ltr">(Inception)</text>
+          <text x="547" y="98" text-anchor="middle" fill="#134e4a" font-size="10.5">تحديد الرؤية والجدوى</text>
+
+          <!-- Phase 2 -->
+          <rect x="330" y="35" width="135" height="85" rx="8" fill="#99f6e4" stroke="#0f766e" stroke-width="2"/>
+          <text x="397" y="60" text-anchor="middle" fill="#115e59" font-weight="bold" font-size="13">2. التفصيل</text>
+          <text x="397" y="78" text-anchor="middle" fill="#0f766e" font-size="11" direction="ltr">(Élaboration)</text>
+          <text x="397" y="98" text-anchor="middle" fill="#134e4a" font-size="10.5">بناء المعمارية وتحليل المخاطر</text>
+
+          <!-- Phase 3 -->
+          <rect x="180" y="35" width="135" height="85" rx="8" fill="#5eead4" stroke="#0f766e" stroke-width="2"/>
+          <text x="247" y="60" text-anchor="middle" fill="#115e59" font-weight="bold" font-size="13">3. البناء</text>
+          <text x="247" y="78" text-anchor="middle" fill="#0f766e" font-size="11" direction="ltr">(Construction)</text>
+          <text x="247" y="98" text-anchor="middle" fill="#134e4a" font-size="10.5">البرمجة والاختبار التكراري</text>
+
+          <!-- Phase 4 -->
+          <rect x="30" y="35" width="135" height="85" rx="8" fill="#0f766e" stroke="#115e59" stroke-width="2"/>
+          <text x="97" y="60" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="13">4. الانتقال</text>
+          <text x="97" y="78" text-anchor="middle" fill="#ccfbf1" font-size="11" direction="ltr">(Transition)</text>
+          <text x="97" y="98" text-anchor="middle" fill="#f0fdfa" font-size="10.5">التسليم وتدريب المستخدمين</text>
+
+          <!-- Iterative Loop Arrow Below -->
+          <path d="M 547 125 C 547 180, 97 180, 97 125" fill="none" stroke="#0d9488" stroke-width="2.5" class="flow-line"/>
+          <text x="320" y="192" text-anchor="middle" fill="#0f766e" font-weight="bold" font-size="12">دورة تكرارية وتزايدية مستمرة (Itérations &amp; Incréments)</text>
+
+          <!-- Moving Packet -->
+          <circle r="5" fill="#f97316">
+            <animateMotion dur="3.5s" repeatCount="indefinite" path="M 547 125 C 547 180, 97 180, 97 125"/>
+          </circle>
+          <circle r="5" fill="#eab308">
+            <animateMotion dur="3.5s" begin="1.7s" repeatCount="indefinite" path="M 547 125 C 547 180, 97 180, 97 125"/>
+          </circle>
+        </svg>
+        <div class="svg-caption">شكل 4: المراحل الأربع لدورة حياة العملية الموحدة (<code class="ltr">UP</code>) وطبيعتها التكرارية.</div>
+      </div>
+
+      <div class="box">
+        <span class="box-title">📌 منهجيات أخرى شائعة تستخدم UML:</span>
+        إلى جانب <code class="ltr">UP / RUP</code>، يمكن دمج مخططات UML بمرونة مع المنهجيات الرشيقة الحديثة مثل <strong><code class="ltr">Scrum</code></strong> (رسم مخططات سريعة على السبورة أثناء التخطيط للـ Sprint) أو منهجية <strong><code class="ltr">2TUP</code></strong> (العملية الموحدة ذات المسارين: مسار وظيفي ومسار تقني).
+      </div>
+    </section>
+
+    <!-- SECTION 6: COMMON MISTAKES -->
+    <section id="sec6" class="sec-red">
+      <h2 class="sec-title"><span class="sec-badge">6</span>الأخطاء الشائعة التي يجب تجنبها</h2>
+      <p>يقع الكثير من الطلبة المبتدئين في أخطاء مفاهيمية عند دراسة النمذجة ولغة UML. انتبه جيداً لهذه الفخاخ الثلاثة:</p>
+
+      <div class="warn">
+        <span class="box-title">⚠️ الخطأ الأول: الاعتقاد بأن UML هي لغة برمجة أو منهجية عمل!</span>
+        <strong>التصحيح:</strong> لغة UML هي <strong>لغة نمذجة بصرية</strong> فقط (تُنتج مخططات)، وليست لغة برمجة مثل <code class="ltr">Java</code> أو <code class="ltr">Python</code>، كما أنها ليست منهجية إدارة مشاريع (المنهجية هي <code class="ltr">UP</code> أو <code class="ltr">Scrum</code>).
+      </div>
+
+      <div class="warn">
+        <span class="box-title">⚠️ الخطأ الثاني: الخلط بين الفئة (Classe) والكائن (Objet)!</span>
+        <strong>التصحيح:</strong> الفئة هي التعريف المجرد العام (مثلاً: <code class="ltr">Voiture</code>)، ولا تشغل حيزاً للبيانات الفعلية؛ أما الكائن فهو نسخة حقيقية بقيم محددة (مثلاً: <code class="ltr">maVoiture : Voiture</code> بلون أبيض ورقم تسلسلي محدد).
+      </div>
+
+      <div class="warn">
+        <span class="box-title">⚠️ الخطأ الثالث: ترك خصائص الفئة عامة (<code class="ltr">+ public</code>) وكسر مبدأ التغليف!</span>
+        <strong>التصحيح:</strong> في النمذجة السليمة، يجب أن تكون جميع الخصائص (Attributs) خاصة (<code class="ltr">- private</code>) أو محمية (<code class="ltr"># protected</code>)، وأن يتم التعديل عليها فقط عبر عمليات (<code class="ltr">+ public</code>) تتحقق من صحة القيم.
+      </div>
+    </section>
+
+    <!-- SECTION 7: SUMMARY TABLE -->
+    <section id="sec7" class="sec-slate">
+      <h2 class="sec-title"><span class="sec-badge">7</span>الجدول التلخيصي الشامل للفصل</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>المحور</th>
+            <th>العناصر الأساسية</th>
+            <th>الهدف الرئيسي</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>البرمجة كائنية التوجه (POO)</strong></td>
+            <td>الكائن، الفئة، التغليف، الوراثة، تعدد الأشكال</td>
+            <td class="right-align">تنظيم الكود، حماية البيانات، وإعادة استخدام البرمجيات بمرونة.</td>
+          </tr>
+          <tr>
+            <td><strong>لغة UML 2.5</strong></td>
+            <td>7 مخططات هيكلية + 7 مخططات سلوكية</td>
+            <td class="right-align">توحيد طريقة رسم وتوثيق وفهم الأنظمة البرمجية قبل برمجتها.</td>
+          </tr>
+          <tr>
+            <td><strong>العملية الموحدة (UP)</strong></td>
+            <td>الاستهلال، التفصيل، البناء، الانتقال (تكرارية)</td>
+            <td class="right-align">تأطير وتنظيم مراحل تطوير المشروع البرمجي خطوة بخطوة.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <!-- SECTION 8: EXERCISES -->
+    <section id="sec8" class="sec-pink">
+      <h2 class="sec-title"><span class="sec-badge">8</span>تمارين تطبيقية محلولة + تمرين إضافي</h2>
+
+      <!-- EXO 1 -->
+      <div class="exo-card">
+        <div class="exo-header">
+          <span>التمرين 1: التمييز بين الفئة، الكائن، الخاصية، والعملية</span>
+          <span class="exo-tag">مفاهيم POO</span>
+        </div>
+        <p>في نظام تسيير مكتبة جامعية، لدينا العناصر التالية: <strong>(1)</strong> <code class="ltr">Livre</code>، <strong>(2)</strong> <code class="ltr">titre = "Algorithmique"</code>، <strong>(3)</strong> <code class="ltr">emprunter()</code>، <strong>(4)</strong> الكتاب رقم <code class="ltr">L104</code> الموجود على الرف. صنّف كل عنصر إلى: <em>فئة، كائن، خاصية، أو عملية</em>.</p>
+        <div class="sol">
+          <strong class="sol-title">✅ الحل المفصل:</strong>
+          1. <code class="ltr">Livre</code> ⬅️ <strong>فئة (Classe)</strong> لأنها تمثل المفهوم العام لكل الكتب.<br>
+          2. <code class="ltr">titre = "Algorithmique"</code> ⬅️ <strong>خاصية (Attribut)</strong> مع قيمتها، تصف معلومة داخل الكتاب.<br>
+          3. <code class="ltr">emprunter()</code> ⬅️ <strong>عملية (Méthode)</strong> لأنها تمثل فعلاً أو سلوكاً يُنفّذ على الكتاب.<br>
+          4. الكتاب رقم <code class="ltr">L104</code> ⬅️ <strong>كائن (Objet / Instance)</strong> لأنه نسخة ملموسة ومحددة من الفئة <code class="ltr">Livre</code>.
+        </div>
+      </div>
+
+      <!-- EXO 2 -->
+      <div class="exo-card">
+        <div class="exo-header">
+          <span>التمرين 2: تطبيق التغليف والوراثة وتعدد الأشكال</span>
+          <span class="exo-tag">تحليل وتصميم</span>
+        </div>
+        <p>نريد نمذجة موظفي مؤسسة: يوجد <strong>موظف (<code class="ltr">Employe</code>)</strong> له راتب قاعدي <code class="ltr">salaireBase</code> محمي، و<strong>مهندس (<code class="ltr">Ingenieur</code>)</strong> يرث من الموظف ويحصل على منحة تقنية <code class="ltr">prime = 15000 DA</code>. إذا كان الراتب القاعدي للمهندس "أمين" هو <code class="ltr">65000 DA</code>، ما المبدأ الذي يسمح بإعادة كتابة دالة <code class="ltr">calculerSalaire()</code> في فئة المهندس؟ وكم يبلغ راتبه الإجمالي؟</p>
+        <div class="sol">
+          <strong class="sol-title">✅ الحل المفصل:</strong>
+          • المبدأ الذي يسمح بإعادة تعريف الدالة <code class="ltr">calculerSalaire()</code> في الفئة الابنة هو <strong>تعدد الأشكال (Polymorphisme)</strong>، وعلاقة المهندس بالموظف هي <strong>الوراثة (Héritage)</strong>.<br>
+          • <strong>الحساب والتحقق:</strong> <code class="ltr">65000 + 15000 = 80000 DA</code>. إذن راتب المهندس "أمين" هو <strong><code class="ltr">80000 DA</code></strong>.
+        </div>
+      </div>
+
+      <!-- EXO 3 -->
+      <div class="exo-card">
+        <div class="exo-header">
+          <span>التمرين 3: اختيار مخطط UML المناسب لكل حالة</span>
+          <span class="exo-tag">مخططات UML</span>
+        </div>
+        <p>اربط كل هدف من الأهداف التالية بمخطط UML الأنسب له (مع تحديد نوعه: هيكلي أم سلوكي):</p>
+        <ol class="styled-list">
+          <li>تحديد من هم مستخدمو التطبيق وما هي الخدمات التي يقدمها لهم.</li>
+          <li>تمثيل الفئات الموجودة في النظام وخصائصها والعلاقات بينها.</li>
+          <li>تتبع ترتيب الرسائل الزمنية المتبادلة بين الكائنات أثناء عملية تسجيل الدخول.</li>
+        </ol>
+        <div class="sol">
+          <strong class="sol-title">✅ الحل المفصل:</strong>
+          1. <strong>مخطط حالات الاستخدام (<code class="ltr">Diagramme de cas d'utilisation</code>)</strong> — تصنيفه: <strong>سلوكي</strong>.<br>
+          2. <strong>مخطط الفئات (<code class="ltr">Diagramme de classes</code>)</strong> — تصنيفه: <strong>هيكلي</strong>.<br>
+          3. <strong>مخطط التسلسل (<code class="ltr">Diagramme de séquence</code>)</strong> — تصنيفه: <strong>سلوكي</strong>.
+        </div>
+      </div>
+
+      <!-- EXO 4 -->
+      <div class="exo-card">
+        <div class="exo-header">
+          <span>التمرين 4: مراحل العملية الموحدة (UP)</span>
+          <span class="exo-tag">منهجيات</span>
+        </div>
+        <p>رتّب مراحل دورة حياة العملية الموحدة (<code class="ltr">UP</code>) التالية من البداية إلى النهاية، واذكر هدفاً رئيسياً لكل مرحلة: <em>(البناء — الانتقال — الاستهلال — التفصيل)</em>.</p>
+        <div class="sol">
+          <strong class="sol-title">✅ الحل المفصل:</strong>
+          1. <strong>الاستهلال (<code class="ltr">Inception</code>):</strong> تحديد رؤية المشروع، نطاقه، ودراسة الجدوى الاقتصادية والتقنية.<br>
+          2. <strong>التفصيل (<code class="ltr">Élaboration</code>):</strong> تحليل المتطلبات بعمق، بناء معمارية النظام، وتقليص المخاطر التقنية.<br>
+          3. <strong>البناء (<code class="ltr">Construction</code>):</strong> كتابة الكود البرمجي واختبار المكونات بشكل تكراري وتزايدي.<br>
+          4. <strong>الانتقال (<code class="ltr">Transition</code>):</strong> نشر النظام عند الزبون، تدريب المستخدمين، وتصحيح الأخطاء النهائية.
+        </div>
+      </div>
+
+      <!-- EXO BONUS -->
+      <div class="exo-card" style="border-right-color: #0f766e;">
+        <div class="exo-header" style="color: #0f766e;">
+          <span>تمرين إضافي (Bonus): أجب بـ صحيح أو خطأ مع التعليل</span>
+          <span class="exo-tag" style="background: #ccfbf1; color: #0f766e;">تقييم ذاتي</span>
+        </div>
+        <ol class="styled-list">
+          <li>تضم مواصفة <code class="ltr">UML 2.5</code> ما مجموعه 14 مخططاً موزعة بالتساوي بين هيكلية وسلوكية.</li>
+          <li>في UML، الرمز <code class="ltr">#</code> قبل اسم الخاصية يعني أنها عامة (<code class="ltr">public</code>).</li>
+          <li>العملية الموحدة <code class="ltr">UP</code> تعتمد على دورة حياة خطية جامدة لا تسمح بالتكرار (مثل نموذج الشلال).</li>
+        </ol>
+        <div class="sol">
+          <strong class="sol-title">✅ الحل المفصل:</strong>
+          1. <strong>صحيح:</strong> يوجد 7 مخططات هيكلية و7 مخططات سلوكية (المجموع 14).<br>
+          2. <strong>خطأ:</strong> الرمز <code class="ltr">#</code> يعني محمية (<code class="ltr">protected</code>)، بينما الرمز <code class="ltr">+</code> هو الذي يعني عامة (<code class="ltr">public</code>).<br>
+          3. <strong>خطأ:</strong> العملية الموحدة <code class="ltr">UP</code> هي منهجية <strong>تكرارية وتزايدية (<code class="ltr">Itérative et incrémentale</code>)</strong> وليست خطية جامدة.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    ملخص بيداغوجي متكامل — الفصل الأول: النمذجة كائنية التوجه ولغة UML • صفحة منسّقة وجاهزة للطباعة بصيغة PDF (A4)
+  </footer>
+</div>
+
+</body>
+</html>

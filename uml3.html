@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل 3: النمذجة الساكنة (البنية) — مخططات الأصناف والكائنات UML</title>
+<style>
+  :root {
+    --blue: #1d4ed8;
+    --blue-light: #eff6ff;
+    --green: #047857;
+    --green-light: #ecfdf5;
+    --orange: #c2410c;
+    --orange-light: #fff7ed;
+    --purple: #6d28d9;
+    --purple-light: #f5f3ff;
+    --red: #b91c1c;
+    --red-light: #fef2f2;
+    --teal: #0f766e;
+    --teal-light: #f0fdfa;
+    --pink: #be185d;
+    --pink-light: #fdf2f8;
+    --slate: #334155;
+    --slate-light: #f8fafc;
+    --warn-bg: #fefce8;
+    --warn-border: #ca8a04;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --code-bg: #0f172a;
+    --code-text: #f8fafc;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: #f1f5f9;
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 15px;
+    padding-bottom: 40px;
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #0f766e);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(29, 78, 216, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(29, 78, 216, 0.45);
+  }
+
+  /* Container */
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 20px 18px;
+  }
+
+  /* Keyframes Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -36; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.85; }
+    100% { r: 22; opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #0f172a, #1e3a8a, #1d4ed8, #0f766e, #1e40af);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.7s ease;
+    color: #fff;
+    padding: 42px 32px;
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero h1 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    line-height: 1.35;
+  }
+  .hero p.subtitle {
+    font-size: 1.08rem;
+    color: #e2e8f0;
+    margin-bottom: 20px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    animation: floatY 4s ease-in-out infinite;
+  }
+  .chip:nth-child(2) { animation-delay: 0.4s; }
+  .chip:nth-child(3) { animation-delay: 0.8s; }
+  .chip:nth-child(4) { animation-delay: 1.2s; }
+  .chip:nth-child(5) { animation-delay: 1.6s; }
+
+  /* TOC */
+  .toc {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-right: 5px solid var(--blue);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 26px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    animation: fadeInUp 0.8s ease;
+  }
+  .toc h3 {
+    color: var(--blue);
+    margin-bottom: 12px;
+    border-right: none;
+    padding-right: 0;
+    font-size: 1.1rem;
+  }
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 18px;
+  }
+  .toc a {
+    color: var(--text);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .toc a:hover {
+    background: var(--blue-light);
+    color: var(--blue);
+  }
+  .toc-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  /* Sections */
+  section {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    animation: fadeInUp 0.8s ease;
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.4rem;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  /* Distinct Section Colors */
+  .sec-green h2 { color: var(--green); border-bottom-color: #a7f3d0; }
+  .sec-green .badge { background: var(--green); }
+  .sec-green h3 { border-right-color: var(--green); color: var(--green); }
+
+  .sec-orange h2 { color: var(--orange); border-bottom-color: #fed7aa; }
+  .sec-orange .badge { background: var(--orange); }
+  .sec-orange h3 { border-right-color: var(--orange); color: var(--orange); }
+
+  .sec-purple h2 { color: var(--purple); border-bottom-color: #ddd6fe; }
+  .sec-purple .badge { background: var(--purple); }
+  .sec-purple h3 { border-right-color: var(--purple); color: var(--purple); }
+
+  .sec-blue h2 { color: var(--blue); border-bottom-color: #bfdbfe; }
+  .sec-blue .badge { background: var(--blue); }
+  .sec-blue h3 { border-right-color: var(--blue); color: var(--blue); }
+
+  .sec-teal h2 { color: var(--teal); border-bottom-color: #99f6e4; }
+  .sec-teal .badge { background: var(--teal); }
+  .sec-teal h3 { border-right-color: var(--teal); color: var(--teal); }
+
+  .sec-red h2 { color: var(--red); border-bottom-color: #fecaca; }
+  .sec-red .badge { background: var(--red); }
+  .sec-red h3 { border-right-color: var(--red); color: var(--red); }
+
+  .sec-pink h2 { color: var(--pink); border-bottom-color: #fbcfe8; }
+  .sec-pink .badge { background: var(--pink); }
+  .sec-pink h3 { border-right-color: var(--pink); color: var(--pink); }
+
+  .sec-slate h2 { color: var(--slate); border-bottom-color: #cbd5e1; }
+  .sec-slate .badge { background: var(--slate); }
+  .sec-slate h3 { border-right-color: var(--slate); color: var(--slate); }
+
+  h3 {
+    font-size: 1.12rem;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--blue);
+  }
+
+  p { margin-bottom: 12px; }
+  ul.clean-list, ol.clean-list {
+    margin: 10px 24px 14px 0;
+  }
+  ul.clean-list li, ol.clean-list li {
+    margin-bottom: 6px;
+  }
+
+  /* LTR code & inline math */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92em;
+    font-weight: 600;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin: 14px 0;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.94rem;
+    text-align: center;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    vertical-align: middle;
+  }
+  th {
+    background: var(--blue);
+    color: #fff;
+    font-weight: bold;
+  }
+  .sec-green th { background: var(--green); }
+  .sec-orange th { background: var(--orange); }
+  .sec-purple th { background: var(--purple); }
+  .sec-teal th { background: var(--teal); }
+  .sec-pink th { background: var(--pink); }
+  .sec-slate th { background: var(--slate); }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 14px 0;
+    border-right: 5px solid;
+  }
+  .box {
+    background: var(--blue-light);
+    border-right-color: var(--blue);
+  }
+  .warn {
+    background: var(--warn-bg);
+    border-right-color: var(--warn-border);
+  }
+  .ok {
+    background: var(--green-light);
+    border-right-color: var(--green);
+  }
+
+  /* SVG Wrapper */
+  .svg-wrap {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px 12px;
+    margin: 18px 0;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.4s linear infinite;
+  }
+  .flow-line.slow {
+    animation-duration: 2.4s;
+  }
+  .pulse-dot {
+    animation: pulseDot 1.6s ease-in-out infinite;
+  }
+  .pulse-ring {
+    animation: ringExpand 2.2s ease-out infinite;
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 1px solid #cbd5e1;
+    border-right: 5px solid var(--pink);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    background: #fff;
+  }
+  .exo-title {
+    font-weight: bold;
+    color: var(--pink);
+    margin-bottom: 8px;
+    font-size: 1.02rem;
+  }
+  .sol {
+    background: var(--green-light);
+    border: 1px dashed var(--green);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 10px;
+    font-size: 0.94rem;
+  }
+  .sol strong {
+    color: var(--green);
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 24px;
+    padding: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .hero { padding: 28px 20px; }
+    .hero h1 { font-size: 1.5rem; }
+    section { padding: 18px 16px; }
+    table { font-size: 0.84rem; }
+    th, td { padding: 7px 6px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 12px; }
+  }
+
+  /* Print / PDF Rules */
+  @page {
+    margin: 1.4cm;
+  }
+  @media print {
+    body {
+      background: #fff;
+      font-size: 12px;
+      padding-bottom: 0;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+    .hero {
+      background: #1e3a8a !important;
+      animation: none !important;
+      box-shadow: none;
+      padding: 24px 20px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    table { font-size: 11px; }
+    pre { font-size: 11px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; }
+    h2, .badge, th, .box, .warn, .ok, pre, .svg-wrap, .chip, .exo-card, .sol {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- Hero Header -->
+  <header class="hero">
+    <h1>الفصل 3: النمذجة الساكنة (البنية)</h1>
+    <p class="subtitle">Chapitre 3 : Modélisation statique (La structure) — مخطط الأصناف (Diagramme de classes) ومخطط الكائنات (Diagramme d'objets) بلغة UML</p>
+    <div class="chips">
+      <span class="chip">الأصناف (Classes)</span>
+      <span class="chip">الخصائص والعمليات (Attributs &amp; Méthodes)</span>
+      <span class="chip">الرؤية (Visibilité)</span>
+      <span class="chip">العلاقات (Relations)</span>
+      <span class="chip">مخطط الكائنات (Objets)</span>
+    </div>
+  </header>
+
+  <!-- Table of Contents -->
+  <nav class="toc">
+    <h3>فهرس المحتويات (Table des matières)</h3>
+    <ul>
+      <li><a href="#sec1"><span class="toc-num" style="background:var(--green)">1</span> تذكير بالمفاهيم الأساسية (Vocabulaire)</a></li>
+      <li><a href="#sec2"><span class="toc-num" style="background:var(--orange)">2</span> مخطط الأصناف: البنية والرؤية</a></li>
+      <li><a href="#sec3"><span class="toc-num" style="background:var(--purple)">3</span> العلاقات بين الأصناف (Relations UML)</a></li>
+      <li><a href="#sec4"><span class="toc-num" style="background:var(--blue)">4</span> التعددية (Multiplicité / Cardinalité)</a></li>
+      <li><a href="#sec5"><span class="toc-num" style="background:var(--teal)">5</span> مخطط الكائنات (Diagramme d'objets)</a></li>
+      <li><a href="#sec6"><span class="toc-num" style="background:var(--red)">6</span> الأخطاء الشائعة (Erreurs fréquentes)</a></li>
+      <li><a href="#sec7"><span class="toc-num" style="background:var(--slate)">7</span> جدول التلخيص النهائي (Récapitulatif)</a></li>
+      <li><a href="#sec8"><span class="toc-num" style="background:var(--pink)">8</span> تمارين محلولة + تمرين إضافي</a></li>
+    </ul>
+  </nav>
+
+  <!-- Section 1: Green -->
+  <section id="sec1" class="sec-green">
+    <h2><span class="badge">1</span> تذكير بالمفاهيم الأساسية (Rappel &amp; Vocabulaire)</h2>
+    <p>تهدف <strong>النمذجة الساكنة (Modélisation statique)</strong> في لغة <code class="ltr">UML</code> إلى وصف <strong>بنية النظام</strong> والعناصر التي يتكون منها والعلاقات الثابتة بينها، دون التركيز على التسلسل الزمني لتنفيذ العمليات.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>المصطلح بالعربية</th>
+          <th>المصطلح بالفرنسية / الإنجليزية</th>
+          <th>التعريف المبسط</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>الصنف</strong></td>
+          <td>Classe (Class)</td>
+          <td>قالب أو مخطط عام يصف مجموعة من الكائنات التي تشترك في نفس الخصائص والسلوكيات.</td>
+        </tr>
+        <tr>
+          <td><strong>الكائن</strong></td>
+          <td>Objet (Instance)</td>
+          <td>نسخة حقيقية وملموسة (Instance) تم إنشاؤها من صنف معين وتحمل قيماً فعلية.</td>
+        </tr>
+        <tr>
+          <td><strong>الخاصية</strong></td>
+          <td>Attribut (Attribute)</td>
+          <td>بيانات أو صفات يمتلكها الصنف لوصف حالته (مثل: الاسم، العمر، الرصيد).</td>
+        </tr>
+        <tr>
+          <td><strong>الطريقة / العملية</strong></td>
+          <td>Méthode / Opération</td>
+          <td>الوظائف أو الأفعال التي يستطيع الصنف القيام بها (مثل: حساب المجموع، سحب مبلغ).</td>
+        </tr>
+        <tr>
+          <td><strong>الرؤية</strong></td>
+          <td>Visibilité (Visibility)</td>
+          <td>مستوى صلاحية الوصول إلى خاصية أو عملية من خارج الصنف (<code class="ltr">+</code>, <code class="ltr">-</code>, <code class="ltr">#</code>, <code class="ltr">~</code>).</td>
+        </tr>
+        <tr>
+          <td><strong>التعددية</strong></td>
+          <td>Multiplicité (Multiplicity)</td>
+          <td>الحد الأدنى والأقصى لعدد الكائنات التي يمكن أن ترتبط بكائن واحد في علاقة ما.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 220" role="img" aria-label="رسم توضيحي عام يبين العلاقة بين الصنف والكائنات المولدة منه">
+        <defs>
+          <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L9,3 z" fill="#047857"/>
+          </marker>
+        </defs>
+        <!-- Class Box -->
+        <rect x="220" y="15" width="200" height="75" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="2.5"/>
+        <line x1="220" y1="42" x2="420" y2="42" stroke="#047857" stroke-width="1.5"/>
+        <text x="320" y="34" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">الصنف: Etudiant</text>
+        <text x="320" y="62" text-anchor="middle" font-size="12" fill="#1e293b">- nom : String</text>
+        <text x="320" y="80" text-anchor="middle" font-size="12" fill="#1e293b">- age : int</text>
+        <!-- Pulse Live Dot -->
+        <circle cx="236" cy="28" r="5" fill="#10b981" class="pulse-dot"/>
+        <circle cx="236" cy="28" r="6" fill="none" stroke="#10b981" stroke-width="1.5" class="pulse-ring"/>
+
+        <!-- Flow Lines -->
+        <path d="M270,90 L130,140" fill="none" stroke="#047857" stroke-width="2" class="flow-line" marker-end="url(#arrowGreen)"/>
+        <path d="M320,90 L320,140" fill="none" stroke="#047857" stroke-width="2" class="flow-line" marker-end="url(#arrowGreen)"/>
+        <path d="M370,90 L510,140" fill="none" stroke="#047857" stroke-width="2" class="flow-line" marker-end="url(#arrowGreen)"/>
+
+        <!-- Animated Packets -->
+        <circle r="5" fill="#059669">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M270,90 L130,140"/>
+        </circle>
+        <circle r="5" fill="#059669">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M320,90 L320,140"/>
+        </circle>
+        <circle r="5" fill="#059669">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M370,90 L510,140"/>
+        </circle>
+
+        <!-- Objects -->
+        <rect x="40" y="142" width="160" height="60" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+        <text x="120" y="164" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f766e" text-decoration="underline">e1 : Etudiant</text>
+        <text x="120" y="186" text-anchor="middle" font-size="11" fill="#334155">nom="أمين" | age=19</text>
+
+        <rect x="240" y="142" width="160" height="60" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+        <text x="320" y="164" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f766e" text-decoration="underline">e2 : Etudiant</text>
+        <text x="320" y="186" text-anchor="middle" font-size="11" fill="#334155">nom="سارة" | age=20</text>
+
+        <rect x="440" y="142" width="160" height="60" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+        <text x="520" y="164" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f766e" text-decoration="underline">e3 : Etudiant</text>
+        <text x="520" y="186" text-anchor="middle" font-size="11" fill="#334155">nom="كريم" | age=18</text>
+      </svg>
+      <div class="svg-caption">شكل 1: مخطط عام يوضح كيف يولد الصنف الواحد (قالب) عدة كائنات حقيقية (Instances) في الذاكرة.</div>
+    </div>
+  </section>
+
+  <!-- Section 2: Orange -->
+  <section id="sec2" class="sec-orange">
+    <h2><span class="badge">2</span> مخطط الأصناف: البنية والرؤية (Classes &amp; Visibilité)</h2>
+    <p>يُمثَّل الصنف في <code class="ltr">UML</code> بمستطيل مقسم إلى <strong>ثلاثة أقسام</strong> رئيسية:</p>
+    <ol class="clean-list">
+      <li><strong>القسم العلوي:</strong> اسم الصنف (يبدأ بحرف كبير في <code class="ltr">PascalCase</code>).</li>
+      <li><strong>القسم الأوسط:</strong> قائمة الخصائص (Attributs) بصيغة <code class="ltr">visibilité nom : Type</code>.</li>
+      <li><strong>القسم السفلي:</strong> قائمة العمليات (Méthodes) بصيغة <code class="ltr">visibilité nom(paramètres) : TypeRetour</code>.</li>
+    </ol>
+
+    <h3>رموز الرؤية (Modificateurs de visibilité)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>الرمز</th>
+          <th>الاسم (FR / EN)</th>
+          <th>المعنى وصلاحية الوصول</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">+</code></td>
+          <td>عام (Public)</td>
+          <td>يمكن الوصول إليه من أي صنف آخر داخل أو خارج الحزمة.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">-</code></td>
+          <td>خاص (Private)</td>
+          <td>لا يمكن الوصول إليه إلا من داخل نفس الصنف فقط (مبدأ التغليف Encapsulation).</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">#</code></td>
+          <td>محمي (Protected)</td>
+          <td>متاح داخل نفس الصنف والأصناف المشتقة منه (الوراثة فقط).</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">~</code></td>
+          <td>حزمة (Package)</td>
+          <td>متاح للأصناف الموجودة في نفس الحزمة (Package / Dossier).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>مثال عملي مفصل: صنف حساب بنكي (<code class="ltr">CompteBancaire</code>)</h3>
+<pre>class CompteBancaire {
+  - numero : String        // خاص: لا يُعدل مباشرة
+  - solde  : float = 0.0   // خاص: رصيد مبدئي
+  # tauxInteret : float    // محمي: متاح للأصناف الفرعية
+
+  + deposer(montant : float) : void
+  + retirer(montant : float) : boolean
+  + getSolde() : float
+}</pre>
+
+    <div class="ok">
+      <strong>التحقق من النتيجة (مثال حسابي):</strong> إذا كان الرصيد الابتدائي <code class="ltr">solde = 5000</code> دج، ثم استدعينا <code class="ltr">deposer(2500)</code> ثم <code class="ltr">retirer(1200)</code>:
+      <br><code class="ltr">5000 + 2500 = 7500</code> دج ← <code class="ltr">7500 - 1200 = 6300</code> دج.
+      <br>النتيجة النهائية التي تُرجعها <code class="ltr">getSolde()</code> هي <code class="ltr">6300.0</code>.
+    </div>
+  </section>
+
+  <!-- Section 3: Purple -->
+  <section id="sec3" class="sec-purple">
+    <h2><span class="badge">3</span> العلاقات بين الأصناف (Relations UML)</h2>
+    <p>تتواصل الأصناف فيما بينها عبر أربع علاقات أساسية تحدد درجة الترابط والملكية بينها:</p>
+
+    <ul class="clean-list">
+      <li><strong>الارتباط (Association):</strong> علاقة عامة بين صنفين تعني أن أحدهما يعرف الآخر أو يستخدمه (مثل: <em>أستاذ يُدرّس طالباً</em>). تُرسم بخط متصل.</li>
+      <li><strong>التجميع (Agrégation):</strong> علاقة <strong>"جزء من" ضعيفة</strong> (الجزء يمكن أن يعيش بدون الكل). تُرسم بمعيّن <strong>فارغ</strong> (◇) جهة الكل. (مثال: <em>قسم</em> و<em>أستاذ</em> — إذا أُلغي القسم يبقى الأستاذ موجوداً).</li>
+      <li><strong>التركيب (Composition):</strong> علاقة <strong>"جزء من" قوية</strong> (الجزء يموت بموت الكل). تُرسم بمعيّن <strong>مملوء أسود</strong> (◆) جهة الكل. (مثال: <em>منزل</em> و<em>غرفة</em> — إذا هُدم المنزل تختفي الغرف).</li>
+      <li><strong>الوراثة (Héritage / Généralisation):</strong> علاقة <strong>"هو نوع من"</strong> (est un). تُرسم بسهم <strong>مثلث فارغ</strong> (△) يتجه نحو الصنف الأب. (مثال: <em>سيارة</em> ترث من <em>مركبة</em>).</li>
+    </ul>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 270" role="img" aria-label="مخطط مقارن يوضح العلاقات الأربع في مخطط الأصناف: الارتباط، التجميع، التركيب، الوراثة">
+        <!-- Row 1: Association -->
+        <rect x="30" y="18" width="130" height="40" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+        <text x="95" y="43" text-anchor="middle" font-size="13" font-weight="bold" fill="#4c1d95">أستاذ (Prof)</text>
+        <line x1="160" y1="38" x2="310" y2="38" stroke="#6d28d9" stroke-width="2.2" class="flow-line"/>
+        <text x="235" y="30" text-anchor="middle" font-size="11" fill="#6d28d9">يُدرّس (Association)</text>
+        <rect x="310" y="18" width="130" height="40" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+        <text x="375" y="43" text-anchor="middle" font-size="13" font-weight="bold" fill="#4c1d95">طالب (Etudiant)</text>
+        <text x="535" y="43" text-anchor="middle" font-size="12" fill="#334155">خط متصل بسيط</text>
+
+        <!-- Row 2: Aggregation -->
+        <rect x="30" y="82" width="130" height="40" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="95" y="107" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">قسم (Service)</text>
+        <polygon points="160,102 174,94 188,102 174,110" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+        <line x1="188" y1="102" x2="310" y2="102" stroke="#1d4ed8" stroke-width="2.2" class="flow-line slow"/>
+        <text x="248" y="94" text-anchor="middle" font-size="11" fill="#1d4ed8">تجميع (Agrégation)</text>
+        <rect x="310" y="82" width="130" height="40" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="375" y="107" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">موظف (Employé)</text>
+        <text x="535" y="107" text-anchor="middle" font-size="12" fill="#334155">معيّن فارغ ◇ (ضعيف)</text>
+
+        <!-- Row 3: Composition -->
+        <rect x="30" y="146" width="130" height="40" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="95" y="171" text-anchor="middle" font-size="13" font-weight="bold" fill="#991b1b">منزل (Maison)</text>
+        <polygon points="160,166 174,158 188,166 174,174" fill="#b91c1c" stroke="#b91c1c" stroke-width="2"/>
+        <line x1="188" y1="166" x2="310" y2="166" stroke="#b91c1c" stroke-width="2.2" class="flow-line"/>
+        <text x="248" y="158" text-anchor="middle" font-size="11" fill="#b91c1c">تركيب (Composition)</text>
+        <rect x="310" y="146" width="130" height="40" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="375" y="171" text-anchor="middle" font-size="13" font-weight="bold" fill="#991b1b">غرفة (Pièce)</text>
+        <text x="535" y="171" text-anchor="middle" font-size="12" fill="#334155">معيّن مملوء ◆ (قوي)</text>
+
+        <!-- Row 4: Inheritance -->
+        <rect x="30" y="210" width="130" height="40" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+        <text x="95" y="235" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">مركبة (Véhicule)</text>
+        <polygon points="160,230 176,222 176,238" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+        <line x1="176" y1="230" x2="310" y2="230" stroke="#047857" stroke-width="2.2" class="flow-line slow"/>
+        <text x="248" y="222" text-anchor="middle" font-size="11" fill="#047857">وراثة (Héritage)</text>
+        <rect x="310" y="210" width="130" height="40" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+        <text x="375" y="235" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">سيارة (Voiture)</text>
+        <text x="535" y="235" text-anchor="middle" font-size="12" fill="#334155">مثلث فارغ △ للأب</text>
+      </svg>
+      <div class="svg-caption">شكل 2: مقارنة بصرية بين العلاقات الأربع الأساسية في مخططات الأصناف (UML).</div>
+    </div>
+  </section>
+
+  <!-- Section 4: Blue -->
+  <section id="sec4" class="sec-blue">
+    <h2><span class="badge">4</span> التعددية (Multiplicité / Cardinalité)</h2>
+    <p>تحدد <strong>التعددية</strong> عدد الكائنات المسموح بارتباطها في كل طرف من أطراف العلاقة:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>الرمز</th>
+          <th>المعنى</th>
+          <th>مثال توضيحي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">1</code></td>
+          <td>واحد فقط (إلزامي)</td>
+          <td>كل سيارة لها <strong>محرك واحد فقط</strong>.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">0..1</code></td>
+          <td>صفر أو واحد (اختياري)</td>
+          <td>كل شخص يمكن أن يمتلك <strong>جواز سفر واحداً أو لا يمتلك</strong>.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">0..*</code> أو <code class="ltr">*</code></td>
+          <td>صفر أو أكثر (أي عدد)</td>
+          <td>كل زبون يمكن أن يقوم بـ <strong>0 أو عدة طلبيات</strong>.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">1..*</code></td>
+          <td>واحد على الأقل</td>
+          <td>كل طلبية (Commande) تحتوي على <strong>منتج واحد على الأقل</strong>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box">
+      <strong>قاعدة قراءة التعددية (خطوة بخطوة):</strong> لقراءة التعددية على العلاقة بين <code class="ltr">Client</code> و <code class="ltr">Commande</code>:
+      <br>نقف عند كائن <code class="ltr">Client</code> وننظر للجهة المقابلة (<code class="ltr">0..*</code>): <em>الزبون الواحد يُجري من 0 إلى عدة طلبيات</em>.
+      <br>نقف عند كائن <code class="ltr">Commande</code> وننظر للجهة المقابلة (<code class="ltr">1</code>): <em>الطلبية الواحدة تخص زبوناً واحداً فقط</em>.
+    </div>
+  </section>
+
+  <!-- Section 5: Teal -->
+  <section id="sec5" class="sec-teal">
+    <h2><span class="badge">5</span> مخطط الكائنات (Diagramme d'objets)</h2>
+    <p>يمثل <strong>مخطط الكائنات</strong> لقطة فوتوغرافية (Instantané) للنظام في <strong>لحظة زمنية معينة</strong>. يُستخدم للتحقق من صحة مخطط الأصناف وتجربته ببيانات واقعية ملموسة.</p>
+
+    <ul class="clean-list">
+      <li>يكون اسم الكائن <strong>مُسطَّراً</strong> (Souligné) دائماً بالصيغة: <code class="ltr">nomObjet : NomClasse</code>.</li>
+      <li>لا توجد عمليات (Méthodes) داخل الكائن، بل فقط <strong>الخصائص بقيمها الفعلية</strong> (<code class="ltr">attribut = valeur</code>).</li>
+      <li>الروابط (Liens) بين الكائنات هي نسخ حقيقية من العلاقات الموجودة في مخطط الأصناف.</li>
+    </ul>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 190" role="img" aria-label="مخطط كائنات خطوة بخطوة يوضح زبوناً مرتبطاً بطلبيتين في لحظة معينة">
+        <!-- Object Client -->
+        <rect x="20" y="50" width="180" height="86" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2.5"/>
+        <line x1="20" y1="80" x2="200" y2="80" stroke="#0f766e" stroke-width="1.5"/>
+        <text x="110" y="70" text-anchor="middle" font-size="13" font-weight="bold" fill="#115e59" text-decoration="underline">c1 : Client</text>
+        <text x="110" y="102" text-anchor="middle" font-size="12" fill="#1e293b">nom = "ياسين"</text>
+        <text x="110" y="122" text-anchor="middle" font-size="12" fill="#1e293b">ville = "معسكر"</text>
+
+        <!-- Links with moving packets -->
+        <path d="M200,82 L390,48" fill="none" stroke="#0f766e" stroke-width="2.2" class="flow-line"/>
+        <path d="M200,104 L390,138" fill="none" stroke="#0f766e" stroke-width="2.2" class="flow-line"/>
+        <circle r="5" fill="#14b8a6">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M200,82 L390,48"/>
+        </circle>
+        <circle r="5" fill="#14b8a6">
+          <animateMotion dur="2s" begin="0.8s" repeatCount="indefinite" path="M200,104 L390,138"/>
+        </circle>
+        <text x="295" y="55" text-anchor="middle" font-size="11" fill="#0f766e">رابط 1</text>
+        <text x="295" y="138" text-anchor="middle" font-size="11" fill="#0f766e">رابط 2</text>
+
+        <!-- Object Commande 1 -->
+        <rect x="390" y="16" width="220" height="72" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+        <line x1="390" y1="42" x2="610" y2="42" stroke="#0f766e" stroke-width="1.5"/>
+        <text x="500" y="34" text-anchor="middle" font-size="13" font-weight="bold" fill="#115e59" text-decoration="underline">cmd101 : Commande</text>
+        <text x="500" y="62" text-anchor="middle" font-size="12" fill="#334155">date = "2026-12-20" | total = 3500</text>
+
+        <!-- Object Commande 2 -->
+        <rect x="390" y="102" width="220" height="72" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+        <line x1="390" y1="128" x2="610" y2="128" stroke="#0f766e" stroke-width="1.5"/>
+        <text x="500" y="120" text-anchor="middle" font-size="13" font-weight="bold" fill="#115e59" text-decoration="underline">cmd102 : Commande</text>
+        <text x="500" y="148" text-anchor="middle" font-size="12" fill="#334155">date = "2026-12-23" | total = 1800</text>
+      </svg>
+      <div class="svg-caption">شكل 3: مخطط كائنات يتحقق من التعددية (<code class="ltr">1</code> إلى <code class="ltr">0..*</code>) بين الزبون والطلبيات.</div>
+    </div>
+  </section>
+
+  <!-- Section 6: Red (Common Errors) -->
+  <section id="sec6" class="sec-red">
+    <h2><span class="badge">6</span> الأخطاء الشائعة (Erreurs fréquentes)</h2>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ 1: الخلط بين التجميع (Agrégation) والتركيب (Composition)</strong>
+      <br>وضع معيّن مملوء (◆) لعلاقة بين <em>جامعة</em> و<em>طالب</em> خطأ؛ لأن الطالب لا يختفي إذا أُغلقت الجامعة! الصحيح هو استخدام التجميع (◇) أو الارتباط البسيط.
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ 2: نسيان تسطير اسم الكائن في مخطط الكائنات</strong>
+      <br>إذا كتبت <code class="ltr">e1 : Etudiant</code> بدون خط تحت الاسم، يُصبح الرسم ملتبساً مع مخطط الأصناف. يجب دائماً تسطير عنوان الكائن.
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ 3: وضع العمليات (Méthodes) داخل مخطط الكائنات</strong>
+      <br>مخطط الكائنات يصف <strong>حالة البيانات وقيمها</strong> فقط في لحظة معينة، ولا يحتوي على الدوال أو التعدديات (<code class="ltr">1..*</code>).
+    </div>
+  </section>
+
+  <!-- Section 7: Slate (Summary Table) -->
+  <section id="sec7" class="sec-slate">
+    <h2><span class="badge">7</span> جدول التلخيص النهائي (Tableau récapitulatif)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>وجه المقارنة</th>
+          <th>مخطط الأصناف (Classes)</th>
+          <th>مخطط الكائنات (Objets)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>المستوى</strong></td>
+          <td>تجريدي وعام (يصف القوالب والقواعد)</td>
+          <td>ملموس وخاص (يصف حالات حقيقية)</td>
+        </tr>
+        <tr>
+          <td><strong>العنوان</strong></td>
+          <td><code class="ltr">NomClasse</code> (بدون تسطير)</td>
+          <td><code class="ltr" style="text-decoration:underline">nomObjet : NomClasse</code> (مُسطَّر)</td>
+        </tr>
+        <tr>
+          <td><strong>الخصائص</strong></td>
+          <td>الاسم والنوع فقط (<code class="ltr">- age : int</code>)</td>
+          <td>الاسم والقيمة الفعلية (<code class="ltr">age = 20</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>العمليات (Méthodes)</strong></td>
+          <td>موجودة في القسم السفلي</td>
+          <td>غير موجودة</td>
+        </tr>
+        <tr>
+          <td><strong>التعددية (Multiplicité)</strong></td>
+          <td>تُكتب على أطراف العلاقات</td>
+          <td>لا تُكتب (لأن العدد الفعلي ظاهر)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Section 8: Pink (Exercises) -->
+  <section id="sec8" class="sec-pink">
+    <h2><span class="badge">8</span> تمارين محلولة (Exercices corrigés)</h2>
+
+    <div class="exo-card">
+      <div class="exo-title">تمرين 1: تحديد نوع الرؤية المناسبة</div>
+      في صنف <code class="ltr">Utilisateur</code>، لدينا: كلمة المرور (<code class="ltr">motDePasse</code>)، اسم المستخدم (<code class="ltr">nomUtilisateur</code>)، ودالة التحقق من الدخول (<code class="ltr">seConnecter()</code>). حدد رمز الرؤية المناسب لكل عنصر.
+      <div class="sol">
+        <strong>الحل:</strong><br>
+        • <code class="ltr">- motDePasse : String</code> (خاصة، لحمايتها من الوصول المباشر).<br>
+        • <code class="ltr">+ nomUtilisateur : String</code> (عامة، أو خاصة مع دالة <code class="ltr">getNom()</code>).<br>
+        • <code class="ltr">+ seConnecter() : boolean</code> (عامة، ليتمكن النظام من استدعائها).
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">تمرين 2: اختيار العلاقة الصحيحة</div>
+      حدد نوع العلاقة بين كل زوجين: (أ) <em>كتاب</em> و<em>صفحة</em>، (ب) <em>كلب</em> و<em>حيوان</em>، (ج) <em>فريق كرة قدم</em> و<em>لاعب</em>.
+      <div class="sol">
+        <strong>الحل:</strong><br>
+        • (أ) <strong>تركيب (Composition ◆):</strong> الصفحة لا توجد خارج الكتاب.<br>
+        • (ب) <strong>وراثة (Héritage △):</strong> الكلب هو نوع من الحيوان.<br>
+        • (ج) <strong>تجميع (Agrégation ◇):</strong> اللاعب يمكن أن ينتقل لفريق آخر ويبقى موجوداً.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">تمرين 3: حساب التعددية والتحقق</div>
+      كل مؤلف يكتب كتاباً واحداً على الأقل، ويمكن أن يشترك عدة مؤلفين في تأليف كتاب واحد. ما هي التعددية على طرفي العلاقة بين <code class="ltr">Auteur</code> و <code class="ltr">Livre</code>؟
+      <div class="sol">
+        <strong>الحل:</strong><br>
+        • جهة <code class="ltr">Livre</code>: <code class="ltr">1..*</code> (كل مؤلف يكتب كتاباً واحداً على الأقل).<br>
+        • جهة <code class="ltr">Auteur</code>: <code class="ltr">1..*</code> (كل كتاب يؤلفه مؤلف واحد على الأقل).
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">تمرين 4: تحويل صنف إلى كائن</div>
+      لديك الصنف <code class="ltr">Produit (- code : int, - prix : float)</code>. اكتب تمثيل كائن حقيقي اسمه <code class="ltr">p1</code> لمنتج رمزه <code class="ltr">45</code> وسعره <code class="ltr">1200</code>.
+      <div class="sol">
+        <strong>الحل:</strong><br>
+        العنوان (مُسطَّر): <code class="ltr" style="text-decoration:underline">p1 : Produit</code><br>
+        الخصائص: <code class="ltr">code = 45</code> ، <code class="ltr">prix = 1200.0</code>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">تمرين إضافي (صحيح أم خطأ؟)</div>
+      أجب بـ <strong>صحيح</strong> أو <strong>خطأ</strong>:
+      <br>1. يمكن لمخطط الكائنات أن يحتوي على عمليات (Méthodes).
+      <br>2. في علاقة الوراثة، يتجه السهم المثلثي نحو الصنف الأب.
+      <div class="sol">
+        <strong>الحل:</strong><br>
+        1. <strong>خطأ</strong> (مخطط الكائنات يظهر القيم الفعلية للخصائص فقط).<br>
+        2. <strong>صحيح</strong> (السهم الفارغ △ يشير دائماً إلى الصنف العام / الأب).
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    تم تصميم هذه الصفحة كملف HTML مستقل جاهز للطباعة أو الحفظ بصيغة PDF — استخدم زر <strong>« 🖨️ طباعة / حفظ PDF »</strong> أعلى اليسار.
+  </footer>
+
+</div>
+</body>
+</html>

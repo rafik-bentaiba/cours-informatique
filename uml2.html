@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل 2: النمذجة الوظيفية (المتطلبات) - مخططات حالات الاستخدام</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --c-green: #10b981;
+    --c-orange: #f59e0b;
+    --c-purple: #8b5cf6;
+    --c-blue: #2563eb;
+    --c-red: #ef4444;
+    --c-teal: #0d9488;
+    --c-pink: #ec4899;
+    --c-slate: #475569;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    padding: 18px;
+    font-size: 15px;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  /* Bouton d'impression fixe en haut à gauche */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.45);
+  }
+
+  /* Animations CSS obligatoires */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -28; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.85; }
+    100% { r: 22; opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #0f172a, #1d4ed8, #0284c7, #1e40af);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.6s ease both;
+    color: #fff;
+    padding: 36px 28px;
+    border-radius: 18px;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero .badge-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.16);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    backdrop-filter: blur(4px);
+  }
+  .live-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #4ade80;
+    display: inline-block;
+    animation: pulseDot 1.4s infinite;
+  }
+  .hero h1 {
+    font-size: 2rem;
+    line-height: 1.35;
+    margin-bottom: 10px;
+  }
+  .hero p {
+    font-size: 1.05rem;
+    color: #e0f2fe;
+    max-width: 780px;
+    margin-bottom: 18px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    animation: floatY 3.5s ease-in-out infinite;
+  }
+  .chip:nth-child(2) { animation-delay: 0.4s; }
+  .chip:nth-child(3) { animation-delay: 0.8s; }
+  .chip:nth-child(4) { animation-delay: 1.2s; }
+
+  /* Table des matières */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    animation: fadeInUp 0.7s ease both;
+  }
+  .toc-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 12px;
+    border-bottom: 2px dashed var(--border);
+    padding-bottom: 8px;
+  }
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 8px 18px;
+  }
+  .toc a {
+    color: #1d4ed8;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+  .toc a:hover {
+    background: #eff6ff;
+  }
+
+  /* Sections */
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    animation: fadeInUp 0.75s ease both;
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.38rem;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--sec-color, var(--c-blue));
+    color: var(--sec-color, var(--c-blue));
+  }
+  h2 .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--sec-color, var(--c-blue));
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .s-green  { --sec-color: var(--c-green); }
+  .s-orange { --sec-color: var(--c-orange); }
+  .s-purple { --sec-color: var(--c-purple); }
+  .s-blue   { --sec-color: var(--c-blue); }
+  .s-red    { --sec-color: var(--c-red); }
+  .s-teal   { --sec-color: var(--c-teal); }
+  .s-pink   { --sec-color: var(--c-pink); }
+  .s-slate  { --sec-color: var(--c-slate); }
+
+  h3 {
+    font-size: 1.1rem;
+    color: #0f172a;
+    margin: 18px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--sec-color, var(--c-blue));
+  }
+
+  p { margin-bottom: 10px; }
+  ul.clean, ol.clean {
+    margin: 8px 22px 12px 0;
+  }
+  ul.clean li, ol.clean li {
+    margin-bottom: 6px;
+  }
+
+  /* Code LTR */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92em;
+    border: 1px solid #cbd5e1;
+  }
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin: 12px 0;
+    border-right: 5px solid var(--sec-color, var(--c-blue));
+  }
+
+  /* Boîtes d'information */
+  .box, .warn, .ok {
+    padding: 13px 16px;
+    border-radius: 10px;
+    margin: 14px 0;
+    border-right: 5px solid;
+    font-size: 14.5px;
+  }
+  .box {
+    background: #eff6ff;
+    border-color: #3b82f6;
+    color: #1e3a8a;
+  }
+  .warn {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #713f12;
+  }
+  .ok {
+    background: #f0fdf4;
+    border-color: #22c55e;
+    color: #14532d;
+  }
+
+  /* Tableaux */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 9px 10px;
+    vertical-align: middle;
+  }
+  thead th {
+    background: var(--sec-color, #1d4ed8);
+    color: #fff;
+    font-weight: 700;
+  }
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+  tbody tr:hover {
+    background: #eff6ff;
+  }
+
+  /* Conteneur SVG */
+  .svg-wrap {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 14px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 8px;
+    font-size: 13.5px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+  .flow-line.slow {
+    animation-duration: 2.2s;
+  }
+  .flow-line.fast {
+    animation-duration: 0.7s;
+  }
+  .pulse-node {
+    animation: pulseDot 1.6s ease-in-out infinite;
+  }
+  .radar-ring {
+    animation: ringExpand 2.2s ease-out infinite;
+  }
+
+  /* Cartes d'exercices */
+  .exo-card {
+    border: 1px solid #cbd5e1;
+    border-right: 5px solid var(--sec-color, var(--c-pink));
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    background: #fff;
+  }
+  .exo-title {
+    font-weight: 800;
+    color: var(--sec-color, var(--c-pink));
+    margin-bottom: 6px;
+    font-size: 15px;
+  }
+  .sol {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: #f0fdf4;
+    border: 1px dashed #22c55e;
+    border-radius: 8px;
+    color: #14532d;
+    font-size: 14px;
+  }
+
+  /* Pied de page */
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 16px 10px 8px;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    body { padding: 10px; font-size: 14px; }
+    .hero { padding: 24px 18px; }
+    .hero h1 { font-size: 1.45rem; }
+    section { padding: 16px; }
+    .print-btn {
+      top: 10px;
+      left: 10px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+    }
+  }
+
+  /* Impression PDF */
+  @page {
+    margin: 1.4cm;
+  }
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+    body {
+      background: #fff !important;
+      color: #000 !important;
+      padding: 0 !important;
+      font-size: 12px !important;
+      line-height: 1.55 !important;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    .hero {
+      background: #1d4ed8 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      box-shadow: none !important;
+      padding: 20px !important;
+      margin-bottom: 14px !important;
+    }
+    h2, h3, th, td, .box, .warn, .ok, pre, .svg-wrap, .exo-card, .sol, .num {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    h2, h3 {
+      page-break-after: avoid !important;
+      break-after: avoid !important;
+    }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+    table { font-size: 11px !important; }
+    pre { font-size: 11px !important; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px !important; }
+    section {
+      box-shadow: none !important;
+      padding: 14px !important;
+      margin-bottom: 12px !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="badge-top">
+      <span class="live-dot"></span>
+      <span>درس تفاعلي في هندسة البرمجيات ولغة UML</span>
+    </div>
+    <h1>الفصل 2: النمذجة الوظيفية (المتطلبات)</h1>
+    <p>تعلّم كيفية تحليل متطلبات النظام وتحويلها إلى مخططات حالات الاستخدام (<code class="ltr">Use Case Diagrams</code>) مع تحديد الفاعلين، العلاقات الأساسية، وكتابة قيود العمل والملاحظات باحترافية.</p>
+    <div class="chips">
+      <span class="chip">الفاعلون (Actors)</span>
+      <span class="chip">حالات الاستخدام (Use Cases)</span>
+      <span class="chip">include / extend / التعميم</span>
+      <span class="chip">قواعد العمل والقيود (Notes & Constraints)</span>
+    </div>
+  </header>
+
+  <!-- Table des matières -->
+  <nav class="toc" aria-label="فهرس المحتويات">
+    <div class="toc-title">📑 فهرس محتويات الدرس</div>
+    <ul>
+      <li><a href="#s1">1. تذكير بالقواعد والمصطلحات الأساسية</a></li>
+      <li><a href="#s2">2. تحديد الفاعلين وحالات الاستخدام</a></li>
+      <li><a href="#s3">3. العلاقات بين حالات الاستخدام (include / extend)</a></li>
+      <li><a href="#s4">4. التعميم (Generalization) والمقارنة بين العلاقات</a></li>
+      <li><a href="#s5">5. التعبير عن القيود وقواعد العمل والملاحظات</a></li>
+      <li><a href="#s6">6. الأخطاء الشائعة في رسم المخططات</a></li>
+      <li><a href="#s7">7. الجدول التلخيصي الشامل</a></li>
+      <li><a href="#s8">8. تمارين محلولة + تمرين إضافي</a></li>
+    </ul>
+  </nav>
+
+  <!-- Section 1: Green -->
+  <section id="s1" class="s-green">
+    <h2><span class="num">1</span> تذكير بالقواعد والمصطلحات الأساسية</h2>
+    <p>قبل رسم أي مخطط في لغة النمذجة الموحدة (<code class="ltr">UML</code>)، نحتاج إلى فهم الرؤية الوظيفية للنظام: <strong>من</strong> يستخدم النظام؟ و<strong>ماذا</strong> يفعل به؟</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح بالعربية</th>
+            <th>المصطلح بالفرنسية / الإنجليزية</th>
+            <th>التعريف المبسط</th>
+            <th>الرمز في المخطط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>النظام</strong></td>
+            <td><code class="ltr">Système / System</code></td>
+            <td>الحدود التي تفصل التطبيق الذي نبنيه عن العالم الخارجي.</td>
+            <td>مستطيل كبير يضم حالات الاستخدام</td>
+          </tr>
+          <tr>
+            <td><strong>الفاعل</strong></td>
+            <td><code class="ltr">Acteur / Actor</code></td>
+            <td>كل مستخدم بشري أو نظام خارجي يتفاعل مع النظام.</td>
+            <td>شخصية عصا (<code class="ltr">Stickman</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>حالة الاستخدام</strong></td>
+            <td><code class="ltr">Cas d'utilisation / Use Case</code></td>
+            <td>وظيفة أو خدمة واضحة يقدمها النظام للفاعل وتحقق قيمة.</td>
+            <td>شكل بيضوي (Ellipse)</td>
+          </tr>
+          <tr>
+            <td><strong>الارتباط</strong></td>
+            <td><code class="ltr">Association</code></td>
+            <td>خط يربط بين فاعل وحالة استخدام ليوضح وجود تفاعل بينهما.</td>
+            <td>خط متصل (<code class="ltr">—</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>الملاحظة / القيد</strong></td>
+            <td><code class="ltr">Note / Contrainte</code></td>
+            <td>نص توضيحي أو قاعدة عمل (<code class="ltr">Règle métier</code>) تضاف على المخطط.</td>
+            <td>مستطيل مطوي الزاوية + خط متقطع</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box">
+      <strong>قاعدة ذهبية للمبتدئين:</strong> حالة الاستخدام تجيب على سؤال <em>«ماذا يفعل النظام؟»</em> (<code class="ltr">What</code>) وليس <em>«كيف يعمل داخلياً بالكود؟»</em> (<code class="ltr">How</code>).
+    </div>
+  </section>
+
+  <!-- Section 2: Blue -->
+  <section id="s2" class="s-blue">
+    <h2><span class="num">2</span> تحديد الفاعلين وحالات الاستخدام</h2>
+    <p>لنمذجة متجر إصلاح حواسيب (<code class="ltr">Atelier de réparation PC</code>)، نتبع 3 خطوات عملية:</p>
+    <ol class="clean">
+      <li><strong>تحديد حدود النظام:</strong> نضع اسم النظام في أعلى المستطيل الكبير.</li>
+      <li><strong>استخراج الفاعلين:</strong>
+        <ul class="clean">
+          <li><strong>فاعل أساسي (<code class="ltr">Acteur principal</code>):</strong> هو الذي يبدأ التفاعل ليحقق هدفاً (مثل: الزبون، التقني).</li>
+          <li><strong>فاعل ثانوي (<code class="ltr">Acteur secondaire</code>):</strong> يقدم خدمة مساعدة للنظام (مثل: بوابة الدفع الإلكتروني أو خادم البريد).</li>
+        </ul>
+      </li>
+      <li><strong>صياغة حالات الاستخدام:</strong> تبدأ دائماً بـ <strong>فعل</strong> في المصدر أو المضارع الواضح (مثال: <em>تسجيل طلب إصلاح</em>، <em>إصدار فاتورة</em>).</li>
+    </ol>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 270" role="img" aria-label="مخطط عام لحالات الاستخدام في نظام متجر إصلاح الحواسيب">
+        <!-- حدود النظام -->
+        <rect x="155" y="18" width="330" height="232" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="320" y="42" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="bold">نظام إدارة متجر إصلاح الحواسيب</text>
+
+        <!-- حالات الاستخدام -->
+        <ellipse cx="320" cy="95" rx="95" ry="24" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+        <text x="320" y="100" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">إيداع جهاز للإصلاح</text>
+
+        <ellipse cx="320" cy="155" rx="95" ry="24" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+        <text x="320" y="160" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">تتبع حالة الإصلاح</text>
+
+        <ellipse cx="320" cy="215" rx="95" ry="24" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+        <text x="320" y="220" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="600">تحديث التقرير التقني</text>
+
+        <!-- فاعل أساسي يمين: الزبون -->
+        <circle cx="565" cy="95" r="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+        <line x1="565" y1="109" x2="565" y2="148" stroke="#1d4ed8" stroke-width="2"/>
+        <line x1="542" y1="125" x2="588" y2="125" stroke="#1d4ed8" stroke-width="2"/>
+        <line x1="565" y1="148" x2="546" y2="176" stroke="#1d4ed8" stroke-width="2"/>
+        <line x1="565" y1="148" x2="584" y2="176" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="565" y="196" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="bold">الزبون (Client)</text>
+
+        <!-- فاعل يسار: التقني -->
+        <circle cx="75" cy="180" r="14" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+        <line x1="75" y1="194" x2="75" y2="225" stroke="#0d9488" stroke-width="2"/>
+        <line x1="52" y1="208" x2="98" y2="208" stroke="#0d9488" stroke-width="2"/>
+        <line x1="75" y1="225" x2="56" y2="248" stroke="#0d9488" stroke-width="2"/>
+        <line x1="75" y1="225" x2="94" y2="248" stroke="#0d9488" stroke-width="2"/>
+        <text x="75" y="264" text-anchor="middle" fill="#115e59" font-size="13" font-weight="bold">التقني (Technicien)</text>
+
+        <!-- روابط متحركة -->
+        <line x1="542" y1="115" x2="415" y2="95" stroke="#2563eb" stroke-width="2" class="flow-line"/>
+        <line x1="542" y1="130" x2="415" y2="155" stroke="#2563eb" stroke-width="2" class="flow-line slow"/>
+        <line x1="98" y1="208" x2="225" y2="215" stroke="#0d9488" stroke-width="2" class="flow-line"/>
+
+        <!-- حزم تفاعل متحركة -->
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M542,115 L415,95"/>
+        </circle>
+        <circle r="5" fill="#60a5fa">
+          <animateMotion dur="2s" begin="0.7s" repeatCount="indefinite" path="M542,130 L415,155"/>
+        </circle>
+        <circle r="5" fill="#0d9488">
+          <animateMotion dur="2s" begin="0.3s" repeatCount="indefinite" path="M98,208 L225,215"/>
+        </circle>
+        <!-- نقطة حية مع حلقة رادار -->
+        <circle cx="320" cy="42" r="6" fill="none" stroke="#10b981" stroke-width="1.5" class="radar-ring"/>
+      </svg>
+      <div class="svg-caption">شكل 1: مخطط عام يوضح حدود النظام، الفاعلين الأساسيين، وحالات الاستخدام الأساسية.</div>
+    </div>
+
+    <div class="ok">
+      <strong>تحقق عملي (تقدير عدد حالات الاستخدام):</strong> إذا كان المتجر يخدم زبونين وله 3 وظائف رئيسية لكل زبون مع وظيفة مشتركة واحدة، فإن العدد المتوقع هو: <code class="ltr">(2 × 3) - 1 = 5</code> حالات استخدام مستقلة داخل النظام.
+    </div>
+  </section>
+
+  <!-- Section 3: Orange -->
+  <section id="s3" class="s-orange">
+    <h2><span class="num">3</span> العلاقات بين حالات الاستخدام (<code class="ltr">&lt;&lt;include&gt;&gt;</code> و <code class="ltr">&lt;&lt;extend&gt;&gt;</code>)</h2>
+    <p>لإعادة استخدام الوظائف وتجنب التكرار في المخطط، يوفر <code class="ltr">UML</code> علاقتين محوريتين بين حالات الاستخدام:</p>
+
+    <h3>أ. علاقة التضمين (<code class="ltr">&lt;&lt;include&gt;&gt;</code>) — إجبارية</h3>
+    <p>تُستخدم عندما تحتاج حالة الاستخدام الأساسية <strong>دائماً وبشكل إلزامي</strong> إلى تنفيذ حالة استخدام فرعية أخرى. يتجه السهم المتقطع من <strong>الأساسية</strong> نحو <strong>المضمَّنة</strong>.</p>
+
+    <h3>ب. علاقة التوسيع (<code class="ltr">&lt;&lt;extend&gt;&gt;</code>) — اختيارية / مشروطة</h3>
+    <p>تُستخدم لإضافة سلوك <strong>اختياري</strong> لا يحدث إلا عند تحقق شرط معين. يتجه السهم المتقطع من <strong>الحالة الاختيارية (الموسِّعة)</strong> نحو <strong>الحالة الأساسية</strong>.</p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 210" role="img" aria-label="مخطط يوضح تدفق علاقتي include و extend خطوة بخطوة">
+        <!-- حالة أساسية -->
+        <ellipse cx="320" cy="105" rx="95" ry="28" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+        <text x="320" y="101" text-anchor="middle" fill="#9a3412" font-size="13" font-weight="bold">دفع فاتورة الإصلاح</text>
+        <text x="320" y="119" text-anchor="middle" fill="#9a3412" font-size="11">(Base Use Case)</text>
+
+        <!-- حالة include يمين -->
+        <ellipse cx="535" cy="105" rx="82" ry="26" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="535" y="101" text-anchor="middle" fill="#14532d" font-size="12.5" font-weight="bold">التحقق من الهوية</text>
+        <text x="535" y="118" text-anchor="middle" fill="#14532d" font-size="10.5">(إلزامي دائماً)</text>
+
+        <!-- حالة extend يسار -->
+        <ellipse cx="105" cy="105" rx="82" ry="26" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="105" y="101" text-anchor="middle" fill="#78350f" font-size="12.5" font-weight="bold">تطبيق قسيمة خصم</text>
+        <text x="105" y="118" text-anchor="middle" fill="#78350f" font-size="10.5">(اختياري بشرط)</text>
+
+        <!-- الأسهم -->
+        <defs>
+          <marker id="arrGreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#16a34a"/>
+          </marker>
+          <marker id="arrAmber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#d97706"/>
+          </marker>
+        </defs>
+
+        <!-- من الأساسية إلى المضمّنة -->
+        <line x1="415" y1="105" x2="450" y2="105" stroke="#16a34a" stroke-width="2" class="flow-line" marker-end="url(#arrGreen)"/>
+        <text x="433" y="88" text-anchor="middle" fill="#15803d" font-size="11" font-weight="bold">&laquo;include&raquo;</text>
+
+        <!-- من الاختيارية إلى الأساسية -->
+        <line x1="187" y1="105" x2="222" y2="105" stroke="#d97706" stroke-width="2" class="flow-line slow" marker-end="url(#arrAmber)"/>
+        <text x="204" y="88" text-anchor="middle" fill="#b45309" font-size="11" font-weight="bold">&laquo;extend&raquo;</text>
+
+        <!-- كرات متحركة -->
+        <circle r="4.5" fill="#16a34a">
+          <animateMotion dur="1.8s" begin="0s" repeatCount="indefinite" path="M415,105 L450,105"/>
+        </circle>
+        <circle r="4.5" fill="#16a34a">
+          <animateMotion dur="1.8s" begin="0.9s" repeatCount="indefinite" path="M415,105 L450,105"/>
+        </circle>
+        <circle r="4.5" fill="#d97706">
+          <animateMotion dur="2s" begin="0.3s" repeatCount="indefinite" path="M187,105 L222,105"/>
+        </circle>
+        <circle r="4.5" fill="#f59e0b">
+          <animateMotion dur="2s" begin="1.3s" repeatCount="indefinite" path="M187,105 L222,105"/>
+        </circle>
+
+        <!-- شريط خطوات سفلي -->
+        <rect x="65" y="158" width="510" height="34" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="320" y="179" text-anchor="middle" fill="#334155" font-size="12" font-weight="600">الشرط: إذا امتلك الزبون قسيمة صالحة ← تتفعل حالة التوسيع (extend) | أما التحقق فإجباري (include).</text>
+      </svg>
+      <div class="svg-caption">شكل 2: تدفق التنفيذ واتجاه الأسهم الصحيح لكل من علاقة التضمين (include) وعلاقة التوسيع (extend).</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>وجه المقارنة</th>
+            <th>علاقة التضمين <code class="ltr">&lt;&lt;include&gt;&gt;</code></th>
+            <th>علاقة التوسيع <code class="ltr">&lt;&lt;extend&gt;&gt;</code></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>الإلزامية</strong></td>
+            <td>إجبارية (تُنفذ في كل مرة)</td>
+            <td>اختيارية (تُنفذ فقط عند تحقق شرط)</td>
+          </tr>
+          <tr>
+            <td><strong>اتجاه السهم</strong></td>
+            <td>الأساسية ← الفرعية المضمّنة</td>
+            <td>الفرعية الموسّعة ← الأساسية</td>
+          </tr>
+          <tr>
+            <td><strong>مثال واقعي</strong></td>
+            <td>سحب نقود <code class="ltr">include</code> التحقق من الرقم السري</td>
+            <td>طباعة وصل <code class="ltr">extend</code> سحب نقود</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 4: Purple -->
+  <section id="s4" class="s-purple">
+    <h2><span class="num">4</span> التعميم (<code class="ltr">Generalization</code>) والمقارنة بين العلاقات</h2>
+    <p>تسمح علاقة <strong>التعميم (الوراثة)</strong> بأن يرث فاعل فرعي (أو حالة استخدام فرعية) جميع خصائص وصلاحيات الفاعل العام (أو الحالة العامة). يُرسم بخط متصل ينتهي بـ <strong>مثلث أبيض فارغ</strong> يشير نحو العنصر العام (الأب).</p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 190" role="img" aria-label="مخطط مقارن يوضح التعميم بين فاعل عام وفاعلين فرعيين">
+        <defs>
+          <marker id="triWhite" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+            <path d="M0,1 L11,6 L0,11 Z" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+          </marker>
+        </defs>
+        <!-- فاعل عام -->
+        <rect x="235" y="18" width="170" height="44" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.2"/>
+        <text x="320" y="38" text-anchor="middle" fill="#4c1d95" font-size="13" font-weight="bold">مستخدم النظام (عام)</text>
+        <text x="320" y="54" text-anchor="middle" fill="#6d28d9" font-size="11">صلاحية: تسجيل الدخول</text>
+
+        <!-- فاعل فرعي 1 -->
+        <rect x="75" y="122" width="180" height="48" rx="10" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
+        <text x="165" y="143" text-anchor="middle" fill="#4c1d95" font-size="13" font-weight="bold">المدير (Admin)</text>
+        <text x="165" y="160" text-anchor="middle" fill="#6d28d9" font-size="11">يرث الدخول + إدارة الحسابات</text>
+
+        <!-- فاعل فرعي 2 -->
+        <rect x="385" y="122" width="180" height="48" rx="10" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
+        <text x="475" y="143" text-anchor="middle" fill="#4c1d95" font-size="13" font-weight="bold">التقني (Technicien)</text>
+        <text x="475" y="160" text-anchor="middle" fill="#6d28d9" font-size="11">يرث الدخول + صيانة الأجهزة</text>
+
+        <!-- خطوط التعميم -->
+        <line x1="165" y1="122" x2="285" y2="62" stroke="#7c3aed" stroke-width="2" class="flow-line slow" marker-end="url(#triWhite)"/>
+        <line x1="475" y1="122" x2="355" y2="62" stroke="#7c3aed" stroke-width="2" class="flow-line slow" marker-end="url(#triWhite)"/>
+
+        <!-- حزم وراثة متحركة -->
+        <circle r="4.5" fill="#8b5cf6">
+          <animateMotion dur="2.1s" begin="0s" repeatCount="indefinite" path="M165,122 L285,62"/>
+        </circle>
+        <circle r="4.5" fill="#a78bfa">
+          <animateMotion dur="2.1s" begin="1s" repeatCount="indefinite" path="M475,122 L355,62"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 3: علاقة التعميم (الوراثة)؛ المدير والتقني يرثان جميع وظائف المستخدم العام دون إعادة رسم الخطوط.</div>
+    </div>
+  </section>
+
+  <!-- Section 5: Teal -->
+  <section id="s5" class="s-teal">
+    <h2><span class="num">5</span> التعبير عن القيود وقواعد العمل والملاحظات</h2>
+    <p>لا تكفي الأشكال البيضوية وحدها أحياناً لوصف الشروط الدقيقة في العمل (مثل: «الخصم متاح فقط للطلبات فوق 5000 دج»). لذلك نضيف <strong>ملاحظات (<code class="ltr">Notes</code>)</strong> و<strong>قيوداً (<code class="ltr">Constraints</code>)</strong> مكتوبة بين حاصرتين معقوفتين <code class="ltr">{ }</code> مباشرة على المخطط.</p>
+
+    <pre>{Condition: montant_total >= 5000 DA}
+{Règle métier: Un client ne peut pas annuler une réparation déjà terminée}
+{Précondition: L'utilisateur doit être authentifié}</pre>
+
+    <div class="box">
+      <strong>أمثلة على أنواع القيود الشائعة:</strong>
+      <ul class="clean">
+        <li><strong>شرط مسبق (<code class="ltr">Précondition</code>):</strong> يجب أن يتحقق قبل بدء حالة الاستخدام.</li>
+        <li><strong>شرط لاحق (<code class="ltr">Postcondition</code>):</strong> الحالة التي يجب أن يكون عليها النظام بعد الانتهاء.</li>
+        <li><strong>قاعدة عمل (<code class="ltr">Règle métier</code>):</strong> قانون إداري أو تجاري يفرضه العميل أو المؤسسة.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Section 6: Red -->
+  <section id="s6" class="s-red">
+    <h2><span class="num">6</span> الأخطاء الشائعة</h2>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ الأول: عكس اتجاه سهم <code class="ltr">&lt;&lt;extend&gt;&gt;</code></strong><br>
+      يعتقد الكثيرون أن السهم يتجه من الحالة الأساسية نحو الاختيارية. <strong>التصحيح:</strong> في <code class="ltr">&lt;&lt;extend&gt;&gt;</code> السهم ينطلق من <em>الحالة الاختيارية</em> ويشير نحو <em>الأساسية</em>.
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ الثاني: وضع الفاعل داخل مستطيل النظام</strong><br>
+      الفاعل دائماً كيان <strong>خارجي</strong> يتفاعل مع النظام. وضعه داخل المستطيل يجعل النموذج خاطئاً منطقياً وهندسياً.
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ الثالث: كتابة خطوات تقنية صغيرة كحالات استخدام</strong><br>
+      أمثلة خاطئة: «النقر على زر موافق»، «فتح قاعدة البيانات». <strong>التصحيح:</strong> حالة الاستخدام يجب أن تمثل <em>هدفاً وظيفياً متكاملاً</em> ذا قيمة للمستخدم (مثل: «إنشاء طلبية»).
+    </div>
+  </section>
+
+  <!-- Section 7: Slate -->
+  <section id="s7" class="s-slate">
+    <h2><span class="num">7</span> الجدول التلخيصي الشامل</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>العنصر</th>
+            <th>الرمز</th>
+            <th>متى نستخدمه؟</th>
+            <th>ملاحظة مهمة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>الفاعل</strong></td>
+            <td>شخصية عصا</td>
+            <td>تمثيل دور بشري أو نظام خارجي</td>
+            <td>يُوضع دائماً خارج حدود النظام</td>
+          </tr>
+          <tr>
+            <td><strong>حالة الاستخدام</strong></td>
+            <td>بيضوي</td>
+            <td>تمثيل خدمة وظيفية واضحة</td>
+            <td>تبدأ بفعل + تصف «ماذا» لا «كيف»</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">&lt;&lt;include&gt;&gt;</code></td>
+            <td>سهم متقطع</td>
+            <td>سلوك فرعي إلزامي مشترك</td>
+            <td>السهم: الأساسية ← المضمّنة</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">&lt;&lt;extend&gt;&gt;</code></td>
+            <td>سهم متقطع</td>
+            <td>سلوك إضافي اختياري مشروط</td>
+            <td>السهم: الموسّعة ← الأساسية</td>
+          </tr>
+          <tr>
+            <td><strong>التعميم</strong></td>
+            <td>خط بمثلث أبيض</td>
+            <td>وراثة الصلاحيات أو السلوك</td>
+            <td>المثلث يشير نحو الأب (العام)</td>
+          </tr>
+          <tr>
+            <td><strong>قيد / ملاحظة</strong></td>
+            <td>ورقة مطوية + <code class="ltr">{ }</code></td>
+            <td>توضيح قواعد العمل والشروط</td>
+            <td>ترتبط بالعنصر بخط متقطع</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 8: Pink -->
+  <section id="s8" class="s-pink">
+    <h2><span class="num">8</span> تمارين محلولة + تمرين إضافي</h2>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 1: تحديد العلاقة المناسبة</div>
+      <p>في تطبيق بنكي: حالة الاستخدام «تحويل أموال» تتطلب دائماً «التحقق من الرصيد». ما هي العلاقة المناسبة؟ وما اتجاه السهم؟</p>
+      <div class="sol"><strong>الحل:</strong> العلاقة هي <code class="ltr">&lt;&lt;include&gt;&gt;</code> لأن التحقق من الرصيد إلزامي في كل عملية تحويل. السهم المتقطع يتجه من <strong>تحويل أموال</strong> نحو <strong>التحقق من الرصيد</strong>.</div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 2: علاقة التوسيع</div>
+      <p>في موقع تجارة إلكترونية: يمكن للزبون «إضافة تغليف هدايا» اختيارياً أثناء «تأكيد الطلب». مثّل العلاقة كتابياً.</p>
+      <div class="sol"><strong>الحل:</strong> العلاقة هي <code class="ltr">&lt;&lt;extend&gt;&gt;</code>. السهم المتقطع يتجه من <strong>إضافة تغليف هدايا</strong> نحو <strong>تأكيد الطلب</strong>.</div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 3: صياغة قيد عمل</div>
+      <p>اكتب قيداً (Rule) على حالة الاستخدام «حذف مستخدم» بحيث لا يمكن لغير المدير تنفيذها.</p>
+      <div class="sol"><strong>الحل:</strong> نربط ملاحظة بالحالة ونكتب بداخلها: <code class="ltr">{Précondition: L'acteur doit avoir le rôle Admin}</code>.</div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 4: حساب عدد الارتباطات البسيطة</div>
+      <p>نظام يحتوي على 3 فاعلين، وكل فاعل يتصل بحالتَي استخدام مختلفتين، وحالة واحدة مشتركة بين الفاعلين الثلاثة. كم خط ارتباط (Association) نرسم؟</p>
+      <div class="sol"><strong>الحل:</strong> لدينا <code class="ltr">(3 × 2) = 6</code> ارتباطات خاصة، إضافة إلى <code class="ltr">3</code> ارتباطات للحالة المشتركة، فيكون المجموع: <code class="ltr">6 + 3 = 9</code> خطوط ارتباط.</div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">⭐ تمرين إضافي: صح أم خطأ؟</div>
+      <ol class="clean">
+        <li>يمكن للفاعل أن يكون نظاماً خارجياً مثل بوابة دفع.</li>
+        <li>في علاقة التعميم، المثلث الأبيض يشير نحو الفاعل الفرعي (الابن).</li>
+        <li>تُكتب القيود داخل UML بين حاصرتين <code class="ltr">{ }</code>.</li>
+      </ol>
+      <div class="sol"><strong>الإجابة:</strong> (1) <strong>صح</strong> ✅ | (2) <strong>خطأ</strong> ❌ (يشير نحو الفاعل العام/الأب) | (3) <strong>صح</strong> ✅.</div>
+    </div>
+  </section>
+
+  <footer>
+    تم إعداد هذه الصفحة كدليل تعليمي تفاعلي — <strong>جاهزة للطباعة والحفظ بصيغة PDF</strong> (اضغط على الزر العلوي «طباعة / حفظ PDF»).
+  </footer>
+
+</div>
+</body>
+</html>

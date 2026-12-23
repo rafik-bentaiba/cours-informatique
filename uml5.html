@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل 5: النمذجة المتقدمة والهندسة المعمارية</title>
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --orange: #d97706;
+    --orange-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --teal: #0d9488;
+    --teal-bg: #f0fdfa;
+    --pink: #db2777;
+    --pink-bg: #fdf2f8;
+    --slate: #475569;
+    --slate-bg: #f8fafc;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: #f1f5f9;
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 15px;
+    padding-bottom: 40px;
+  }
+
+  /* Animations CSS obligatoires */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes flowDash {
+    to { stroke-dashoffset: -28; }
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.9; }
+    100% { r: 22; opacity: 0; }
+  }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  /* Bouton d'impression fixe en haut à gauche */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 9999;
+    background: linear-gradient(135deg, #1d4ed8, #0f172a);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(29, 78, 216, 0.35);
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 16px;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #0f172a, #1d4ed8, #0284c7, #1e3a8a);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.6s ease both;
+    color: #fff;
+    padding: 40px 28px;
+    border-radius: 18px;
+    margin-bottom: 24px;
+    box-shadow: 0 14px 30px rgba(30, 58, 138, 0.22);
+    text-align: center;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    line-height: 1.35;
+  }
+
+  .hero .subtitle {
+    font-size: 1.05rem;
+    color: #dbeafe;
+    max-width: 720px;
+    margin: 0 auto 20px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .chip {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  /* TOC */
+  .toc {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    animation: fadeInUp 0.7s ease both;
+  }
+
+  .toc-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+    list-style: none;
+  }
+
+  .toc-grid a {
+    display: block;
+    text-decoration: none;
+    color: var(--text);
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .toc-grid a:hover {
+    background: var(--blue-bg);
+    border-color: var(--blue);
+    transform: translateX(-3px);
+  }
+
+  /* Sections */
+  section {
+    background: #fff;
+    border-radius: 16px;
+    padding: 26px 26px;
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+    animation: fadeInUp 0.75s ease both;
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.4rem;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  .badge {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  .sec-green h2 { color: var(--green); border-bottom-color: #a7f3d0; }
+  .sec-green .badge { background: var(--green); }
+  .sec-green h3 { border-right-color: var(--green); color: #065f46; }
+
+  .sec-orange h2 { color: var(--orange); border-bottom-color: #fde68a; }
+  .sec-orange .badge { background: var(--orange); }
+  .sec-orange h3 { border-right-color: var(--orange); color: #92400e; }
+
+  .sec-purple h2 { color: var(--purple); border-bottom-color: #ddd6fe; }
+  .sec-purple .badge { background: var(--purple); }
+  .sec-purple h3 { border-right-color: var(--purple); color: #5b21b6; }
+
+  .sec-blue h2 { color: var(--blue); border-bottom-color: #bfdbfe; }
+  .sec-blue .badge { background: var(--blue); }
+  .sec-blue h3 { border-right-color: var(--blue); color: #1e40af; }
+
+  .sec-red h2 { color: var(--red); border-bottom-color: #fecaca; }
+  .sec-red .badge { background: var(--red); }
+  .sec-red h3 { border-right-color: var(--red); color: #991b1b; }
+
+  .sec-teal h2 { color: var(--teal); border-bottom-color: #99f6e4; }
+  .sec-teal .badge { background: var(--teal); }
+  .sec-teal h3 { border-right-color: var(--teal); color: #115e59; }
+
+  .sec-pink h2 { color: var(--pink); border-bottom-color: #fbcfe8; }
+  .sec-pink .badge { background: var(--pink); }
+  .sec-pink h3 { border-right-color: var(--pink); color: #9d174d; }
+
+  .sec-slate h2 { color: var(--slate); border-bottom-color: #cbd5e1; }
+  .sec-slate .badge { background: var(--slate); }
+  .sec-slate h3 { border-right-color: var(--slate); color: #1e293b; }
+
+  h3 {
+    font-size: 1.12rem;
+    margin: 18px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--blue);
+  }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul, ol {
+    margin: 8px 22px 14px 0;
+  }
+  li {
+    margin-bottom: 6px;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 0.93rem;
+  }
+
+  th {
+    background: var(--primary-dark);
+    color: #fff;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    font-weight: 700;
+  }
+
+  .sec-green th { background: var(--green); }
+  .sec-orange th { background: var(--orange); }
+  .sec-purple th { background: var(--purple); }
+  .sec-teal th { background: var(--teal); }
+  .sec-pink th { background: var(--pink); }
+  .sec-slate th { background: var(--slate); }
+
+  td {
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    vertical-align: middle;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  /* Boxes */
+  .box, .warn, .ok {
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin: 14px 0;
+    border-right: 5px solid;
+    font-size: 0.95rem;
+  }
+
+  .box {
+    background: #eff6ff;
+    border-right-color: #2563eb;
+    color: #1e3a8a;
+  }
+
+  .warn {
+    background: #fffbeb;
+    border-right-color: #d97706;
+    color: #78350f;
+  }
+
+  .ok {
+    background: #ecfdf5;
+    border-right-color: #059669;
+    color: #065f46;
+  }
+
+  /* LTR Code */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9em;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin: 14px 0;
+  }
+
+  /* SVG */
+  .svg-wrap {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 14px;
+    margin: 16px 0;
+    text-align: center;
+  }
+
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .svg-caption {
+    margin-top: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+  .flow-line.slow {
+    animation-duration: 2.2s;
+  }
+  .flow-line.fast {
+    animation-duration: 0.7s;
+  }
+
+  .pulse-dot {
+    animation: pulseDot 1.6s ease-in-out infinite;
+  }
+
+  .radar-ring {
+    animation: ringExpand 2s ease-out infinite;
+  }
+
+  .float-card {
+    animation: floatY 3s ease-in-out infinite;
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 1.5px solid #93c5fd;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 16px 0;
+  }
+
+  .exo-header {
+    font-weight: 800;
+    color: #1e40af;
+    margin-bottom: 8px;
+    font-size: 1.02rem;
+  }
+
+  .sol {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-right: 4px solid #059669;
+    border-radius: 8px;
+    font-size: 0.93rem;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 1px solid #cbd5e1;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .hero { padding: 28px 18px; }
+    .hero h1 { font-size: 1.5rem; }
+    section { padding: 18px 16px; }
+    h2 { font-size: 1.2rem; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 12px; }
+  }
+
+  /* Impression / PDF */
+  @page {
+    margin: 1.4cm;
+  }
+
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    body {
+      background: #fff !important;
+      font-size: 12px !important;
+      padding: 0 !important;
+      color: #000 !important;
+    }
+
+    .print-btn {
+      display: none !important;
+    }
+
+    .container {
+      max-width: 100% !important;
+      padding: 0 !important;
+    }
+
+    .hero {
+      background: #1e3a8a !important;
+      box-shadow: none !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    section, .toc, .box, .warn, .ok, pre, .exo-card, .svg-wrap, th, .badge, .chip {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table { font-size: 11px !important; }
+    pre { font-size: 11px !important; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px !important; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>الفصل 5: النمذجة المتقدمة والهندسة المعمارية</h1>
+    <p class="subtitle">دليل تطبيقي شامل في لغة القيود <strong>OCL</strong>، ومخططات المكونات (<strong>Component Diagrams</strong>)، ومخططات النشر (<strong>Deployment Diagrams</strong>) لتصميم أنظمة برمجية دقيقة وقابلة للتنفيذ.</p>
+    <div class="chips">
+      <span class="chip">لغة OCL</span>
+      <span class="chip">القيود (Constraints)</span>
+      <span class="chip">مخطط المكونات</span>
+      <span class="chip">مخطط النشر</span>
+      <span class="chip">العقد المادية والبرمجية</span>
+    </div>
+  </header>
+
+  <!-- TABLE DES MATIERES -->
+  <nav class="toc">
+    <div class="toc-title">📑 فهرس محتويات الدرس</div>
+    <ul class="toc-grid">
+      <li><a href="#sec-intro">1. تذكير بالقواعد والمفاهيم الأساسية</a></li>
+      <li><a href="#sec-ocl">2. لغة القيود OCL (الكتابة الشكلية)</a></li>
+      <li><a href="#sec-comp">3. مخططات المكونات (Component)</a></li>
+      <li><a href="#sec-deploy">4. مخططات النشر (Deployment)</a></li>
+      <li><a href="#sec-compare">5. مقارنة وتكامل المخططات</a></li>
+      <li><a href="#sec-errors">6. الأخطاء الشائعة والتنبيهات</a></li>
+      <li><a href="#sec-recap">7. جدول الملخص الشامل</a></li>
+      <li><a href="#sec-exos">8. تمارين محلولة وتمرين إضافي</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1: RAPPEL -->
+  <section id="sec-intro" class="sec-green">
+    <h2><span class="badge">1</span> تذكير بالقواعد والمفاهيم الأساسية</h2>
+    <p>قبل الدخول في التفاصيل المتقدمة، نحتاج إلى فهم المصطلحات الأساسية التي تربط بين <strong>النمذجة المنطقية</strong> و<strong>الهندسة المعمارية الفيزيائية</strong> في لغة <code class="ltr">UML</code>.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح بالعربية</th>
+            <th>المقابل بالفرنسية / الإنجليزية</th>
+            <th>التعريف المبسط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>لغة قيود الكائنات</strong></td>
+            <td><code class="ltr">OCL (Object Constraint Language)</code></td>
+            <td>لغة شكلية (نصية) غير غامضة تُستخدم لكتابة قواعد وقيود دقيقة على مخططات UML.</td>
+          </tr>
+          <tr>
+            <td><strong>الثابت (Invariant)</strong></td>
+            <td><code class="ltr">Invariant (inv)</code></td>
+            <td>شرط منطقي يجب أن يظل صحيحًا <strong>دائمًا</strong> لكل كائن من الصنف طوال دورة حياته.</td>
+          </tr>
+          <tr>
+            <td><strong>الشرط المسبق</strong></td>
+            <td><code class="ltr">Precondition (pre)</code></td>
+            <td>شرط يجب أن يتحقق <strong>قبل</strong> تنفيذ عملية (Method) معينة.</td>
+          </tr>
+          <tr>
+            <td><strong>الشرط اللاحق</strong></td>
+            <td><code class="ltr">Postcondition (post)</code></td>
+            <td>شرط يضمن النظام تحققه <strong>بعد</strong> انتهاء تنفيذ العملية.</td>
+          </tr>
+          <tr>
+            <td><strong>المكون البرمجي</strong></td>
+            <td><code class="ltr">Component</code></td>
+            <td>وحدة برمجية مستقلة وقابلة لإعادة الاستخدام تقدم واجهات (Interfaces) محددة.</td>
+          </tr>
+          <tr>
+            <td><strong>العقدة المادية</strong></td>
+            <td><code class="ltr">Node</code></td>
+            <td>مورد مادي أو بيئة تنفيذ (خادم، حاسوب، هاتف، حاوية) يُنشر عليها البرمجيات.</td>
+          </tr>
+          <tr>
+            <td><strong>المُصنَّع البرمجي (Artifact)</strong></td>
+            <td><code class="ltr">Artifact</code></td>
+            <td>ملف فعلي ناتج عن التطوير (مثل <code class="ltr">.jar</code>، <code class="ltr">.war</code>، <code class="ltr">.exe</code>) يُنشر داخل العقدة.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box">
+      <strong>💡 الفكرة الجوهرية:</strong> مخطط الأصناف (Class Diagram) وحده لا يكفي لتحديد كل القواعد الدقيقة (مثل: "لا يمكن أن يكون رصيد الحساب سالبًا") ولا يوضح أين ستوضع الملفات فعليًا على الخوادم. هنا يأتي دور <strong>OCL</strong> ومخططي <strong>المكونات</strong> و<strong>النشر</strong>.
+    </div>
+  </section>
+
+  <!-- SECTION 2: OCL -->
+  <section id="sec-ocl" class="sec-orange">
+    <h2><span class="badge">2</span> لغة القيود OCL (Object Constraint Language)</h2>
+
+    <h3>2.1 القاعدة العامة</h3>
+    <p>تُكتب عبارات <code class="ltr">OCL</code> دون آثار جانبية (Side-effect free)، أي أنها <strong>لا تغيّر</strong> حالة الكائنات بل تتحقق منها فقط. دائمًا ما نبدأ بتحديد السياق (<code class="ltr">context</code>) ثم نوع القيد (<code class="ltr">inv</code> أو <code class="ltr">pre</code> أو <code class="ltr">post</code>).</p>
+
+    <h3>2.2 مثال تطبيقي مفصل (حساب بنكي CompteBancaire)</h3>
+    <p>نريد نمذجة قواعد حساب بنكي يحتوي على الخاصية <code class="ltr">solde : Real</code> والعملية <code class="ltr">retirer(montant : Real)</code>:</p>
+    <pre>-- 1) الثابت: الرصيد لا يمكن أن يكون سالبًا أبدًا
+context CompteBancaire
+inv soldePositif : self.solde >= 0
+
+-- 2) الشرط المسبق: المبلغ المسحوب موجب ولا يتجاوز الرصيد
+context CompteBancaire::retirer(montant : Real)
+pre montantValide : montant > 0 and montant <= self.solde
+
+-- 3) الشرط اللاحق: الرصيد الجديد يساوي الرصيد القديم ناقص المبلغ
+context CompteBancaire::retirer(montant : Real)
+post soldeMisAJour : self.solde = self.solde@pre - montant</pre>
+
+    <h3>2.3 التحقق الحسابي خطوة بخطوة</h3>
+    <p>لنفترض أن لدينا حسابًا رصيده الحالي <code class="ltr">self.solde@pre = 5000</code> دج، ونريد تنفيذ <code class="ltr">retirer(1500)</code>:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الخطوة</th>
+            <th>العبارة المختبرة</th>
+            <th>التعويض الحسابي</th>
+            <th>النتيجة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1. قبل التنفيذ (<code class="ltr">inv</code>)</td>
+            <td><code class="ltr">self.solde >= 0</code></td>
+            <td><code class="ltr">5000 >= 0</code></td>
+            <td>✅ صحيح (<code class="ltr">true</code>)</td>
+          </tr>
+          <tr>
+            <td>2. الشرط المسبق (<code class="ltr">pre</code>)</td>
+            <td><code class="ltr">montant > 0 and montant <= self.solde</code></td>
+            <td><code class="ltr">1500 > 0 and 1500 <= 5000</code></td>
+            <td>✅ صحيح (<code class="ltr">true</code>)</td>
+          </tr>
+          <tr>
+            <td>3. حساب الرصيد الجديد</td>
+            <td><code class="ltr">solde = 5000 - 1500</code></td>
+            <td><code class="ltr">3500</code></td>
+            <td>قيمة جديدة</td>
+          </tr>
+          <tr>
+            <td>4. الشرط اللاحق (<code class="ltr">post</code>)</td>
+            <td><code class="ltr">self.solde = self.solde@pre - montant</code></td>
+            <td><code class="ltr">3500 = 5000 - 1500</code></td>
+            <td>✅ صحيح (<code class="ltr">true</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <strong>✅ التحقق النهائي:</strong> بما أن جميع الشروط (<code class="ltr">inv</code> و <code class="ltr">pre</code> و <code class="ltr">post</code>) أعطت القيمة <code class="ltr">true</code>، فإن العملية <strong>مقبولة وصحيحة</strong> والرصيد النهائي هو <strong>3500 دج</strong>.
+    </div>
+
+    <!-- SVG 1: Step by step OCL -->
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 200" role="img" aria-label="مخطط تدفق التحقق من قيود OCL خطوة بخطوة">
+        <defs>
+          <marker id="arrOrange" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#d97706"/>
+          </marker>
+        </defs>
+        <!-- Node 1: Pre -->
+        <rect x="20" y="55" width="130" height="80" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2.5"/>
+        <text x="85" y="88" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400e">1. الشرط المسبق</text>
+        <text x="85" y="110" text-anchor="middle" font-size="12" fill="#b45309">(pre)</text>
+        <circle cx="38" cy="70" r="4" fill="#10b981" class="pulse-dot"/>
+
+        <!-- Line 1-2 -->
+        <line x1="150" y1="95" x2="235" y2="95" stroke="#d97706" stroke-width="2.5" class="flow-line" marker-end="url(#arrOrange)"/>
+
+        <!-- Node 2: Execution -->
+        <rect x="245" y="45" width="150" height="100" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5" class="float-card"/>
+        <text x="320" y="85" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e40af">2. تنفيذ العملية</text>
+        <text x="320" y="108" text-anchor="middle" font-size="12" fill="#1d4ed8">retirer(1500)</text>
+        <text x="320" y="128" text-anchor="middle" font-size="11" fill="#475569">solde: 5000 → 3500</text>
+
+        <!-- Line 2-3 -->
+        <line x1="395" y1="95" x2="480" y2="95" stroke="#d97706" stroke-width="2.5" class="flow-line slow" marker-end="url(#arrOrange)"/>
+
+        <!-- Node 3: Post -->
+        <rect x="490" y="55" width="130" height="80" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+        <text x="555" y="88" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">3. الشرط اللاحق</text>
+        <text x="555" y="110" text-anchor="middle" font-size="12" fill="#047857">(post + inv)</text>
+        <circle cx="555" cy="122" r="6" fill="none" stroke="#10b981" stroke-width="2" class="radar-ring"/>
+
+        <!-- Moving Packets -->
+        <circle r="5" fill="#d97706">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="0s" path="M150,95 L235,95"/>
+        </circle>
+        <circle r="5" fill="#059669">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="0.8s" path="M395,95 L480,95"/>
+        </circle>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="1.4s" path="M150,95 L235,95"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 1: تدفق التحقق من قيود OCL (الشرط المسبق ← تنفيذ العملية ← الشرط اللاحق والثابت).</div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: COMPONENT DIAGRAM -->
+  <section id="sec-comp" class="sec-purple">
+    <h2><span class="badge">3</span> مخططات المكونات (Component Diagrams)</h2>
+    <p>يُوضح <strong>مخطط المكونات</strong> كيفية تقسيم النظام البرمجي إلى وحدات منطقية مستقلة (مكونات) وكيف تتواصل هذه الوحدات عبر <strong>الواجهات (Interfaces)</strong>.</p>
+
+    <h3>3.1 عناصر المخطط الأساسية</h3>
+    <ul>
+      <li><strong>الواجهة المقدَّمة (Provided Interface):</strong> تُرسم كدائرة كاملة (Lollipop) وتُعبّر عن الخدمات التي <em>يوفرها</em> المكون.</li>
+      <li><strong>الواجهة المطلوبة (Required Interface):</strong> تُرسم كنصف دائرة (Socket) وتُعبّر عن الخدمات التي <em>يحتاجها</em> المكون من غيره.</li>
+      <li><strong>التبعية (Dependency):</strong> سهم متقطع يُظهر اعتماد مكون على مكون آخر.</li>
+    </ul>
+
+    <!-- SVG 2: Global Component Diagram -->
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 230" role="img" aria-label="مخطط مكونات لنظام تجارة إلكترونية">
+        <!-- UI Component -->
+        <rect x="20" y="70" width="145" height="90" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
+        <rect x="135" y="80" width="20" height="12" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+        <rect x="135" y="96" width="20" height="12" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/>
+        <text x="85" y="102" text-anchor="middle" font-size="11" fill="#6d28d9">&laquo;component&raquo;</text>
+        <text x="85" y="124" text-anchor="middle" font-size="13" font-weight="bold" fill="#4c1d95">واجهة الويب</text>
+        <circle cx="36" cy="84" r="4" fill="#10b981" class="pulse-dot"/>
+
+        <!-- Order Component -->
+        <rect x="245" y="30" width="150" height="80" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="320" y="62" text-anchor="middle" font-size="11" fill="#1d4ed8">&laquo;component&raquo;</text>
+        <text x="320" y="84" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">إدارة الطلبات</text>
+
+        <!-- Auth Component -->
+        <rect x="245" y="130" width="150" height="80" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+        <text x="320" y="162" text-anchor="middle" font-size="11" fill="#0f766e">&laquo;component&raquo;</text>
+        <text x="320" y="184" text-anchor="middle" font-size="13" font-weight="bold" fill="#115e59">المصادقة</text>
+
+        <!-- DB Component -->
+        <rect x="475" y="70" width="145" height="90" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+        <text x="547" y="102" text-anchor="middle" font-size="11" fill="#047857">&laquo;component&raquo;</text>
+        <text x="547" y="124" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">وحدة البيانات</text>
+
+        <!-- Flow Lines -->
+        <line x1="165" y1="100" x2="245" y2="70" stroke="#7c3aed" stroke-width="2" class="flow-line"/>
+        <line x1="165" y1="130" x2="245" y2="170" stroke="#7c3aed" stroke-width="2" class="flow-line slow"/>
+        <line x1="395" y1="70" x2="475" y2="100" stroke="#2563eb" stroke-width="2" class="flow-line fast"/>
+        <line x1="395" y1="170" x2="475" y2="130" stroke="#0d9488" stroke-width="2" class="flow-line"/>
+
+        <!-- Lollipop/Socket dot -->
+        <circle cx="205" cy="85" r="6" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+        <circle cx="435" cy="85" r="6" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+
+        <!-- Animated Packets -->
+        <circle r="4.5" fill="#7c3aed">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="0s" path="M165,100 L245,70"/>
+        </circle>
+        <circle r="4.5" fill="#0d9488">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="0.6s" path="M165,130 L245,170"/>
+        </circle>
+        <circle r="4.5" fill="#059669">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="1.2s" path="M395,70 L475,100"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: مثال لمخطط مكونات يوضح الاعتماديات وتدفق الطلبات بين الوحدات البرمجية.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: DEPLOYMENT DIAGRAM -->
+  <section id="sec-deploy" class="sec-blue">
+    <h2><span class="badge">4</span> مخططات النشر (Deployment Diagrams)</h2>
+    <p>يُصف <strong>مخطط النشر</strong> الهندسة المعمارية <strong>الفيزيائية</strong> للنظام: أي الأجهزة (الخوادم، الحواسيب) الموجودة، وبروتوكولات الاتصال بينها، وأين يُنشر كل ملف برمجي (<code class="ltr">Artifact</code>).</p>
+
+    <!-- SVG 3: Deployment Architecture -->
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 220" role="img" aria-label="مخطط نشر فيزيائي ثلاثي الطبقات">
+        <!-- Client Node -->
+        <rect x="18" y="65" width="140" height="90" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>
+        <text x="88" y="92" text-anchor="middle" font-size="10" fill="#1e40af">&laquo;device&raquo;</text>
+        <text x="88" y="114" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">حاسوب العميل</text>
+        <text x="88" y="135" text-anchor="middle" font-size="11" fill="#475569">متصفح ويب</text>
+
+        <!-- App Server Node -->
+        <rect x="235" y="45" width="170" height="130" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+        <text x="320" y="72" text-anchor="middle" font-size="10" fill="#0f766e">&laquo;executionEnvironment&raquo;</text>
+        <text x="320" y="94" text-anchor="middle" font-size="13" font-weight="bold" fill="#115e59">خادم التطبيقات</text>
+        <rect x="255" y="110" width="130" height="44" rx="6" fill="#fff" stroke="#0d9488" stroke-width="1.5"/>
+        <text x="320" y="130" text-anchor="middle" font-size="11" fill="#0f766e">&laquo;artifact&raquo;</text>
+        <text x="320" y="145" text-anchor="middle" font-size="12" font-weight="bold" fill="#064e3b">app.war</text>
+
+        <!-- DB Server Node -->
+        <rect x="482" y="65" width="140" height="90" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="552" y="92" text-anchor="middle" font-size="10" fill="#b91c1c">&laquo;device&raquo;</text>
+        <text x="552" y="114" text-anchor="middle" font-size="13" font-weight="bold" fill="#991b1b">خادم البيانات</text>
+        <text x="552" y="135" text-anchor="middle" font-size="11" fill="#475569">PostgreSQL</text>
+
+        <!-- Links -->
+        <line x1="158" y1="110" x2="235" y2="110" stroke="#1d4ed8" stroke-width="2.5" class="flow-line"/>
+        <text x="196" y="100" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8">HTTPS</text>
+
+        <line x1="405" y1="110" x2="482" y2="110" stroke="#dc2626" stroke-width="2.5" class="flow-line fast"/>
+        <text x="443" y="100" text-anchor="middle" font-size="11" font-weight="bold" fill="#dc2626">TCP/5432</text>
+
+        <!-- Animated Packets -->
+        <circle r="5" fill="#1d4ed8">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="0s" path="M158,110 L235,110"/>
+        </circle>
+        <circle r="5" fill="#dc2626">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="0.6s" path="M405,110 L482,110"/>
+        </circle>
+        <circle r="5" fill="#0d9488">
+          <animateMotion dur="2s" repeatCount="indefinite" begin="1.2s" path="M235,110 L158,110"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 3: مخطط نشر ثلاثي الطبقات يربط حاسوب العميل بخادم التطبيقات وخادم قاعدة البيانات.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: COMPARISON -->
+  <section id="sec-compare" class="sec-teal">
+    <h2><span class="badge">5</span> مقارنة بين مخطط المكونات ومخطط النشر</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المعيار</th>
+            <th>مخطط المكونات (Component)</th>
+            <th>مخطط النشر (Deployment)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>الهدف الأساسي</strong></td>
+            <td>تنظيم الكود والوحدات البرمجية منطقيًا</td>
+            <td>توزيع الملفات على الأجهزة المادية</td>
+          </tr>
+          <tr>
+            <td><strong>العنصر الرئيسي</strong></td>
+            <td>المكون (<code class="ltr">Component</code>) والواجهات</td>
+            <td>العقدة (<code class="ltr">Node</code>) والمصنَّعات (<code class="ltr">Artifact</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>طبيعة الروابط</strong></td>
+            <td>تبعيات برمجية وواجهات مطلوبة/مقدمة</td>
+            <td>مسارات اتصال فيزيائية (<code class="ltr">HTTPS</code>, <code class="ltr">TCP/IP</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 6: COMMON ERRORS -->
+  <section id="sec-errors" class="sec-red">
+    <h2><span class="badge">6</span> الأخطاء الشائعة والتنبيهات</h2>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ 1 (في OCL):</strong> كتابة تعليمات تُغيّر القيم داخل قيد <code class="ltr">OCL</code> مثل <code class="ltr">self.solde := self.solde - 10</code>. لغة OCL هي لغة <strong>استعلام وتحقق فقط</strong>، وليست لغة برمجة إجرائية.
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ 2 (في مخطط المكونات):</strong> الخلط بين الواجهة المقدَّمة (دائرة كاملة) والواجهة المطلوبة (نصف دائرة). تذكر: الدائرة تُعطِي الخدمة، ونصف الدائرة يطلبها.
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ 3 (في مخطط النشر):</strong> وضع الأصناف (<code class="ltr">Classes</code>) مباشرة داخل الخوادم بدلاً من المصنّعات البرمجية (<code class="ltr">Artifacts</code> مثل <code class="ltr">.jar</code> أو <code class="ltr">.exe</code>).
+    </div>
+  </section>
+
+  <!-- SECTION 7: RECAP -->
+  <section id="sec-recap" class="sec-slate">
+    <h2><span class="badge">7</span> جدول الملخص الشامل</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المحور</th>
+            <th>الكلمة المفتاحية / الرمز</th>
+            <th>الدور</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>OCL الثابت</td>
+            <td><code class="ltr">inv</code></td>
+            <td>شرط دائم الصحة للكائن</td>
+          </tr>
+          <tr>
+            <td>OCL العمليات</td>
+            <td><code class="ltr">pre</code> / <code class="ltr">post</code> / <code class="ltr">@pre</code></td>
+            <td>التحقق قبل العملية وبعدها</td>
+          </tr>
+          <tr>
+            <td>مخطط المكونات</td>
+            <td><code class="ltr">&laquo;component&raquo;</code></td>
+            <td>هيكلة الوحدات البرمجية واعتمادياتها</td>
+          </tr>
+          <tr>
+            <td>مخطط النشر</td>
+            <td><code class="ltr">&laquo;device&raquo;</code> / <code class="ltr">&laquo;artifact&raquo;</code></td>
+            <td>توزيع البرمجيات على العتاد الفيزيائي</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 8: EXERCISES -->
+  <section id="sec-exos" class="sec-pink">
+    <h2><span class="badge">8</span> تمارين محلولة وتمرين إضافي</h2>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 1: كتابة ثابت OCL</div>
+      <p>اكتب قيدًا بلغة <code class="ltr">OCL</code> يضمن أن عمر الطالب في الصنف <code class="ltr">Etudiant</code> (الخاصية <code class="ltr">age : Integer</code>) يكون محصورًا بين 17 و 40 سنة.</p>
+      <div class="sol">
+        <strong>الحل:</strong>
+        <pre>context Etudiant
+inv ageValide : self.age >= 17 and self.age <= 40</pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 2: شرط مسبق ولاحق</div>
+      <p>في الصنف <code class="ltr">Produit</code>، لدينا <code class="ltr">stock : Integer</code> والعملية <code class="ltr">vendre(qte : Integer)</code>. اكتب <code class="ltr">pre</code> و <code class="ltr">post</code>.</p>
+      <div class="sol">
+        <strong>الحل:</strong>
+        <pre>context Produit::vendre(qte : Integer)
+pre : qte > 0 and qte <= self.stock
+post : self.stock = self.stock@pre - qte</pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 3: مخطط المكونات</div>
+      <p>إذا كان مكون <em>إدارة الطلبات</em> يستدعي خدمة من مكون <em>الدفع</em>، أي نوع من الواجهات يرسم عند مكون الدفع؟</p>
+      <div class="sol">
+        <strong>الحل:</strong> يُرسم عند مكون الدفع <strong>واجهة مقدَّمة (Provided Interface)</strong> على شكل دائرة كاملة (Lollipop).
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 4: مخطط النشر</div>
+      <p>أين نضع الملف <code class="ltr">service-paiement.jar</code> في مخطط النشر؟</p>
+      <div class="sol">
+        <strong>الحل:</strong> يُوضع داخل عقدة خادم التطبيقات (<code class="ltr">&laquo;executionEnvironment&raquo;</code>) بصفته مصنّعًا برمجيًا (<code class="ltr">&laquo;artifact&raquo;</code>).
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">⭐ تمرين إضافي: صحيح أم خطأ</div>
+      <ol>
+        <li>يمكن للشرط اللاحق (<code class="ltr">post</code>) مقارنة القيمة القديمة بالحديثة باستخدام <code class="ltr">@pre</code>.</li>
+        <li>يُستعمل مخطط النشر لإظهار الوراثة بين الأصناف (<code class="ltr">Classes</code>).</li>
+      </ol>
+      <div class="sol">
+        <strong>الحل:</strong> (1) <strong>صحيح</strong>. (2) <strong>خطأ</strong> (مخطط الأصناف هو الذي يُظهر الوراثة، أما النشر فيُظهر البنية المادية).
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    تم إعداد هذا الدرس بعناية ليكون مرجعًا واضحًا ومنظمًا — <strong>جاهز للطباعة بصيغة PDF</strong> عبر الزر العلوي.
+  </footer>
+
+</div>
+</body>
+</html>

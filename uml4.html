@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الرابع: النمذجة الديناميكية (التفاعلات والسلوكيات) — UML</title>
+<style>
+  :root {
+    --blue: #1d4ed8;
+    --blue-bg: #eff6ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --orange: #d97706;
+    --orange-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --teal: #0d9488;
+    --teal-bg: #f0fdfa;
+    --pink: #db2777;
+    --pink-bg: #fdf2f8;
+    --slate: #475569;
+    --slate-bg: #f8fafc;
+    --dark: #0f172a;
+    --border: #cbd5e1;
+    --text: #1e293b;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: #f1f5f9;
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+    padding-bottom: 40px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 9999;
+    background: linear-gradient(135deg, #1d4ed8, #0f172a);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.35);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -40; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.85; }
+    100% { r: 24; opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.4s linear infinite;
+  }
+  .flow-line-slow {
+    stroke-dasharray: 10 8;
+    animation: flowDash 2.4s linear infinite;
+  }
+  .flow-line-fast {
+    stroke-dasharray: 6 4;
+    animation: flowDash 0.8s linear infinite;
+  }
+  .live-dot {
+    animation: pulseDot 1.6s ease-in-out infinite;
+  }
+  .radar-ring {
+    animation: ringExpand 2.2s ease-out infinite;
+  }
+  .float-icon {
+    animation: floatY 3.2s ease-in-out infinite;
+  }
+
+  /* Hero Header */
+  .hero {
+    background: linear-gradient(-45deg, #0f172a, #1d4ed8, #0284c7, #3730a3);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.7s ease both;
+    color: #fff;
+    padding: 40px 28px;
+    border-radius: 18px;
+    margin-top: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 12px 30px rgba(29, 78, 216, 0.25);
+    text-align: center;
+  }
+  .hero .tag {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.16);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255,255,255,0.28);
+  }
+  .hero h1 {
+    font-size: 28px;
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+  .hero p {
+    font-size: 16px;
+    opacity: 0.92;
+    max-width: 720px;
+    margin: 0 auto 20px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* TOC */
+  .toc {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-right: 5px solid var(--blue);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    animation: fadeInUp 0.8s ease both;
+  }
+  .toc h2 {
+    font-size: 18px;
+    color: var(--blue);
+    margin-bottom: 12px;
+    border: none;
+    padding: 0;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 20px;
+    list-style: none;
+  }
+  .toc-grid a {
+    color: var(--text);
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 6px;
+    display: block;
+    transition: background 0.2s, color 0.2s;
+    font-weight: 500;
+  }
+  .toc-grid a:hover {
+    background: var(--blue-bg);
+    color: var(--blue);
+  }
+
+  /* Sections */
+  section.card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    animation: fadeInUp 0.9s ease both;
+  }
+
+  h2.sec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  .c-slate h2.sec-title { color: var(--slate); border-bottom-color: #cbd5e1; }
+  .c-slate .badge { background: var(--slate); }
+  .c-slate h3 { border-right-color: var(--slate); color: var(--slate); }
+
+  .c-blue h2.sec-title { color: var(--blue); border-bottom-color: #bfdbfe; }
+  .c-blue .badge { background: var(--blue); }
+  .c-blue h3 { border-right-color: var(--blue); color: var(--blue); }
+
+  .c-green h2.sec-title { color: var(--green); border-bottom-color: #a7f3d0; }
+  .c-green .badge { background: var(--green); }
+  .c-green h3 { border-right-color: var(--green); color: var(--green); }
+
+  .c-orange h2.sec-title { color: var(--orange); border-bottom-color: #fde68a; }
+  .c-orange .badge { background: var(--orange); }
+  .c-orange h3 { border-right-color: var(--orange); color: var(--orange); }
+
+  .c-purple h2.sec-title { color: var(--purple); border-bottom-color: #ddd6fe; }
+  .c-purple .badge { background: var(--purple); }
+  .c-purple h3 { border-right-color: var(--purple); color: var(--purple); }
+
+  .c-red h2.sec-title { color: var(--red); border-bottom-color: #fecaca; }
+  .c-red .badge { background: var(--red); }
+  .c-red h3 { border-right-color: var(--red); color: var(--red); }
+
+  .c-teal h2.sec-title { color: var(--teal); border-bottom-color: #99f6e4; }
+  .c-teal .badge { background: var(--teal); }
+  .c-teal h3 { border-right-color: var(--teal); color: var(--teal); }
+
+  .c-pink h2.sec-title { color: var(--pink); border-bottom-color: #fbcfe8; }
+  .c-pink .badge { background: var(--pink); }
+  .c-pink h3 { border-right-color: var(--pink); color: var(--pink); }
+
+  h3 {
+    font-size: 17px;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--blue);
+  }
+
+  p {
+    margin-bottom: 10px;
+  }
+
+  ul, ol {
+    margin: 8px 24px 14px 0;
+  }
+  li {
+    margin-bottom: 6px;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: center;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    vertical-align: middle;
+  }
+  thead th {
+    background: var(--blue);
+    color: #fff;
+    font-weight: 600;
+  }
+  .c-slate thead th { background: var(--slate); }
+  .c-green thead th { background: var(--green); }
+  .c-orange thead th { background: var(--orange); }
+  .c-purple thead th { background: var(--purple); }
+  .c-red thead th { background: var(--red); }
+  .c-teal thead th { background: var(--teal); }
+  .c-pink thead th { background: var(--pink); }
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 14px 0;
+    font-size: 14.5px;
+    border-right: 5px solid;
+  }
+  .box {
+    background: var(--blue-bg);
+    border-right-color: var(--blue);
+    color: #1e3a8a;
+  }
+  .warn {
+    background: var(--orange-bg);
+    border-right-color: var(--orange);
+    color: #78350f;
+  }
+  .ok {
+    background: var(--green-bg);
+    border-right-color: var(--green);
+    color: #064e3b;
+  }
+
+  /* Code Blocks */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92em;
+  }
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 18px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 14px 0;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 18px 0;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 13.5px;
+    color: #475569;
+    font-weight: 600;
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 2px solid var(--pink);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    background: #fff;
+  }
+  .exo-card h4 {
+    color: var(--pink);
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+  .sol {
+    background: var(--green-bg);
+    border-right: 4px solid var(--green);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  .sol strong.sol-title {
+    color: var(--green);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 24px;
+    padding: 16px;
+    border-top: 1px solid #cbd5e1;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .hero { padding: 28px 16px; margin-top: 56px; }
+    .hero h1 { font-size: 22px; }
+    section.card { padding: 18px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 13px; }
+  }
+
+  /* Print / PDF */
+  @page {
+    margin: 1.4cm;
+  }
+  @media print {
+    body {
+      background: #fff;
+      font-size: 12px;
+      padding: 0;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    .hero {
+      background: #1d4ed8 !important;
+      margin-top: 0;
+      padding: 24px;
+      box-shadow: none;
+    }
+    * {
+      animation: none !important;
+      transition: none !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    section.card {
+      box-shadow: none;
+      border-color: #cbd5e1;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    table { font-size: 11px; }
+    pre { font-size: 11px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; }
+    h2, h3 { page-break-after: avoid; }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+    }
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="tag">لغة النمذجة الموحدة (UML) — المستوى التمهيدي</div>
+    <h1>الفصل الرابع: النمذجة الديناميكية<br>(التفاعلات والسلوكيات)</h1>
+    <p>كيف نصف حركة النظام مع مرور الوقت؟ تعلّم بأسلوب مبسّط مخططات التتابع، التواصل، النشاط، والحالات والانتقالات مع أمثلة عملية ورسوم تفاعلية.</p>
+    <div class="chips">
+      <span class="chip">⏱️ مخطط التتابع (Sequence)</span>
+      <span class="chip">🕸️ مخطط التواصل (Communication)</span>
+      <span class="chip">🔀 مخطط النشاط (Activity)</span>
+      <span class="chip">🔄 مخطط الحالات (State Machine)</span>
+    </div>
+  </header>
+
+  <!-- TOC -->
+  <nav class="toc" aria-label="فهرس المحتويات">
+    <h2>📑 فهرس الدرس</h2>
+    <ul class="toc-grid">
+      <li><a href="#sec1">1. تذكير بالمفاهيم الأساسية والمصطلحات</a></li>
+      <li><a href="#sec2">2. مخططات التتابع (Diagrammes de séquences)</a></li>
+      <li><a href="#sec3">3. مخططات التواصل (Diagrammes de communication)</a></li>
+      <li><a href="#sec4">4. مخططات النشاط (Diagrammes d'activités)</a></li>
+      <li><a href="#sec5">5. مخططات الحالات والانتقالات (États-transitions)</a></li>
+      <li><a href="#sec6">6. الأخطاء الشائعة (3 فخاخ يجب تجنبها)</a></li>
+      <li><a href="#sec7">7. الجدول التلخيصي والمقارنة الشاملة</a></li>
+      <li><a href="#sec8">8. تمارين محلولة + تمرين إضافي (صحيح/خطأ)</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1: BASICS -->
+  <section id="sec1" class="card c-slate">
+    <h2 class="sec-title"><span class="badge">1</span> تذكير بالمفاهيم الأساسية والمصطلحات</h2>
+    <p>بينما تصف <strong>النمذجة الثابتة (Statique)</strong> — مثل مخطط الفئات — بنية النظام الثابتة، تركز <strong>النمذجة الديناميكية (Dynamique)</strong> على <strong>كيف يتفاعل النظام ويتغير بمرور الوقت</strong> استجابةً للأحداث.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح (عربي)</th>
+            <th>المصطلح (فرنسي / إنجليزي)</th>
+            <th>التعريف البسيط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>الكائن</strong></td>
+            <td>Objet / Object</td>
+            <td>نسخة حقيقية من فئة (مثل: <code class="ltr">user1 : Client</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>خط الحياة</strong></td>
+            <td>Ligne de vie / Lifeline</td>
+            <td>خط عمودي متقطع يمثل وجود الكائن خلال الزمن.</td>
+          </tr>
+          <tr>
+            <td><strong>الرسالة</strong></td>
+            <td>Message</td>
+            <td>طلب أو إشعار يرسله كائن إلى آخر (مثل: استدعاء دالة).</td>
+          </tr>
+          <tr>
+            <td><strong>الحدث</strong></td>
+            <td>Événement / Event</td>
+            <td>واقعة تحفّز انتقال الكائن من حالة إلى أخرى (مثل: نقرة زر).</td>
+          </tr>
+          <tr>
+            <td><strong>الحالة</strong></td>
+            <td>État / State</td>
+            <td>وضعية معينة يعيشها الكائن لفترة زمنية (مثل: «في الانتظار»).</td>
+          </tr>
+          <tr>
+            <td><strong>الشرط الحارس</strong></td>
+            <td>Garde / Guard</td>
+            <td>شرط منطقي بين معقوفتين مثل <code class="ltr">[solde &gt;= montant]</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 210" role="img" aria-label="نظرة شاملة على مخططات النمذجة الديناميكية الأربعة في UML">
+        <defs>
+          <marker id="arrSlate" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#475569"/>
+          </marker>
+        </defs>
+        <!-- Central Node -->
+        <rect x="215" y="16" width="210" height="44" rx="10" fill="#1e293b"/>
+        <text x="320" y="43" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">النمذجة الديناميكية (UML)</text>
+        <circle cx="232" cy="38" r="5" fill="#22c55e" class="live-dot"/>
+
+        <!-- Connecting Flow Lines -->
+        <path d="M320,60 L320,86 L95,86 L95,112" fill="none" stroke="#1d4ed8" stroke-width="2.2" class="flow-line"/>
+        <path d="M320,60 L320,86 L245,86 L245,112" fill="none" stroke="#059669" stroke-width="2.2" class="flow-line-slow"/>
+        <path d="M320,60 L320,86 L395,86 L395,112" fill="none" stroke="#d97706" stroke-width="2.2" class="flow-line"/>
+        <path d="M320,60 L320,86 L545,86 L545,112" fill="none" stroke="#7c3aed" stroke-width="2.2" class="flow-line-fast"/>
+
+        <!-- 4 Boxes -->
+        <g class="float-icon">
+          <rect x="25" y="114" width="140" height="72" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="95" y="142" text-anchor="middle" fill="#1d4ed8" font-size="13" font-weight="bold">مخطط التتابع</text>
+          <text x="95" y="164" text-anchor="middle" fill="#334155" font-size="11">الترتيب الزمني للرسائل</text>
+        </g>
+
+        <g>
+          <rect x="175" y="114" width="140" height="72" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+          <text x="245" y="142" text-anchor="middle" fill="#059669" font-size="13" font-weight="bold">مخطط التواصل</text>
+          <text x="245" y="164" text-anchor="middle" fill="#334155" font-size="11">البنية والروابط بين الكائنات</text>
+        </g>
+
+        <g class="float-icon">
+          <rect x="325" y="114" width="140" height="72" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+          <text x="395" y="142" text-anchor="middle" fill="#d97706" font-size="13" font-weight="bold">مخطط النشاط</text>
+          <text x="395" y="164" text-anchor="middle" fill="#334155" font-size="11">تدفق التحكم والخوارزميات</text>
+        </g>
+
+        <g>
+          <rect x="475" y="114" width="140" height="72" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+          <text x="545" y="142" text-anchor="middle" fill="#7c3aed" font-size="13" font-weight="bold">الحالات والانتقالات</text>
+          <text x="545" y="164" text-anchor="middle" fill="#334155" font-size="11">دورة حياة كائن واحد</text>
+        </g>
+
+        <!-- Animated packets -->
+        <circle r="4.5" fill="#1d4ed8">
+          <animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M320,60 L320,86 L95,86 L95,112"/>
+        </circle>
+        <circle r="4.5" fill="#d97706">
+          <animateMotion dur="2.4s" begin="0.8s" repeatCount="indefinite" path="M320,60 L320,86 L395,86 L395,112"/>
+        </circle>
+        <circle r="4.5" fill="#7c3aed">
+          <animateMotion dur="2.4s" begin="1.4s" repeatCount="indefinite" path="M320,60 L320,86 L545,86 L545,112"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 1: خريطة شاملة للمخططات الديناميكية الأربعة في لغة UML.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: SEQUENCE DIAGRAM -->
+  <section id="sec2" class="card c-blue">
+    <h2 class="sec-title"><span class="badge">2</span> مخططات التتابع (Diagrammes de séquences)</h2>
+    <div class="box">
+      <strong>القاعدة البسيطة:</strong> يصف مخطط التتابع <strong>التبادل الزمني للرسائل</strong> بين الكائنات. نقرأ الزمن فيه من <strong>الأعلى إلى الأسفل</strong>.
+    </div>
+
+    <h3>مثال عملي خطوة بخطوة: تسجيل الدخول إلى تطبيق</h3>
+    <p>لنفرض أن المستخدم يريد تسجيل الدخول، فتتحقق قاعدة البيانات من كلمة المرور:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الخطوة</th>
+            <th>المرسِل ← المستقبِل</th>
+            <th>الرسالة</th>
+            <th>النوع</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>المستخدم ← الواجهة</td>
+            <td><code class="ltr">saisir(email, pass)</code></td>
+            <td>متزامنة (Synchrones)</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>الواجهة ← الخادم</td>
+            <td><code class="ltr">verifier(email, pass)</code></td>
+            <td>متزامنة</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>الخادم ← الواجهة</td>
+            <td><code class="ltr">retour: OK / Erreur</code></td>
+            <td>رسالة رد (Retour)</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>الواجهة ← المستخدم</td>
+            <td><code class="ltr">afficherAccueil()</code></td>
+            <td>رسالة رد</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 270" role="img" aria-label="مخطط تتابع لتسجيل الدخول يوضح خطوط الحياة والرسائل المتبادلة">
+        <defs>
+          <marker id="arrBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#1d4ed8"/>
+          </marker>
+          <marker id="arrGray" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,1 L7,4 L0,7" fill="none" stroke="#475569" stroke-width="1.5"/>
+          </marker>
+        </defs>
+        <!-- Headers -->
+        <rect x="440" y="14" width="120" height="36" rx="8" fill="#1d4ed8"/>
+        <text x="500" y="37" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">المستخدم</text>
+
+        <rect x="260" y="14" width="120" height="36" rx="8" fill="#0284c7"/>
+        <text x="320" y="37" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">الواجهة (UI)</text>
+
+        <rect x="80" y="14" width="120" height="36" rx="8" fill="#0f172a"/>
+        <text x="140" y="37" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">الخادم (Server)</text>
+
+        <!-- Lifelines -->
+        <line x1="500" y1="50" x2="500" y2="250" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+        <line x1="320" y1="50" x2="320" y2="250" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+        <line x1="140" y1="50" x2="140" y2="250" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+
+        <!-- Activation boxes -->
+        <rect x="313" y="88" width="14" height="122" fill="#bfdbfe" stroke="#1d4ed8"/>
+        <rect x="133" y="128" width="14" height="44" fill="#cbd5e1" stroke="#0f172a"/>
+
+        <!-- Messages -->
+        <line x1="500" y1="90" x2="328" y2="90" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrBlue)" class="flow-line"/>
+        <text x="414" y="82" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="bold">1: saisir(email, pass)</text>
+
+        <line x1="313" y1="130" x2="148" y2="130" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrBlue)" class="flow-line"/>
+        <text x="230" y="122" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="bold">2: verifier()</text>
+
+        <line x1="148" y1="170" x2="313" y2="170" stroke="#475569" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrGray)"/>
+        <text x="230" y="162" text-anchor="middle" fill="#475569" font-size="11">3: retour: OK</text>
+
+        <line x1="313" y1="210" x2="500" y2="210" stroke="#475569" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrGray)"/>
+        <text x="414" y="202" text-anchor="middle" fill="#475569" font-size="11">4: afficherAccueil()</text>
+
+        <!-- Moving message packets -->
+        <circle r="4.5" fill="#1d4ed8">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M500,90 L328,90"/>
+        </circle>
+        <circle r="4.5" fill="#0284c7">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M313,130 L148,130"/>
+        </circle>
+        <circle r="4.5" fill="#059669">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M148,170 L313,170"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: مخطط تتابع لتسجيل الدخول — تتجه الرسائل من الأعلى إلى الأسفل مع مرور الزمن.</div>
+    </div>
+
+    <div class="ok">
+      <strong>تحقق عددي (زمن الاستجابة الكلي):</strong> إذا استغرقت الخطوة (1) = <code class="ltr">150 ms</code>، الخطوة (2) = <code class="ltr">200 ms</code>، الخطوة (3) = <code class="ltr">180 ms</code>، والخطوة (4) = <code class="ltr">70 ms</code>، فإن الزمن الإجمالي هو:
+      <pre>T_total = 150 + 200 + 180 + 70 = 600 ms (0.6 s)</pre>
+    </div>
+  </section>
+
+  <!-- SECTION 3: COMMUNICATION DIAGRAM -->
+  <section id="sec3" class="card c-green">
+    <h2 class="sec-title"><span class="badge">3</span> مخططات التواصل (Diagrammes de communication)</h2>
+    <div class="box" style="background: var(--green-bg); border-right-color: var(--green); color:#064e3b;">
+      <strong>القاعدة البسيطة:</strong> مخطط التواصل هو <strong>بديل بصري</strong> لمخطط التتابع، يركز على <strong>العلاقات البنيوية بين الكائنات</strong> ويستخدم أرقاماً متسلسلة (<code class="ltr">1</code>، <code class="ltr">1.1</code>، <code class="ltr">2</code>) بدلاً من المحور الزمني العمودي.
+    </div>
+
+    <h3>مثال عملي: طلب منتج من متجر إلكتروني</h3>
+    <ul>
+      <li>الزبون يرسل الرسالة <code class="ltr">1: passerCommande()</code> إلى نظام الطلب.</li>
+      <li>نظام الطلب يرسل الرسالة الفرعية <code class="ltr">1.1: verifierStock()</code> إلى المخزن.</li>
+      <li>نظام الطلب يرسل الرسالة <code class="ltr">2: payer()</code> إلى خدمة الدفع.</li>
+    </ul>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 220" role="img" aria-label="مخطط تواصل يوضح الروابط البنيوية وترقيم الرسائل بين الزبون ونظام الطلب والمخزن والدفع">
+        <!-- Objects -->
+        <rect x="470" y="80" width="130" height="50" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+        <text x="535" y="110" text-anchor="middle" fill="#065f46" font-size="13" font-weight="bold">الزبون</text>
+
+        <rect x="255" y="80" width="130" height="50" rx="10" fill="#059669"/>
+        <text x="320" y="110" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">نظام الطلب</text>
+
+        <rect x="40" y="25" width="130" height="50" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+        <text x="105" y="55" text-anchor="middle" fill="#065f46" font-size="13" font-weight="bold">المخزن</text>
+
+        <rect x="40" y="135" width="130" height="50" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+        <text x="105" y="165" text-anchor="middle" fill="#065f46" font-size="13" font-weight="bold">خدمة الدفع</text>
+
+        <!-- Links -->
+        <line x1="470" y1="105" x2="385" y2="105" stroke="#059669" stroke-width="2.5" class="flow-line"/>
+        <text x="427" y="92" text-anchor="middle" fill="#064e3b" font-size="11" font-weight="bold">← 1: commander()</text>
+
+        <line x1="255" y1="95" x2="170" y2="55" stroke="#059669" stroke-width="2.5" class="flow-line-slow"/>
+        <text x="215" y="60" text-anchor="middle" fill="#064e3b" font-size="11" font-weight="bold">1.1: stock()</text>
+
+        <line x1="255" y1="115" x2="170" y2="155" stroke="#059669" stroke-width="2.5" class="flow-line"/>
+        <text x="215" y="152" text-anchor="middle" fill="#064e3b" font-size="11" font-weight="bold">2: payer()</text>
+
+        <!-- Moving packets -->
+        <circle r="5" fill="#059669">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M470,105 L385,105"/>
+        </circle>
+        <circle r="5" fill="#10b981">
+          <animateMotion dur="2s" begin="0.7s" repeatCount="indefinite" path="M255,95 L170,55"/>
+        </circle>
+        <circle r="5" fill="#047857">
+          <animateMotion dur="2s" begin="1.3s" repeatCount="indefinite" path="M255,115 L170,155"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 3: مخطط التواصل — نعتمد على الترقيم (<code class="ltr">1</code>, <code class="ltr">1.1</code>, <code class="ltr">2</code>) لفهم الترتيب.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: ACTIVITY DIAGRAM -->
+  <section id="sec4" class="card c-orange">
+    <h2 class="sec-title"><span class="badge">4</span> مخططات النشاط (Diagrammes d'activités)</h2>
+    <div class="box" style="background: var(--orange-bg); border-right-color: var(--orange); color:#78350f;">
+      <strong>القاعدة البسيطة:</strong> يمثل مخطط النشاط <strong>تدفق التحكم والخوارزمية</strong> (مثل المخطط الانسيابي Organigramme)، ويسمح أيضاً بإظهار <strong>التنفيذ المتوازي (Fork / Join)</strong> والقرارات (<code class="ltr">[نعم / لا]</code>).
+    </div>
+
+    <h3>مثال عملي: التحقق من الدفع</h3>
+    <ol>
+      <li>نبدأ من <strong>نقطة البداية</strong> (دائرة سوداء ممتلئة).</li>
+      <li>النشاط الأول: <strong>فحص السلة</strong>.</li>
+      <li>معيّن القرار (Décision): هل الرصيد كافٍ؟
+        <ul>
+          <li><code class="ltr">[نعم]</code> ← تأكيد الطلب ← النهاية.</li>
+          <li><code class="ltr">[لا]</code> ← رفض الدفع ← النهاية.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 240" role="img" aria-label="مخطط نشاط لعملية الدفع مع عقدة قرار ومخرجين">
+        <!-- Start Node -->
+        <circle cx="570" cy="115" r="14" fill="#0f172a"/>
+        <circle cx="570" cy="115" r="14" fill="none" stroke="#d97706" stroke-width="2" class="radar-ring"/>
+
+        <!-- Step 1 -->
+        <rect x="400" y="90" width="120" height="50" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+        <text x="460" y="120" text-anchor="middle" fill="#92400e" font-size="13" font-weight="bold">فحص السلة</text>
+
+        <!-- Decision Diamond -->
+        <polygon points="310,75 355,115 310,155 265,115" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+        <text x="310" y="119" text-anchor="middle" fill="#78350f" font-size="11" font-weight="bold">رصيد كافٍ؟</text>
+
+        <!-- Yes Path -->
+        <rect x="95" y="30" width="125" height="46" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="157" y="58" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="bold">تأكيد الطلب</text>
+
+        <!-- No Path -->
+        <rect x="95" y="154" width="125" height="46" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="157" y="182" text-anchor="middle" fill="#991b1b" font-size="12.5" font-weight="bold">رفض الدفع</text>
+
+        <!-- End Node -->
+        <circle cx="38" cy="115" r="16" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+        <circle cx="38" cy="115" r="10" fill="#0f172a"/>
+
+        <!-- Flow Arrows -->
+        <line x1="556" y1="115" x2="520" y2="115" stroke="#d97706" stroke-width="2.2" class="flow-line"/>
+        <line x1="400" y1="115" x2="355" y2="115" stroke="#d97706" stroke-width="2.2" class="flow-line"/>
+
+        <path d="M310,75 L310,53 L220,53" fill="none" stroke="#059669" stroke-width="2.2" class="flow-line"/>
+        <text x="268" y="45" text-anchor="middle" fill="#059669" font-size="11" font-weight="bold">[نعم]</text>
+
+        <path d="M310,155 L310,177 L220,177" fill="none" stroke="#dc2626" stroke-width="2.2" class="flow-line"/>
+        <text x="268" y="194" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="bold">[لا]</text>
+
+        <path d="M95,53 L38,53 L38,99" fill="none" stroke="#059669" stroke-width="2"/>
+        <path d="M95,177 L38,177 L38,131" fill="none" stroke="#dc2626" stroke-width="2"/>
+
+        <!-- Animated packets -->
+        <circle r="4.5" fill="#d97706">
+          <animateMotion dur="2.2s" begin="0s" repeatCount="indefinite" path="M556,115 L355,115"/>
+        </circle>
+        <circle r="4.5" fill="#059669">
+          <animateMotion dur="2.2s" begin="0.8s" repeatCount="indefinite" path="M310,75 L310,53 L220,53"/>
+        </circle>
+        <circle r="4.5" fill="#dc2626">
+          <animateMotion dur="2.2s" begin="1.4s" repeatCount="indefinite" path="M310,155 L310,177 L220,177"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 4: مخطط النشاط — معيّن القرار يوجّه التدفق حسب تحقق الشرط الحارس.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: STATE MACHINE DIAGRAM -->
+  <section id="sec5" class="card c-purple">
+    <h2 class="sec-title"><span class="badge">5</span> مخططات الحالات والانتقالات (États-transitions)</h2>
+    <div class="box" style="background: var(--purple-bg); border-right-color: var(--purple); color:#4c1d95;">
+      <strong>القاعدة البسيطة:</strong> يصف <strong>دورة حياة كائن واحد</strong> عبر الحالات التي يمر بها والانتقالات التي تحفّزها الأحداث.
+    </div>
+
+    <h3>مثال عملي: دورة حياة «طلب شراء»</h3>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 160" role="img" aria-label="مخطط حالات وانتقالات لدورة حياة طلب الشراء من جديد إلى تم التسليم">
+        <!-- Start -->
+        <circle cx="595" cy="80" r="11" fill="#4c1d95"/>
+        <!-- States -->
+        <rect x="465" y="55" width="95" height="50" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.2"/>
+        <text x="512" y="85" text-anchor="middle" fill="#4c1d95" font-size="13" font-weight="bold">جديد</text>
+
+        <rect x="305" y="55" width="105" height="50" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.2"/>
+        <text x="357" y="85" text-anchor="middle" fill="#4c1d95" font-size="13" font-weight="bold">قيد التجهيز</text>
+
+        <rect x="145" y="55" width="105" height="50" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.2"/>
+        <text x="197" y="85" text-anchor="middle" fill="#4c1d95" font-size="13" font-weight="bold">تم الشحن</text>
+
+        <!-- End -->
+        <circle cx="50" cy="80" r="15" fill="none" stroke="#4c1d95" stroke-width="2.5"/>
+        <circle cx="50" cy="80" r="9" fill="#4c1d95"/>
+
+        <!-- Transitions -->
+        <line x1="584" y1="80" x2="560" y2="80" stroke="#7c3aed" stroke-width="2.2"/>
+        <line x1="465" y1="80" x2="410" y2="80" stroke="#7c3aed" stroke-width="2.2" class="flow-line"/>
+        <text x="437" y="68" text-anchor="middle" fill="#5b21b6" font-size="10.5" font-weight="bold">دفع</text>
+
+        <line x1="305" y1="80" x2="250" y2="80" stroke="#7c3aed" stroke-width="2.2" class="flow-line"/>
+        <text x="277" y="68" text-anchor="middle" fill="#5b21b6" font-size="10.5" font-weight="bold">إرسال</text>
+
+        <line x1="145" y1="80" x2="65" y2="80" stroke="#7c3aed" stroke-width="2.2" class="flow-line"/>
+        <text x="105" y="68" text-anchor="middle" fill="#5b21b6" font-size="10.5" font-weight="bold">تسليم</text>
+
+        <!-- Moving dots -->
+        <circle r="4.5" fill="#7c3aed">
+          <animateMotion dur="2.6s" begin="0s" repeatCount="indefinite" path="M560,80 L65,80"/>
+        </circle>
+        <circle r="4.5" fill="#a855f7">
+          <animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path="M560,80 L65,80"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 5: مخطط الحالات والانتقالات — يمر كائن «الطلب» عبر حالات متعاقبة بسبب الأحداث.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: COMMON ERRORS -->
+  <section id="sec6" class="card c-red">
+    <h2 class="sec-title"><span class="badge">6</span> الأخطاء الشائعة (3 فخاخ يجب تجنبها)</h2>
+
+    <div class="warn">
+      <strong>فخ 1 — الخلط بين مخطط التتابع ومخطط التواصل:</strong>
+      كلاهما يعرض تفاعلات الكائنات، لكن لا تضع أرقاماً هرمية معقدة (<code class="ltr">1.1.2</code>) في مخطط التتابع لأن الترتيب فيه زمني عمودي بالفعل.
+    </div>
+
+    <div class="warn">
+      <strong>فخ 2 — استخدام مخطط الحالات لوصف عدة كائنات معاً:</strong>
+      مخطط الحالات يخص <strong>كائناً واحداً فقط</strong> (مثل «طلب» أو «باب»). إذا أردت وصف عدة كائنات تتعاون، استعمل مخطط التتابع أو النشاط.
+    </div>
+
+    <div class="warn">
+      <strong>فخ 3 — نسيان الشروط الحارسة في معيّن القرار:</strong>
+      في مخطط النشاط، يجب وضع شروط متعارضة (مثل <code class="ltr">[نعم]</code> و <code class="ltr">[لا]</code>) على كل سهم خارج من عقدة القرار، وإلا أصبح التدفق غامضاً.
+    </div>
+  </section>
+
+  <!-- SECTION 7: SUMMARY TABLE -->
+  <section id="sec7" class="card c-teal">
+    <h2 class="sec-title"><span class="badge">7</span> الجدول التلخيصي والمقارنة الشاملة</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المخطط</th>
+            <th>الهدف الأساسي</th>
+            <th>العنصر المحوري</th>
+            <th>متى نستخدمه؟</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>التتابع (Sequence)</strong></td>
+            <td>الترتيب الزمني للرسائل</td>
+            <td>خط الحياة + الأسهم الزمنية</td>
+            <td>عند شرح سيناريو خطوة بخطوة.</td>
+          </tr>
+          <tr>
+            <td><strong>التواصل (Communication)</strong></td>
+            <td>البنية والروابط بين الكائنات</td>
+            <td>الروابط + الترقيم المتسلسل</td>
+            <td>عند التركيز على من يتصل بمن.</td>
+          </tr>
+          <tr>
+            <td><strong>النشاط (Activity)</strong></td>
+            <td>تدفق التحكم والخوارزميات</td>
+            <td>الأنشطة + القرارات + التوازي</td>
+            <td>لتمثيل منطق عمل أو إجراءات معقدة.</td>
+          </tr>
+          <tr>
+            <td><strong>الحالات (State Machine)</strong></td>
+            <td>دورة حياة كائن واحد</td>
+            <td>الحالات + الأحداث + الانتقالات</td>
+            <td>عندما يغير كائن سلوكه حسب حالته.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 8: EXERCISES -->
+  <section id="sec8" class="card c-pink">
+    <h2 class="sec-title"><span class="badge">8</span> تمارين محلولة للتدريب</h2>
+
+    <div class="exo-card">
+      <h4>تمرين 1: أي مخطط نختار؟</h4>
+      <p>أراد مهندس وصف المراحل التي يمر بها «جهاز صراف آلي» من لحظة إدخال البطاقة حتى استلام النقود ككائن واحد. ما المخطط الأنسب؟</p>
+      <div class="sol">
+        <strong class="sol-title">الحل:</strong>
+        المخطط الأنسب هو <strong>مخطط الحالات والانتقالات (State Machine)</strong> لأنه يركز على دورة حياة كائن واحد واستجابته للأحداث.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 2: قراءة مخطط التتابع</h4>
+      <p>في مخطط تتابع، كيف نميّز بين الرسالة المتزامنة (الطلب) ورسالة الرد (Retour)؟</p>
+      <div class="sol">
+        <strong class="sol-title">الحل:</strong>
+        تُرسم الرسالة المتزامنة بـ <strong>خط متصل</strong> ورأس سهم ممتلئ، بينما تُرسم رسالة الرد بـ <strong>خط متقطع</strong> ورأس سهم مفتوح.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 3: حساب زمن التنفيذ في مخطط النشاط</h4>
+      <p>إذا كان لدينا نشاطان متتاليان زمنهما <code class="ltr">4s</code> و <code class="ltr">6s</code>، فما هو الزمن الإجمالي؟ وماذا لو نُفّذا بالتوازي (Fork / Join)؟</p>
+      <div class="sol">
+        <strong class="sol-title">الحل:</strong>
+        على التوالي: <code class="ltr">4 + 6 = 10 s</code>.<br>
+        على التوازي: <code class="ltr">max(4, 6) = 6 s</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 4: ترقيم مخطط التواصل</h4>
+      <p>ما معنى أن تكون الرسالة مرقمة بالرمز <code class="ltr">2.1</code> في مخطط التواصل؟</p>
+      <div class="sol">
+        <strong class="sol-title">الحل:</strong>
+        يعني أنها <strong>أول رسالة فرعية</strong> يتم إرسالها نتيجة تنفيذ الرسالة رقم <code class="ltr">2</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين إضافي (صحيح أم خطأ؟)</h4>
+      <ol>
+        <li>في مخطط التتابع، يُقرأ الزمن من الأسفل إلى الأعلى.</li>
+        <li>يمكن لمخطط النشاط تمثيل التوازي باستخدام قضبان Fork / Join.</li>
+        <li>مخطط الحالات يصف عادةً دورة حياة كائن واحد.</li>
+      </ol>
+      <div class="sol">
+        <strong class="sol-title">الحل:</strong>
+        1) <strong>خطأ</strong> (يُقرأ الزمن من الأعلى إلى الأسفل). — 2) <strong>صحيح</strong>. — 3) <strong>صحيح</strong>.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    الفصل الرابع: النمذجة الديناميكية (UML) — صفحة تعليمية مستقلة <strong>prête à imprimer en PDF</strong>.
+  </footer>
+
+</div>
+</body>
+</html>
