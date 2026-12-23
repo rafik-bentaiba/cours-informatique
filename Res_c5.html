@@ -3,466 +3,528 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>نموذج OSI — درس شامل ومبسّط</title>
+<title>درس الشبكات المتقدمة : DNS, DHCP, Routage, VLAN, NAT, Pare-feu</title>
 <style>
-  /* ===== المتغيرات اللونية ===== */
   :root {
-    --green: #2e7d32;
-    --orange: #ef6c00;
-    --purple: #7b1fa2;
-    --blue: #1565c0;
-    --red: #c62828;
-    --teal: #00838f;
-    --pink: #ad1457;
-    --slate: #37474f;
-    --indigo: #4338ca;
-    --amber: #b45309;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --c-blue: #2563eb;
+    --c-green: #16a34a;
+    --c-orange: #ea580c;
+    --c-purple: #7c3aed;
+    --c-red: #dc2626;
+    --c-teal: #0d9488;
+    --c-pink: #db2777;
+    --c-slate: #334155;
   }
 
-  * { box-sizing: border-box; }
-
-  html, body {
+  * {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
   }
 
   body {
     font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
-    background: #f5f7fa;
-    color: #1a2332;
+    background-color: var(--bg);
+    color: var(--text);
     line-height: 1.75;
-    direction: rtl;
-    font-size: 15px;
+    padding: 20px;
+    font-size: 16px;
   }
 
-  /* ===== زر الطباعة ===== */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--surface);
+    padding: 32px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+  }
+
+  /* Print Button */
   .print-btn {
     position: fixed;
-    top: 14px;
-    left: 14px;
-    z-index: 9999;
-    background: linear-gradient(135deg, #1565c0, #42a5f5);
+    top: 18px;
+    left: 18px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
     color: #fff;
     border: none;
-    padding: 11px 18px;
-    border-radius: 10px;
+    padding: 12px 20px;
+    border-radius: 50px;
     font-family: inherit;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 15px;
+    font-weight: bold;
     cursor: pointer;
-    box-shadow: 0 6px 18px rgba(21, 101, 192, 0.35);
-    transition: transform .2s ease, box-shadow .2s ease;
-  }
-  .print-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(21, 101, 192, 0.45);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
   }
 
-  /* ===== Hero ===== */
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.45);
+  }
+
+  /* Mandatory CSS Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes flowDash {
+    to { stroke-dashoffset: -24; }
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.85; }
+    100% { r: 22; opacity: 0; }
+  }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes shimmer {
+    0% { opacity: 0.75; }
+    50% { opacity: 1; }
+    100% { opacity: 0.75; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 6 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+
+  .flow-line.slow {
+    animation-duration: 2.2s;
+  }
+
+  .flow-line.fast {
+    animation-duration: 0.7s;
+  }
+
+  .live-dot {
+    animation: pulseDot 1.5s infinite ease-in-out;
+  }
+
+  .radar-ring {
+    animation: ringExpand 2s infinite ease-out;
+  }
+
+  .float-elem {
+    animation: floatY 3s infinite ease-in-out;
+  }
+
+  /* Hero */
   .hero {
-    background: linear-gradient(135deg, #0b3d91 0%, #1565c0 25%, #42a5f5 50%, #1565c0 75%, #0b3d91 100%);
+    background: linear-gradient(120deg, #1e3a8a, #2563eb, #0284c7, #1d4ed8);
     background-size: 200% 200%;
-    animation: heroShift 14s ease infinite;
-    color: #fff;
-    padding: 60px 20px 50px;
+    animation: heroShift 8s ease infinite, fadeInUp 0.6s ease-out;
+    color: #ffffff;
+    padding: 36px 28px;
+    border-radius: 14px;
     text-align: center;
-    position: relative;
-    overflow: hidden;
+    margin-bottom: 28px;
   }
-  .hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(circle at 20% 30%, rgba(255,255,255,.12), transparent 40%),
-      radial-gradient(circle at 80% 70%, rgba(255,255,255,.10), transparent 45%);
-    pointer-events: none;
-  }
+
   .hero h1 {
-    margin: 0 0 12px;
-    font-size: 34px;
-    letter-spacing: 0.5px;
-    animation: fadeInUp .9s ease both;
-    position: relative;
+    font-size: 2.15rem;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
   }
+
   .hero p {
-    margin: 0 auto 24px;
-    max-width: 700px;
-    font-size: 16px;
+    font-size: 1.1rem;
     opacity: 0.95;
-    animation: fadeInUp 1.1s ease both;
-    position: relative;
+    margin-bottom: 20px;
   }
+
   .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
     justify-content: center;
-    position: relative;
-    animation: fadeInUp 1.3s ease both;
+    gap: 10px;
   }
+
   .chip {
-    background: rgba(255,255,255,.18);
-    border: 1px solid rgba(255,255,255,.35);
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
     padding: 6px 14px;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: 0.9rem;
     font-weight: 600;
-    backdrop-filter: blur(4px);
   }
 
-  /* ===== جدول المحتويات ===== */
+  /* TOC */
   .toc {
-    max-width: 880px;
-    margin: 26px auto;
-    padding: 22px 26px;
-    background: #fff;
-    border-radius: 14px;
-    box-shadow: 0 6px 22px rgba(15, 23, 42, .07);
-    animation: fadeInUp .8s ease both;
-    page-break-inside: avoid;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    animation: fadeInUp 0.7s ease-out;
   }
-  .toc h2 {
-    margin: 0 0 14px;
-    color: #0b3d91;
-    font-size: 20px;
-    border: none;
-    padding: 0;
-  }
-  .toc ol {
-    columns: 2;
-    column-gap: 26px;
-    margin: 0;
-    padding-right: 18px;
-  }
-  .toc li {
-    margin: 6px 0;
-    break-inside: avoid;
-    font-size: 14px;
-  }
-  .toc a {
-    color: #1565c0;
-    text-decoration: none;
-    border-bottom: 1px dashed #90caf9;
-  }
-  .toc a:hover { color: #0d47a1; border-bottom-color: #0d47a1; }
 
-  /* ===== الحاويات ===== */
-  main {
-    max-width: 920px;
-    margin: 0 auto;
-    padding: 0 16px 40px;
+  .toc-title {
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: var(--c-slate);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
-  section.sec {
-    background: #fff;
-    margin: 22px 0;
-    padding: 26px 26px 22px;
-    border-radius: 14px;
-    box-shadow: 0 4px 18px rgba(15, 23, 42, .06);
-    animation: fadeInUp .7s ease both;
-    border-top: 4px solid var(--c);
+
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 18px;
   }
-  section.sec > h2 {
+
+  .toc a {
+    text-decoration: none;
+    color: #1e40af;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+
+  .toc a:hover {
+    background: #e0e7ff;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 38px;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 0 0 18px;
-    font-size: 22px;
-    color: var(--c);
-    border: none;
-    padding: 0;
-    page-break-after: avoid;
   }
-  h2 .num {
+
+  .badge {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: var(--c);
     color: #fff;
-    font-size: 16px;
-    font-weight: 700;
-    box-shadow: 0 3px 10px rgba(0,0,0,.15);
+    font-size: 1rem;
+    font-weight: bold;
     flex-shrink: 0;
   }
+
   h3 {
-    color: var(--c);
-    font-size: 17px;
-    margin: 22px 0 10px;
+    font-size: 1.18rem;
+    margin: 20px 0 10px;
     padding-right: 12px;
-    border-right: 5px solid var(--c);
-    page-break-after: avoid;
-  }
-  h4 {
-    color: #334155;
-    font-size: 15px;
-    margin: 14px 0 6px;
+    border-right: 4px solid currentColor;
   }
 
-  /* ألوان الأقسام */
-  .s1  { --c: var(--green); }
-  .s2  { --c: var(--orange); }
-  .s3  { --c: var(--purple); }
-  .s4  { --c: var(--blue); }
-  .s5  { --c: var(--red); }
-  .s6  { --c: var(--teal); }
-  .s7  { --c: var(--pink); }
-  .s8  { --c: var(--slate); }
-  .s9  { --c: var(--amber); }
-  .s10 { --c: var(--indigo); }
-  .s11 { --c: #0e7490; }
-  .s12 { --c: #15803d; }
-  .s13 { --c: #6d28d9; }
-  .s14 { --c: #c2410c; }
-  .s15 { --c: var(--red); }
-  .s16 { --c: var(--slate); }
-  .s17 { --c: var(--teal); }
+  /* Section Colors */
+  .sec-blue h2, .sec-blue h3 { color: var(--c-blue); }
+  .sec-blue .badge { background: var(--c-blue); }
 
-  /* ===== الجداول ===== */
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 14px auto;
-    font-size: 13.5px;
-    page-break-inside: avoid;
-  }
-  thead th {
-    background: var(--c);
-    color: #fff;
-    padding: 9px 8px;
-    font-weight: 700;
-    text-align: center;
-    border: 1px solid var(--c);
-  }
-  tbody td {
-    border: 1px solid #d6dee6;
-    padding: 8px;
-    text-align: center;
-    vertical-align: middle;
-  }
-  tbody tr:nth-child(even) { background: #f8fafc; }
-  tbody tr:hover { background: #eef6ff; }
-  table.plain thead th { background: #475569; border-color: #475569; }
+  .sec-green h2, .sec-green h3 { color: var(--c-green); }
+  .sec-green .badge { background: var(--c-green); }
 
-  /* ===== الصناديق ===== */
-  .box, .warn, .ok {
-    padding: 13px 16px;
-    border-radius: 10px;
-    margin: 14px 0;
-    font-size: 14px;
-    page-break-inside: avoid;
-  }
-  .box  { background: #e3f2fd; border-right: 5px solid #1976d2; }
-  .warn { background: #fff8e1; border-right: 5px solid #f9a825; }
-  .ok   { background: #e8f5e9; border-right: 5px solid #2e7d32; }
-  .box strong, .warn strong, .ok strong { color: #1a2332; }
+  .sec-orange h2, .sec-orange h3 { color: var(--c-orange); }
+  .sec-orange .badge { background: var(--c-orange); }
 
-  /* ===== الكود ===== */
-  pre {
-    background: #1e293b;
-    color: #e2e8f0;
-    padding: 14px 16px;
-    border-radius: 10px;
-    border-right: 5px solid #38bdf8;
-    direction: ltr;
-    unicode-bidi: embed;
-    text-align: left;
-    overflow-x: auto;
-    font-family: "Consolas", "Courier New", monospace;
-    font-size: 12.5px;
-    line-height: 1.6;
-    margin: 12px 0;
-    page-break-inside: avoid;
+  .sec-purple h2, .sec-purple h3 { color: var(--c-purple); }
+  .sec-purple .badge { background: var(--c-purple); }
+
+  .sec-teal h2, .sec-teal h3 { color: var(--c-teal); }
+  .sec-teal .badge { background: var(--c-teal); }
+
+  .sec-red h2, .sec-red h3 { color: var(--c-red); }
+  .sec-red .badge { background: var(--c-red); }
+
+  .sec-pink h2, .sec-pink h3 { color: var(--c-pink); }
+  .sec-pink .badge { background: var(--c-pink); }
+
+  .sec-slate h2, .sec-slate h3 { color: var(--c-slate); }
+  .sec-slate .badge { background: var(--c-slate); }
+
+  p {
+    margin-bottom: 12px;
   }
+
+  ul.styled-list {
+    margin: 10px 24px 16px 0;
+  }
+
+  ul.styled-list li {
+    margin-bottom: 6px;
+  }
+
+  /* LTR Code & Math */
   code.ltr {
     direction: ltr;
     unicode-bidi: embed;
     display: inline-block;
-    font-family: "Consolas", "Courier New", monospace;
-    background: #eef2f7;
+    background: #f1f5f9;
+    color: #be123c;
     padding: 1px 6px;
     border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
     font-size: 0.92em;
+    border: 1px solid #e2e8f0;
+  }
+
+  .math-ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    font-family: "Consolas", "Courier New", monospace;
+    font-weight: bold;
     color: #0f172a;
   }
 
-  /* ===== SVG ===== */
-  .svg-wrap {
-    max-width: 640px;
-    margin: 18px auto;
-    padding: 10px;
-    background: #fff;
-    border-radius: 14px;
-    box-shadow: 0 3px 14px rgba(15, 23, 42, .08);
-    page-break-inside: avoid;
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 14px 0;
   }
+
+  .kw { color: #38bdf8; }
+  .val { color: #fde047; }
+  .ok-c { color: #4ade80; }
+  .err-c { color: #f87171; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.95rem;
+    text-align: center;
+  }
+
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+  }
+
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 14px 0;
+    border-right: 5px solid;
+  }
+
+  .box {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+
+  .warn {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #713f12;
+  }
+
+  .ok {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+
+  .box-title {
+    font-weight: bold;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 18px 0;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  }
+
   .svg-wrap svg {
+    max-width: 640px;
     width: 100%;
     height: auto;
     display: block;
-  }
-  .svg-caption {
-    text-align: center;
-    font-size: 12px;
-    color: #64748b;
-    margin-top: 8px;
-    font-style: italic;
+    margin: 0 auto;
   }
 
-  /* ===== التمارين ===== */
-  .exo-card {
-    border: 1px solid #cbd5e1;
-    border-right: 5px solid var(--c);
-    background: #fff;
-    padding: 15px 17px;
-    border-radius: 10px;
-    margin: 16px 0;
-    page-break-inside: avoid;
-    font-size: 14px;
-  }
-  .exo-card h4 {
-    margin: 0 0 8px;
-    color: var(--c);
-    font-size: 15px;
-  }
-  .sol {
-    background: #f0fdf4;
-    border-right: 4px solid #16a34a;
-    padding: 10px 13px;
+  .svg-caption {
     margin-top: 10px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: var(--muted);
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 2px solid #cbd5e1;
+    border-right: 6px solid var(--c-pink);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+    background: #fff;
+  }
+
+  .exo-header {
+    font-weight: bold;
+    font-size: 1.08rem;
+    color: var(--c-pink);
+    margin-bottom: 8px;
+  }
+
+  .sol {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #f0fdf4;
+    border: 1px dashed #16a34a;
     border-radius: 8px;
-    font-size: 13px;
     color: #14532d;
   }
-  .sol strong { color: #166534; }
 
-  /* ===== التذييل ===== */
+  .sol-title {
+    font-weight: bold;
+    color: #15803d;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Footer */
   footer {
     text-align: center;
-    padding: 22px 16px 40px;
-    color: #64748b;
-    font-size: 13px;
-    border-top: 1px solid #e2e8f0;
-    margin-top: 20px;
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
   }
 
-  /* ===== الحركات ===== */
-  @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(22px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes heroShift {
-    0%, 100% { background-position: 0% 50%; }
-    50%      { background-position: 100% 50%; }
-  }
-  @keyframes flowDash {
-    to { stroke-dashoffset: -40; }
-  }
-  @keyframes pulseDot {
-    0%, 100% { opacity: 1; }
-    50%      { opacity: 0.35; }
-  }
-  @keyframes ringExpand {
-    from { r: 6;  opacity: 0.9; }
-    to   { r: 28; opacity: 0;   }
-  }
-  @keyframes floatY {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-6px); }
-  }
-  @keyframes shimmer {
-    0%   { background-position: -200% 0; }
-    100% { background-position: 200% 0; }
+  /* Responsive */
+  @media (max-width: 680px) {
+    body { padding: 10px; }
+    .container { padding: 18px; }
+    .hero h1 { font-size: 1.65rem; }
+    .print-btn {
+      position: static;
+      display: block;
+      width: 100%;
+      margin-bottom: 14px;
+      border-radius: 10px;
+    }
   }
 
-  .flow-line {
-    stroke-dasharray: 8 6;
-    animation: flowDash 1.2s linear infinite;
-  }
-  .flow-line.slow { animation-duration: 2.4s; }
-  .flow-line.fast { animation-duration: 0.7s; }
-
-  .pulse { animation: pulseDot 1.6s ease-in-out infinite; }
-  .float { animation: floatY 3s ease-in-out infinite; }
-
-  /* ===== الاستجابة ===== */
-  @media (max-width: 640px) {
-    body { font-size: 14px; }
-    .hero h1 { font-size: 26px; }
-    .hero p { font-size: 14px; }
-    .toc ol { columns: 1; }
-    section.sec { padding: 18px 14px 16px; }
-    section.sec > h2 { font-size: 19px; }
-    .print-btn { padding: 9px 13px; font-size: 13px; }
+  /* Print Styles */
+  @page {
+    margin: 1.4cm;
   }
 
-  /* ===== إعدادات الصفحة ===== */
-  @page { margin: 1.4cm; }
-
-  /* ===== الطباعة ===== */
   @media print {
     * {
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-    }
-    html, body { background: #fff !important; }
-    body { font-size: 12px; }
-    .print-btn { display: none !important; }
-
-    .hero {
-      background: #0b3d91 !important;
-      animation: none !important;
-      padding: 22px 12px !important;
-    }
-    .hero h1 { font-size: 22px !important; }
-    .hero p { font-size: 11.5px !important; }
-    .chips { gap: 6px; }
-    .chip { font-size: 10px; padding: 3px 9px; }
-
-    .toc { padding: 12px 16px; margin: 10px auto; }
-    .toc h2 { font-size: 15px; }
-    .toc li { font-size: 11px; margin: 3px 0; }
-    .toc ol { columns: 2; }
-
-    section.sec {
-      padding: 12px 14px 10px;
-      margin: 12px 0;
-      box-shadow: none;
-      border: 1px solid #cbd5e1;
-      border-top-width: 3px;
-      animation: none !important;
-      page-break-inside: auto;
-    }
-    section.sec > h2 { font-size: 15px; margin-bottom: 10px; }
-    h2 .num { width: 24px; height: 24px; font-size: 12px; }
-    h3 { font-size: 13px; margin: 12px 0 6px; }
-    h4 { font-size: 12px; }
-
-    table { font-size: 11px; page-break-inside: avoid; }
-    thead th { padding: 5px 4px; }
-    tbody td { padding: 4px 5px; }
-
-    pre { font-size: 11px; padding: 8px 10px; page-break-inside: avoid; }
-    code.ltr { font-size: 10.5px; }
-
-    .box, .warn, .ok { font-size: 11.5px; padding: 8px 10px; page-break-inside: avoid; }
-
-    .exo-card { font-size: 11.5px; padding: 10px 12px; page-break-inside: avoid; }
-    .sol { font-size: 11px; padding: 7px 10px; }
-
-    h2, h3 { page-break-after: avoid; }
-    .svg-wrap { page-break-inside: avoid; box-shadow: none; border: 1px solid #e2e8f0; }
-    .svg-caption { font-size: 10px; }
-
-    /* إيقاف كل الحركات */
-    *, *::before, *::after,
-    svg * {
       animation: none !important;
       transition: none !important;
     }
-    .flow-line { stroke-dasharray: none !important; }
+
+    body {
+      background: #fff;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .container {
+      box-shadow: none;
+      padding: 0;
+      max-width: 100%;
+    }
+
+    .print-btn {
+      display: none !important;
+    }
+
+    .hero {
+      background: #1d4ed8 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .badge, th, pre, .box, .warn, .ok, .exo-card, svg {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table { font-size: 11px; }
+    pre { font-size: 11px; padding: 10px 14px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; padding: 10px 14px; }
   }
 </style>
 </head>
@@ -470,1363 +532,502 @@
 
 <button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
 
-<!-- ==================== HERO ==================== -->
-<header class="hero">
-  <h1>نموذج OSI — الإطار المرجعي لشبكات الحاسوب</h1>
-  <p>درس شامل يشرح البنية الطبقية السبع، والتغليف، ووحدات البيانات (PDU)، والبروتوكولات والأجهزة المرتبطة بكل طبقة، مع مقارنة عملية مع نموذج TCP/IP.</p>
-  <div class="chips">
-    <span class="chip">النموذج المرجعي</span>
-    <span class="chip">7 طبقات</span>
-    <span class="chip">منظمة ISO</span>
-    <span class="chip">التغليف (Encapsulation)</span>
-    <span class="chip">PDU</span>
-    <span class="chip">TCP/IP</span>
-    <span class="chip">اتصال أفقي وعمودي</span>
-  </div>
-</header>
-
-<!-- ==================== جدول المحتويات ==================== -->
-<nav class="toc">
-  <h2>📑 جدول المحتويات</h2>
-  <ol>
-    <li><a href="#s1">تعريف النموذج ودوره</a></li>
-    <li><a href="#s2">لمحة تاريخية ومنظمة ISO</a></li>
-    <li><a href="#s3">البنية الطبقية السبع</a></li>
-    <li><a href="#s4">الطبقة 1: الفيزيائية</a></li>
-    <li><a href="#s5">الطبقة 2: ربط البيانات</a></li>
-    <li><a href="#s6">الطبقة 3: الشبكة</a></li>
-    <li><a href="#s7">الطبقة 4: النقل</a></li>
-    <li><a href="#s8">الطبقة 5: الجلسة</a></li>
-    <li><a href="#s9">الطبقة 6: التقديم</a></li>
-    <li><a href="#s10">الطبقة 7: التطبيق</a></li>
-    <li><a href="#s11">التغليف وإزالة التغليف</a></li>
-    <li><a href="#s12">وحدات البيانات والبروتوكولات والأجهزة</a></li>
-    <li><a href="#s13">الاتصال الأفقي والعمودي</a></li>
-    <li><a href="#s14">المقارنة مع نموذج TCP/IP</a></li>
-    <li><a href="#s15">الأخطاء الشائعة</a></li>
-    <li><a href="#s16">الجدول الملخص النهائي</a></li>
-    <li><a href="#s17">تمارين محلولة</a></li>
-  </ol>
-</nav>
-
-<main>
-
-<!-- ==================== القسم 1 ==================== -->
-<section class="sec s1" id="s1">
-  <h2><span class="num">1</span> تعريف النموذج ودوره</h2>
-
-  <h3>1.1 التعريف</h3>
-  <p>
-    <strong>نموذج OSI</strong> (اختصار <span dir="ltr">Open Systems Interconnection</span>، أي «ربط الأنظمة المفتوحة»)
-    هو <strong>إطار مرجعي نظري</strong> وضعه المعهد الدولي للتقييس (ISO) لتقسيم عملية الاتصال الشبكي بين حاسوبين
-    إلى <strong>سبع طبقات</strong>، لكل طبقة مسؤولية محددة تتعامل معها عبر واجهات واضحة.
-  </p>
-
-  <h3>1.2 دور النموذج</h3>
-  <ul>
-    <li>توفير <strong>لغة مشتركة</strong> بين المصنّعين والمهندسين لوصف الشبكات.</li>
-    <li>فصل المشكلات الكبيرة إلى مشكلات أصغر قابلة للحل.</li>
-    <li>تمكين <strong>التوافقية (interoperability)</strong> بين أجهزة من شركات مختلفة.</li>
-    <li>تسهيل التعليم والتشخيص (troubleshooting) خطوة بخطوة.</li>
-  </ul>
-
-  <div class="box">
-    <strong>💡 ملاحظة مهمة:</strong> نموذج OSI <em>ليس بروتوكولاً</em> ولا برنامجًا؛
-    إنه <strong>مرجع وصفي</strong>. البروتوكولات الحقيقية (HTTP، TCP، IP، Ethernet...) تُصنَّف ضمن طبقاته.
-  </div>
-
-  <h3>1.3 المفاهيم الأساسية (جدول تمهيدي)</h3>
-  <table>
-    <thead>
-      <tr>
-        <th>المصطلح</th>
-        <th>معناه</th>
-        <th>مثال</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><td>الطبقة (Layer)</td><td>مستوى وظيفي في النموذج</td><td>الطبقة 3 = الشبكة</td></tr>
-      <tr><td>البروتوكول (Protocol)</td><td>قواعد الحوار بين طرفين في نفس الطبقة</td><td>HTTP، IP، TCP</td></tr>
-      <tr><td>الواجهة (Interface)</td><td>الحد بين طبقتين متجاورتين</td><td>API بين L4 و L3</td></tr>
-      <tr><td>PDU</td><td>وحدة بيانات البروتوكول</td><td>مقطع، حزمة، إطار، بت</td></tr>
-      <tr><td>التغليف (Encapsulation)</td><td>إضافة ترويسة لكل طبقة</td><td>TCP Header + Data</td></tr>
-      <tr><td>الهيكل (Header)</td><td>معلومات تحكم تُضاف في بداية البيانات</td><td>IP Header</td></tr>
-    </tbody>
-  </table>
-
-  <div class="svg-wrap">
-    <svg viewBox="0 0 600 220" role="img" aria-label="مخطط يوضح فكرة التقسيم إلى طبقات">
-      <rect x="180" y="20" width="240" height="40" rx="8" fill="#2e7d32"/>
-      <text x="300" y="45" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">نظام اتصال واحد</text>
-
-      <path d="M300 60 L300 85" stroke="#64748b" stroke-width="2" class="flow-line"/>
-      <polygon points="300,85 294,77 306,77" fill="#64748b"/>
-
-      <g>
-        <rect x="40"  y="100" width="120" height="34" rx="6" fill="#1565c0"/>
-        <text x="100" y="122" text-anchor="middle" fill="#fff" font-size="12">تطبيقات المستخدم</text>
-
-        <rect x="180" y="100" width="120" height="34" rx="6" fill="#7b1fa2"/>
-        <text x="240" y="122" text-anchor="middle" fill="#fff" font-size="12">نقل البيانات</text>
-
-        <rect x="320" y="100" width="120" height="34" rx="6" fill="#00838f"/>
-        <text x="380" y="122" text-anchor="middle" fill="#fff" font-size="12">التوجيه</text>
-
-        <rect x="460" y="100" width="120" height="34" rx="6" fill="#c62828"/>
-        <text x="520" y="122" text-anchor="middle" fill="#fff" font-size="12">الوسط الفيزيائي</text>
-      </g>
-
-      <text x="300" y="180" text-anchor="middle" fill="#475569" font-size="12">فكرة OSI: تقسيم الاتصال إلى 7 طبقات، كل طبقة تخدم التي فوقها وتستفيد من التي تحتها.</text>
-
-      <circle cx="100" cy="117" r="4" fill="#22c55e" class="pulse">
-        <animateMotion dur="3s" repeatCount="indefinite" path="M100 117 L300 117 L520 117"/>
-      </circle>
-    </svg>
-    <div class="svg-caption">شكل 1: فكرة التقسيم الطبقيفي نموذج OSI</div>
-  </div>
-</section>
-
-<!-- ==================== القسم 2 ==================== -->
-<section class="sec s2" id="s2">
-  <h2><span class="num">2</span> لمحة تاريخية ومنظمة ISO</h2>
-
-  <h3>2.1 منظمة ISO</h3>
-  <p>
-    <strong>ISO</strong> (<span dir="ltr">International Organization for Standardization</span>)
-    منظمة دولية مستقلة غير حكومية تأسست سنة <strong>1947</strong>، مقرّها جنيف (سويسرا)،
-    تُصدر معايير في مجالات متعددة (الجودة، البيئة، الأمن، وتقنية المعلومات).
-  </p>
-
-  <h3>2.2 تاريخ نموذج OSI</h3>
-  <table>
-    <thead>
-      <tr><th>السنة</th><th>الحدث</th></tr>
-    </thead>
-    <tbody>
-      <tr><td>1974</td><td>ظهور فكرة التقسيم الطبقي في أعمال باحثين (مثل باران وديفيس).</td></tr>
-      <tr><td>1977</td><td>ISO تُشكّل لجنة لتطوير النموذج.</td></tr>
-      <tr><td>1984</td><td>نشر النموذج رسميًا في المعيار <code class="ltr">ISO/IEC 7498-1</code>.</td></tr>
-      <tr><td>1980s–1990s</td><td>اعتماد النموذج مرجعًا تعليميًا وهندسيًا.</td></tr>
-      <tr><td>1980s</td><td>تطوير نموذج TCP/IP بالتوازي (DARPA) وانتشاره أسرع من OSI.</td></tr>
-    </tbody>
-  </table>
-
-  <div class="warn">
-    <strong>⚠️ تنبيه:</strong> لا تخلط بين <strong>ISO</strong> (المنظمة) و<strong>OSI</strong> (النموذج).
-    OSI هو أحد إنتاجات ISO، لكنهما ليسا نفس الشيء.
-  </div>
-
-  <div class="ok">
-    <strong>✅ للتحقق:</strong> المعيار الرسمي لنموذج OSI هو
-    <code class="ltr">ISO/IEC 7498-1:1994</code> (النسخة المعدّلة).
-  </div>
-</section>
-
-<!-- ==================== القسم 3 ==================== -->
-<section class="sec s3" id="s3">
-  <h2><span class="num">3</span> البنية الطبقية السبع</h2>
-
-  <h3>3.1 لماذا 7 طبقات؟</h3>
-  <p>
-    اختيار الرقم 7 ليس اعتباطيًا: إنه يوازن بين <strong>الفصل الوظيفي</strong>
-    (كل طبقة تؤدي وظيفة مستقلة) و<strong>البساطة</strong>
-    (عدد معقول من الواجهات). كل طبقة تتعامل مع الطبقة المجاورة فقط.
-  </p>
-
-  <h3>3.2 الطبقات من الأعلى إلى الأسفل</h3>
-  <table>
-    <thead>
-      <tr><th>#</th><th>الطبقة</th><th>الوظيفة الرئيسية</th><th>PDU</th></tr>
-    </thead>
-    <tbody>
-      <tr><td>7</td><td>التطبيق (Application)</td><td>واجهة المستخدم وخدمات الشبكة</td><td>بيانات (Data)</td></tr>
-      <tr><td>6</td><td>التقديم (Presentation)</td><td>الترميز، التشفير، الضغط</td><td>بيانات</td></tr>
-      <tr><td>5</td><td>الجلسة (Session)</td><td>إدارة الحوار وفتح/إغلاق الجلسة</td><td>بيانات</td></tr>
-      <tr><td>4</td><td>النقل (Transport)</td><td>تسليم موثوق من طرف إلى طرف</td><td>مقطع (Segment)</td></tr>
-      <tr><td>3</td><td>الشبكة (Network)</td><td>العنونة المنطقية والتوجيه</td><td>حزمة (Packet)</td></tr>
-      <tr><td>2</td><td>ربط البيانات (Data Link)</td><td>العنونة الفيزيائية والوصول للوسط</td><td>إطار (Frame)</td></tr>
-      <tr><td>1</td><td>الفيزيائية (Physical)</td><td>نقل البتات عبر الوسط</td><td>بت (Bit)</td></tr>
-    </tbody>
-  </table>
-
-  <div class="svg-wrap">
-    <svg viewBox="0 0 600 340" role="img" aria-label="مخطط البنية الطبقية السبع لنموذج OSI">
-      <!-- L7 -->
-      <rect x="70" y="20" width="460" height="34" rx="6" fill="#4338ca"/>
-      <text x="300" y="42" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">7 · التطبيق — Application</text>
-      <!-- L6 -->
-      <rect x="70" y="60" width="460" height="34" rx="6" fill="#b45309"/>
-      <text x="300" y="82" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">6 · التقديم — Presentation</text>
-      <!-- L5 -->
-      <rect x="70" y="100" width="460" height="34" rx="6" fill="#37474f"/>
-      <text x="300" y="122" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">5 · الجلسة — Session</text>
-      <!-- L4 -->
-      <rect x="70" y="140" width="460" height="34" rx="6" fill="#ad1457"/>
-      <text x="300" y="162" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">4 · النقل — Transport</text>
-      <!-- L3 -->
-      <rect x="70" y="180" width="460" height="34" rx="6" fill="#00838f"/>
-      <text x="300" y="202" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">3 · الشبكة — Network</text>
-      <!-- L2 -->
-      <rect x="70" y="220" width="460" height="34" rx="6" fill="#c62828"/>
-      <text x="300" y="242" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">2 · ربط البيانات — Data Link</text>
-      <!-- L1 -->
-      <rect x="70" y="260" width="460" height="34" rx="6" fill="#1565c0"/>
-      <text x="300" y="282" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">1 · الفيزيائية — Physical</text>
-
-      <!-- Labels on sides -->
-      <text x="30" y="42"  text-anchor="middle" fill="#4338ca" font-size="11" font-weight="bold">بيانات</text>
-      <text x="570" y="42" text-anchor="middle" fill="#4338ca" font-size="11">Application</text>
-
-      <text x="30" y="282" text-anchor="middle" fill="#1565c0" font-size="11" font-weight="bold">بتات</text>
-      <text x="570" y="282" text-anchor="middle" fill="#1565c0" font-size="11">Physical</text>
-
-      <!-- Animated packet going down -->
-      <circle r="5" fill="#22c55e" class="pulse">
-        <animateMotion dur="4s" repeatCount="indefinite" path="M300 20 L300 294"/>
-      </circle>
-      <circle r="5" fill="#f59e0b" opacity="0.8">
-        <animateMotion dur="4s" begin="0.8s" repeatCount="indefinite" path="M300 20 L300 294"/>
-      </circle>
-      <circle r="5" fill="#ec4899" opacity="0.7">
-        <animateMotion dur="4s" begin="1.6s" repeatCount="indefinite" path="M300 20 L300 294"/>
-      </circle>
-    </svg>
-    <div class="svg-caption">شكل 2: البنية الطبقية السبع — البيانات تنزل من الطبقة 7 إلى الطبقة 1</div>
-  </div>
-
-  <div class="box">
-    <strong>🧠 تذكّر:</strong> اتجاه النزول (من 7 إلى 1) = <strong>إرسال</strong> (تغليف).
-    اتجاه الصعود (من 1 إلى 7) = <strong>استقبال</strong> (إزالة تغليف).
-  </div>
-</section>
-
-<!-- ==================== القسم 4 ==================== -->
-<section class="sec s4" id="s4">
-  <h2><span class="num">4</span> الطبقة 1: الفيزيائية (Physical)</h2>
-
-  <h3>4.1 الوظيفة</h3>
-  <p>
-    الطبقة الفيزيائية هي <strong>الأقرب إلى العتاد</strong>. مسؤوليتها نقل
-    <strong>البتات (bits)</strong> عبر الوسط الفيزيائي (كابل نحاسي، ألياف بصرية، موجات لاسلكية)
-    على شكل <strong>إشارات كهربائية أو ضوئية أو راديوية</strong>.
-  </p>
-
-  <h3>4.2 المفاهيم الأساسية</h3>
-  <ul>
-    <li><strong>البت (bit):</strong> أصغر وحدة بيانات، قيمته 0 أو 1.</li>
-    <li><strong>الترميز (Encoding):</strong> تحويل البتات إلى إشارات (مثل ترميز مانشستر).</li>
-    <li><strong>معدل النقل (Bit rate):</strong> عدد البتات في الثانية (bps).</li>
-    <li><strong>الوسط (Medium):</strong> الكابل المزدوج المجدول، الألياف، الهواء.</li>
-    <li><strong>الطوبولوجيا (Topology):</strong> شكل توصيل الأجهزة (نجمة، حلقة، ناقل...).</li>
-  </ul>
-
-  <h3>4.3 مثال عملي</h3>
-  <p>إرسال الحرف <code class="ltr">A</code> عبر كابل الشبكة:</p>
-  <pre>
-الحرف A  →  رمز ASCII  = 65 (عشري)
-65       →  ثنائي     = 01000001
-عبر الكابل  →  إشارة كهربائية: 0V، 5V، 0V، 0V، 0V، 0V، 0V، 5V
-  </pre>
-
-  <h3>4.4 التحقق الحسابي</h3>
-  <table>
-    <thead><tr><th>الخطوة</th><th>العملية</th><th>النتيجة</th></tr></thead>
-    <tbody>
-      <tr><td>1</td><td>رمز ASCII للحرف A</td><td>65</td></tr>
-      <tr><td>2</td><td>القسمة على 2 المتتالية</td><td>1000001₂</td></tr>
-      <tr><td>3</td><td>إضافة الصفر البادئ (8 بت)</td><td>01000001</td></tr>
-      <tr><td>4</td><td>عدد البتات</td><td>8 بت = 1 بايت</td></tr>
-    </tbody>
-  </table>
-
-  <div class="svg-wrap">
-    <svg viewBox="0 0 600 200" role="img" aria-label="مخطط نقل البتات عبر كابل">
-      <rect x="60" y="80" width="480" height="40" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
-
-      <!-- Bit boxes -->
-      <g font-size="12" font-weight="bold" text-anchor="middle" fill="#0d47a1">
-        <rect x="80"  y="88" width="30" height="24" rx="4" fill="#fff" stroke="#1565c0"/>
-        <text x="95"  y="105">0</text>
-        <rect x="115" y="88" width="30" height="24" rx="4" fill="#bbdefb" stroke="#1565c0"/>
-        <text x="130" y="105">1</text>
-        <rect x="150" y="88" width="30" height="24" rx="4" fill="#fff" stroke="#1565c0"/>
-        <text x="165" y="105">0</text>
-        <rect x="185" y="88" width="30" height="24" rx="4" fill="#fff" stroke="#1565c0"/>
-        <text x="200" y="105">0</text>
-        <rect x="220" y="88" width="30" height="24" rx="4" fill="#fff" stroke="#1565c0"/>
-        <text x="235" y="105">0</text>
-        <rect x="255" y="88" width="30" height="24" rx="4" fill="#fff" stroke="#1565c0"/>
-        <text x="270" y="105">0</text>
-        <rect x="290" y="88" width="30" height="24" rx="4" fill="#fff" stroke="#1565c0"/>
-        <text x="305" y="105">0</text>
-        <rect x="325" y="88" width="30" height="24" rx="4" fill="#bbdefb" stroke="#1565c0"/>
-        <text x="340" y="105">1</text>
-        <text x="380" y="105" fill="#64748b" font-size="11">= A</text>
-      </g>
-
-      <text x="300" y="60" text-anchor="middle" fill="#1565c0" font-size="13" font-weight="bold">إرسال بتات الحرف A عبر الكابل</text>
-
-      <!-- Animated pulses -->
-      <circle r="4" fill="#22c55e" class="pulse">
-        <animateMotion dur="2s" repeatCount="indefinite" path="M80 100 L560 100"/>
-      </circle>
-      <circle r="4" fill="#f59e0b">
-        <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M80 100 L560 100"/>
-      </circle>
-      <circle r="4" fill="#ec4899">
-        <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M80 100 L560 100"/>
-      </circle>
-
-      <text x="300" y="160" text-anchor="middle" fill="#475569" font-size="12">وسط النقل: كابل مزدوج مجدول — إشارات كهربائية 0V/5V</text>
-    </svg>
-    <div class="svg-caption">شكل 3: نقل البتات عبر الطبقة الفيزيائية</div>
-  </div>
-
-  <h3>4.5 البروتوكولات والأجهزة</h3>
-  <table>
-    <thead><tr><th>الجانب</th><th>أمثلة</th></tr></thead>
-    <tbody>
-      <tr><td>المعايير (Standards)</td><td><code class="ltr">RS-232</code>، <code class="ltr">V.35</code>، <code class="ltr">10BASE-T</code>، <code class="ltr">1000BASE-T</code></td></tr>
-      <tr><td>الأجهزة</td><td>المكرر (Repeater)، المجمّع (Hub)، الكابلات، الموصلات (RJ45)</td></tr>
-    </tbody>
-  </table>
-
-  <div class="warn">
-    <strong>⚠️ خطأ شائع:</strong> Hub ليس سويتش! الـ Hub يعمل في الطبقة 1 (يكرر الإشارة لكل المنافذ)،
-    بينما Switch يعمل في الطبقة 2 (يوجّه الإطارات حسب عنوان MAC).
-  </div>
-</section>
-
-<!-- ==================== القسم 5 ==================== -->
-<section class="sec s5" id="s5">
-  <h2><span class="num">5</span> الطبقة 2: ربط البيانات (Data Link)</h2>
-
-  <h3>5.1 الوظيفة</h3>
-  <p>
-    الطبقة الثانية مسؤولة عن <strong>تسليم الإطارات (frames)</strong> بين جهازين
-    متصلين على نفس <strong>الرابط الفيزيائي المحلي</strong> (LAN).
-    تستخدم <strong>عنوان MAC</strong> للتعريف الفيزيائي، وتُقسَّم إلى طبقتين فرعيتين:
-  </p>
-  <ul>
-    <li><strong>LLC</strong> (<span dir="ltr">Logical Link Control</span>): التحكم في الرابط.</li>
-    <li><strong>MAC</strong> (<span dir="ltr">Media Access Control</span>): التحكم في الوصول للوسط.</li>
-  </ul>
-
-  <h3>5.2 المكونات الأساسية</h3>
-  <ul>
-    <li><strong>الإطار (Frame):</strong> وحدة البيانات في هذه الطبقة.</li>
-    <li><strong>عنوان MAC:</strong> 48 بت (6 بايت)، يُكتب بصيغة <code class="ltr">AA:BB:CC:DD:EE:FF</code>.</li>
-    <li><strong>كشف الأخطاء:</strong> عبر <strong>CRC</strong> (Cyclic Redundancy Check).</li>
-    <li><strong>التحكم في الوصول:</strong> CSMA/CD (إيثرنت) أو CSMA/CA (واي فاي).</li>
-  </ul>
-
-  <h3>5.3 مثال: إطار إيثرنت</h3>
-  <table>
-    <thead><tr><th>الحقل</th><th>الحجم (بايت)</th><th>الدور</th></tr></thead>
-    <tbody>
-      <tr><td>Preamble</td><td>7</td><td>تزامن</td></tr>
-      <tr><td>SFD</td><td>1</td><td>بداية الإطار</td></tr>
-      <tr><td>@MAC الوجهة</td><td>6</td><td>المستقبل</td></tr>
-      <tr><td>@MAC المصدر</td><td>6</td><td>المرسل</td></tr>
-      <tr><td>EtherType</td><td>2</td><td>نوع البروتوكول (IPv4 = 0x0800)</td></tr>
-      <tr><td>Payload (البيانات)</td><td>46 – 1500</td><td>الحمولة (حزمة IP)</td></tr>
-      <tr><td>FCS / CRC</td><td>4</td><td>كشف الأخطاء</td></tr>
-    </tbody>
-  </table>
-
-  <div class="ok">
-    <strong>✅ تحقق:</strong> مجموع الحجم الأدنى للإطار = 7 + 1 + 6 + 6 + 2 + 46 + 4 = <strong>72 بايت</strong>
-    (بدون Preamble = 64 بايت، وهو الحد الأدنى القياسي لإيثرنت).
-  </div>
-
-  <div class="svg-wrap">
-    <svg viewBox="0 0 600 220" role="img" aria-label="مخطط إطار إيثرنت مع عناوين MAC">
-      <text x="300" y="25" text-anchor="middle" fill="#c62828" font-size="14" font-weight="bold">إطار إيثرنت (Ethernet Frame)</text>
-
-      <g font-size="11" text-anchor="middle">
-        <!-- MAC dst -->
-        <rect x="30"  y="50" width="100" height="44" rx="6" fill="#c62828"/>
-        <text x="80"  y="70" fill="#fff" font-weight="bold">@MAC الوجهة</text>
-        <text x="80"  y="86" fill="#fff" font-size="10">AA:BB:CC:11:22:33</text>
-
-        <!-- MAC src -->
-        <rect x="135" y="50" width="100" height="44" rx="6" fill="#ef5350"/>
-        <text x="185" y="70" fill="#fff" font-weight="bold">@MAC المصدر</text>
-        <text x="185" y="86" fill="#fff" font-size="10">44:55:66:77:88:99</text>
-
-        <!-- EtherType -->
-        <rect x="240" y="50" width="80"  height="44" rx="6" fill="#fbcfe8"/>
-        <text x="280" y="70" fill="#831843" font-weight="bold">EtherType</text>
-        <text x="280" y="86" fill="#831843" font-size="10">0x0800</text>
-
-        <!-- Payload -->
-        <rect x="325" y="50" width="180" height="44" rx="6" fill="#bbdefb"/>
-        <text x="415" y="70" fill="#0d47a1" font-weight="bold">الحمولة (Payload)</text>
-        <text x="415" y="86" fill="#0d47a1" font-size="10">حزمة IP</text>
-
-        <!-- CRC -->
-        <rect x="510" y="50" width="70"  height="44" rx="6" fill="#fff9c4"/>
-        <text x="545" y="70" fill="#827717" font-weight="bold">CRC</text>
-        <text x="545" y="86" fill="#827717" font-size="10">FCS</text>
-      </g>
-
-      <!-- Switch -->
-      <rect x="240" y="150" width="120" height="44" rx="8" fill="#c62828"/>
-      <text x="300" y="176" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">Switch (L2)</text>
-
-      <!-- Arrows -->
-      <path d="M300 95 L300 150" stroke="#c62828" stroke-width="2" class="flow-line"/>
-      <polygon points="300,150 294,142 306,142" fill="#c62828"/>
-
-      <!-- Animated packet -->
-      <circle r="5" fill="#22c55e" class="pulse">
-        <animateMotion dur="2s" repeatCount="indefinite" path="M300 95 L300 150"/>
-      </circle>
-
-      <text x="300" y="215" text-anchor="middle" fill="#64748b" font-size="11">السويتش يقرأ @MAC الوجهة ويوجّه الإطار إلى المنفذ المناسب</text>
-    </svg>
-    <div class="svg-caption">شكل 4: إطار إيثرنت والسويتش (الطبقة 2)</div>
-  </div>
-
-  <h3>5.4 البروتوكولات والأجهزة</h3>
-  <table>
-    <thead><tr><th>الجانب</th><th>أمثلة</th></tr></thead>
-    <tbody>
-      <tr><td>البروتوكولات</td><td>Ethernet، PPP، HDLC، Wi-Fi (802.11)، ARP (يربط IP بـ MAC)</td></tr>
-      <tr><td>الأجهزة</td><td>Switch، Bridge، بطاقة الشبكة (NIC)، Access Point</td></tr>
-    </tbody>
-  </table>
-</section>
-
-<!-- ==================== القسم 6 ==================== -->
-<section class="sec s6" id="s6">
-  <h2><span class="num">6</span> الطبقة 3: الشبكة (Network)</h2>
-
-  <h3>6.1 الوظيفة</h3>
-  <p>
-    الطبقة الثالثة مسؤولة عن <strong>توجيه الحزم (packets)</strong> بين شبكات مختلفة،
-    عبر <strong>عنونة منطقية</strong> (عناوين IP) واختيار أفضل مسار (routing).
-  </p>
-
-  <h3>6.2 المفاهيم الأساسية</h3>
-  <ul>
-    <li><strong>الحزمة (Packet):</strong> وحدة البيانات في هذه الطبقة.</li>
-    <li><strong>عنوان IP:</strong> عنوان منطقي (IPv4 = 32 بت، IPv6 = 128 بت).</li>
-    <li><strong>التوجيه (Routing):</strong> اختيار المسار عبر جدول التوجيه.</li>
-    <li><strong>TTL</strong>: مدة حياة الحزمة (عدد القفزات المتبقية).</li>
-    <li><strong>التجزئة (Fragmentation):</strong> تقسيم الحزم الكبيرة.</li>
-  </ul>
-
-  <h3>6.3 مثال: توجيه حزمة</h3>
-  <table>
-    <thead><tr><th>الخطوة</th><th>العملية</th></tr></thead>
-    <tbody>
-      <tr><td>1</td><td>المضيف <code class="ltr">192.168.1.10</code> يريد إرسال حزمة إلى <code class="ltr">93.184.216.34</code>.</td></tr>
-      <tr><td>2</td><td>يقارن الشبكتين: <code class="ltr">192.168.1.0/24</code> ≠ <code class="ltr">93.184.216.0/24</code> → يرسل للبوابة.</td></tr>
-      <tr><td>3</td><td>البوابة (Router) تُنقص TTL وتُعيد التوجيه.</td></tr>
-      <tr><td>4</td><td>تتكرر العملية حتى الوصول للوجهة.</td></tr>
-    </tbody>
-  </table>
-
-  <div class="svg-wrap">
-    <svg viewBox="0 0 600 220" role="img" aria-label="مخطط توجيه حزمة عبر راوترات">
-      <!-- Network A -->
-      <ellipse cx="100" cy="110" rx="70" ry="45" fill="#e0f2f1" stroke="#00838f" stroke-width="2"/>
-      <text x="100" y="105" text-anchor="middle" fill="#006064" font-size="12" font-weight="bold">شبكة A</text>
-      <text x="100" y="125" text-anchor="middle" fill="#006064" font-size="10">192.168.1.0/24</text>
-
-      <!-- Router -->
-      <rect x="250" y="80" width="100" height="60" rx="8" fill="#00838f"/>
-      <text x="300" y="115" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">Router</text>
-
-      <!-- Network B -->
-      <ellipse cx="500" cy="110" rx="70" ry="45" fill="#e0f2f1" stroke="#00838f" stroke-width="2"/>
-      <text x="500" y="105" text-anchor="middle" fill="#006064" font-size="12" font-weight="bold">شبكة B</text>
-      <text x="500" y="125" text-anchor="middle" fill="#006064" font-size="10">93.184.216.0/24</text>
-
-      <!-- Link lines -->
-      <path d="M170 110 L250 110" stroke="#00838f" stroke-width="2" class="flow-line"/>
-      <path d="M350 110 L430 110" stroke="#00838f" stroke-width="2" class="flow-line"/>
-
-      <!-- Packets -->
-      <circle r="6" fill="#22c55e">
-        <animateMotion dur="2.4s" repeatCount="indefinite" path="M170 110 L250 110 L350 110 L430 110"/>
-      </circle>
-      <circle r="6" fill="#f59e0b">
-        <animateMotion dur="2.4s" begin="0.8s" repeatCount="indefinite" path="M170 110 L250 110 L350 110 L430 110"/>
-      </circle>
-      <circle r="6" fill="#ec4899">
-        <animateMotion dur="2.4s" begin="1.6s" repeatCount="indefinite" path="M170 110 L250 110 L350 110 L430 110"/>
-      </circle>
-
-      <text x="300" y="185" text-anchor="middle" fill="#475569" font-size="12">الحزمة (Packet): [IP المصدر | IP الوجهة | البيانات]</text>
-    </svg>
-    <div class="svg-caption">شكل 5: توجيه الحزم بين شبكتين عبر راوتر (الطبقة 3)</div>
-  </div>
-
-  <h3>6.4 البروتوكولات والأجهزة</h3>
-  <table>
-    <thead><tr><th>الجانب</th><th>أمثلة</th></tr></thead>
-    <tbody>
-      <tr><td>البروتوكولات</td><td>IP (IPv4 / IPv6)، ICMP، ARP، OSPF، RIP، BGP</td></tr>
-      <tr><td>الأجهزة</td><td>Router، L3 Switch، جدار ناري (Firewall)</td></tr>
-    </tbody>
-  </table>
-
-  <div class="warn">
-    <strong>⚠️ خطأ شائع:</strong> ARP ليس بروتوكول طبقة 3 صرف! وظيفته ربط IP بـ MAC،
-    وغالبًا يُصنَّف ضمن الطبقة 2/3. أما ICMP (المستخدم في ping) فهو بروتوكول طبقة 3.
-  </div>
-</section>
-
-<!-- ==================== القسم 7 ==================== -->
-<section class="sec s7" id="s7">
-  <h2><span class="num">7</span> الطبقة 4: النقل (Transport)</h2>
-
-  <h3>7.1 الوظيفة</h3>
-  <p>
-    الطبقة الرابعة تضمن <strong>تسليم البيانات من طرف إلى طرف (end-to-end)</strong>
-    بين التطبيقات، عبر <strong>منافذ (ports)</strong>، وتوفّر إمّا <strong>موثوقية</strong>
-    (TCP) أو <strong>سرعة</strong> (UDP).
-  </p>
-
-  <h3>7.2 المفاهيم الأساسية</h3>
-  <ul>
-    <li><strong>المقطع (Segment):</strong> وحدة البيانات في TCP.</li>
-    <li><strong>المنفذ (Port):</strong> رقم 16 بت يميّز التطبيق (0–65535).</li>
-    <li><strong>TCP:</strong> اتصال موثوق، ترتيب، إعادة إرسال، تحكم في الازدحام.</li>
-    <li><strong>UDP:</strong> بلا اتصال، سريع، لا يضمن الوصول.</li>
-    <li><strong>المصافحة الثلاثية:</strong> SYN → SYN-ACK → ACK.</li>
-  </ul>
-
-  <h3>7.3 مقارنة TCP و UDP</h3>
-  <table>
-    <thead><tr><th>المعيار</th><th>TCP</th><th>UDP</th></tr></thead>
-    <tbody>
-      <tr><td>الاتصال</td><td>متصل (connection-oriented)</td><td>بلا اتصال</td></tr>
-      <tr><td>الموثوقية</td><td>عالية (ACK + إعادة إرسال)</td><td>منخفضة</td></tr>
-      <tr><td>الترتيب</td><td>مضمون</td><td>غير مضمون</td></tr>
-      <tr><td>السرعة</td><td>أبطأ</td><td>أسرع</td></tr>
-      <tr><td>الاستخدام</td><td>HTTP، FTP، SMTP</td><td>DNS، VoIP، Streaming</td></tr>
-    </tbody>
-  </table>
-
-  <div class="svg-wrap">
-    <svg viewBox="0 0 600 220" role="img" aria-label="مخطط المصافحة الثلاثية في TCP">
-      <text x="300" y="22" text-anchor="middle" fill="#ad1457" font-size="14" font-weight="bold">المصافحة الثلاثية (3-Way Handshake)</text>
-
-      <!-- Host A -->
-      <rect x="40" y="60" width="120" height="120" rx="10" fill="#fce4ec" stroke="#ad1457" stroke-width="2"/>
-      <text x="100" y="125" text-anchor="middle" fill="#880e4f" font-size="14" font-weight="bold">العميل</text>
-
-      <!-- Host B -->
-      <rect x="440" y="60" width="120" height="120" rx="10" fill="#fce4ec" stroke="#ad1457" stroke-width="2"/>
-      <text x="500" y="125" text-anchor="middle" fill="#880e4f" font-size="14" font-weight="bold">الخادم</text>
-
-      <!-- Arrows -->
-      <path d="M160 80 L440 95" stroke="#ad1457" stroke-width="2" class="flow-line"/>
-      <text x="300" y="80" text-anchor="middle" fill="#ad1457" font-size="12" font-weight="bold">1) SYN</text>
-
-      <path d="M440 130 L160 145" stroke="#ad1457" stroke-width="2" class="flow-line"/>
-      <text x="300" y="133" text-anchor="middle" fill="#ad1457" font-size="12" font-weight="bold">2) SYN-ACK</text>
-
-      <path d="M160 170 L440 175" stroke="#ad1457" stroke-width="2" class="flow-line"/>
-      <text x="300" y="190" text-anchor="middle" fill="#ad1457" font-size="12" font-weight="bold">3) ACK</text>
-
-      <!-- Animated packets -->
-      <circle r="5" fill="#22c55e">
-        <animateMotion dur="1.5s" repeatCount="indefinite" path="M160 80 L440 95"/>
-      </circle>
-      <circle r="5" fill="#f59e0b">
-        <animateMotion dur="1.5s" begin="0.7s" repeatCount="indefinite" path="M440 130 L160 145"/>
-      </circle>
-      <circle r="5" fill="#3b82f6">
-        <animateMotion dur="1.5s" begin="1.4s" repeatCount="indefinite" path="M160 170 L440 175"/>
-      </circle>
-    </svg>
-    <div class="svg-caption">شكل 6: المصافحة الثلاثية — TCP (الطبقة 4)</div>
-  </div>
-
-  <h3>7.4 البروتوكولات والأجهزة</h3>
-  <table>
-    <thead><tr><th>الجانب</th><th>أمثلة</th></tr></thead>
-    <tbody>
-      <tr><td>البروتوكولات</td><td>TCP، UDP، SCTP</td></tr>
-      <tr><td>الأجهزة</td><td>جدار ناري (Firewall)، موازن تحميل (Load Balancer)</td></tr>
-    </tbody>
-  </table>
-</section>
-
-<!-- ==================== القسم 8 ==================== -->
-<section class="sec s8" id="s8">
-  <h2><span class="num">8</span> الطبقة 5: الجلسة (Session)</h2>
-
-  <h3>8.1 الوظيفة</h3>
-  <p>
-    الطبقة الخامسة تدير <strong>الحوار (dialogue)</strong> بين تطبيقين:
-    <strong>فتح الجلسة</strong>، <strong>مزامنتها</strong>، ثم <strong>إغلاقها</strong>.
-    كما تدعم <strong>نقاط التفتيش (checkpoints)</strong> لاستئناف الاتصال بعد انقطاع.
-  </p>
-
-  <h3>8.2 المفاهيم الأساسية</h3>
-  <ul>
-    <li><strong>الجلسة (Session):</strong> اتصال منطقي طويل الأمد بين تطبيقين.</li>
-    <li><strong>المزامنة:</strong> إدراج نقاط تفتيش دورية.</li>
-    <li><strong>التحكم في الحوار:</strong> أحادي (Simplex) / نصف مزدوج (Half-duplex) / مزدوج (Full-duplex).</li>
-    <li><strong>إدارة الرموز (Tokens):</strong> من يحق له التحدث الآن.</li>
-  </ul>
-
-  <h3>8.3 مثال</h3>
-  <p>عند تحميل ملف كبير عبر FTP، تُدرج الطبقة 5 نقاط تفتيش؛ إذا انقطع الاتصال، يُستأنف من آخر نقطة لا من البداية.</p>
-
-  <div class="svg-wrap">
-    <svg viewBox="0 0 600 200" role="img" aria-label="مخطط دورة حياة جلسة">
-      <line x1="60" y1="120" x2="540" y2="120" stroke="#37474f" stroke-width="3"/>
-
-      <!-- Session lifecycle nodes -->
-      <g text-anchor="middle" font-size="11" font-weight="bold">
-        <circle cx="120" cy="120" r="14" fill="#37474f"/>
-        <text x="120" y="125" fill="#fff">1</text>
-        <text x="120" y="160" fill="#37474f">فتح</text>
-
-        <circle cx="240" cy="120" r="14" fill="#37474f"/>
-        <text x="240" y="125" fill="#fff">2</text>
-        <text x="240" y="160" fill="#37474f">مزامنة</text>
-
-        <circle cx="360" cy="120" r="14" fill="#37474f"/>
-        <text x="360" y="125" fill="#fff">3</text>
-        <text x="360" y="160" fill="#37474f">حوار</text>
-
-        <circle cx="480" cy="120" r="14" fill="#37474f"/>
-        <text x="480" y="125" fill="#fff">4</text>
-        <text x="480" y="160" fill="#37474f">إغلاق</text>
-      </g>
-
-      <!-- Animated ring around active point -->
-      <circle cx="360" cy="120" r="6" fill="none" stroke="#37474f" stroke-width="2">
-        <animate attributeName="r" from="6" to="26" dur="2s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" from="0.9" to="0" dur="2s" repeatCount="indefinite"/>
-      </circle>
-
-      <text x="300" y="40" text-anchor="middle" fill="#37474f" font-size="13" font-weight="bold">دورة حياة الجلسة (Session Lifecycle)</text>
-    </svg>
-    <div class="svg-caption">شكل 7: مراحل الجلسة — فتح، مزامنة، حوار، إغلاق</div>
-  </div>
-
-  <h3>8.4 البروتوكولات</h3>
-  <table>
-    <thead><tr><th>البروتوكول</th><th>ملاحظة</th></tr></thead>
-    <tbody>
-      <tr><td>NetBIOS</td><td>خدمات جلسات في شبكات ويندوز القديمة</td></tr>
-      <tr><td>RPC</td><td>استدعاء إجراءات عن بعد</td></tr>
-      <tr><td>PPTP</td><td>أنفاق VPN قديمة</td></tr>
-      <tr><td>SIP (جزئيًا)</td><td>إدارة جلسات VoIP</td></tr>
-    </tbody>
-  </table>
-</section>
-
-<!-- ==================== القسم 9 ==================== -->
-<section class="sec s9" id="s9">
-  <h2><span class="num">9</span> الطبقة 6: التقديم (Presentation)</h2>
-
-  <h3>9.1 الوظيفة</h3>
-  <p>
-    الطبقة السادسة مسؤولة عن <strong>تمثيل البيانات</strong> بشكل مفهوم للتطبيق،
-    وتقوم بثلاث مهام رئيسية:
-  </p>
-  <ul>
-    <li><strong>الترميز (Encoding):</strong> تحويل البيانات من صيغة إلى أخرى (ASCII، Unicode، EBCDIC).</li>
-    <li><strong>التشفير (Encryption):</strong> حماية البيانات (TLS/SSL).</li>
-    <li><strong>الضغط (Compression):</strong> تقليل حجم البيانات (JPEG، MP3).</li>
-  </ul>
-
-  <h3>9.2 مثال: إرسال صورة</h3>
-  <table>
-    <thead><tr><th>الخطوة</th><th>العملية</th></tr></thead>
-    <tbody>
-      <tr><td>1</td><td>التطبيق يُنتج صورة خام (BMP).</td></tr>
-      <tr><td>2</td><td>الطبقة 6 تضغطها إلى JPEG.</td></tr>
-      <tr><td>3</td><td>تُشفّرها عبر TLS.</td></tr>
-      <tr><td>4</td><td>تُرسلها للطبقة 5.</td></tr>
-    </tbody>
-  </table>
-
-  <div class="svg-wrap">
-    <svg viewBox="0 0 600 200" role="img" aria-label="مخطط تحويل البيانات في الطبقة 6">
-      <g text-anchor="middle" font-size="11">
-        <!-- Data -->
-        <rect x="40" y="70" width="120" height="60" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
-        <text x="100" y="95" fill="#78350f" font-weight="bold">بيانات خام</text>
-        <text x="100" y="115" fill="#78350f" font-size="10">Text / BMP</text>
-
-        <!-- Compression -->
-        <rect x="200" y="70" width="120" height="60" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="2"/>
-        <text x="260" y="95" fill="#78350f" font-weight="bold">ضغط</text>
-        <text x="260" y="115" fill="#78350f" font-size="10">JPEG / MP3</text>
-
-        <!-- Encryption -->
-        <rect x="360" y="70" width="120" height="60" rx="8" fill="#fcd34d" stroke="#b45309" stroke-width="2"/>
-        <text x="420" y="95" fill="#78350f" font-weight="bold">تشفير</text>
-        <text x="420" y="115" fill="#78350f" font-size="10">TLS / SSL</text>
-
-        <!-- Output -->
-        <rect x="520" y="70" width="60"  height="60" rx="8" fill="#f59e0b"/>
-        <text x="550" y="100" fill="#fff" font-weight="bold">→</text>
-      </g>
-
-      <path d="M160 100 L200 100" stroke="#b45309" stroke-width="2" class="flow-line"/>
-      <path d="M320 100 L360 100" stroke="#b45309" stroke-width="2" class="flow-line"/>
-      <path d="M480 100 L520 100" stroke="#b45309" stroke-width="2" class="flow-line"/>
-
-      <circle r="5" fill="#22c55e">
-        <animateMotion dur="2s" repeatCount="indefinite" path="M160 100 L200 100 L320 100 L360 100 L480 100 L520 100"/>
-      </circle>
-
-      <text x="300" y="40" text-anchor="middle" fill="#b45309" font-size="14" font-weight="bold">الطبقة 6: تحويل البيانات</text>
-    </svg>
-    <div class="svg-caption">شكل 8: التقديم — ضغط وتشفير وترميز البيانات</div>
-  </div>
-
-  <h3>9.3 البروتوكولات والمعايير</h3>
-  <table>
-    <thead><tr><th>المعيار</th><th>الدور</th></tr></thead>
-    <tbody>
-      <tr><td>SSL / TLS</td><td>تشفير الاتصالات</td></tr>
-      <tr><td>JPEG / GIF / PNG</td><td>تمثيل الصور</td></tr>
-      <tr><td>MPEG / MP3</td><td>تمثيل الصوت والفيديو</td></tr>
-      <tr><td>ASCII / Unicode</td><td>ترميز النصوص</td></tr>
-    </tbody>
-  </table>
-</section>
-
-<!-- ==================== القسم 10 ==================== -->
-<section class="sec s10" id="s10">
-  <h2><span class="num">10</span> الطبقة 7: التطبيق (Application)</h2>
-
-  <h3>10.1 الوظيفة</h3>
-  <p>
-    الطبقة السابعة هي <strong>الواجهة مع المستخدم</strong>. لا تعني «التطبيق» بالمعنى
-    البرمجي (مثل Word أو Chrome)، بل <strong>البروتوكولات التي تتيح للتطبيقات الوصول إلى الشبكة</strong>.
-  </p>
-
-  <h3>10.2 أمثلة على الخدمات</h3>
-  <ul>
-    <li><strong>HTTP / HTTPS:</strong> تصفح الويب.</li>
-    <li><strong>FTP / SFTP:</strong> نقل الملفات.</li>
-    <li><strong>SMTP / IMAP / POP3:</strong> البريد الإلكتروني.</li>
-    <li><strong>DNS:</strong> ترجمة الأسماء إلى عناوين IP.</li>
-    <li><strong>DHCP:</strong> توزيع عناوين IP تلقائيًا.</li>
-    <li><strong>Telnet / SSH:</strong> إدارة عن بعد.</li>
-  </ul>
-
-  <h3>10.3 مثال: فتح صفحة ويب</h3>
-  <table>
-    <thead><tr><th>الخطوة</th><th>البروتوكول</th><th>الدور</th></tr></thead>
-    <tbody>
-      <tr><td>1</td><td>DNS</td><td>ترجمة <code class="ltr">www.example.com</code> إلى IP</td></tr>
-      <tr><td>2</td><td>TCP</td><td>فتح اتصال مع المنفذ 80/443</td></tr>
-      <tr><td>3</td><td>TLS</td><td>تشفير القناة (إن كان HTTPS)</td></tr>
-      <tr><td>4</td><td>HTTP</td><td>إرسال <code class="ltr">GET /index.html</code></td></tr>
-      <tr><td>5</td><td>HTTP</td><td>استقبال صفحة HTML</td></tr>
-    </tbody>
-  </table>
-
-  <div class="svg-wrap">
-    <svg viewBox="0 0 600 220" role="img" aria-label="مخطط خدمات الطبقة السابعة">
-      <text x="300" y="25" text-anchor="middle" fill="#4338ca" font-size="14" font-weight="bold">الطبقة 7: خدمات التطبيقات</text>
-
-      <!-- User -->
-      <circle cx="90" cy="120" r="35" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/>
-      <text x="90" y="125" text-anchor="middle" fill="#3730a3" font-size="12" font-weight="bold">المستخدم</text>
-
-      <!-- Service boxes -->
-      <g font-size="11" text-anchor="middle">
-        <rect x="200" y="40"  width="100" height="34" rx="8" fill="#4338ca"/>
-        <text x="250" y="62" fill="#fff" font-weight="bold">HTTP / HTTPS</text>
-
-        <rect x="200" y="85"  width="100" height="34" rx="8" fill="#5b21b6"/>
-        <text x="250" y="107" fill="#fff" font-weight="bold">FTP / SFTP</text>
-
-        <rect x="200" y="130" width="100" height="34" rx="8" fill="#6d28d9"/>
-        <text x="250" y="152" fill="#fff" font-weight="bold">SMTP / IMAP</text>
-
-        <rect x="200" y="175" width="100" height="34" rx="8" fill="#7c3aed"/>
-        <text x="250" y="197" fill="#fff" font-weight="bold">DNS / DHCP</text>
-      </g>
-
-      <!-- Arrows from user to services -->
-      <path d="M125 100 L200 57"  stroke="#4338ca" stroke-width="1.5" class="flow-line"/>
-      <path d="M125 110 L200 102" stroke="#4338ca" stroke-width="1.5" class="flow-line"/>
-      <path d="M125 130 L200 147" stroke="#4338ca" stroke-width="1.5" class="flow-line"/>
-      <path d="M125 140 L200 192" stroke="#4338ca" stroke-width="1.5" class="flow-line"/>
-
-      <circle r="4" fill="#22c55e" class="pulse">
-        <animateMotion dur="2s" repeatCount="indefinite" path="M125 100 L200 57"/>
-      </circle>
-      <circle r="4" fill="#f59e0b">
-        <animateMotion dur="2s" begin="0.5s" repeatCount="indefinite" path="M125 130 L200 147"/>
-      </circle>
-    </svg>
-    <div class="svg-caption">شكل 9: خدمات الطبقة السابعة (التطبيق)</div>
-  </div>
-
-  <h3>10.4 البروتوكولات</h3>
-  <table>
-    <thead><tr><th>المجال</th><th>البروتوكول</th></tr></thead>
-    <tbody>
-      <tr><td>الويب</td><td>HTTP، HTTPS</td></tr>
-      <tr><td>البريد</td><td>SMTP، POP3، IMAP</td></tr>
-      <tr><td>الملفات</td><td>FTP، TFTP، SFTP</td></tr>
-      <tr><td>الأسماء والعناوين</td><td>DNS، DHCP</td></tr>
-      <tr><td>الإدارة عن بعد</td><td>Telnet، SSH، SNMP</td></tr>
-    </tbody>
-  </table>
-</section>
-
-<!-- ==================== القسم 11 ==================== -->
-<section class="sec s11" id="s11">
-  <h2><span class="num">11</span> التغليف وإزالة التغليف</h2>
-
-  <h3>11.1 التعريف</h3>
-  <p>
-    <strong>التغليف (Encapsulation):</strong> عملية إضافة <strong>ترويسة (header)</strong>
-    — وأحيانًا <strong>ذيل (trailer)</strong> — إلى البيانات عند النزول من طبقة إلى التي تحتها.
-    <strong>إزالة التغليف (Decapsulation):</strong> العملية العكسية عند الاستقبال.
-  </p>
-
-  <h3>11.2 مراحل التغليف</h3>
-  <table>
-    <thead><tr><th>الطبقة</th><th>الوحدة الناتجة (PDU)</th><th>ما يُضاف</th></tr></thead>
-    <tbody>
-      <tr><td>7 · التطبيق</td><td>بيانات (Data)</td><td>—</td></tr>
-      <tr><td>4 · النقل</td><td>مقطع (Segment)</td><td>TCP Header (منافذ، seq...)</td></tr>
-      <tr><td>3 · الشبكة</td><td>حزمة (Packet)</td><td>IP Header (IPs، TTL...)</td></tr>
-      <tr><td>2 · ربط البيانات</td><td>إطار (Frame)</td><td>Ethernet Header + CRC</td></tr>
-      <tr><td>1 · الفيزيائية</td><td>بتات (Bits)</td><td>إشارات كهربائية</td></tr>
-    </tbody>
-  </table>
-
-  <h3>11.3 مثال كامل: طلب HTTP</h3>
-  <pre>
-[7] HTTP:   GET /index.html HTTP/1.1
-                ↓
-[4] TCP:    [Src:12345 | Dst:80 | Seq:1 | ...] + GET /index.html
-                ↓
-[3] IP:     [Src:192.168.1.10 | Dst:93.184.216.34 | TTL:64 | ...] + TCP + GET
-                ↓
-[2] ETH:    [Dst MAC:AA:... | Src MAC:BB:... | Type:0x0800] + IP + TCP + GET + [CRC]
-                ↓
-[1] PHY:    010101101001110101010101...
-  </pre>
-
-  <div class="ok">
-    <strong>✅ ملاحظة:</strong> كل طبقة تُضيف ترويسة خاصة بها، ولا تحذف شيئًا.
-    عند الاستقبال، تُقرأ الترويسة وتُزال بالترتيب العكسي.
-  </div>
-
-  <div class="svg-wrap">
-    <svg viewBox="0 0 600 260" role="img" aria-label="مخطط التغليف خطوة بخطوة">
-      <text x="300" y="22" text-anchor="middle" fill="#0e7490" font-size="14" font-weight="bold">مراحل التغليف (Encapsulation)</text>
-
-      <!-- Stage 1 -->
-      <rect x="60" y="45" width="140" height="34" rx="6" fill="#e0f2fe"/>
-      <text x="130" y="67" text-anchor="middle" fill="#0c4a6e" font-size="12">بيانات (Data)</text>
-
-      <!-- Stage 2 -->
-      <rect x="60" y="88" width="60" height="34" rx="6" fill="#0e7490"/>
-      <text x="90" y="110" text-anchor="middle" fill="#fff" font-size="10">TCP</text>
-      <rect x="120" y="88" width="140" height="34" rx="6" fill="#e0f2fe"/>
-      <text x="190" y="110" text-anchor="middle" fill="#0c4a6e" font-size="12">مقطع (Segment)</text>
-
-      <!-- Stage 3 -->
-      <rect x="60" y="131" width="60" height="34" rx="6" fill="#0891b2"/>
-      <text x="90" y="153" text-anchor="middle" fill="#fff" font-size="10">IP</text>
-      <rect x="120" y="131" width="60" height="34" rx="6" fill="#0e7490"/>
-      <text x="150" y="153" text-anchor="middle" fill="#fff" font-size="10">TCP</text>
-      <rect x="180" y="131" width="140" height="34" rx="6" fill="#e0f2fe"/>
-      <text x="250" y="153" text-anchor="middle" fill="#0c4a6e" font-size="12">حزمة (Packet)</text>
-
-      <!-- Stage 4 -->
-      <rect x="60" y="174" width="60" height="34" rx="6" fill="#155e75"/>
-      <text x="90" y="196" text-anchor="middle" fill="#fff" font-size="10">ETH</text>
-      <rect x="120" y="174" width="60" height="34" rx="6" fill="#0891b2"/>
-      <text x="150" y="196" text-anchor="middle" fill="#fff" font-size="10">IP</text>
-      <rect x="180" y="174" width="60" height="34" rx="6" fill="#0e7490"/>
-      <text x="210" y="196" text-anchor="middle" fill="#fff" font-size="10">TCP</text>
-      <rect x="240" y="174" width="140" height="34" rx="6" fill="#e0f2fe"/>
-      <text x="310" y="196" text-anchor="middle" fill="#0c4a6e" font-size="12">إطار (Frame)</text>
-
-      <!-- Bits -->
-      <text x="450" y="152" text-anchor="middle" fill="#0c4a6e" font-size="13" font-weight="bold">→ بتات (Bits)</text>
-      <text x="450" y="172" text-anchor="middle" fill="#475569" font-size="11">0101011010...</text>
-
-      <!-- Side arrows -->
-      <path d="M30 60 L30 220" stroke="#0e7490" stroke-width="2" class="flow-line"/>
-      <polygon points="30,220 24,212 36,212" fill="#0e7490"/>
-
-      <!-- Animated packets -->
-      <circle r="5" fill="#22c55e" class="pulse">
-        <animateMotion dur="3s" repeatCount="indefinite" path="M130 60 L130 220"/>
-      </circle>
-      <circle r="5" fill="#f59e0b">
-        <animateMotion dur="3s" begin="1s" repeatCount="indefinite" path="M130 60 L130 220"/>
-      </circle>
-      <circle r="5" fill="#ec4899">
-        <animateMotion dur="3s" begin="2s" repeatCount="indefinite" path="M130 60 L130 220"/>
-      </circle>
-    </svg>
-    <div class="svg-caption">شكل 10: كل طبقة تُضيف ترويسة — البيانات تتحول من Segment إلى Packet إلى Frame إلى Bits</div>
-  </div>
-</section>
-
-<!-- ==================== القسم 12 ==================== -->
-<section class="sec s12" id="s12">
-  <h2><span class="num">12</span> وحدات البيانات والبروتوكولات والأجهزة</h2>
-
-  <h3>12.1 جدول PDU</h3>
-  <table>
-    <thead><tr><th>الطبقة</th><th>PDU</th><th>الحجم التقريبي</th><th>مثال</th></tr></thead>
-    <tbody>
-      <tr><td>7 · التطبيق</td><td>بيانات (Data)</td><td>متغيّر</td><td>طلب HTTP</td></tr>
-      <tr><td>6 · التقديم</td><td>بيانات</td><td>متغيّر</td><td>JPEG مضغوط</td></tr>
-      <tr><td>5 · الجلسة</td><td>بيانات</td><td>متغيّر</td><td>حوار NetBIOS</td></tr>
-      <tr><td>4 · النقل</td><td>مقطع (Segment) / Datagram</td><td>متغيّر (MSS ≤ 1460)</td><td>TCP Segment</td></tr>
-      <tr><td>3 · الشبكة</td><td>حزمة (Packet)</td><td>≤ 65535 بايت</td><td>IP Packet</td></tr>
-      <tr><td>2 · ربط البيانات</td><td>إطار (Frame)</td><td>64 – 1518 بايت</td><td>Ethernet Frame</td></tr>
-      <tr><td>1 · الفيزيائية</td><td>بت (Bit)</td><td>1 بت</td><td>0 أو 1</td></tr>
-    </tbody>
-  </table>
-
-  <h3>12.2 جدول شامل: PDU + بروتوكولات + أجهزة</h3>
-  <table>
-    <thead>
-      <tr><th>#</th><th>الطبقة</th><th>PDU</th><th>بروتوكولات</th><th>أجهزة</th></tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>7</td><td>التطبيق</td><td>بيانات</td>
-        <td>HTTP، HTTPS، FTP، SMTP، DNS</td>
-        <td>خادم ويب، بريد</td>
-      </tr>
-      <tr>
-        <td>6</td><td>التقديم</td><td>بيانات</td>
-        <td>SSL/TLS، JPEG، ASCII</td>
-        <td>—</td>
-      </tr>
-      <tr>
-        <td>5</td><td>الجلسة</td><td>بيانات</td>
-        <td>NetBIOS، RPC، PPTP</td>
-        <td>—</td>
-      </tr>
-      <tr>
-        <td>4</td><td>النقل</td><td>مقطع</td>
-        <td>TCP، UDP، SCTP</td>
-        <td>جدار ناري، موازن تحميل</td>
-      </tr>
-      <tr>
-        <td>3</td><td>الشبكة</td><td>حزمة</td>
-        <td>IP، ICMP، OSPF، RIP</td>
-        <td>Router، L3 Switch</td>
-      </tr>
-      <tr>
-        <td>2</td><td>ربط البيانات</td><td>إطار</td>
-        <td>Ethernet، PPP، Wi-Fi، ARP</td>
-        <td>Switch، Bridge، NIC</td>
-      </tr>
-      <tr>
-        <td>1</td><td>الفيزيائية</td><td>بت</td>
-        <td>RS-232، 10BASE-T</td>
-        <td>Hub، Repeater، كابلات</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <div class="warn">
-    <strong>⚠️ خطأ شائع:</strong> لا تضع الـ Router في الطبقة 2! الراوتر يعمل أساسًا في الطبقة 3
-    (يقرأ عناوين IP). أما الـ Switch (السويتش) فيعمل في الطبقة 2 (يقرأ عناوين MAC).
-    توجد أجهزة هجينة مثل L3 Switch تعمل في الطبقتين.
-  </div>
-</section>
-
-<!-- ==================== القسم 13 ==================== -->
-<section class="sec s13" id="s13">
-  <h2><span class="num">13</span> الاتصال الأفقي والعمودي</h2>
-
-  <h3>13.1 التعريف</h3>
-  <ul>
-    <li>
-      <strong>الاتصال العمودي (Vertical / Real):</strong> بين الطبقات المتجاورة
-      <em>داخل نفس الجهاز</em> (مثل L3 ↔ L4 عبر واجهة برمجية). إنه اتصال <strong>حقيقي فعلي</strong>.
-    </li>
-    <li>
-      <strong>الاتصال الأفقي (Horizontal / Virtual):</strong> بين <em>نفس الطبقة</em>
-      على جهازين مختلفين (مثل L4 على العميل و L4 على الخادم). إنه اتصال <strong>منطقي افتراضي</strong>
-      يحدث فعليًا عبر نزول البيانات ثم صعودها.
-    </li>
-  </ul>
-
-  <h3>13.2 مثال</h3>
-  <p>
-    عندما يتحدث TCP على جهاز A مع TCP على جهاز B، يبدو الأمر وكأنهما يتحدثان مباشرة (اتصال أفقي).
-    لكن فعليًا، البيانات تنزل عبر الطبقات في A، تُنقل عبر الشبكة، ثم تصعد عبر الطبقات في B.
-  </p>
-
-  <div class="svg-wrap">
-    <svg viewBox="0 0 600 300" role="img" aria-label="مخطط الاتصال الأفقي والعمودي">
-      <text x="300" y="22" text-anchor="middle" fill="#6d28d9" font-size="14" font-weight="bold">الاتصال الأفقي (منطقي) والعمودي (حقيقي)</text>
-
-      <!-- Host A stack -->
-      <g>
-        <text x="140" y="55" text-anchor="middle" fill="#6d28d9" font-size="12" font-weight="bold">الجهاز A</text>
-        <rect x="60" y="70" width="160" height="28" rx="5" fill="#ede9fe" stroke="#6d28d9"/>
-        <text x="140" y="88" text-anchor="middle" fill="#4c1d95" font-size="10">7 · التطبيق</text>
-        <rect x="60" y="102" width="160" height="28" rx="5" fill="#ddd6fe" stroke="#6d28d9"/>
-        <text x="140" y="120" text-anchor="middle" fill="#4c1d95" font-size="10">6 · التقديم</text>
-        <rect x="60" y="134" width="160" height="28" rx="5" fill="#c4b5fd" stroke="#6d28d9"/>
-        <text x="140" y="152" text-anchor="middle" fill="#4c1d95" font-size="10">5 · الجلسة</text>
-        <rect x="60" y="166" width="160" height="28" rx="5" fill="#a78bfa" stroke="#6d28d9"/>
-        <text x="140" y="184" text-anchor="middle" fill="#fff" font-size="10">4 · النقل</text>
-        <rect x="60" y="198" width="160" height="28" rx="5" fill="#8b5cf6" stroke="#6d28d9"/>
-        <text x="140" y="216" text-anchor="middle" fill="#fff" font-size="10">3 · الشبكة</text>
-        <rect x="60" y="230" width="160" height="28" rx="5" fill="#7c3aed" stroke="#6d28d9"/>
-        <text x="140" y="248" text-anchor="middle" fill="#fff" font-size="10">2 · ربط البيانات</text>
-        <rect x="60" y="262" width="160" height="28" rx="5" fill="#6d28d9" stroke="#6d28d9"/>
-        <text x="140" y="280" text-anchor="middle" fill="#fff" font-size="10">1 · الفيزيائية</text>
-      </g>
-
-      <!-- Host B stack -->
-      <g>
-        <text x="460" y="55" text-anchor="middle" fill="#6d28d9" font-size="12" font-weight="bold">الجهاز B</text>
-        <rect x="380" y="70" width="160" height="28" rx="5" fill="#ede9fe" stroke="#6d28d9"/>
-        <text x="460" y="88" text-anchor="middle" fill="#4c1d95" font-size="10">7 · التطبيق</text>
-        <rect x="380" y="102" width="160" height="28" rx="5" fill="#ddd6fe" stroke="#6d28d9"/>
-        <text x="460" y="120" text-anchor="middle" fill="#4c1d95" font-size="10">6 · التقديم</text>
-        <rect x="380" y="134" width="160" height="28" rx="5" fill="#c4b5fd" stroke="#6d28d9"/>
-        <text x="460" y="152" text-anchor="middle" fill="#4c1d95" font-size="10">5 · الجلسة</text>
-        <rect x="380" y="166" width="160" height="28" rx="5" fill="#a78bfa" stroke="#6d28d9"/>
-        <text x="460" y="184" text-anchor="middle" fill="#fff" font-size="10">4 · النقل</text>
-        <rect x="380" y="198" width="160" height="28" rx="5" fill="#8b5cf6" stroke="#6d28d9"/>
-        <text x="460" y="216" text-anchor="middle" fill="#fff" font-size="10">3 · الشبكة</text>
-        <rect x="380" y="230" width="160" height="28" rx="5" fill="#7c3aed" stroke="#6d28d9"/>
-        <text x="460" y="248" text-anchor="middle" fill="#fff" font-size="10">2 · ربط البيانات</text>
-        <rect x="380" y="262" width="160" height="28" rx="5" fill="#6d28d9" stroke="#6d28d9"/>
-        <text x="460" y="280" text-anchor="middle" fill="#fff" font-size="10">1 · الفيزيائية</text>
-      </g>
-
-      <!-- Horizontal logical lines -->
-      <g stroke="#22c55e" stroke-width="1.5" stroke-dasharray="4 4">
-        <line x1="220" y1="84"  x2="380" y2="84"/>
-        <line x1="220" y1="116" x2="380" y2="116"/>
-        <line x1="220" y1="148" x2="380" y2="148"/>
-        <line x1="220" y1="180" x2="380" y2="180"/>
-        <line x1="220" y1="212" x2="380" y2="212"/>
-        <line x1="220" y1="244" x2="380" y2="244"/>
-        <line x1="220" y1="276" x2="380" y2="276"/>
-      </g>
-
-      <!-- Vertical arrows (in A) -->
-      <path d="M80 276 L80 84" stroke="#f59e0b" stroke-width="1.5" fill="none"/>
-      <polygon points="80,84 75,94 85,94" fill="#f59e0b"/>
-
-      <!-- Animated packet going down A then across bottom then up B -->
-      <circle r="5" fill="#22c55e" class="pulse">
-        <animateMotion dur="4s" repeatCount="indefinite" path="M140 84 L140 276 L460 276 L460 84"/>
-      </circle>
-    </svg>
-    <div class="svg-caption">شكل 11: الأخضر الأفقي = اتصال منطقي بين نفس الطبقة، الأصفر العمودي = اتصال حقيقي بين الطبقات</div>
-  </div>
-
-  <div class="box">
-    <strong>🔑 القاعدة الذهبية:</strong> «اتصال أفقي» = <em>يبدو</em> مباشرًا لكنه يمر فعليًا عبر الشبكة.
-    «اتصال عمودي» = <em>فعلي</em> داخل الجهاز بين طبقتين متجاورتين.
-  </div>
-</section>
-
-<!-- ==================== القسم 14 ==================== -->
-<section class="sec s14" id="s14">
-  <h2><span class="num">14</span> المقارنة مع نموذج TCP/IP</h2>
-
-  <h3>14.1 الفرق الجوهري</h3>
-  <p>
-    نموذج <strong>TCP/IP</strong> هو النموذج العملي المستخدم فعليًا في الإنترنت.
-    يتكوّن من <strong>4 طبقات</strong>، بينما OSI يتكوّن من <strong>7 طبقات</strong>.
-    العلاقة بينهما كالتالي:
-  </p>
-
-  <div class="svg-wrap">
-    <svg viewBox="0 0 600 320" role="img" aria-label="مقارنة بين OSI و TCP/IP">
-      <text x="150" y="22" text-anchor="middle" fill="#c2410c" font-size="14" font-weight="bold">نموذج OSI (7 طبقات)</text>
-      <text x="450" y="22" text-anchor="middle" fill="#c2410c" font-size="14" font-weight="bold">نموذج TCP/IP (4 طبقات)</text>
-
-      <!-- OSI layers -->
-      <g text-anchor="middle" font-size="10">
-        <rect x="60" y="40"  width="180" height="34" rx="5" fill="#4338ca"/>
-        <text x="150" y="62" fill="#fff" font-weight="bold">7 · التطبيق</text>
-        <rect x="60" y="78"  width="180" height="34" rx="5" fill="#b45309"/>
-        <text x="150" y="100" fill="#fff" font-weight="bold">6 · التقديم</text>
-        <rect x="60" y="116" width="180" height="34" rx="5" fill="#37474f"/>
-        <text x="150" y="138" fill="#fff" font-weight="bold">5 · الجلسة</text>
-        <rect x="60" y="154" width="180" height="34" rx="5" fill="#ad1457"/>
-        <text x="150" y="176" fill="#fff" font-weight="bold">4 · النقل</text>
-        <rect x="60" y="192" width="180" height="34" rx="5" fill="#00838f"/>
-        <text x="150" y="214" fill="#fff" font-weight="bold">3 · الشبكة</text>
-        <rect x="60" y="230" width="180" height="34" rx="5" fill="#c62828"/>
-        <text x="150" y="252" fill="#fff" font-weight="bold">2 · ربط البيانات</text>
-        <rect x="60" y="268" width="180" height="34" rx="5" fill="#1565c0"/>
-        <text x="150" y="290" fill="#fff" font-weight="bold">1 · الفيزيائية</text>
-      </g>
-
-      <!-- TCP/IP layers -->
-      <g text-anchor="middle" font-size="11">
-        <rect x="360" y="40"  width="180" height="110" rx="6" fill="#c2410c"/>
-        <text x="450" y="98" fill="#fff" font-weight="bold">التطبيق (Application)</text>
-
-        <rect x="360" y="154" width="180" height="34" rx="6" fill="#ea580c"/>
-        <text x="450" y="176" fill="#fff" font-weight="bold">النقل (Transport)</text>
-
-        <rect x="360" y="192" width="180" height="34" rx="6" fill="#f97316"/>
-        <text x="450" y="214" fill="#fff" font-weight="bold">الإنترنت (Internet)</text>
-
-        <rect x="360" y="230" width="180" height="72" rx="6" fill="#fb923c"/>
-        <text x="450" y="270" fill="#fff" font-weight="bold">الوصول للشبكة (Network Access)</text>
-      </g>
-
-      <!-- Connecting arrows -->
-      <g stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 3" fill="none">
-        <path d="M240 57 C300 57 300 95 360 95"/>
-        <path d="M240 95 C300 95 300 95 360 95"/>
-        <path d="M240 133 C300 133 300 95 360 95"/>
-        <path d="M240 171 L360 171"/>
-        <path d="M240 209 L360 209"/>
-        <path d="M240 247 L360 247"/>
-        <path d="M240 285 L360 285"/>
-      </g>
-    </svg>
-    <div class="svg-caption">شكل 12: التقابل بين طبقات OSI و TCP/IP</div>
-  </div>
-
-  <h3>14.2 جدول المقارنة</h3>
-  <table>
-    <thead>
-      <tr><th>المعيار</th><th>OSI</th><th>TCP/IP</th></tr>
-    </thead>
-    <tbody>
-      <tr><td>عدد الطبقات</td><td>7</td><td>4</td></tr>
-      <tr><td>المصدر</td><td>ISO (1984)</td><td>DARPA (1970s–80s)</td></tr>
-      <tr><td>النوع</td><td>نموذج مرجعي نظري</td><td>نموذج عملي مطبَّق</td></tr>
-      <tr><td>البروتوكولات</td><td>لا تحددها بدقة</td><td>مدمجة (TCP، IP...)</td></tr>
-      <tr><td>الاستخدام</td><td>تعليمي وتشخيصي</td><td>الإنترنت الفعلي</td></tr>
-      <tr><td>الفصل بين الطبقات</td><td>صارم</td><td>مرن</td></tr>
-    </tbody>
-  </table>
-
-  <div class="ok">
-    <strong>✅ خلاصة:</strong> OSI يبقى <strong>المرجع البيداغوجي</strong> لفهم الشبكات،
-    بينما TCP/IP هو <strong>الواقع العملي</strong> الذي يعمل عليه الإنترنت اليوم.
-  </div>
-</section>
-
-<!-- ==================== القسم 15 ==================== -->
-<section class="sec s15" id="s15">
-  <h2><span class="num">15</span> الأخطاء الشائعة</h2>
-
-  <div class="warn">
-    <strong>⚠️ الخطأ 1: الخلط بين Hub و Switch.</strong><br>
-    الـ Hub يعمل في الطبقة 1 (يكرر الإشارة لكل المنافذ)، بينما الـ Switch يعمل في الطبقة 2
-    (يقرأ @MAC ويوجّه الإطار للمنفذ المناسب). إذا رأيت سؤالًا عن «الجهاز الذي يقرأ عناوين MAC»
-    فالجواب هو Switch وليس Hub.
-  </div>
-
-  <div class="warn">
-    <strong>⚠️ الخطأ 2: اعتبار OSI بروتوكولاً.</strong><br>
-    OSI ليس بروتوكولًا ولا برنامجًا؛ إنه <strong>نموذج مرجعي</strong>. البروتوكولات الحقيقية
-    تُصنَّف داخله (مثل HTTP في L7، TCP في L4، IP في L3).
-  </div>
-
-  <div class="warn">
-    <strong>⚠️ الخطأ 3: الخلط بين الاتصال الأفقي والعمودي.</strong><br>
-    «أفقي» = بين نفس الطبقة على جهازين (منطقي افتراضي). «عمودي» = بين طبقتين متجاورتين
-    داخل نفس الجهاز (حقيقي فعلي). سؤال شائع: «كيف يتحدث TCP العميل مع TCP الخادم؟» الجواب:
-    اتصال أفقي منطقي، يمر عبر تنزيل ثم صعود الطبقات.
-  </div>
-</section>
-
-<!-- ==================== القسم 16 ==================== -->
-<section class="sec s16" id="s16">
-  <h2><span class="num">16</span> الجدول الملخص النهائي</h2>
-
-  <table>
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>الطبقة</th>
-        <th>الوظيفة</th>
-        <th>PDU</th>
-        <th>بروتوكولات</th>
-        <th>أجهزة</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>7</td><td>التطبيق</td><td>خدمات المستخدم</td><td>بيانات</td>
-        <td>HTTP، FTP، SMTP، DNS</td><td>خادم</td>
-      </tr>
-      <tr>
-        <td>6</td><td>التقديم</td><td>ترميز / تشفير / ضغط</td><td>بيانات</td>
-        <td>SSL/TLS، JPEG</td><td>—</td>
-      </tr>
-      <tr>
-        <td>5</td><td>الجلسة</td><td>إدارة الحوار</td><td>بيانات</td>
-        <td>NetBIOS، RPC</td><td>—</td>
-      </tr>
-      <tr>
-        <td>4</td><td>النقل</td><td>تسليم طرفي</td><td>مقطع</td>
-        <td>TCP، UDP</td><td>Firewall</td>
-      </tr>
-      <tr>
-        <td>3</td><td>الشبكة</td><td>توجيه</td><td>حزمة</td>
-        <td>IP، ICMP، OSPF</td><td>Router</td>
-      </tr>
-      <tr>
-        <td>2</td><td>ربط البيانات</td><td>وصول للوسط</td><td>إطار</td>
-        <td>Ethernet، Wi-Fi</td><td>Switch</td>
-      </tr>
-      <tr>
-        <td>1</td><td>الفيزيائية</td><td>نقل البتات</td><td>بت</td>
-        <td>RS-232، 10BASE-T</td><td>Hub، Repeater</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <div class="box">
-    <strong>📌 للتذكّر:</strong> «طبقة 7 = بيانات → 4 = مقطع → 3 = حزمة → 2 = إطار → 1 = بتات».
-    هذه السلسلة هي جوهر التغليف.
-  </div>
-</section>
-
-<!-- ==================== القسم 17 ==================== -->
-<section class="sec s17" id="s17">
-  <h2><span class="num">17</span> تمارين محلولة</h2>
-
-  <div class="exo-card">
-    <h4>تمرين 1 — تحديد الطبقة</h4>
-    <p>
-      عيّن الطبقة المناسبة لكل حالة:
-    </p>
-    <ol>
-      <li>تحديد عنوان IP الوجهة.</li>
-      <li>ضغط صورة قبل إرسالها.</li>
-      <li>إرسال إشارة كهربائية عبر الكابل.</li>
-      <li>فتح اتصال TCP مع خادم.</li>
-      <li>قراءة @MAC لإطار.</li>
-    </ol>
-    <div class="sol">
-      <strong>الحل:</strong>
-      <ol>
-        <li>الطبقة 3 (الشبكة) — العنونة المنطقية.</li>
-        <li>الطبقة 6 (التقديم) — الضغط.</li>
-        <li>الطبقة 1 (الفيزيائية) — الإشارات.</li>
-        <li>الطبقة 4 (النقل) — TCP.</li>
-        <li>الطبقة 2 (ربط البيانات) — @MAC.</li>
-      </ol>
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>الشبكات المتقدمة (Réseaux avancés)</h1>
+    <p>فهم آليات العنونة التلقائية، ترجمة الأسماء، التوجيه، العزل الافتراضي، وحماية الشبكات</p>
+    <div class="chips">
+      <span class="chip">DHCP (DORA)</span>
+      <span class="chip">DNS</span>
+      <span class="chip">التوجيه (Routage)</span>
+      <span class="chip">الشبكات الافتراضية (VLAN)</span>
+      <span class="chip">ترجمة العناوين (NAT)</span>
+      <span class="chip">الجدار الناري (Pare-feu)</span>
     </div>
-  </div>
+  </header>
 
-  <div class="exo-card">
-    <h4>تمرين 2 — PDU لكل طبقة</h4>
-    <p>أكمل الجدول التالي:</p>
+  <!-- TABLE OF CONTENTS -->
+  <nav class="toc" aria-label="فهرس الدرس">
+    <div class="toc-title">📑 فهرس محتويات الدرس</div>
+    <ul>
+      <li><a href="#sec1">1. مفاهيم ومصطلحات الشبكات المتقدمة</a></li>
+      <li><a href="#sec2">2. المعمارية الشاملة وتوزيع الخدمات في الشبكة</a></li>
+      <li><a href="#sec3">3. بروتوكول DHCP ودورة DORA + بروتوكول DNS</a></li>
+      <li><a href="#sec4">4. التوجيه (Routage) والشبكات الافتراضية (VLAN)</a></li>
+      <li><a href="#sec5">5. ترجمة العناوين (NAT) والجدار الناري (Pare-feu)</a></li>
+      <li><a href="#sec6">6. الأخطاء الشائعة للمبتدئين</a></li>
+      <li><a href="#sec7">7. جدول ملخص شامل للبروتوكولات والتقنيات</a></li>
+      <li><a href="#sec8">8. تمارين تطبيقية محلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="sec1" class="sec-blue">
+    <h2><span class="badge">1</span> مفاهيم ومصطلحات الشبكات المتقدمة</h2>
+    <p>
+      تعتمد الشبكات الحديثة في المؤسسات والمنازل على مجموعة من البروتوكولات والتقنيات التي تضمن حصول كل جهاز على عنوان <code class="ltr">IP</code> تلقائياً، والوصول إلى المواقع بأسمائها، وتوجيه الحزم بأمان.
+    </p>
+
     <table>
-      <thead><tr><th>الطبقة</th><th>PDU</th></tr></thead>
+      <thead>
+        <tr>
+          <th>التقنية / البروتوكول</th>
+          <th>الاختصار الإنجليزي</th>
+          <th>المنفذ (Port) / الطبقة</th>
+          <th>الدور الوظيفي باختصار</th>
+        </tr>
+      </thead>
       <tbody>
-        <tr><td>3</td><td>؟</td></tr>
-        <tr><td>4</td><td>؟</td></tr>
-        <tr><td>2</td><td>؟</td></tr>
-        <tr><td>1</td><td>؟</td></tr>
+        <tr>
+          <td>التهيئة الديناميكية للمضيف</td>
+          <td><code class="ltr">DHCP</code></td>
+          <td><code class="ltr">UDP 67 / 68</code> (التطبيق)</td>
+          <td>توزيع عناوين <code class="ltr">IP</code> والقناع والبوابة تلقائياً على الأجهزة.</td>
+        </tr>
+        <tr>
+          <td>نظام أسماء النطاقات</td>
+          <td><code class="ltr">DNS</code></td>
+          <td><code class="ltr">UDP/TCP 53</code> (التطبيق)</td>
+          <td>ترجمة اسم النطاق (مثل <code class="ltr">google.com</code>) إلى عنوان <code class="ltr">IP</code>.</td>
+        </tr>
+        <tr>
+          <td>التوجيه</td>
+          <td><code class="ltr">Routing</code></td>
+          <td>الطبقة 3 (الشبكة - <code class="ltr">Router</code>)</td>
+          <td>تحديد أفضل مسار لنقل الحزم بين شبكات مختلفة.</td>
+        </tr>
+        <tr>
+          <td>الشبكة المحلية الافتراضية</td>
+          <td><code class="ltr">VLAN</code></td>
+          <td>الطبقة 2 (ربط البيانات - <code class="ltr">Switch</code>)</td>
+          <td>تقسيم المبدل (Switch) منطقياً إلى عدة شبكات معزولة.</td>
+        </tr>
+        <tr>
+          <td>ترجمة عناوين الشبكة</td>
+          <td><code class="ltr">NAT</code></td>
+          <td>الطبقة 3 / 4 (<code class="ltr">Router</code>)</td>
+          <td>تحويل عناوين <code class="ltr">IP</code> الخاصة (<code class="ltr">Private</code>) إلى عنوان عام (<code class="ltr">Public</code>).</td>
+        </tr>
+        <tr>
+          <td>الجدار الناري</td>
+          <td><code class="ltr">Firewall</code></td>
+          <td>الطبقة 3 / 4 / 7</td>
+          <td>مراقبة وتصفية حركة المرور (السماح أو المنع) لحماية الشبكة.</td>
+        </tr>
       </tbody>
     </table>
-    <div class="sol">
-      <strong>الحل:</strong>
-      3 = حزمة (Packet)، 4 = مقطع (Segment)، 2 = إطار (Frame)، 1 = بت (Bit).
-    </div>
-  </div>
 
-  <div class="exo-card">
-    <h4>تمرين 3 — مطابقة بروتوكولات</h4>
-    <p>صنّف البروتوكولات التالية حسب طبقتها: <code class="ltr">HTTP, TCP, IP, Ethernet, DNS, UDP</code></p>
-    <div class="sol">
-      <strong>الحل:</strong>
-      <ul>
-        <li>HTTP، DNS → الطبقة 7 (التطبيق).</li>
-        <li>TCP، UDP → الطبقة 4 (النقل).</li>
-        <li>IP → الطبقة 3 (الشبكة).</li>
-        <li>Ethernet → الطبقة 2 (ربط البيانات).</li>
-      </ul>
+    <div class="box">
+      <span class="box-title">💡 تذكير مهم بالعناوين الخاصة (Private IPv4) :</span>
+      العناوين الخاصة لا تُوجّه مباشرة عبر الإنترنت وتحتاج إلى <code class="ltr">NAT</code> للخروج، وهي محصورة في ثلاث فئات:<br>
+      • الفئة A : <span class="math-ltr">10.0.0.0 ➡ 10.255.255.255</span><br>
+      • الفئة B : <span class="math-ltr">172.16.0.0 ➡ 172.31.255.255</span><br>
+      • الفئة C : <span class="math-ltr">192.168.0.0 ➡ 192.168.255.255</span>
     </div>
-  </div>
+  </section>
 
-  <div class="exo-card">
-    <h4>تمرين 4 — الأجهزة والطبقات</h4>
-    <p>اربط كل جهاز بطبقة OSI المناسبة: Hub، Switch، Router، Repeater.</p>
-    <div class="sol">
-      <strong>الحل:</strong>
-      <ul>
-        <li>Hub → الطبقة 1 (يكرر الإشارة).</li>
-        <li>Repeater → الطبقة 1 (يعيد توليد الإشارة).</li>
-        <li>Switch → الطبقة 2 (يقرأ @MAC).</li>
-        <li>Router → الطبقة 3 (يقرأ IP ويوجّه).</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="exo-card">
-    <h4>تمرين 5 — تتبّع التغليف</h4>
+  <!-- SECTION 2 -->
+  <section id="sec2" class="sec-green">
+    <h2><span class="badge">2</span> المعمارية الشاملة وتوزيع الخدمات في الشبكة</h2>
     <p>
-      مستخدم يفتح صفحة <code class="ltr">http://example.com</code>.
-      صف رحلة البيانات من الطبقة 7 إلى الطبقة 1.
+      يوضح المخطط الشامل التالي كيف تتكامل التقنيات الست معاً داخل شبكة مؤسسة متصلة بالإنترنت:
     </p>
-    <div class="sol">
-      <strong>الحل المفصل:</strong>
-      <ol>
-        <li><strong>L7:</strong> المتصفح يُنشئ طلب <code class="ltr">GET / HTTP/1.1</code>.</li>
-        <li><strong>L4:</strong> يُضاف TCP Header (منفذ المصدر عشوائي، منفذ الوجهة 80).</li>
-        <li><strong>L3:</strong> يُضاف IP Header (IP المصدر = IP الجهاز، IP الوجهة = IP الخادم).</li>
-        <li><strong>L2:</strong> يُضاف Ethernet Header (@MAC الجهاز، @MAC البوابة) + CRC.</li>
-        <li><strong>L1:</strong> تُحوَّل البتات إلى إشارات كهربائية على الكابل.</li>
-        <li>على الخادم: العملية عكسية (إزالة التغليف طبقة بطبقة) حتى الوصول إلى HTTP.</li>
-      </ol>
-    </div>
-  </div>
 
-  <div class="exo-card">
-    <h4>تمرين إضافي (بونص) — صح أم خطأ</h4>
-    <ol>
-      <li>نموذج OSI يحتوي على 7 طبقات.</li>
-      <li>الـ Switch يعمل في الطبقة 3.</li>
-      <li>TCP بروتوكول غير موثوق.</li>
-      <li>الـ PDU للطبقة 3 هو «الإطار».</li>
-      <li>الاتصال الأفقي يحدث بين نفس الطبقة على جهازين.</li>
-      <li>UDP أسرع من TCP لكنه أقل موثوقية.</li>
-    </ol>
-    <div class="sol">
-      <strong>الحل:</strong>
-      <ul>
-        <li>1 — ✅ صحيح.</li>
-        <li>2 — ❌ خطأ (Switch في الطبقة 2).</li>
-        <li>3 — ❌ خطأ (TCP موثوق).</li>
-        <li>4 — ❌ خطأ (PDU الطبقة 3 = حزمة).</li>
-        <li>5 — ✅ صحيح.</li>
-        <li>6 — ✅ صحيح.</li>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 310" role="img" aria-label="مخطط معمارية شبكة مؤسسة متكاملة تضم VLAN و DHCP و DNS و NAT وجدار ناري">
+        <!-- Internal LAN Zone (Right) -->
+        <rect x="370" y="20" width="245" height="270" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="492" y="44" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#14532d">الشبكة الداخلية (LAN / VLANs)</text>
+
+        <!-- VLAN 10 -->
+        <rect x="495" y="60" width="105" height="75" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="547" y="84" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="bold" fill="#14532d">VLAN 10</text>
+        <text x="547" y="103" text-anchor="middle" font-size="11" fill="#166534">الإدارة</text>
+        <text x="547" y="121" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#15803d">192.168.10.0/24</text>
+
+        <!-- VLAN 20 -->
+        <rect x="380" y="60" width="105" height="75" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="432" y="84" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="bold" fill="#1e3a8a">VLAN 20</text>
+        <text x="432" y="103" text-anchor="middle" font-size="11" fill="#1e40af">الطلاب</text>
+        <text x="432" y="121" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#1d4ed8">192.168.20.0/24</text>
+
+        <!-- Local Servers: DHCP & DNS -->
+        <rect x="405" y="165" width="175" height="95" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+        <text x="492" y="190" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#115e59">خوادم الخدمات المحلية</text>
+        <text x="492" y="215" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#0d9488">DHCP Server (IP تلقائي)</text>
+        <text x="492" y="238" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#2563eb">DNS Server (ترجمة أسماء)</text>
+        <circle cx="565" cy="180" r="4" fill="#16a34a" class="live-dot"/>
+
+        <!-- Middle Gateway: Router + NAT + Firewall -->
+        <rect x="205" y="75" width="130" height="160" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5" class="float-elem"/>
+        <text x="270" y="102" text-anchor="middle" font-size="13" font-weight="bold" fill="#9a3412">البوابة (Gateway)</text>
+        <rect x="218" y="114" width="104" height="30" rx="5" fill="#ea580c"/>
+        <text x="270" y="133" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#fff">Routage (توجيه)</text>
+        <rect x="218" y="152" width="104" height="30" rx="5" fill="#7c3aed"/>
+        <text x="270" y="171" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#fff">NAT (ترجمة IP)</text>
+        <rect x="218" y="190" width="104" height="30" rx="5" fill="#dc2626"/>
+        <text x="270" y="209" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#fff">Pare-feu (حماية)</text>
+
+        <!-- Internet Cloud (Left) -->
+        <rect x="25" y="95" width="140" height="120" rx="20" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="95" y="145" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e3a8a">شبكة الإنترنت</text>
+        <text x="95" y="168" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" fill="#2563eb">Public IP (WAN)</text>
+
+        <!-- Links & Animated Packets -->
+        <line x1="370" y1="155" x2="335" y2="155" stroke="#16a34a" stroke-width="3" class="flow-line"/>
+        <line x1="205" y1="155" x2="165" y2="155" stroke="#ea580c" stroke-width="3" class="flow-line"/>
+
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 370 155 L 335 155"/>
+        </circle>
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M 205 155 L 165 155"/>
+        </circle>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M 370 155 L 335 155"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 1: المعمارية الشاملة لتكامل VLAN و DHCP و DNS مع الموجه و NAT والجدار الناري</div>
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="sec3" class="sec-orange">
+    <h2><span class="badge">3</span> بروتوكول DHCP ودورة DORA + بروتوكول DNS</h2>
+
+    <h3>أولاً : دورة عمل DHCP للحصول على عنوان IP تلقائياً (DORA)</h3>
+    <p>
+      عندما يتصل حاسوب جديد بالشبكة دون عنوان <code class="ltr">IP</code>، يمر بأربع رسائل متتالية تُختصر في كلمة <strong>DORA</strong>:
+    </p>
+    <ul class="styled-list">
+      <li><strong>1. Discover (اكتشاف) :</strong> يرسل العميل رسالة بث عام (<code class="ltr">Broadcast</code>) باحثاً عن خادم DHCP.</li>
+      <li><strong>2. Offer (عرض) :</strong> يرد الخادم بعرض عنوان <code class="ltr">IP</code> متاح (مثلاً <code class="ltr">192.168.1.50</code>) لمدة إيجار (<code class="ltr">Lease Time</code>).</li>
+      <li><strong>3. Request (طلب) :</strong> يوافق العميل ويطلب رسمياً تثبيت هذا العنوان له.</li>
+      <li><strong>4. Acknowledge (تأكيد - ACK) :</strong> يؤكد الخادم العملية ويرسل له: عنوان <code class="ltr">IP</code>، قناع الشبكة (<code class="ltr">Subnet Mask</code>)، البوابة الافتراضية (<code class="ltr">Gateway</code>)، وعنوان خادم <code class="ltr">DNS</code>.</li>
+    </ul>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 215" role="img" aria-label="رسم متحرك يوضح رسائل DHCP الأربع DORA بين العميل والخادم">
+        <!-- Client (Right) -->
+        <rect x="470" y="25" width="140" height="165" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="540" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">العميل (Client)</text>
+        <text x="540" y="118" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" fill="#2563eb">IP: 0.0.0.0 ➡</text>
+        <text x="540" y="138" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="bold" fill="#16a34a">192.168.1.50</text>
+
+        <!-- Server (Left) -->
+        <rect x="30" y="25" width="140" height="165" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+        <text x="100" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">خادم DHCP</text>
+        <text x="100" y="118" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" fill="#ea580c">Pool: .10 - .200</text>
+        <circle cx="100" cy="148" r="5" fill="#16a34a" class="live-dot"/>
+        <circle cx="100" cy="148" r="6" fill="none" stroke="#16a34a" stroke-width="2" class="radar-ring"/>
+
+        <!-- 4 Exchange Arrows -->
+        <line x1="470" y1="48" x2="170" y2="48" stroke="#2563eb" stroke-width="2" class="flow-line"/>
+        <text x="320" y="42" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="bold" fill="#1e3a8a">1. DHCP Discover (البحث)</text>
+
+        <line x1="170" y1="86" x2="470" y2="86" stroke="#ea580c" stroke-width="2" class="flow-line"/>
+        <text x="320" y="80" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="bold" fill="#9a3412">2. DHCP Offer (عرض IP)</text>
+
+        <line x1="470" y1="124" x2="170" y2="124" stroke="#2563eb" stroke-width="2" class="flow-line"/>
+        <text x="320" y="118" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="bold" fill="#1e3a8a">3. DHCP Request (طلب التثبيت)</text>
+
+        <line x1="170" y1="162" x2="470" y2="162" stroke="#16a34a" stroke-width="2.5" class="flow-line"/>
+        <text x="320" y="156" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="bold" fill="#14532d">4. DHCP ACK (تأكيد الإعدادات)</text>
+
+        <!-- Moving Packets -->
+        <circle r="4.5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 470 48 L 170 48"/>
+        </circle>
+        <circle r="4.5" fill="#ea580c">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M 170 86 L 470 86"/>
+        </circle>
+        <circle r="4.5" fill="#16a34a">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M 170 162 L 470 162"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: تسلسل رسائل DORA الأربع بين العميل وخادم DHCP</div>
+    </div>
+
+    <h3>ثانياً : كيف يعمل بروتوكول DNS (دليل هاتف الإنترنت)؟</h3>
+    <p>
+      عندما تكتب <code class="ltr">example.com</code> في المتصفح:
+      1) يفحص الحاسوب ذاكرته المؤقتة (<code class="ltr">DNS Cache</code>)؛
+      2) إذا لم يجد العنوان، يسأل <strong>خادم DNS المحلي</strong> (المُهيأ عبر DHCP)؛
+      3) يرد الخادم بعنوان IP المقابل (مثل <code class="ltr">93.184.216.34</code>) ليبدأ المتصفح الاتصال بالموقع.
+    </p>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="sec4" class="sec-purple">
+    <h2><span class="badge">4</span> التوجيه (Routage) والشبكات الافتراضية (VLAN)</h2>
+
+    <h3>أولاً : الشبكات المحلية الافتراضية (VLAN)</h3>
+    <p>
+      تتيح تقنية <strong>VLAN (Virtual LAN)</strong> تقسيم مبدل (Switch) فيزيائي واحد إلى عدة شبكات منطقية معزولة تماماً (مثلاً <code class="ltr">VLAN 10</code> للإدارة و <code class="ltr">VLAN 20</code> للطلاب).
+    </p>
+    <ul class="styled-list">
+      <li><strong>منفذ الوصول (<code class="ltr">Access Port</code>) :</strong> يربط جهازاً نهائياً (حاسوب، طابعة) وينتمي إلى <strong>VLAN واحدة فقط</strong>.</li>
+      <li><strong>منفذ الجذع (<code class="ltr">Trunk Port</code>) :</strong> يربط بين مبدلين أو بين مبدل وموجه، وينقل حركة مرور <strong>عدة VLANs</strong> معاً باستخدام وسم المعيار <code class="ltr">IEEE 802.1Q</code>.</li>
+    </ul>
+
+    <h3>ثانياً : التوجيه (Routage) وجدول التوجيه (Table de routage)</h3>
+    <p>
+      الأجهزة في <code class="ltr">VLAN 10</code> لا يمكنها التواصل مع <code class="ltr">VLAN 20</code> إلا عبر جهاز من الطبقة الثالثة مثل <strong>الموجه (Router)</strong> (تقنية <em>Router-on-a-Stick</em> أو مبدل الطبقة الثالثة <em>Layer 3 Switch</em>).
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>وجه المقارنة</th>
+          <th>التوجيه الثابت (<code class="ltr">Routage Statique</code>)</th>
+          <th>التوجيه الديناميكي (<code class="ltr">Routage Dynamique</code>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>طريقة الإعداد</td>
+          <td>يُكتَب يدوياً من طرف مدير الشبكة داخل جدول التوجيه.</td>
+          <td>يُبنى ويُحدَّث تلقائياً عبر بروتوكولات مثل <code class="ltr">RIP</code> و <code class="ltr">OSPF</code>.</td>
+        </tr>
+        <tr>
+          <td>التكيف مع الأعطال</td>
+          <td>لا يتغير تلقائياً إذا انقطع أحد الكابلات.</td>
+          <td>يعيد حساب مسار بديل فوراً وبشكل تلقائي عند حدوث عطل.</td>
+        </tr>
+        <tr>
+          <td>الاستخدام الأمثل</td>
+          <td>الشبكات الصغيرة والبسيطة (مسار واحد للخروج).</td>
+          <td>الشبكات الكبيرة والمعقدة ذات المسارات المتعددة.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 215" role="img" aria-label="مقارنة بين منافذ Access ومنفذ Trunk في تقنية VLAN">
+        <!-- Switch Box -->
+        <rect x="220" y="30" width="200" height="150" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2.5"/>
+        <text x="320" y="65" text-anchor="middle" font-size="14" font-weight="bold" fill="#5b21b6">مبدل الشبكة (Switch)</text>
+        <rect x="245" y="82" width="150" height="32" rx="5" fill="#7c3aed"/>
+        <text x="320" y="103" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#fff">VLAN 10 &amp; VLAN 20</text>
+        <text x="320" y="145" text-anchor="middle" font-size="11.5" fill="#6d28d9">عزل منطقي كامل بين الشبكتين</text>
+
+        <!-- Right: Access Ports -->
+        <rect x="475" y="25" width="140" height="65" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="545" y="52" text-anchor="middle" font-size="12" font-weight="bold" fill="#14532d">حاسوب (VLAN 10)</text>
+        <text x="545" y="72" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#166534">Access Port</text>
+
+        <rect x="475" y="115" width="140" height="65" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="545" y="142" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">حاسوب (VLAN 20)</text>
+        <text x="545" y="162" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#1e40af">Access Port</text>
+
+        <line x1="475" y1="57" x2="420" y2="85" stroke="#16a34a" stroke-width="2.5"/>
+        <line x1="475" y1="147" x2="420" y2="120" stroke="#2563eb" stroke-width="2.5"/>
+
+        <!-- Left: Router via Trunk Port -->
+        <rect x="25" y="65" width="140" height="80" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+        <text x="95" y="98" text-anchor="middle" font-size="13" font-weight="bold" fill="#9a3412">الموجه (Router)</text>
+        <text x="95" y="120" text-anchor="middle" font-size="11" fill="#c2410c">التوجيه بين VLANs</text>
+
+        <line x1="220" y1="105" x2="165" y2="105" stroke="#ea580c" stroke-width="3.5" class="flow-line"/>
+        <text x="192" y="92" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="bold" fill="#9a3412">Trunk 802.1Q</text>
+
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 220 105 L 165 105"/>
+        </circle>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="1s" repeatCount="indefinite" path="M 220 105 L 165 105"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 3: الفرق بين منافذ Access الخاصة بكل VLAN ومنفذ Trunk الحامل لعدة VLANs نحو الموجه</div>
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="sec5" class="sec-teal">
+    <h2><span class="badge">5</span> ترجمة العناوين (NAT) والجدار الناري (Pare-feu)</h2>
+
+    <h3>أولاً : آلية ترجمة العناوين (NAT / PAT)</h3>
+    <p>
+      تُترجم تقنية <strong>NAT (Network Address Translation)</strong> العناوين الخاصة الداخلية إلى عنوان عام واحد للاتصال بالإنترنت، وتستخدم أرقام المنافذ (<code class="ltr">PAT - Port Address Translation</code>) للتمييز بين أجهزة الشبكة:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>الجهاز الداخلي (Private IP : Port)</th>
+          <th>الترجمة في جدول الموجه (<code class="ltr">NAT Table</code>)</th>
+          <th>العنوان الخارجي على الإنترنت (Public IP : Port)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">192.168.1.10 : 51001</code></td>
+          <td>يسجل الموجه المنفذ <span class="math-ltr">51001</span> للجهاز الأول</td>
+          <td><code class="ltr">41.105.20.8 : 51001</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">192.168.1.11 : 51002</code></td>
+          <td>يسجل الموجه المنفذ <span class="math-ltr">51002</span> للجهاز الثاني</td>
+          <td><code class="ltr">41.105.20.8 : 51002</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>ثانياً : قواعد تصفية الجدار الناري (Firewall Rules / ACL)</h3>
+    <p>
+      يفحص الجدار الناري كل حزمة بناءً على: <strong>عنوان المصدر، عنوان الوجهة، البروتوكول، ورقم المنفذ (Port)</strong>، ويقرأ القواعد من الأعلى إلى الأسفل لتنفيذ أول قاعدة مطابقة (<code class="ltr">ALLOW</code> أو <code class="ltr">DENY</code>):
+    </p>
+
+<pre><span class="cmt"># مثال لقواعد جدار ناري (تُقرأ بالترتيب من القاعدة 1 إلى 3)</span>
+<span class="kw">Rule 1:</span> <span class="ok-c">ALLOW</span>  TCP   From: 192.168.10.0/24  To: ANY          Port: 443 (HTTPS)
+<span class="kw">Rule 2:</span> <span class="err-c">DENY</span>   TCP   From: 192.168.20.0/24  To: 192.168.10.5 Port: 22  (SSH)
+<span class="kw">Rule 3:</span> <span class="err-c">DENY</span>   ALL   From: ANY              To: ANY          (Implicit Deny)</pre>
+
+    <div class="ok">
+      <span class="box-title">✅ التحقق من تطبيق القواعد :</span>
+      • حاسوب من الإدارة (<code class="ltr">192.168.10.12</code>) يطلب موقعاً آمناً (<code class="ltr">HTTPS 443</code>) ⬅ يطابق <strong>Rule 1</strong> ⬅ <strong>مسموح (<code class="ltr">ALLOW</code>)</strong>.<br>
+      • حاسوب من الطلاب (<code class="ltr">192.168.20.15</code>) يحاول الاتصال بخادم الإدارة عبر <code class="ltr">SSH 22</code> ⬅ يطابق <strong>Rule 2</strong> ⬅ <strong>مرفوض (<code class="ltr">DENY</code>)</strong>.
+    </div>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="sec6" class="sec-red">
+    <h2><span class="badge">6</span> الأخطاء الشائعة للمبتدئين</h2>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الأول : وجود خادمي DHCP غير متزامنين في نفس الشبكة (Rogue DHCP)</span>
+      <strong>المشكلة :</strong> توصيل موجه منزلي ثانٍ في الشبكة دون إيقاف خدمة DHCP فيه؛ فيوزع عناوين وبوابة خاطئة وتنقطع الإنترنت عن الأجهزة!<br>
+      <strong>الحل :</strong> أبقِ خادم DHCP واحداً فقط في كل شبكة فرعية (أو فعّل ميزة <code class="ltr">DHCP Snooping</code> على المبدل).
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثاني : نسيان تفعيل منفذ Trunk بين المبدل والموجه في VLAN</span>
+      <strong>المشكلة :</strong> ترك المنفذ الرابط بين المبدل والموجه في وضع <code class="ltr">Access</code>؛ فتعمل شبكة VLAN واحدة فقط وتعجز البقية عن الوصول للإنترنت.<br>
+      <strong>الحل :</strong> اضبط المنفذ الرابط للموجه كـ <code class="ltr">Trunk</code> ليسمح بمرور إطارات جميع الشبكات الافتراضية (<code class="ltr">802.1Q</code>).
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثالث : وضع قاعدة المنع العام (DENY ALL) في أعلى قائمة الجدار الناري</span>
+      <strong>المشكلة :</strong> كتابة قاعدة <code class="ltr">DENY ALL</code> في السطر الأول؛ وبما أن الجدار الناري يتوقف عند أول قاعدة مطابقة، فسيحظر جميع الاتصالات ويتجاهل قواعد السماح التي تحتها!<br>
+      <strong>الحل :</strong> ضع دائماً قواعد السماح المحددة (<code class="ltr">ALLOW</code>) في الأعلى، واجعل قاعدة المنع العام في النهاية.
+    </div>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="sec7" class="sec-slate">
+    <h2><span class="badge">7</span> جدول ملخص شامل للبروتوكولات والتقنيات</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>التقنية</th>
+          <th>الجهاز الأساسي</th>
+          <th>المشكلة التي تحلها</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">DHCP</code></td>
+          <td>خادم DHCP / موجه</td>
+          <td>تجنب العنونة اليدوية ومنع تضارب عناوين IP في الشبكة.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">DNS</code></td>
+          <td>خادم DNS</td>
+          <td>تسهيل تصفح المواقع بأسماء نصية بدل حفظ أرقام IP.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">VLAN</code></td>
+          <td>مبدل (Switch)</td>
+          <td>عزل الأقسام وتحسين الأمان وتقليل البث العام (<code class="ltr">Broadcast</code>).</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">Routage</code></td>
+          <td>موجه (Router)</td>
+          <td>الربط بين الشبكات المختلفة واختيار المسار الأمثل للحزم.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">NAT / PAT</code></td>
+          <td>موجه (Router)</td>
+          <td>تمكين عشرات الأجهزة ذات العناوين الخاصة من مشاركة عنوان IP عام واحد.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">Pare-feu</code></td>
+          <td>جدار ناري / موجه</td>
+          <td>حماية الشبكة الداخلية من الاختراق وحظر المنافذ غير المصرح بها.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 8 -->
+  <section id="sec8" class="sec-pink">
+    <h2><span class="badge">8</span> تمارين تطبيقية محلولة</h2>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 1 : تتبع أعطال الشبكة (Troubleshooting)</div>
+      <p>يستطيع حاسوب الاتصال بموقع عبر كتابة عنوانه الرقمي <code class="ltr">http://142.250.185.78</code>، ولكنه يفشل عند كتابة <code class="ltr">http://google.com</code>. ما هو البروتوكول المعطّل أو غير المهيأ؟</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        البروتوكول المسؤول هو <strong>DNS</strong>، لأن الاتصال الرقمي (<code class="ltr">IP</code>) يعمل بنجاح والتوجيه سليم، لكن ترجمة الاسم إلى رقم متوقفة.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 2 : ترتيب رسائل DHCP</div>
+      <p>رتب رسائل بروتوكول DHCP التالية زمنياً من البداية إلى النهاية وحدد مرسل كل رسالة (العميل أم الخادم): <code class="ltr">ACK</code> ، <code class="ltr">Discover</code> ، <code class="ltr">Request</code> ، <code class="ltr">Offer</code>.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. <code class="ltr">Discover</code> (يرسلها <strong>العميل</strong>)<br>
+        2. <code class="ltr">Offer</code> (يرسلها <strong>الخادم</strong>)<br>
+        3. <code class="ltr">Request</code> (يرسلها <strong>العميل</strong>)<br>
+        4. <code class="ltr">ACK</code> (يرسلها <strong>الخادم</strong>)
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 3 : حساب عدد عناوين IP المتاحة في نطاق DHCP</div>
+      <p>قام مدير الشبكة بضبط خادم DHCP لتوزيع العناوين في الشبكة <code class="ltr">192.168.1.0/24</code> بدءاً من <code class="ltr">192.168.1.20</code> إلى <code class="ltr">192.168.1.150</code>، مع استثناء (<code class="ltr">Exclusion</code>) 5 عناوين للطابعات. كم جهازاً يمكنه الحصول على عنوان IP؟</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. عدد العناوين الكلي في المجال = <span class="math-ltr">(150 - 20) + 1 = 131</span> عنواناً.<br>
+        2. بعد طرح العناوين المستثناة للطابعات = <span class="math-ltr">131 - 5 = </span><strong><span class="math-ltr">126</span> جهازاً</strong>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 4 : تحليل قواعد الجدار الناري (Firewall)</div>
+      <p>بناءً على قواعد الجدار الناري المذكورة في القسم 5، ما مصير حزمة قادمة من الإنترنت (<code class="ltr">8.8.8.8</code>) تحاول الوصول إلى خادم داخلي عبر المنفذ <code class="ltr">80 (HTTP)</code>؟</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        • لا تطابق القاعدة 1 (لأن المصدر ليس <code class="ltr">192.168.10.0/24</code> والمنفذ ليس <code class="ltr">443</code>).<br>
+        • لا تطابق القاعدة 2.<br>
+        • تصل إلى القاعدة 3 (<code class="ltr">DENY ALL</code>) فيتم <strong>حظرها ورفضها (<code class="ltr">DENY</code>)</strong>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">تمرين إضافي (Bonus) : صح أم خطأ؟</div>
+      <ul class="styled-list">
+        <li>1. يمكن لجهازين في <code class="ltr">VLAN 10</code> و <code class="ltr">VLAN 20</code> التواصل مباشرة عبر مبدل الطبقة الثانية (<code class="ltr">Layer 2 Switch</code>) بدون موجه.</li>
+        <li>2. تقنية <code class="ltr">NAT</code> تسمح بتحويل عناوين <code class="ltr">IP</code> الخاصة إلى عنوان <code class="ltr">IP</code> عام للوصول إلى الإنترنت.</li>
+        <li>3. يعمل بروتوكول <code class="ltr">DNS</code> افتراضياً على المنفذ رقم <span class="math-ltr">53</span>.</li>
       </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. <strong>خطأ :</strong> الشبكات الافتراضية معزولة في الطبقة الثانية وتحتاج إلى <strong>موجه (Router)</strong> للتواصل بينها.<br>
+        2. <strong>صح :</strong> وهي الحل الأساسي لمشكلة نفاذ عناوين <code class="ltr">IPv4</code> العامة.<br>
+        3. <strong>صح :</strong> يستخدم <code class="ltr">UDP 53</code> للاستعلامات السريعة و <code class="ltr">TCP 53</code> لنقل المناطق (<code class="ltr">Zone Transfer</code>).
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-</main>
+  <footer>
+    مذكرة تعليمية في مادة المعلوماتية — صفحة منسقة وجاهزة للطباعة أو الحفظ بصيغة PDF
+  </footer>
 
-<footer>
-  <p>📚 درس «نموذج OSI» — صفحة جاهزة للطباعة بصيغة PDF.</p>
-  <p>استخدم زر «🖨️ طباعة / حفظ PDF» في أعلى الصفحة.</p>
-</footer>
+</div>
 
 </body>
 </html>
