@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Simulateurs d'Algorithmique — Tableaux & Structures de Données</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-darker: #0b1120;
+            --card-bg: #1e293b;
+            --card-hover: #263449;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #4ade80;
+            --accent-amber: #fbbf24;
+            --accent-purple: #c084fc;
+            --accent-pink: #f472b6;
+            --accent-red: #f87171;
+            --border-color: #334155;
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --radius-sm: 6px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.08), transparent 35%),
+                radial-gradient(circle at 85% 90%, rgba(192, 132, 252, 0.08), transparent 35%);
+            color: var(--text-main);
+            padding: 16px;
+            line-height: 1.5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 1420px;
+            margin: 0 auto;
+        }
+
+        /* En-tête global & Navigation principale par onglets */
+        .top-header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .top-header h1 {
+            font-size: 1.65rem;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+
+        .top-header p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        /* Barre d'onglets Principaux (Cours 1 / Cours 2) */
+        .main-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: var(--bg-darker);
+            padding: 6px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            max-width: 680px;
+            margin: 0 auto 22px;
+            position: relative;
+        }
+
+        .main-tab-btn {
+            padding: 12px 16px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .main-tab-btn:hover:not(.active) {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .main-tab-btn.active {
+            color: #0f172a;
+            background: linear-gradient(135deg, var(--accent-blue), #60a5fa);
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35);
+            transform: translateY(-1px);
+        }
+
+        /* Animations de transition entre les cours */
+        .course-section {
+            display: none;
+            opacity: 0;
+        }
+
+        .course-section.active {
+            display: block;
+            animation: slideFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes slideFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .course-banner {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .course-banner h2 {
+            color: var(--accent-blue);
+            font-size: 1.4rem;
+            margin-bottom: 4px;
+        }
+
+        .course-banner p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        /* Sous-onglets pour le Cours 2 (Structures de données) */
+        .sub-tabs-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .sub-tab-btn {
+            padding: 9px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .sub-tab-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--text-main);
+            transform: translateY(-1px);
+        }
+
+        .sub-tab-btn.active {
+            background-color: rgba(56, 189, 248, 0.18);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+        }
+
+        /* Contrôles principaux */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        button.action-btn {
+            padding: 11px 22px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        button:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .btn-next {
+            background-color: var(--accent-green);
+            color: #064e3b;
+            box-shadow: 0 4px 12px rgba(74, 222, 128, 0.2);
+        }
+
+        .btn-next:hover:not(:disabled) {
+            background-color: #22c55e;
+            transform: translateY(-2px);
+        }
+
+        .btn-reset {
+            background-color: var(--border-color);
+            color: var(--text-main);
+        }
+
+        .btn-reset:hover {
+            background-color: #475569;
+        }
+
+        /* Grille principale */
+        .architecture-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1.3fr 0.95fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 1080px) {
+            .architecture-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 15px;
+            transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel.active-component {
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 18px rgba(251, 191, 36, 0.22);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Section Code */
+        .code-container {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background-color: var(--bg-darker);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            flex-grow: 1;
+            overflow-x: auto;
+        }
+
+        .code-line {
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-bottom: 2px;
+            display: flex;
+            transition: background-color 0.25s, border-left 0.25s;
+            white-space: nowrap;
+        }
+
+        .line-num {
+            color: var(--text-muted);
+            width: 24px;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .code-line.highlight {
+            background-color: rgba(56, 189, 248, 0.22);
+            border-left: 4px solid var(--accent-blue);
+            font-weight: bold;
+        }
+
+        .indent-1 { padding-left: 16px; border-left: 1px dashed #334155; }
+        .indent-2 { padding-left: 32px; border-left: 1px dashed #475569; }
+        .keyword { color: var(--accent-purple); }
+        .type { color: var(--accent-pink); }
+        .string { color: var(--accent-green); }
+        .var { color: var(--accent-blue); }
+        .comment { color: #64748b; font-style: italic; }
+
+        /* Section CPU */
+        .cpu-core {
+            background-color: var(--bg-darker);
+            border: 1px dashed var(--accent-purple);
+            border-radius: 8px;
+            padding: 11px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .cpu-title {
+            font-size: 0.74rem;
+            color: var(--accent-purple);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 4px;
+        }
+
+        .cpu-operation {
+            font-family: monospace;
+            font-size: 0.94rem;
+            min-height: 24px;
+            color: var(--accent-amber);
+            word-break: break-word;
+        }
+
+        /* RAM : Cours 1 (Tableau) */
+        .ram-section-title {
+            font-weight: bold;
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+        }
+
+        .simple-vars-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .ram-box {
+            background-color: var(--bg-darker);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .ram-box.updated {
+            border-color: var(--accent-green);
+            background-color: rgba(74, 222, 128, 0.14);
+            animation: pulseGreen 0.5s ease;
+        }
+
+        @keyframes pulseGreen {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .ram-label {
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--accent-blue);
+        }
+
+        .ram-address {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .ram-value {
+            font-family: monospace;
+            font-size: 1.15rem;
+            font-weight: bold;
+            background: var(--card-bg);
+            padding: 4px 10px;
+            border-radius: 6px;
+            min-width: 44px;
+            text-align: center;
+        }
+
+        .array-wrapper {
+            background-color: var(--bg-darker);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .array-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 14px;
+            color: var(--accent-blue);
+            font-family: monospace;
+        }
+
+        .array-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .array-cell {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 4px;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .array-cell.pointed {
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.4);
+            transform: translateY(-4px);
+        }
+
+        .array-cell.updated {
+            border-color: var(--accent-green);
+            background-color: rgba(74, 222, 128, 0.16);
+        }
+
+        .cell-index {
+            font-family: monospace;
+            font-size: 0.78rem;
+            color: var(--accent-amber);
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .cell-val {
+            font-family: monospace;
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--text-main);
+            padding: 6px 0;
+        }
+
+        .cell-addr {
+            font-family: monospace;
+            font-size: 0.66rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            padding-top: 4px;
+            margin-top: 4px;
+        }
+
+        .pointer-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--accent-amber);
+            color: #0f172a;
+            font-size: 0.65rem;
+            font-weight: bold;
+            padding: 1px 6px;
+            border-radius: 4px;
+            display: none;
+            white-space: nowrap;
+        }
+
+        .array-cell.pointed .pointer-badge {
+            display: block;
+            animation: popIn 0.25s ease;
+        }
+
+        /* RAM : Cours 2 (Structures de Données) */
+        .ram-workspace {
+            background-color: var(--bg-darker);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .struct-card {
+            border: 2px solid var(--accent-pink);
+            border-radius: 8px;
+            padding: 12px;
+            background: rgba(244, 114, 182, 0.05);
+            animation: popIn 0.3s ease;
+        }
+
+        .struct-title {
+            font-family: monospace;
+            color: var(--accent-pink);
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 4px;
+            font-size: 0.86rem;
+        }
+
+        .struct-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .struct-field {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+            gap: 8px;
+        }
+
+        .struct-field.updated {
+            border-color: var(--accent-green);
+            background: rgba(74, 222, 128, 0.14);
+        }
+
+        .stack-container {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 6px;
+            min-height: 170px;
+            border-bottom: 4px solid var(--accent-purple);
+            border-left: 3px dashed #475569;
+            border-right: 3px dashed #475569;
+            padding: 10px;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .stack-item {
+            background: var(--card-bg);
+            border: 2px solid var(--accent-blue);
+            border-radius: 6px;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            font-family: monospace;
+            font-weight: bold;
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .stack-item.top-item {
+            border-color: var(--accent-amber);
+            background: rgba(251, 191, 36, 0.15);
+        }
+
+        .queue-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 110px;
+            border-top: 3px dashed #475569;
+            border-bottom: 3px dashed #475569;
+            padding: 14px 8px;
+            overflow-x: auto;
+        }
+
+        .queue-item {
+            min-width: 82px;
+            background: var(--card-bg);
+            border: 2px solid var(--accent-blue);
+            border-radius: 6px;
+            padding: 8px;
+            text-align: center;
+            font-family: monospace;
+            animation: popIn 0.3s ease-out;
+        }
+
+        .queue-item.head-item {
+            border-color: var(--accent-green);
+            background: rgba(74, 222, 128, 0.15);
+        }
+
+        .linked-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .node-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: popIn 0.3s ease-out;
+        }
+
+        .node-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border: 2px solid var(--accent-purple);
+            border-radius: 6px;
+            overflow: hidden;
+            font-family: monospace;
+            font-size: 0.82rem;
+            flex-grow: 1;
+        }
+
+        .node-data {
+            background: var(--card-bg);
+            padding: 7px 10px;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .node-next {
+            background: rgba(192, 132, 252, 0.12);
+            padding: 7px 10px;
+            color: var(--accent-amber);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Périphériques (Clavier & Écran) */
+        .io-column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .keyboard-area {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"], input[type="number"] {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid var(--accent-blue);
+            background: var(--bg-darker);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .btn-send-key {
+            background-color: var(--accent-blue);
+            color: #0f172a;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            min-height: 44px;
+            transition: all 0.2s;
+        }
+
+        .btn-send-key:hover:not(:disabled) {
+            background-color: #7dd3fc;
+        }
+
+        .screen-monitor {
+            background-color: #000000;
+            border: 4px solid #475569;
+            border-radius: 8px;
+            padding: 12px;
+            min-height: 165px;
+            max-height: 220px;
+            font-family: 'Consolas', monospace;
+            color: var(--accent-green);
+            font-size: 0.86rem;
+            overflow-y: auto;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 14px;
+            background-color: var(--accent-green);
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* Boîte pédagogique */
+        .pedagogy-box {
+            margin-top: 16px;
+            background-color: var(--card-bg);
+            border-left: 5px solid var(--accent-blue);
+            padding: 15px 18px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .pedagogy-box strong {
+            color: var(--accent-amber);
+        }
+
+        /* Adaptations Mobiles */
+        @media (max-width: 640px) {
+            body {
+                padding: 12px 10px;
+            }
+            .top-header h1 {
+                font-size: 1.35rem;
+            }
+            .main-tabs {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+            .main-tab-btn {
+                padding: 11px 12px;
+                font-size: 0.9rem;
+            }
+            .controls {
+                display: grid;
+                grid-template-columns: 1.4fr 1fr;
+                gap: 8px;
+            }
+            button.action-btn {
+                padding: 10px 12px;
+                font-size: 0.88rem;
+                width: 100%;
+            }
+            .array-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .simple-vars-row {
+                grid-template-columns: 1fr;
+            }
+            .sub-tabs-bar {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+            .sub-tab-btn {
+                font-size: 0.8rem;
+                padding: 8px 6px;
+                text-align: center;
+            }
+            .code-container {
+                font-size: 0.78rem;
+            }
+            .pedagogy-box {
+                font-size: 0.88rem;
+                padding: 12px 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header class="top-header">
+        <h1>💻 Simulateurs d'Algorithmique en Machine</h1>
+        <p>Explorez pas à pas comment le CPU et la RAM gèrent vos données</p>
+    </header>
+
+    <!-- ONGLETS PRINCIPAUX (COURS 1 & COURS 2) -->
+    <nav class="main-tabs" aria-label="Sélection du cours">
+        <button class="main-tab-btn active" id="main-tab-c1" onclick="switchCourse(1)">
+            <span>📊</span> Cours 1 : Tableaux (Array)
+        </button>
+        <button class="main-tab-btn" id="main-tab-c2" onclick="switchCourse(2)">
+            <span>🏗️</span> Cours 2 : Structures de Données
+        </button>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- COURS 1 : LES TABLEAUX (ARRAY)             -->
+    <!-- ========================================== -->
+    <section class="course-section active" id="course-1">
+        <div class="course-banner">
+            <h2>📊 Dans les coulisses d'un Tableau (Array)</h2>
+            <p>Comprends comment un tableau réserve des cases contiguës en <strong>RAM</strong> et comment l'indice <code>i</code> permet au <strong>CPU</strong> de les parcourir.</p>
+        </div>
+
+        <div class="controls">
+            <button class="action-btn btn-next" id="c1-btn-next" onclick="c1_nextStep()">▶️ Étape suivante</button>
+            <button class="action-btn btn-reset" onclick="c1_resetSim()">🔄 Recommencer</button>
+        </div>
+
+        <div class="architecture-grid">
+            <!-- COLONNE 1 : LE PROGRAMME -->
+            <div class="panel" id="c1-panel-code">
+                <div class="panel-header">📜 1. Le Programme (Saisie & Recherche Max)</div>
+                <div class="code-container">
+                    <div class="code-line" id="c1-line-1"><span class="line-num">1</span><span><span class="keyword">Tableau</span> Notes[0..3] : Entier</span></div>
+                    <div class="code-line" id="c1-line-2"><span class="line-num">2</span><span><span class="keyword">Variables</span> i, max : Entier</span></div>
+                    <div class="code-line" id="c1-line-3"><span class="line-num">3</span><span class="comment">// Phase 1 : Remplissage du tableau</span></div>
+                    <div class="code-line" id="c1-line-4"><span class="line-num">4</span><span><span class="keyword">Pour</span> <span class="var">i</span> ← 0 <span class="keyword">à</span> 3 <span class="keyword">Faire</span></span></div>
+                    <div class="code-line" id="c1-line-5"><span class="line-num">5</span><span class="indent-1"><span class="keyword">Écrire</span>(<span class="string">"Note case "</span>, <span class="var">i</span>)</span></div>
+                    <div class="code-line" id="c1-line-6"><span class="line-num">6</span><span class="indent-1"><span class="keyword">Lire</span>(<span class="var">Notes</span>[<span class="var">i</span>])</span></div>
+                    <div class="code-line" id="c1-line-7"><span class="line-num">7</span><span><span class="keyword">FinPour</span></span></div>
+                    <div class="code-line" id="c1-line-8"><span class="line-num">8</span><span class="comment">// Phase 2 : Recherche de la plus grande note</span></div>
+                    <div class="code-line" id="c1-line-9"><span class="line-num">9</span><span><span class="var">max</span> ← <span class="var">Notes</span>[0]</span></div>
+                    <div class="code-line" id="c1-line-10"><span class="line-num">10</span><span><span class="keyword">Pour</span> <span class="var">i</span> ← 1 <span class="keyword">à</span> 3 <span class="keyword">Faire</span></span></div>
+                    <div class="code-line" id="c1-line-11"><span class="line-num">11</span><span class="indent-1"><span class="keyword">Si</span> (<span class="var">Notes</span>[<span class="var">i</span>] > <span class="var">max</span>) <span class="keyword">Alors</span></span></div>
+                    <div class="code-line" id="c1-line-12"><span class="line-num">12</span><span class="indent-2"><span class="var">max</span> ← <span class="var">Notes</span>[<span class="var">i</span>]</span></div>
+                    <div class="code-line" id="c1-line-13"><span class="line-num">13</span><span class="indent-1"><span class="keyword">FinSi</span></span></div>
+                    <div class="code-line" id="c1-line-14"><span class="line-num">14</span><span><span class="keyword">FinPour</span></span></div>
+                    <div class="code-line" id="c1-line-15"><span class="line-num">15</span><span><span class="keyword">Écrire</span>(<span class="string">"Meilleure note : "</span>, <span class="var">max</span>)</span></div>
+                </div>
+            </div>
+
+            <!-- COLONNE 2 : CPU + RAM -->
+            <div class="panel" id="c1-panel-machine">
+                <div class="panel-header">🧠 2. Unité Centrale (CPU & RAM)</div>
+                <div class="cpu-core">
+                    <div class="cpu-title">⚡ CPU (Processeur - Calcul d'adresse & ALU)</div>
+                    <div class="cpu-operation" id="c1-cpu-screen">En attente d'instruction...</div>
+                </div>
+
+                <div class="ram-section-title">💾 Variables simples en RAM</div>
+                <div class="simple-vars-row">
+                    <div class="ram-box" id="c1-ram-i">
+                        <div>
+                            <span class="ram-label">Indice i</span>
+                            <span class="ram-address">Addr : 0x0010</span>
+                        </div>
+                        <div class="ram-value" id="c1-val-i">?</div>
+                    </div>
+                    <div class="ram-box" id="c1-ram-max">
+                        <div>
+                            <span class="ram-label">Variable max</span>
+                            <span class="ram-address">Addr : 0x0014</span>
+                        </div>
+                        <div class="ram-value" id="c1-val-max">?</div>
+                    </div>
+                </div>
+
+                <div class="ram-section-title">📦 Tableau Notes[0..3] (4 cases contiguës en RAM)</div>
+                <div class="array-wrapper">
+                    <div class="array-header">
+                        <span>Nom : Notes</span>
+                        <span>Taille : 4 × 4 octets</span>
+                    </div>
+                    <div class="array-grid">
+                        <div class="array-cell" id="c1-cell-0">
+                            <div class="pointer-badge">▼ i = 0</div>
+                            <div class="cell-index">Notes[0]</div>
+                            <div class="cell-val" id="c1-val-arr-0">?</div>
+                            <div class="cell-addr">0x0100</div>
+                        </div>
+                        <div class="array-cell" id="c1-cell-1">
+                            <div class="pointer-badge">▼ i = 1</div>
+                            <div class="cell-index">Notes[1]</div>
+                            <div class="cell-val" id="c1-val-arr-1">?</div>
+                            <div class="cell-addr">0x0104</div>
+                        </div>
+                        <div class="array-cell" id="c1-cell-2">
+                            <div class="pointer-badge">▼ i = 2</div>
+                            <div class="cell-index">Notes[2]</div>
+                            <div class="cell-val" id="c1-val-arr-2">?</div>
+                            <div class="cell-addr">0x0108</div>
+                        </div>
+                        <div class="array-cell" id="c1-cell-3">
+                            <div class="pointer-badge">▼ i = 3</div>
+                            <div class="cell-index">Notes[3]</div>
+                            <div class="cell-val" id="c1-val-arr-3">?</div>
+                            <div class="cell-addr">0x010C</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLONNE 3 : PÉRIPHÉRIQUES -->
+            <div class="io-column">
+                <div class="panel" id="c1-panel-keyboard">
+                    <div class="panel-header">⌨️ 3. Clavier (Saisie des notes)</div>
+                    <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 10px;">
+                        Entre une note sur 20 lorsqu'une case attend une valeur :
+                    </p>
+                    <div class="keyboard-area">
+                        <input type="number" id="c1-user-input" min="0" max="20" value="12" disabled>
+                        <button class="btn-send-key" id="c1-btn-send-key" onclick="c1_submitInput()" disabled>Valider</button>
+                    </div>
+                </div>
+
+                <div class="panel" id="c1-panel-screen" style="flex-grow: 1;">
+                    <div class="panel-header">🖥️ 4. Écran (Sortie)</div>
+                    <div class="screen-monitor" id="c1-monitor-output">
+                        <span class="cursor"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pedagogy-box" id="c1-explanation">
+            👋 <strong>Bienvenue !</strong> Clique sur <strong>"Étape suivante"</strong> pour voir comment l'ordinateur alloue un tableau en mémoire RAM et le manipule grâce à son indice <code>i</code>.
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- COURS 2 : LES STRUCTURES DE DONNÉES        -->
+    <!-- ========================================== -->
+    <section class="course-section" id="course-2">
+        <div class="course-banner">
+            <h2>🏗️ Dans les coulisses des Structures de Données</h2>
+            <p>Choisis une structure pour voir comment le <strong>CPU</strong> et la <strong>RAM</strong> organisent les données différemment selon le besoin.</p>
+        </div>
+
+        <!-- SOUS-ONGLETS -->
+        <div class="sub-tabs-bar">
+            <button class="sub-tab-btn active" onclick="c2_selectMode('struct')" id="c2-tab-struct">1️⃣ Enregistrement</button>
+            <button class="sub-tab-btn" onclick="c2_selectMode('stack')" id="c2-tab-stack">2️⃣ Pile (LIFO)</button>
+            <button class="sub-tab-btn" onclick="c2_selectMode('queue')" id="c2-tab-queue">3️⃣ File (FIFO)</button>
+            <button class="sub-tab-btn" onclick="c2_selectMode('linked')" id="c2-tab-linked">4️⃣ Liste Chaînée</button>
+        </div>
+
+        <div class="controls">
+            <button class="action-btn btn-next" id="c2-btn-next" onclick="c2_nextStep()">▶️ Étape suivante</button>
+            <button class="action-btn btn-reset" onclick="c2_resetSim()">🔄 Recommencer</button>
+        </div>
+
+        <div class="architecture-grid">
+            <!-- COLONNE 1 : ALGORITHME -->
+            <div class="panel" id="c2-panel-code">
+                <div class="panel-header">
+                    <span>📜 1. Algorithme</span>
+                    <span id="c2-badge-complexity" style="font-size:0.74rem; color:var(--accent-purple); font-family:monospace;"></span>
+                </div>
+                <div class="code-container" id="c2-code-display"></div>
+            </div>
+
+            <!-- COLONNE 2 : CPU & RAM -->
+            <div class="panel" id="c2-panel-machine">
+                <div class="panel-header">
+                    <span>🧠 2. Unité Centrale (CPU & RAM)</span>
+                    <span id="c2-badge-ram-type" style="font-size:0.74rem; color:var(--accent-blue); font-family:monospace;"></span>
+                </div>
+                <div class="cpu-core">
+                    <div class="cpu-title">⚡ CPU (Processeur - Gestionnaire d'accès)</div>
+                    <div class="cpu-operation" id="c2-cpu-screen">En attente d'instruction...</div>
+                </div>
+                <div class="ram-workspace" id="c2-ram-visual"></div>
+            </div>
+
+            <!-- COLONNE 3 : CLAVIER & ÉCRAN -->
+            <div class="io-column">
+                <div class="panel" id="c2-panel-keyboard">
+                    <div class="panel-header">⌨️ 3. Clavier (Entrée)</div>
+                    <p id="c2-keyboard-prompt" style="font-size: 0.83rem; color: var(--text-muted); margin-bottom: 10px;">
+                        Saisis une donnée lorsque le programme le demande :
+                    </p>
+                    <div class="keyboard-area">
+                        <input type="text" id="c2-user-input" value="Sara" disabled>
+                        <button class="btn-send-key" id="c2-btn-send-key" onclick="c2_submitInput()" disabled>Valider</button>
+                    </div>
+                </div>
+
+                <div class="panel" id="c2-panel-screen" style="flex-grow: 1;">
+                    <div class="panel-header">🖥️ 4. Écran (Sortie)</div>
+                    <div class="screen-monitor" id="c2-monitor-output">
+                        <span class="cursor"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pedagogy-box" id="c2-explanation"></div>
+    </section>
+</div>
+
+<script>
+    /* ========================================== */
+    /* NAVIGATION ENTRE LES 2 COURS               */
+    /* ========================================== */
+    function switchCourse(courseNum) {
+        document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.course-section').forEach(s => s.classList.remove('active'));
+
+        document.getElementById(`main-tab-c${courseNum}`).classList.add('active');
+        document.getElementById(`course-${courseNum}`).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ========================================== */
+    /* LOGIQUE COURS 1 : LES TABLEAUX (ARRAY)     */
+    /* ========================================== */
+    let c1_currentLine = 0;
+    let c1_varI = null;
+    let c1_varMax = null;
+    let c1_notes = [null, null, null, null];
+    let c1_waitingForInput = false;
+    let c1_isFinished = false;
+    const c1_suggestedNotes = [12, 17, 9, 19];
+
+    const c1_btnNext = document.getElementById('c1-btn-next');
+    const c1_userInput = document.getElementById('c1-user-input');
+    const c1_btnSendKey = document.getElementById('c1-btn-send-key');
+    const c1_cpuScreen = document.getElementById('c1-cpu-screen');
+    const c1_explanation = document.getElementById('c1-explanation');
+    const c1_monitorOutput = document.getElementById('c1-monitor-output');
+
+    function c1_clearActiveHighlights() {
+        document.querySelectorAll('#course-1 .code-line').forEach(el => el.classList.remove('highlight'));
+        document.querySelectorAll('#course-1 .panel').forEach(el => el.classList.remove('active-component'));
+        document.querySelectorAll('#course-1 .ram-box').forEach(el => el.classList.remove('updated'));
+        document.querySelectorAll('#course-1 .array-cell').forEach(el => el.classList.remove('updated'));
+    }
+
+    function c1_highlightLine(lineNum) {
+        c1_clearActiveHighlights();
+        const lineEl = document.getElementById(`c1-line-${lineNum}`);
+        if (lineEl) lineEl.classList.add('highlight');
+    }
+
+    function c1_setActivePanel(panelId) {
+        document.getElementById(panelId).classList.add('active-component');
+    }
+
+    function c1_pointToCell(index) {
+        document.querySelectorAll('#course-1 .array-cell').forEach(el => el.classList.remove('pointed'));
+        if (index !== null && index >= 0 && index <= 3) {
+            document.getElementById(`c1-cell-${index}`).classList.add('pointed');
+        }
+    }
+
+    function c1_printToScreen(text) {
+        const cursor = c1_monitorOutput.querySelector('.cursor');
+        if (cursor) cursor.remove();
+        c1_monitorOutput.innerHTML += `<div>> ${text}</div><span class="cursor"></span>`;
+        c1_monitorOutput.scrollTop = c1_monitorOutput.scrollHeight;
+    }
+
+    function c1_updateSimpleVar(name, val) {
+        document.getElementById(`c1-val-${name}`).textContent = val;
+        document.getElementById(`c1-ram-${name}`).classList.add('updated');
+    }
+
+    function c1_updateArrayCell(index, val) {
+        document.getElementById(`c1-val-arr-${index}`).textContent = val;
+        document.getElementById(`c1-cell-${index}`).classList.add('updated');
+    }
+
+    function c1_nextStep() {
+        if (c1_waitingForInput || c1_isFinished) return;
+
+        switch (c1_currentLine) {
+            case 0: c1_currentLine = 1; c1_executeLine1(); break;
+            case 1: c1_currentLine = 2; c1_executeLine2(); break;
+            case 2: c1_currentLine = 4; c1_varI = 0; c1_executeLine4(true); break;
+            case 4:
+                if (c1_varI <= 3) { c1_currentLine = 5; c1_executeLine5(); }
+                else { c1_pointToCell(null); c1_currentLine = 9; c1_executeLine9(); }
+                break;
+            case 5: c1_currentLine = 6; c1_executeLine6(); break;
+            case 6: c1_currentLine = 7; c1_executeLine7(); break;
+            case 7: c1_varI++; c1_currentLine = 4; c1_executeLine4(false); break;
+            case 9: c1_currentLine = 10; c1_varI = 1; c1_executeLine10(true); break;
+            case 10:
+                if (c1_varI <= 3) { c1_currentLine = 11; c1_executeLine11(); }
+                else { c1_pointToCell(null); c1_currentLine = 15; c1_executeLine15(); }
+                break;
+            case 11:
+                if (c1_notes[c1_varI] > c1_varMax) { c1_currentLine = 12; c1_executeLine12(); }
+                else { c1_currentLine = 13; c1_executeLine13(false); }
+                break;
+            case 12: c1_currentLine = 13; c1_executeLine13(true); break;
+            case 13: c1_currentLine = 14; c1_executeLine14(); break;
+            case 14: c1_varI++; c1_currentLine = 10; c1_executeLine10(false); break;
+        }
+    }
+
+    function c1_executeLine1() {
+        c1_highlightLine(1); c1_setActivePanel('c1-panel-machine');
+        c1_cpuScreen.textContent = "Allocation bloc contigu : Notes[0..3]";
+        for (let k = 0; k < 4; k++) c1_updateArrayCell(k, 'Vide');
+        c1_explanation.innerHTML = `<strong>Ligne 1 (Création du Tableau) :</strong> Contrairement à une variable isolée, le CPU réserve en <strong>RAM</strong> un bloc de <strong>4 cases collées les unes aux autres</strong> (adresses <code>0x0100</code> à <code>0x010C</code>), numérotées de <strong>0 à 3</strong>.`;
+    }
+
+    function c1_executeLine2() {
+        c1_highlightLine(2); c1_setActivePanel('c1-panel-machine');
+        c1_cpuScreen.textContent = "Allocation RAM : i, max";
+        c1_updateSimpleVar('i', 'Vide'); c1_updateSimpleVar('max', 'Vide');
+        c1_explanation.innerHTML = `<strong>Ligne 2 (Variables auxiliaires) :</strong> Le CPU réserve deux cases simples en RAM : <code>i</code> (qui servira d'<strong>indice</strong> pour viser une case du tableau) et <code>max</code> (qui retiendra la meilleure note).`;
+    }
+
+    function c1_executeLine4(isFirst) {
+        c1_highlightLine(4); c1_setActivePanel('c1-panel-machine');
+        c1_updateSimpleVar('i', c1_varI);
+        const cond = c1_varI <= 3;
+        c1_cpuScreen.textContent = `Boucle 1 : i = ${c1_varI} (i ≤ 3 ? ${cond ? 'VRAI ✅' : 'FAUX ❌'})`;
+        if (cond) {
+            c1_pointToCell(c1_varI);
+            c1_explanation.innerHTML = isFirst
+                ? `<strong>Ligne 4 (Début Boucle Pour) :</strong> L'indice <code>i</code> démarre à <strong>0</strong>. Regarde en RAM : le curseur jaune pointe maintenant sur la case <strong>Notes[0]</strong> !`
+                : `<strong>Ligne 4 (Test Boucle Pour) :</strong> L'indice vaut maintenant <strong>i = ${c1_varI}</strong> (≤ 3). Le curseur en RAM se déplace sur la case <strong>Notes[${c1_varI}]</strong>.`;
+        } else {
+            c1_pointToCell(null);
+            c1_explanation.innerHTML = `<strong>Ligne 4 (Fin de la Boucle 1) :</strong> <code>i</code> vaut <strong>4</strong>, ce qui dépasse le dernier indice (3). Le tableau est entièrement rempli ! On passe à la Phase 2 (Ligne 9).`;
+        }
+    }
+
+    function c1_executeLine5() {
+        c1_highlightLine(5); c1_setActivePanel('c1-panel-screen');
+        c1_cpuScreen.textContent = `Écran ➔ "Note case ${c1_varI}"`;
+        c1_printToScreen(`Note case ${c1_varI} :`);
+        c1_explanation.innerHTML = `<strong>Ligne 5 (Sortie) :</strong> Le CPU lit la valeur de <code>i</code> (${c1_varI}) et demande à l'utilisateur sur l'<strong>Écran</strong> la note pour la case n°${c1_varI}.`;
+    }
+
+    function c1_executeLine6() {
+        c1_highlightLine(6); c1_setActivePanel('c1-panel-keyboard');
+        c1_cpuScreen.textContent = `PAUSE : Attente Clavier ➔ Notes[${c1_varI}]`;
+        c1_waitingForInput = true; c1_btnNext.disabled = true;
+        c1_userInput.disabled = false; c1_btnSendKey.disabled = false;
+        c1_userInput.value = c1_suggestedNotes[c1_varI]; c1_userInput.focus();
+        c1_explanation.innerHTML = `<strong>Ligne 6 (Écriture dans le tableau) :</strong> Le programme attend une saisie au <strong>Clavier</strong>. La valeur sera rangée directement dans <code>Notes[${c1_varI}]</code>.`;
+    }
+
+    function c1_submitInput() {
+        let val = parseInt(c1_userInput.value);
+        if (isNaN(val) || val < 0) val = 0;
+        if (val > 20) val = 20;
+
+        c1_notes[c1_varI] = val;
+        c1_waitingForInput = false;
+        c1_userInput.disabled = true; c1_btnSendKey.disabled = true; c1_btnNext.disabled = false;
+
+        c1_setActivePanel('c1-panel-machine');
+        c1_cpuScreen.textContent = `RAM : Notes[${c1_varI}] ← ${val}`;
+        c1_updateArrayCell(c1_varI, val);
+        c1_printToScreen(`<span style="color:#38bdf8">${val}</span>`);
+        c1_explanation.innerHTML = `<strong>Case Notes[${c1_varI}] remplie !</strong> Le CPU a calculé l'adresse mémoire de la case <code>${c1_varI}</code> et y a stocké la note <strong>${val}</strong>.`;
+    }
+
+    function c1_executeLine7() {
+        c1_highlightLine(7); c1_setActivePanel('c1-panel-code');
+        c1_cpuScreen.textContent = `FinPour : i ← ${c1_varI} + 1`;
+        c1_explanation.innerHTML = `<strong>Ligne 7 (FinPour) :</strong> Fin du tour de boucle. Le CPU va incrémenter l'indice <code>i</code> (qui passera à <strong>${c1_varI + 1}</strong>) et remonter à la ligne 4.`;
+    }
+
+    function c1_executeLine9() {
+        c1_highlightLine(9); c1_setActivePanel('c1-panel-machine');
+        c1_pointToCell(0);
+        c1_varMax = c1_notes[0];
+        c1_cpuScreen.textContent = `Initialisation : max ← Notes[0] (${c1_varMax})`;
+        c1_updateSimpleVar('max', c1_varMax);
+        c1_explanation.innerHTML = `<strong>Ligne 9 (Initialisation du Maximum) :</strong> Avant de comparer, le CPU suppose que la première note (<code>Notes[0] = ${c1_varMax}</code>) est la plus grande et la copie dans la variable <code>max</code>.`;
+    }
+
+    function c1_executeLine10(isFirst) {
+        c1_highlightLine(10); c1_setActivePanel('c1-panel-machine');
+        c1_updateSimpleVar('i', c1_varI);
+        const cond = c1_varI <= 3;
+        c1_cpuScreen.textContent = `Boucle 2 : i = ${c1_varI} (i ≤ 3 ? ${cond ? 'VRAI ✅' : 'FAUX ❌'})`;
+        if (cond) {
+            c1_pointToCell(c1_varI);
+            c1_explanation.innerHTML = isFirst
+                ? `<strong>Ligne 10 (Parcours de comparaison) :</strong> On a déjà pris <code>Notes[0]</code> comme référence, donc <code>i</code> démarre directement à <strong>1</strong> pour inspecter <strong>Notes[1]</strong>.`
+                : `<strong>Ligne 10 (Parcours de comparaison) :</strong> L'indice passe à <strong>i = ${c1_varI}</strong>. Le CPU pointe maintenant sur <strong>Notes[${c1_varI}]</strong> (valeur : ${c1_notes[c1_varI]}).`;
+        } else {
+            c1_pointToCell(null);
+            c1_explanation.innerHTML = `<strong>Ligne 10 (Fin du parcours) :</strong> <code>i</code> vaut <strong>4</strong>. Toutes les cases du tableau ont été comparées ! On passe à l'affichage final (Ligne 15).`;
+        }
+    }
+
+    function c1_executeLine11() {
+        c1_highlightLine(11); c1_setActivePanel('c1-panel-machine');
+        const currentVal = c1_notes[c1_varI];
+        const isGreater = currentVal > c1_varMax;
+        c1_cpuScreen.textContent = `ALU : Notes[${c1_varI}] (${currentVal}) > max (${c1_varMax}) ? ➔ ${isGreater ? 'VRAI ✅' : 'FAUX ❌'}`;
+        c1_explanation.innerHTML = isGreater
+            ? `<strong>Ligne 11 (Comparaison) :</strong> Le CPU compare <code>Notes[${c1_varI}]</code> (<strong>${currentVal}</strong>) avec <code>max</code> (<strong>${c1_varMax}</strong>). Comme <strong>${currentVal} > ${c1_varMax} est VRAI</strong>, on entre dans le <code>Si</code> (Ligne 12) !`
+            : `<strong>Ligne 11 (Comparaison) :</strong> Le CPU compare <code>Notes[${c1_varI}]</code> (<strong>${currentVal}</strong>) avec <code>max</code> (<strong>${c1_varMax}</strong>). Comme <strong>${currentVal} > ${c1_varMax} est FAUX</strong>, on conserve <code>max = ${c1_varMax}</code>.`;
+    }
+
+    function c1_executeLine12() {
+        c1_highlightLine(12); c1_setActivePanel('c1-panel-machine');
+        c1_varMax = c1_notes[c1_varI];
+        c1_cpuScreen.textContent = `Nouveau record : max ← ${c1_varMax}`;
+        c1_updateSimpleVar('max', c1_varMax);
+        c1_explanation.innerHTML = `<strong>Ligne 12 (Mise à jour de max) :</strong> Le CPU écrase l'ancienne valeur de <code>max</code> en RAM avec la nouvelle meilleure note : <strong>${c1_varMax}</strong>.`;
+    }
+
+    function c1_executeLine13(wasUpdated) {
+        c1_highlightLine(13); c1_setActivePanel('c1-panel-code');
+        c1_cpuScreen.textContent = "FinSi";
+        c1_explanation.innerHTML = wasUpdated
+            ? `<strong>Ligne 13 (FinSi) :</strong> La mise à jour de <code>max</code> est terminée.`
+            : `<strong>Ligne 13 (FinSi) :</strong> La ligne 12 a été sautée car la note n'était pas supérieure à <code>max</code>.`;
+    }
+
+    function c1_executeLine14() {
+        c1_highlightLine(14); c1_setActivePanel('c1-panel-code');
+        c1_cpuScreen.textContent = `FinPour : i ← ${c1_varI} + 1`;
+        c1_explanation.innerHTML = `<strong>Ligne 14 (FinPour) :</strong> Le CPU passe à l'indice suivant (<code>i</code> va devenir <strong>${c1_varI + 1}</strong>).`;
+    }
+
+    function c1_executeLine15() {
+        c1_highlightLine(15); c1_setActivePanel('c1-panel-screen');
+        c1_cpuScreen.textContent = `Lecture RAM (max=${c1_varMax}) ➔ Écran`;
+        c1_printToScreen(`Meilleure note : ${c1_varMax}`);
+        c1_isFinished = true; c1_btnNext.disabled = true;
+        c1_explanation.innerHTML = `🎉 <strong>Ligne 15 (Résultat final) :</strong> Le CPU lit la valeur finale conservée dans <code>max</code> (<strong>${c1_varMax}</strong>) et l'affiche à l'<strong>Écran</strong>. Clique sur <strong>Recommencer</strong> pour tester d'autres notes !`;
+    }
+
+    function c1_resetSim() {
+        c1_currentLine = 0; c1_varI = null; c1_varMax = null; c1_notes = [null, null, null, null];
+        c1_waitingForInput = false; c1_isFinished = false;
+        c1_clearActiveHighlights(); c1_pointToCell(null);
+        c1_btnNext.disabled = false; c1_userInput.disabled = true; c1_btnSendKey.disabled = true;
+        document.getElementById('c1-val-i').textContent = '?';
+        document.getElementById('c1-val-max').textContent = '?';
+        for (let k = 0; k < 4; k++) document.getElementById(`c1-val-arr-${k}`).textContent = '?';
+        c1_cpuScreen.textContent = "En attente d'instruction...";
+        c1_monitorOutput.innerHTML = '<span class="cursor"></span>';
+        c1_explanation.innerHTML = `👋 <strong>Simulation réinitialisée !</strong> Clique sur <strong>"Étape suivante"</strong> pour démarrer.`;
+    }
+
+    /* ========================================== */
+    /* LOGIQUE COURS 2 : STRUCTURES DE DONNÉES    */
+    /* ========================================== */
+    let c2_currentMode = 'struct';
+    let c2_stepIndex = 0;
+    let c2_waitingForInput = false;
+    let c2_isFinished = false;
+    let c2_state = {};
+
+    const c2_btnNext = document.getElementById('c2-btn-next');
+    const c2_userInput = document.getElementById('c2-user-input');
+    const c2_btnSendKey = document.getElementById('c2-btn-send-key');
+    const c2_cpuScreen = document.getElementById('c2-cpu-screen');
+    const c2_explanation = document.getElementById('c2-explanation');
+    const c2_monitorOutput = document.getElementById('c2-monitor-output');
+    const c2_codeDisplay = document.getElementById('c2-code-display');
+    const c2_ramVisual = document.getElementById('c2-ram-visual');
+
+    const c2_scenarios = {
+        struct: {
+            complexity: "Accès direct O(1)",
+            ramType: "Bloc hétérogène groupé",
+            intro: "👋 <strong>Enregistrement (Structure) :</strong> Un tableau ne peut stocker qu'un seul type (ex: que des nombres). Une <strong>Structure</strong> regroupe plusieurs champs de types différents (Texte, Entier, Réel) dans un même bloc en RAM.",
+            code: [
+                '<span class="keyword">Structure</span> <span class="type">Etudiant</span>',
+                '<span class="indent-1"><span class="var">nom</span> : Texte</span>',
+                '<span class="indent-1"><span class="var">note</span> : Réel</span>',
+                '<span class="keyword">FinStructure</span>',
+                '<span class="keyword">Variable</span> <span class="var">E1</span> : <span class="type">Etudiant</span>',
+                '<span class="keyword">Écrire</span>(<span class="string">"Nom de l\'étudiant :"</span>)',
+                '<span class="keyword">Lire</span>(<span class="var">E1</span>.nom)',
+                '<span class="var">E1</span>.note ← 16.5',
+                '<span class="keyword">Écrire</span>(<span class="var">E1</span>.nom, <span class="string">" a eu "</span>, <span class="var">E1</span>.note)'
+            ]
+        },
+        stack: {
+            complexity: "LIFO (Dernier entré, 1er sorti)",
+            ramType: "Sommet dynamique",
+            intro: "👋 <strong>La Pile (Stack - LIFO) :</strong> Comme une pile d'assiettes ! Le CPU n'a accès qu'au <strong>Sommet</strong>. On ajoute avec <code>Empiler</code> (Push) et on retire le dernier ajouté avec <code>Dépiler</code> (Pop).",
+            code: [
+                '<span class="keyword">Pile</span> <span class="var">P</span> : Pile de Texte',
+                '<span class="keyword">Écrire</span>(<span class="string">"Ajouter page web :"</span>)',
+                '<span class="keyword">Lire</span>(<span class="var">url</span>)',
+                '<span class="keyword">Empiler</span>(<span class="var">P</span>, <span class="var">url</span>) <span class="comment">// Push</span>',
+                '<span class="keyword">Empiler</span>(<span class="var">P</span>, <span class="string">"Page_Profil"</span>)',
+                '<span class="var">retour</span> ← <span class="keyword">Dépiler</span>(<span class="var">P</span>) <span class="comment">// Pop</span>',
+                '<span class="keyword">Écrire</span>(<span class="string">"Page retirée : "</span>, <span class="var">retour</span>)',
+                '<span class="keyword">Écrire</span>(<span class="string">"Sommet actuel : "</span>, <span class="keyword">Sommet</span>(<span class="var">P</span>))'
+            ]
+        },
+        queue: {
+            complexity: "FIFO (Premier entré, 1er sorti)",
+            ramType: "2 Pointeurs : Tête & Queue",
+            intro: "👋 <strong>La File (Queue - FIFO) :</strong> Comme une file d'attente à la caisse ! Les éléments entrent par l'arrière (<code>Enfiler</code>) et sortent par l'avant (<code>Défiler</code>).",
+            code: [
+                '<span class="keyword">File</span> <span class="var">F</span> : File de Texte',
+                '<span class="keyword">Enfiler</span>(<span class="var">F</span>, <span class="string">"Doc_1.pdf"</span>)',
+                '<span class="keyword">Écrire</span>(<span class="string">"Nom du 2e fichier :"</span>)',
+                '<span class="keyword">Lire</span>(<span class="var">doc</span>)',
+                '<span class="keyword">Enfiler</span>(<span class="var">F</span>, <span class="var">doc</span>)',
+                '<span class="var">imprime</span> ← <span class="keyword">Défiler</span>(<span class="var">F</span>)',
+                '<span class="keyword">Écrire</span>(<span class="string">"Impression : "</span>, <span class="var">imprime</span>)',
+                '<span class="keyword">Écrire</span>(<span class="string">"Prochain : "</span>, <span class="keyword">Tete</span>(<span class="var">F</span>))'
+            ]
+        },
+        linked: {
+            complexity: "Cases non contiguës en RAM",
+            ramType: "Noeuds + Adresses mémoire",
+            intro: "👋 <strong>La Liste Chaînée (Linked List) :</strong> Contrairement au tableau, les cases ne sont <strong>pas collées</strong> en RAM ! Chaque bloc contient une valeur ET l'<strong>adresse mémoire</strong> du bloc suivant.",
+            code: [
+                '<span class="keyword">Noeud</span> <span class="var">N1</span>, <span class="var">N2</span>',
+                '<span class="keyword">Écrire</span>(<span class="string">"Valeur du 1er noeud :"</span>)',
+                '<span class="keyword">Lire</span>(<span class="var">N1</span>.val)',
+                '<span class="var">N2</span>.val ← 99',
+                '<span class="var">N1</span>.suivant ← <span class="keyword">Adresse</span>(<span class="var">N2</span>)',
+                '<span class="var">N2</span>.suivant ← <span class="type">NULL</span>',
+                '<span class="keyword">Écrire</span>(<span class="string">"Via pointeur : "</span>, <span class="var">N1</span>.suivant→val)'
+            ]
+        }
+    };
+
+    function c2_selectMode(mode) {
+        c2_currentMode = mode;
+        document.querySelectorAll('#course-2 .sub-tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(`c2-tab-${mode}`).classList.add('active');
+        c2_resetSim();
+    }
+
+    function c2_renderCode() {
+        const lines = c2_scenarios[c2_currentMode].code;
+        c2_codeDisplay.innerHTML = lines.map((html, idx) =>
+            `<div class="code-line" id="c2-line-${idx + 1}"><span class="line-num">${idx + 1}</span><span>${html}</span></div>`
+        ).join('');
+        document.getElementById('c2-badge-complexity').textContent = c2_scenarios[c2_currentMode].complexity;
+        document.getElementById('c2-badge-ram-type').textContent = c2_scenarios[c2_currentMode].ramType;
+    }
+
+    function c2_highlightLine(lineNum) {
+        document.querySelectorAll('#course-2 .code-line').forEach(el => el.classList.remove('highlight'));
+        document.querySelectorAll('#course-2 .panel').forEach(el => el.classList.remove('active-component'));
+        const el = document.getElementById(`c2-line-${lineNum}`);
+        if (el) el.classList.add('highlight');
+    }
+
+    function c2_setActivePanel(panelId) {
+        document.getElementById(panelId).classList.add('active-component');
+    }
+
+    function c2_printToScreen(text) {
+        const cursor = c2_monitorOutput.querySelector('.cursor');
+        if (cursor) cursor.remove();
+        c2_monitorOutput.innerHTML += `<div>> ${text}</div><span class="cursor"></span>`;
+        c2_monitorOutput.scrollTop = c2_monitorOutput.scrollHeight;
+    }
+
+    function c2_renderRAM() {
+        if (c2_currentMode === 'struct') {
+            c2_ramVisual.innerHTML = `
+                <div class="struct-card">
+                    <div class="struct-title">
+                        <span>📦 Structure E1 : Etudiant</span>
+                        <span>Addr : 0x0200</span>
+                    </div>
+                    <div class="struct-fields">
+                        <div class="struct-field ${c2_state.hl === 'nom' ? 'updated' : ''}">
+                            <span><code style="color:var(--accent-blue)">E1.nom</code> <small style="color:var(--text-muted)">(Texte)</small></span>
+                            <strong style="font-family:monospace; font-size:1.05rem;">${c2_state.nom ?? '?'}</strong>
+                        </div>
+                        <div class="struct-field ${c2_state.hl === 'note' ? 'updated' : ''}">
+                            <span><code style="color:var(--accent-blue)">E1.note</code> <small style="color:var(--text-muted)">(Réel)</small></span>
+                            <strong style="font-family:monospace; font-size:1.05rem;">${c2_state.note ?? '?'}</strong>
+                        </div>
+                    </div>
+                </div>`;
+        } else if (c2_currentMode === 'stack') {
+            const itemsHtml = (c2_state.stack || []).map((item, idx, arr) => {
+                const isTop = idx === arr.length - 1;
+                return `<div class="stack-item ${isTop ? 'top-item' : ''}">
+                    <span>[${idx}] "${item}"</span>
+                    <span>${isTop ? '⬅️ SOMMET' : ''}</span>
+                </div>`;
+            }).join('');
+            c2_ramVisual.innerHTML = `
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px;">
+                    <span>💾 Pile P (LIFO)</span>
+                    <span>retour : <strong style="color:var(--accent-amber)">${c2_state.retour ?? '?'}</strong></span>
+                </div>
+                <div class="stack-container">${itemsHtml || '<div style="color:#475569; text-align:center; margin:auto;">Pile vide</div>'}</div>`;
+        } else if (c2_currentMode === 'queue') {
+            const itemsHtml = (c2_state.queue || []).map((item, idx) => {
+                const isHead = idx === 0;
+                return `<div class="queue-item ${isHead ? 'head-item' : ''}">
+                    <div style="font-size:0.68rem; color:${isHead ? 'var(--accent-green)' : 'var(--text-muted)'};">${isHead ? 'TÊTE' : 'File'}</div>
+                    <div style="font-weight:bold; margin-top:4px; font-size:0.85rem;">${item}</div>
+                </div>`;
+            }).join('<span style="color:var(--accent-blue); font-weight:bold;">⬅️</span>');
+            c2_ramVisual.innerHTML = `
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px;">
+                    <span>💾 File F (FIFO)</span>
+                    <span>imprime : <strong style="color:var(--accent-amber)">${c2_state.imprime ?? '?'}</strong></span>
+                </div>
+                <div class="queue-container">${itemsHtml || '<div style="color:#475569; margin:auto;">File vide</div>'}</div>`;
+        } else if (c2_currentMode === 'linked') {
+            c2_ramVisual.innerHTML = `
+                <div class="linked-container">
+                    <div class="node-row">
+                        <span style="font-family:monospace; font-size:0.75rem; color:var(--text-muted); width:52px;">0x0104</span>
+                        <div class="node-box">
+                            <div class="node-data">N1.val : <strong>${c2_state.n1Val ?? '?'}</strong></div>
+                            <div class="node-next">suiv : <strong>${c2_state.n1Next ?? '?'}</strong></div>
+                        </div>
+                    </div>
+                    <div style="text-align:center; color:var(--accent-amber); font-size:0.82rem;">
+                        ${c2_state.n1Next === '0x08F0' ? '⬇️ Pointe vers 0x08F0 (saut mémoire)' : '⛓️ Pas encore reliés'}
+                    </div>
+                    <div class="node-row">
+                        <span style="font-family:monospace; font-size:0.75rem; color:var(--text-muted); width:52px;">0x08F0</span>
+                        <div class="node-box">
+                            <div class="node-data">N2.val : <strong>${c2_state.n2Val ?? '?'}</strong></div>
+                            <div class="node-next">suiv : <strong>${c2_state.n2Next ?? '?'}</strong></div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+    }
+
+    function c2_requestInput(defaultVal, promptText) {
+        c2_waitingForInput = true; c2_btnNext.disabled = true;
+        c2_userInput.disabled = false; c2_btnSendKey.disabled = false;
+        c2_userInput.value = defaultVal;
+        document.getElementById('c2-keyboard-prompt').textContent = promptText;
+        c2_setActivePanel('c2-panel-keyboard');
+        c2_userInput.focus();
+    }
+
+    function c2_submitInput() {
+        const val = c2_userInput.value.trim() || "Test";
+        c2_waitingForInput = false;
+        c2_userInput.disabled = true; c2_btnSendKey.disabled = true; c2_btnNext.disabled = false;
+        c2_printToScreen(`<span style="color:#38bdf8">${val}</span>`);
+        c2_setActivePanel('c2-panel-machine');
+
+        if (c2_currentMode === 'struct') {
+            c2_state.nom = `"${val}"`; c2_state.hl = 'nom';
+            c2_cpuScreen.textContent = `RAM : E1.nom ← "${val}"`;
+            c2_explanation.innerHTML = `<strong>Champ rempli !</strong> Le CPU écrit <strong>"${val}"</strong> dans le premier sous-compartiment (<code>E1.nom</code>) de la structure en RAM.`;
+        } else if (c2_currentMode === 'stack') {
+            c2_state.url = val;
+            c2_cpuScreen.textContent = `RAM : url ← "${val}"`;
+            c2_explanation.innerHTML = `<strong>Saisie reçue :</strong> La variable temporaire <code>url</code> vaut <strong>"${val}"</strong>. À l'étape suivante, nous allons l'empiler !`;
+        } else if (c2_currentMode === 'queue') {
+            c2_state.doc = val;
+            c2_cpuScreen.textContent = `RAM : doc ← "${val}"`;
+            c2_explanation.innerHTML = `<strong>Saisie reçue :</strong> Le fichier <strong>"${val}"</strong> est prêt à être placé à l'arrière de la file d'attente.`;
+        } else if (c2_currentMode === 'linked') {
+            c2_state.n1Val = val;
+            c2_cpuScreen.textContent = `RAM[0x0104].val ← ${val}`;
+            c2_explanation.innerHTML = `<strong>Noeud N1 rempli :</strong> La valeur <strong>${val}</strong> est stockée à l'adresse <code>0x0104</code>.`;
+        }
+        c2_renderRAM();
+    }
+
+    function c2_nextStep() {
+        if (c2_waitingForInput || c2_isFinished) return;
+        c2_stepIndex++;
+        if (c2_currentMode === 'struct') c2_runStructStep();
+        else if (c2_currentMode === 'stack') c2_runStackStep();
+        else if (c2_currentMode === 'queue') c2_runQueueStep();
+        else if (c2_currentMode === 'linked') c2_runLinkedStep();
+    }
+
+    function c2_runStructStep() {
+        if (c2_stepIndex === 1) {
+            c2_highlightLine(5); c2_setActivePanel('c2-panel-machine');
+            c2_state = { nom: 'Vide', note: 'Vide', hl: null };
+            c2_cpuScreen.textContent = "Allocation bloc Structure E1 (0x0200)";
+            c2_renderRAM();
+            c2_explanation.innerHTML = `<strong>Ligne 5 (Instanciation) :</strong> Le modèle <code>Etudiant</code> (lignes 1-4) sert de plan. Le CPU réserve un bloc unique <code>E1</code> en <strong>RAM</strong> contenant deux champs : <code>nom</code> et <code>note</code>.`;
+        } else if (c2_stepIndex === 2) {
+            c2_highlightLine(6); c2_setActivePanel('c2-panel-screen');
+            c2_cpuScreen.textContent = "Affichage question ➔ Écran";
+            c2_printToScreen("Nom de l'étudiant :");
+            c2_explanation.innerHTML = `<strong>Ligne 6 (Sortie) :</strong> Le CPU demande le nom sur l'<strong>Écran</strong>.`;
+        } else if (c2_stepIndex === 3) {
+            c2_highlightLine(7);
+            c2_cpuScreen.textContent = "PAUSE : Attente Clavier ➔ E1.nom";
+            c2_requestInput("Sara", "Entre le prénom de l'étudiant :");
+            c2_explanation.innerHTML = `<strong>Ligne 7 (Accès par le point <code>.</code>) :</strong> L'opérateur point (<code>E1.nom</code>) permet au CPU de viser uniquement le champ <code>nom</code> à l'intérieur de <code>E1</code>.`;
+        } else if (c2_stepIndex === 4) {
+            c2_highlightLine(8); c2_setActivePanel('c2-panel-machine');
+            c2_state.note = 16.5; c2_state.hl = 'note';
+            c2_cpuScreen.textContent = "E1.note ← 16.5 (Offset +32 octets)";
+            c2_renderRAM();
+            c2_explanation.innerHTML = `<strong>Ligne 8 (Champ numérique) :</strong> Le CPU range un nombre réel (<strong>16.5</strong>) dans le second champ <code>E1.note</code>, juste à côté du texte <code>E1.nom</code> !`;
+        } else if (c2_stepIndex === 5) {
+            c2_highlightLine(9); c2_setActivePanel('c2-panel-screen');
+            c2_state.hl = null; c2_renderRAM();
+            c2_cpuScreen.textContent = "Lecture E1.nom et E1.note ➔ Écran";
+            c2_printToScreen(`${c2_state.nom.replace(/"/g, '')} a eu ${c2_state.note}`);
+            c2_isFinished = true; c2_btnNext.disabled = true;
+            c2_explanation.innerHTML = `🎉 <strong>Ligne 9 (Terminé) :</strong> Grâce à la structure, toutes les informations de l'étudiant voyagent ensemble sous un seul nom de variable (<code>E1</code>).`;
+        }
+    }
+
+    function c2_runStackStep() {
+        if (c2_stepIndex === 1) {
+            c2_highlightLine(1); c2_setActivePanel('c2-panel-machine');
+            c2_state = { stack: [], retour: null };
+            c2_cpuScreen.textContent = "Initialisation Pile P vide";
+            c2_renderRAM();
+            c2_explanation.innerHTML = `<strong>Ligne 1 :</strong> Le CPU initialise une <strong>Pile</strong> vide en RAM (comme l'historique du bouton "Précédent" d'un navigateur).`;
+        } else if (c2_stepIndex === 2) {
+            c2_highlightLine(2); c2_setActivePanel('c2-panel-screen');
+            c2_printToScreen("Ajouter page web :");
+            c2_cpuScreen.textContent = "Sortie ➔ Écran";
+            c2_explanation.innerHTML = `<strong>Ligne 2 :</strong> Demande d'une URL à l'utilisateur.`;
+        } else if (c2_stepIndex === 3) {
+            c2_highlightLine(3);
+            c2_cpuScreen.textContent = "PAUSE : Attente Clavier";
+            c2_requestInput("Accueil", "Entre le nom de la 1ère page :");
+            c2_explanation.innerHTML = `<strong>Ligne 3 :</strong> Saisis un nom de page au clavier et clique sur <strong>Valider</strong>.`;
+        } else if (c2_stepIndex === 4) {
+            c2_highlightLine(4); c2_setActivePanel('c2-panel-machine');
+            c2_state.stack.push(c2_state.url);
+            c2_cpuScreen.textContent = `PUSH("${c2_state.url}") ➔ Sommet = 0`;
+            c2_renderRAM();
+            c2_explanation.innerHTML = `<strong>Ligne 4 (Empiler / Push) :</strong> <strong>"${c2_state.url}"</strong> est posé tout en bas de la pile. C'est actuellement le seul élément et donc le <strong>Sommet</strong>.`;
+        } else if (c2_stepIndex === 5) {
+            c2_highlightLine(5); c2_setActivePanel('c2-panel-machine');
+            c2_state.stack.push("Page_Profil");
+            c2_cpuScreen.textContent = `PUSH("Page_Profil") ➔ Nouveau Sommet !`;
+            c2_renderRAM();
+            c2_explanation.innerHTML = `<strong>Ligne 5 (Empiler / Push) :</strong> <strong>"Page_Profil"</strong> est posé <em>au-dessus</em> de "${c2_state.url}". C'est désormais le nouveau <strong>Sommet</strong> (dernier arrivé).`;
+        } else if (c2_stepIndex === 6) {
+            c2_highlightLine(6); c2_setActivePanel('c2-panel-machine');
+            c2_state.retour = c2_state.stack.pop();
+            c2_cpuScreen.textContent = `POP() ➔ Retire "${c2_state.retour}"`;
+            c2_renderRAM();
+            c2_explanation.innerHTML = `<strong>Ligne 6 (Dépiler / Pop) :</strong> Règle <strong>LIFO</strong> (Last In, First Out) : le CPU retire obligatoirement l'élément du sommet (<strong>"${c2_state.retour}"</strong>) et le range dans <code>retour</code>.`;
+        } else if (c2_stepIndex === 7) {
+            c2_highlightLine(7); c2_setActivePanel('c2-panel-screen');
+            c2_printToScreen(`Page retirée : ${c2_state.retour}`);
+            c2_explanation.innerHTML = `<strong>Ligne 7 :</strong> Affichage de la page qui vient d'être dépilée.`;
+        } else if (c2_stepIndex === 8) {
+            c2_highlightLine(8); c2_setActivePanel('c2-panel-screen');
+            c2_printToScreen(`Sommet actuel : ${c2_state.stack[c2_state.stack.length - 1]}`);
+            c2_isFinished = true; c2_btnNext.disabled = true;
+            c2_explanation.innerHTML = `🎉 <strong>Ligne 8 (Terminé) :</strong> Le sommet est redevenu <strong>"${c2_state.stack[0]}"</strong> !`;
+        }
+    }
+
+    function c2_runQueueStep() {
+        if (c2_stepIndex === 1) {
+            c2_highlightLine(1); c2_setActivePanel('c2-panel-machine');
+            c2_state = { queue: [], imprime: null };
+            c2_cpuScreen.textContent = "Initialisation File F vide";
+            c2_renderRAM();
+            c2_explanation.innerHTML = `<strong>Ligne 1 :</strong> Le CPU crée une <strong>File</strong> vide en RAM (idéale pour gérer une file d'impression).`;
+        } else if (c2_stepIndex === 2) {
+            c2_highlightLine(2); c2_setActivePanel('c2-panel-machine');
+            c2_state.queue.push("Doc_1.pdf");
+            c2_cpuScreen.textContent = `ENFILER("Doc_1.pdf") ➔ Tête de file`;
+            c2_renderRAM();
+            c2_explanation.innerHTML = `<strong>Ligne 2 (Enfiler) :</strong> <strong>"Doc_1.pdf"</strong> entre dans la file. Comme il est arrivé en premier, il est en <strong>Tête</strong>.`;
+        } else if (c2_stepIndex === 3) {
+            c2_highlightLine(3); c2_setActivePanel('c2-panel-screen');
+            c2_printToScreen("Nom du 2e fichier :");
+            c2_explanation.innerHTML = `<strong>Ligne 3 :</strong> Demande d'un deuxième document à imprimer.`;
+        } else if (c2_stepIndex === 4) {
+            c2_highlightLine(4);
+            c2_cpuScreen.textContent = "PAUSE : Attente Clavier";
+            c2_requestInput("CV.docx", "Entre le nom du 2e document :");
+            c2_explanation.innerHTML = `<strong>Ligne 4 :</strong> Saisis un nom de fichier et clique sur <strong>Valider</strong>.`;
+        } else if (c2_stepIndex === 5) {
+            c2_highlightLine(5); c2_setActivePanel('c2-panel-machine');
+            c2_state.queue.push(c2_state.doc);
+            c2_cpuScreen.textContent = `ENFILER("${c2_state.doc}") ➔ Arrière de la file`;
+            c2_renderRAM();
+            c2_explanation.innerHTML = `<strong>Ligne 5 (Enfiler) :</strong> <strong>"${c2_state.doc}"</strong> se place <em>derrière</em> "Doc_1.pdf". Il devra attendre son tour.`;
+        } else if (c2_stepIndex === 6) {
+            c2_highlightLine(6); c2_setActivePanel('c2-panel-machine');
+            c2_state.imprime = c2_state.queue.shift();
+            c2_cpuScreen.textContent = `DEFILER() ➔ Sort "${c2_state.imprime}" (Tête)`;
+            c2_renderRAM();
+            c2_explanation.innerHTML = `<strong>Ligne 6 (Défiler) :</strong> Règle <strong>FIFO</strong> (First In, First Out) : c'est le premier arrivé (<strong>"Doc_1.pdf"</strong>) qui sort en premier !`;
+        } else if (c2_stepIndex === 7) {
+            c2_highlightLine(7); c2_setActivePanel('c2-panel-screen');
+            c2_printToScreen(`Impression : ${c2_state.imprime}`);
+            c2_explanation.innerHTML = `<strong>Ligne 7 :</strong> L'imprimante traite le document défilé.`;
+        } else if (c2_stepIndex === 8) {
+            c2_highlightLine(8); c2_setActivePanel('c2-panel-screen');
+            c2_printToScreen(`Prochain : ${c2_state.queue[0]}`);
+            c2_isFinished = true; c2_btnNext.disabled = true;
+            c2_explanation.innerHTML = `🎉 <strong>Ligne 8 (Terminé) :</strong> <strong>"${c2_state.queue[0]}"</strong> a avancé et occupe maintenant la <strong>Tête</strong> de la file !`;
+        }
+    }
+
+    function c2_runLinkedStep() {
+        if (c2_stepIndex === 1) {
+            c2_highlightLine(1); c2_setActivePanel('c2-panel-machine');
+            c2_state = { n1Val: 'Vide', n1Next: '?', n2Val: 'Vide', n2Next: '?' };
+            c2_cpuScreen.textContent = "Allocation 2 Noeuds séparés en RAM";
+            c2_renderRAM();
+            c2_explanation.innerHTML = `<strong>Ligne 1 :</strong> Regarde les adresses mémoire en RAM : <code>N1</code> est à <code>0x0104</code> et <code>N2</code> est beaucoup plus loin à <code>0x08F0</code>. Ils ne sont <strong>pas côte à côte</strong> !`;
+        } else if (c2_stepIndex === 2) {
+            c2_highlightLine(2); c2_setActivePanel('c2-panel-screen');
+            c2_printToScreen("Valeur du 1er noeud :");
+            c2_explanation.innerHTML = `<strong>Ligne 2 :</strong> Demande de la donnée à stocker dans <code>N1</code>.`;
+        } else if (c2_stepIndex === 3) {
+            c2_highlightLine(3);
+            c2_cpuScreen.textContent = "PAUSE : Attente Clavier";
+            c2_requestInput("42", "Entre un nombre pour N1 :");
+            c2_explanation.innerHTML = `<strong>Ligne 3 :</strong> Saisis un nombre et clique sur <strong>Valider</strong>.`;
+        } else if (c2_stepIndex === 4) {
+            c2_highlightLine(4); c2_setActivePanel('c2-panel-machine');
+            c2_state.n2Val = 99;
+            c2_cpuScreen.textContent = "RAM[0x08F0].val ← 99";
+            c2_renderRAM();
+            c2_explanation.innerHTML = `<strong>Ligne 4 :</strong> Le CPU écrit la valeur <strong>99</strong> dans le deuxième nœud <code>N2</code> (à l'adresse <code>0x08F0</code>).`;
+        } else if (c2_stepIndex === 5) {
+            c2_highlightLine(5); c2_setActivePanel('c2-panel-machine');
+            c2_state.n1Next = "0x08F0";
+            c2_cpuScreen.textContent = "Chaînage : N1.suivant ← 0x08F0 🔗";
+            c2_renderRAM();
+            c2_explanation.innerHTML = `<strong>Ligne 5 (Le Pointeur !) :</strong> Le CPU écrit l'adresse mémoire de <code>N2</code> (<code>0x08F0</code>) dans le compartiment <code>suivant</code> de <code>N1</code>. Les deux blocs sont maintenant reliés !`;
+        } else if (c2_stepIndex === 6) {
+            c2_highlightLine(6); c2_setActivePanel('c2-panel-machine');
+            c2_state.n2Next = "NULL";
+            c2_cpuScreen.textContent = "Fin de chaîne : N2.suivant ← NULL";
+            c2_renderRAM();
+            c2_explanation.innerHTML = `<strong>Ligne 6 (Marqueur de fin) :</strong> On inscrit <code>NULL</code> dans <code>N2.suivant</code> pour indiquer au CPU que la liste s'arrête ici.`;
+        } else if (c2_stepIndex === 7) {
+            c2_highlightLine(7); c2_setActivePanel('c2-panel-screen');
+            c2_cpuScreen.textContent = "Saut 0x0104 ➔ 0x08F0 ➔ Lecture 99";
+            c2_printToScreen(`Via pointeur : ${c2_state.n2Val}`);
+            c2_isFinished = true; c2_btnNext.disabled = true;
+            c2_explanation.innerHTML = `🎉 <strong>Ligne 7 (Déréférencement) :</strong> En partant uniquement de <code>N1</code>, le CPU a suivi l'adresse <code>0x08F0</code> pour lire <strong>99</strong> dans <code>N2</code> !`;
+        }
+    }
+
+    function c2_resetSim() {
+        c2_stepIndex = 0; c2_waitingForInput = false; c2_isFinished = false; c2_state = {};
+        c2_renderCode(); c2_renderRAM();
+        document.querySelectorAll('#course-2 .panel').forEach(el => el.classList.remove('active-component'));
+        c2_btnNext.disabled = false; c2_userInput.disabled = true; c2_btnSendKey.disabled = true;
+        c2_cpuScreen.textContent = "En attente d'instruction...";
+        c2_monitorOutput.innerHTML = '<span class="cursor"></span>';
+        c2_explanation.innerHTML = c2_scenarios[c2_currentMode].intro;
+    }
+
+    // Initialisation au chargement
+    c1_resetSim();
+    c2_resetSim();
+</script>
+</body>
+</html>

@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulateurs : Comment l'ordinateur exécute un algorithme (Si/Sinon, Conditions imbriquées, Boucle)</title>
+<style>
+    :root {
+        --bg-dark: #0f172a;
+        --card-bg: #1e293b;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --accent-blue: #38bdf8;
+        --accent-green: #4ade80;
+        --accent-amber: #fbbf24;
+        --accent-purple: #c084fc;
+        --accent-red: #f87171;
+        --border-color: #334155;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+        background-color: var(--bg-dark);
+        color: var(--text-main);
+        line-height: 1.5;
+        padding: 0 0 40px;
+    }
+
+    /* ===================== EN-TÊTE ===================== */
+    header {
+        text-align: center;
+        padding: 22px 16px 10px;
+    }
+
+    header h1 {
+        color: var(--accent-blue);
+        font-size: clamp(1.2rem, 4vw, 1.8rem);
+        margin-bottom: 6px;
+        line-height: 1.25;
+    }
+
+    header p {
+        color: var(--text-muted);
+        font-size: clamp(0.8rem, 2.4vw, 0.95rem);
+        max-width: 780px;
+        margin: 0 auto;
+    }
+
+    /* ===================== ONGLETS ===================== */
+    .tabs {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        display: flex;
+        gap: 10px;
+        justify-content: flex-start;
+        padding: 12px 16px;
+        margin-bottom: 18px;
+        background: rgba(15, 23, 42, 0.94);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border-color);
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+        flex: 0 0 auto;
+        padding: 10px 18px;
+        border-radius: 999px;
+        border: 2px solid var(--border-color);
+        background: var(--card-bg);
+        color: var(--text-muted);
+        font-weight: 700;
+        font-size: 0.92rem;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color .25s, border-color .25s, background .25s, box-shadow .25s, transform .2s;
+    }
+
+    .tab-btn:hover {
+        color: var(--text-main);
+        border-color: var(--accent-blue);
+        transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+        background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+        color: #0f172a;
+        border-color: transparent;
+        box-shadow: 0 6px 22px rgba(56, 189, 248, 0.35);
+    }
+
+    /* ===================== SCÈNES ===================== */
+    .sim { display: none; }
+    .sim.active {
+        display: block;
+        animation: tabIn .38s cubic-bezier(.22,.9,.35,1);
+    }
+
+    @keyframes tabIn {
+        from { opacity: 0; transform: translateY(14px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===================== CONTRÔLES ===================== */
+    .controls {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding: 0 14px;
+    }
+
+    button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    button:disabled {
+        opacity: 0.38;
+        cursor: not-allowed;
+    }
+
+    .btn-next {
+        background-color: var(--accent-green);
+        color: #064e3b;
+    }
+
+    .btn-next:hover:not(:disabled) {
+        background-color: #22c55e;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(74, 222, 128, 0.25);
+    }
+
+    .btn-next:not(:disabled) { animation: pulseGlow 2.2s infinite; }
+
+    @keyframes pulseGlow {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.45); }
+        50%      { box-shadow: 0 0 0 10px rgba(74, 222, 128, 0); }
+    }
+
+    .btn-reset {
+        background-color: var(--border-color);
+        color: var(--text-main);
+    }
+
+    .btn-reset:hover {
+        background-color: #475569;
+    }
+
+    /* ===================== GRILLE ===================== */
+    .architecture-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 1.1fr 1fr;
+        gap: 20px;
+        max-width: 1350px;
+        margin: 0 auto;
+        padding: 0 16px;
+    }
+
+    @media (max-width: 1024px) {
+        .architecture-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+            padding: 0 12px;
+        }
+    }
+
+    .panel {
+        background-color: var(--card-bg);
+        border: 2px solid var(--border-color);
+        border-radius: 12px;
+        padding: 16px;
+        transition: border-color .3s, box-shadow .3s;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .panel.active-component {
+        border-color: var(--accent-amber);
+        box-shadow: 0 0 18px rgba(251, 191, 36, 0.22);
+    }
+
+    .panel-grow { flex-grow: 1; }
+
+    .panel-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.05rem;
+        font-weight: bold;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-label {
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: var(--text-muted);
+        font-size: 0.95rem;
+    }
+
+    .hint {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 10px;
+    }
+
+    .hint-bottom {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-top: 15px;
+    }
+
+    /* ===================== CODE ===================== */
+    .code-container {
+        font-family: 'Consolas', 'Courier New', monospace;
+        background-color: #0b1120;
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 0.92rem;
+        overflow-x: auto;
+    }
+
+    .code-line {
+        padding: 5px 8px;
+        border-radius: 4px;
+        margin-bottom: 3px;
+        display: flex;
+        transition: background-color .25s, opacity .25s;
+        white-space: nowrap;
+    }
+
+    .line-num {
+        color: var(--text-muted);
+        width: 26px;
+        flex-shrink: 0;
+        user-select: none;
+    }
+
+    .code-line.highlight {
+        background-color: rgba(56, 189, 248, 0.25);
+        border-left: 4px solid var(--accent-blue);
+        font-weight: bold;
+        animation: lineFlash .5s ease;
+    }
+
+    @keyframes lineFlash {
+        0%   { background-color: rgba(56, 189, 248, 0.65); }
+        100% { background-color: rgba(56, 189, 248, 0.25); }
+    }
+
+    .code-line.skipped {
+        opacity: 0.32;
+        text-decoration: line-through;
+        background-color: rgba(248, 113, 113, 0.07);
+    }
+
+    .indent-1 { padding-left: 22px; border-left: 1px dashed #334155; }
+    .indent-2 { padding-left: 44px; border-left: 1px dashed #475569; }
+
+    .keyword { color: var(--accent-purple); }
+    .keyword-inner { color: #f472b6; }
+    .string { color: var(--accent-green); }
+    .var { color: var(--accent-blue); }
+
+    /* ===================== RAM ===================== */
+    .ram-slots {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .ram-box {
+        background-color: #0b1120;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        transition: border-color .3s, background-color .3s, transform .3s;
+    }
+
+    .ram-box.updated {
+        border-color: var(--accent-green);
+        background-color: rgba(74, 222, 128, 0.1);
+        animation: ramPop .45s ease;
+    }
+
+    @keyframes ramPop {
+        0%   { transform: scale(1); }
+        50%  { transform: scale(1.05); }
+        100% { transform: scale(1.02); }
+    }
+
+    .ram-label {
+        font-family: monospace;
+        font-size: 1rem;
+        color: var(--accent-blue);
+    }
+
+    .ram-address {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        display: block;
+    }
+
+    .ram-value {
+        font-family: monospace;
+        font-size: 1.25rem;
+        font-weight: bold;
+        background: var(--card-bg);
+        padding: 5px 14px;
+        border-radius: 6px;
+        min-width: 62px;
+        text-align: center;
+    }
+
+    /* ===================== CPU ===================== */
+    .cpu-core {
+        background-color: #0b1120;
+        border: 1px dashed var(--accent-purple);
+        border-radius: 8px;
+        padding: 14px;
+        margin-bottom: 16px;
+        text-align: center;
+    }
+
+    .cpu-title {
+        font-size: 0.8rem;
+        color: var(--accent-purple);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+    }
+
+    .cpu-operation {
+        font-family: monospace;
+        font-size: 1.02rem;
+        min-height: 28px;
+        color: var(--accent-amber);
+        word-break: break-word;
+    }
+
+    .alu-badge {
+        display: inline-block;
+        margin-top: 8px;
+        font-size: 0.75rem;
+        padding: 3px 8px;
+        border-radius: 4px;
+        background: rgba(192, 132, 252, 0.15);
+        color: var(--accent-purple);
+    }
+
+    /* ===================== E/S ===================== */
+    .io-column {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        min-width: 0;
+    }
+
+    .keyboard-area {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .keyboard-control-group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .input-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    input[type="number"], select {
+        padding: 8px;
+        border-radius: 6px;
+        border: 2px solid var(--accent-blue);
+        background: #0b1120;
+        color: white;
+        font-size: 1rem;
+        width: 100px;
+        text-align: center;
+    }
+
+    select { text-align: left; }
+
+    .btn-send {
+        background-color: var(--accent-blue);
+        color: #0f172a;
+        padding: 9px 14px;
+        font-size: 0.9rem;
+    }
+
+    .btn-send:hover:not(:disabled) {
+        background-color: #7dd3fc;
+        transform: translateY(-2px);
+    }
+
+    .screen-monitor {
+        background-color: #000000;
+        border: 4px solid #475569;
+        border-radius: 8px;
+        padding: 12px;
+        min-height: 160px;
+        font-family: 'Consolas', monospace;
+        color: var(--accent-green);
+        font-size: 0.92rem;
+        overflow-y: auto;
+        overflow-x: auto;
+        word-break: break-word;
+    }
+
+    .screen-monitor div { animation: typeIn .25s ease; }
+
+    @keyframes typeIn {
+        from { opacity: 0; transform: translateX(-6px); }
+        to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .cursor {
+        display: inline-block;
+        width: 8px;
+        height: 15px;
+        background-color: var(--accent-green);
+        animation: blink 1s infinite;
+        vertical-align: middle;
+    }
+
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ===================== PÉDAGOGIE ===================== */
+    .pedagogy-box {
+        max-width: 1350px;
+        margin: 18px auto 0;
+        background-color: #1e293b;
+        border-left: 5px solid var(--accent-blue);
+        padding: 16px 20px;
+        border-radius: 8px;
+        font-size: 1rem;
+        animation: boxIn .35s ease;
+        margin-left: 16px;
+        margin-right: 16px;
+    }
+
+    @keyframes boxIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .pedagogy-box strong { color: var(--accent-amber); }
+
+    .pedagogy-box code {
+        background: #0b1120;
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-family: monospace;
+        color: var(--accent-blue);
+        font-size: 0.95em;
+    }
+
+    /* ===================== MOBILE ===================== */
+    @media (max-width: 640px) {
+        body { padding-bottom: 26px; }
+
+        .panel { padding: 13px; border-radius: 10px; }
+
+        .panel-header { font-size: 0.95rem; }
+
+        .code-container { font-size: 0.78rem; padding: 8px; }
+
+        .line-num { width: 20px; }
+
+        .indent-1 { padding-left: 14px; }
+        .indent-2 { padding-left: 28px; }
+
+        .ram-value { font-size: 1.05rem; padding: 4px 10px; min-width: 52px; }
+
+        .cpu-operation { font-size: 0.9rem; }
+
+        .screen-monitor { min-height: 130px; font-size: 0.85rem; }
+
+        .pedagogy-box {
+            font-size: 0.92rem;
+            padding: 14px 16px;
+            margin-left: 12px;
+            margin-right: 12px;
+        }
+
+        .tab-btn { padding: 9px 14px; font-size: 0.85rem; }
+
+        .controls button { padding: 10px 16px; font-size: 0.92rem; }
+
+        input[type="number"], select { width: 88px; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>🔍 Dans les coulisses de l'ordinateur</h1>
+    <p>Trois simulations interactives pour comprendre comment le CPU, la RAM, le clavier et l'écran exécutent un algorithme, ligne après ligne.</p>
+</header>
+
+<nav class="tabs">
+    <button class="tab-btn active" data-tab="sim3">🔀 Séance 3 · Si / Sinon</button>
+    <button class="tab-btn" data-tab="sim4">🌳 Séance 4 · Conditions imbriquées</button>
+    <button class="tab-btn" data-tab="sim5">⚙️ Séance 5 · Boucle TantQue</button>
+</nav>
+
+<!-- ==================================================================== -->
+<!--                            SÉANCE 3 : SI / SINON                       -->
+<!-- ==================================================================== -->
+<section class="sim active" id="sim3">
+    <div class="controls">
+        <button class="btn-next">▶️ Étape suivante</button>
+        <button class="btn-reset">🔄 Recommencer</button>
+    </div>
+
+    <div class="architecture-grid">
+        <!-- Colonne 1 : Programme -->
+        <div class="panel" data-panel="code">
+            <div class="panel-header">📜 1. Le Programme (Algorithme)</div>
+            <div class="code-container">
+                <div class="code-line" data-line="1"><span class="line-num">1</span><span><span class="keyword">Variable</span> age : Entier</span></div>
+                <div class="code-line" data-line="2"><span class="line-num">2</span><span><span class="keyword">Écrire</span>(<span class="string">"Quel est ton âge ?"</span>)</span></div>
+                <div class="code-line" data-line="3"><span class="line-num">3</span><span><span class="keyword">Lire</span>(<span class="var">age</span>)</span></div>
+                <div class="code-line" data-line="4"><span class="line-num">4</span><span><span class="keyword">Si</span> (<span class="var">age</span> ≥ 18) <span class="keyword">Alors</span></span></div>
+                <div class="code-line indent-1" data-line="5"><span class="line-num">5</span><span><span class="keyword">Écrire</span>(<span class="string">"Accès autorisé : Majeur"</span>)</span></div>
+                <div class="code-line" data-line="6"><span class="line-num">6</span><span><span class="keyword">Sinon</span></span></div>
+                <div class="code-line indent-1" data-line="7"><span class="line-num">7</span><span><span class="keyword">Écrire</span>(<span class="string">"Accès refusé : Mineur"</span>)</span></div>
+                <div class="code-line" data-line="8"><span class="line-num">8</span><span><span class="keyword">FinSi</span></span></div>
+                <div class="code-line" data-line="9"><span class="line-num">9</span><span><span class="keyword">Écrire</span>(<span class="string">"Fin du contrôle."</span>)</span></div>
+            </div>
+        </div>
+
+        <!-- Colonne 2 : CPU + RAM -->
+        <div class="panel" data-panel="machine">
+            <div class="panel-header">🧠 2. Unité Centrale (CPU &amp; RAM)</div>
+
+            <div class="cpu-core">
+                <div class="cpu-title">⚡ CPU (Processeur - Unité Logique)</div>
+                <div class="cpu-operation" data-cpu>En attente d'instruction...</div>
+                <div class="alu-badge">Comparateur Logique (ALU)</div>
+            </div>
+
+            <div class="section-label">💾 Mémoire Vive (RAM - Stockage)</div>
+            <div class="ram-slots">
+                <div class="ram-box" data-ram-box="age">
+                    <div>
+                        <span class="ram-label">Variable age</span>
+                        <span class="ram-address">Adresse mémoire : 0x004F</span>
+                    </div>
+                    <div class="ram-value" data-ram-val="age">?</div>
+                </div>
+            </div>
+
+            <p class="hint-bottom">
+                💡 <em>Contrairement à la boucle, la valeur en RAM n'est pas modifiée ici : le CPU la lit simplement pour prendre sa décision.</em>
+            </p>
+        </div>
+
+        <!-- Colonne 3 : Périphériques -->
+        <div class="io-column">
+            <div class="panel" data-panel="keyboard">
+                <div class="panel-header">⌨️ 3. Clavier (Entrée)</div>
+                <p class="hint">Teste avec un âge inférieur à 18 (ex: 15) puis recommence avec 20 :</p>
+                <div class="keyboard-area">
+                    <input type="number" data-input="age" min="1" max="120" value="16" disabled>
+                    <button class="btn-send" data-send="age" disabled>Valider (Entrée)</button>
+                </div>
+            </div>
+
+            <div class="panel panel-grow" data-panel="screen">
+                <div class="panel-header">🖥️ 4. Écran (Sortie)</div>
+                <div class="screen-monitor" data-monitor><span class="cursor"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="pedagogy-box" data-explain>
+        👋 <strong>Bienvenue !</strong> Clique sur <strong>"Étape suivante"</strong> pour voir comment l'ordinateur choisit entre deux chemins possibles.
+    </div>
+</section>
+
+<!-- ==================================================================== -->
+<!--                       SÉANCE 4 : CONDITIONS IMBRIQUÉES                -->
+<!-- ==================================================================== -->
+<section class="sim" id="sim4">
+    <div class="controls">
+        <button class="btn-next">▶️ Étape suivante</button>
+        <button class="btn-reset">🔄 Recommencer</button>
+    </div>
+
+    <div class="architecture-grid">
+        <!-- Colonne 1 : Programme -->
+        <div class="panel" data-panel="code">
+            <div class="panel-header">📜 1. Le Programme (Conditions Imbriquées)</div>
+            <div class="code-container">
+                <div class="code-line" data-line="1"><span class="line-num">1</span><span><span class="keyword">Variables</span> age : Entier, vip : Texte</span></div>
+                <div class="code-line" data-line="2"><span class="line-num">2</span><span><span class="keyword">Écrire</span>(<span class="string">"Quel est votre âge ?"</span>)</span></div>
+                <div class="code-line" data-line="3"><span class="line-num">3</span><span><span class="keyword">Lire</span>(<span class="var">age</span>)</span></div>
+                <div class="code-line" data-line="4"><span class="line-num">4</span><span><span class="keyword">Si</span> (<span class="var">age</span> ≥ 18) <span class="keyword">Alors</span></span></div>
+                <div class="code-line indent-1" data-line="5"><span class="line-num">5</span><span><span class="keyword">Écrire</span>(<span class="string">"Avez-vous un pass VIP ?"</span>)</span></div>
+                <div class="code-line indent-1" data-line="6"><span class="line-num">6</span><span><span class="keyword">Lire</span>(<span class="var">vip</span>)</span></div>
+                <div class="code-line indent-1" data-line="7"><span class="line-num">7</span><span><span class="keyword-inner">Si</span> (<span class="var">vip</span> = <span class="string">"Oui"</span>) <span class="keyword-inner">Alors</span></span></div>
+                <div class="code-line indent-2" data-line="8"><span class="line-num">8</span><span><span class="keyword">Écrire</span>(<span class="string">"Bienvenue au salon VIP !"</span>)</span></div>
+                <div class="code-line indent-1" data-line="9"><span class="line-num">9</span><span><span class="keyword-inner">Sinon</span></span></div>
+                <div class="code-line indent-2" data-line="10"><span class="line-num">10</span><span><span class="keyword">Écrire</span>(<span class="string">"Accès salle standard."</span>)</span></div>
+                <div class="code-line indent-1" data-line="11"><span class="line-num">11</span><span><span class="keyword-inner">FinSi</span></span></div>
+                <div class="code-line" data-line="12"><span class="line-num">12</span><span><span class="keyword">Sinon</span></span></div>
+                <div class="code-line indent-1" data-line="13"><span class="line-num">13</span><span><span class="keyword">Écrire</span>(<span class="string">"Entrée interdite aux mineurs."</span>)</span></div>
+                <div class="code-line" data-line="14"><span class="line-num">14</span><span><span class="keyword">FinSi</span></span></div>
+                <div class="code-line" data-line="15"><span class="line-num">15</span><span><span class="keyword">Écrire</span>(<span class="string">"Contrôle terminé."</span>)</span></div>
+            </div>
+        </div>
+
+        <!-- Colonne 2 : CPU + RAM -->
+        <div class="panel" data-panel="machine">
+            <div class="panel-header">🧠 2. Unité Centrale (CPU &amp; RAM)</div>
+
+            <div class="cpu-core">
+                <div class="cpu-title">⚡ CPU (Processeur - Unité Logique)</div>
+                <div class="cpu-operation" data-cpu>En attente d'instruction...</div>
+            </div>
+
+            <div class="section-label">💾 Mémoire Vive (RAM - Variables)</div>
+            <div class="ram-slots">
+                <div class="ram-box" data-ram-box="age">
+                    <div>
+                        <span class="ram-label">Variable age</span>
+                        <span class="ram-address">Adresse mémoire : 0x00A1</span>
+                    </div>
+                    <div class="ram-value" data-ram-val="age">?</div>
+                </div>
+
+                <div class="ram-box" data-ram-box="vip">
+                    <div>
+                        <span class="ram-label">Variable vip</span>
+                        <span class="ram-address">Adresse mémoire : 0x00A2</span>
+                    </div>
+                    <div class="ram-value" data-ram-val="vip">?</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 18px; padding: 12px; background: rgba(56, 189, 248, 0.08); border-radius: 8px; font-size: 0.85rem; color: var(--text-muted);">
+                🔍 <strong>Astuce :</strong> Observe la case <code>vip</code> en RAM. Si l'utilisateur est mineur, le programme n'exécute jamais la ligne 6 : la variable <code>vip</code> reste donc <strong>Vide</strong> !
+            </div>
+        </div>
+
+        <!-- Colonne 3 : Périphériques -->
+        <div class="io-column">
+            <div class="panel" data-panel="keyboard">
+                <div class="panel-header">⌨️ 3. Clavier (Entrées utilisateur)</div>
+                <div class="keyboard-control-group">
+                    <div>
+                        <label style="font-size: 0.82rem; color: var(--text-muted); display:block; margin-bottom:4px;">1️⃣ Saisie de l'âge :</label>
+                        <div class="input-row">
+                            <input type="number" data-input="age" min="1" max="120" value="22" disabled>
+                            <button class="btn-send" data-send="age" disabled>Envoyer Âge</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label style="font-size: 0.82rem; color: var(--text-muted); display:block; margin-bottom:4px;">2️⃣ Pass VIP (si demandé) :</label>
+                        <div class="input-row">
+                            <select data-input="vip" disabled>
+                                <option value="Oui">Oui</option>
+                                <option value="Non">Non</option>
+                            </select>
+                            <button class="btn-send" data-send="vip" disabled>Envoyer VIP</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel panel-grow" data-panel="screen">
+                <div class="panel-header">🖥️ 4. Écran (Sortie)</div>
+                <div class="screen-monitor" data-monitor><span class="cursor"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="pedagogy-box" data-explain>
+        👋 <strong>Bienvenue !</strong> Teste les 3 scénarios possibles : <strong>Mineur</strong> (ex: 16 ans), <strong>Majeur + VIP</strong>, ou <strong>Majeur sans VIP</strong>. Clique sur <strong>"Étape suivante"</strong>.
+    </div>
+</section>
+
+<!-- ==================================================================== -->
+<!--                          SÉANCE 5 : BOUCLE TANTQUE                    -->
+<!-- ==================================================================== -->
+<section class="sim" id="sim5">
+    <div class="controls">
+        <button class="btn-next">▶️ Étape suivante</button>
+        <button class="btn-reset">🔄 Recommencer</button>
+    </div>
+
+    <div class="architecture-grid">
+        <!-- Colonne 1 : Programme -->
+        <div class="panel" data-panel="code">
+            <div class="panel-header">📜 1. Le Programme (Algorithme)</div>
+            <div class="code-container">
+                <div class="code-line" data-line="1"><span class="line-num">1</span><span><span class="keyword">Variables</span> N, i : Entier</span></div>
+                <div class="code-line" data-line="2"><span class="line-num">2</span><span><span class="keyword">Écrire</span>(<span class="string">"Compter jusqu'à ?"</span>)</span></div>
+                <div class="code-line" data-line="3"><span class="line-num">3</span><span><span class="keyword">Lire</span>(<span class="var">N</span>)</span></div>
+                <div class="code-line" data-line="4"><span class="line-num">4</span><span><span class="var">i</span> ← 1</span></div>
+                <div class="code-line" data-line="5"><span class="line-num">5</span><span><span class="keyword">TantQue</span> (<span class="var">i</span> ≤ <span class="var">N</span>) <span class="keyword">Faire</span></span></div>
+                <div class="code-line indent-1" data-line="6"><span class="line-num">6</span><span><span class="keyword">Écrire</span>(<span class="string">"Tour n°"</span>, <span class="var">i</span>)</span></div>
+                <div class="code-line indent-1" data-line="7"><span class="line-num">7</span><span><span class="var">i</span> ← <span class="var">i</span> + 1</span></div>
+                <div class="code-line" data-line="8"><span class="line-num">8</span><span><span class="keyword">FinTantQue</span></span></div>
+                <div class="code-line" data-line="9"><span class="line-num">9</span><span><span class="keyword">Écrire</span>(<span class="string">"Terminé !"</span>)</span></div>
+            </div>
+        </div>
+
+        <!-- Colonne 2 : CPU + RAM -->
+        <div class="panel" data-panel="machine">
+            <div class="panel-header">🧠 2. Unité Centrale (CPU &amp; RAM)</div>
+
+            <div class="cpu-core">
+                <div class="cpu-title">⚡ CPU (Processeur - Calculs &amp; Décisions)</div>
+                <div class="cpu-operation" data-cpu>En attente d'instruction...</div>
+            </div>
+
+            <div class="section-label">💾 Mémoire Vive (RAM - Stockage temporaire)</div>
+            <div class="ram-slots">
+                <div class="ram-box" data-ram-box="N">
+                    <div>
+                        <span class="ram-label">Variable N</span>
+                        <span class="ram-address">Adresse mémoire : 0x001A</span>
+                    </div>
+                    <div class="ram-value" data-ram-val="N">?</div>
+                </div>
+
+                <div class="ram-box" data-ram-box="i">
+                    <div>
+                        <span class="ram-label">Variable i</span>
+                        <span class="ram-address">Adresse mémoire : 0x001B</span>
+                    </div>
+                    <div class="ram-value" data-ram-val="i">?</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Colonne 3 : Périphériques -->
+        <div class="io-column">
+            <div class="panel" data-panel="keyboard">
+                <div class="panel-header">⌨️ 3. Clavier (Entrée)</div>
+                <p class="hint">Saisis un petit nombre (ex: 2 ou 3) lorsque le programme le demande :</p>
+                <div class="keyboard-area">
+                    <input type="number" data-input="N" min="1" max="5" value="3" disabled>
+                    <button class="btn-send" data-send="N" disabled>Valider (Entrée)</button>
+                </div>
+            </div>
+
+            <div class="panel panel-grow" data-panel="screen">
+                <div class="panel-header">🖥️ 4. Écran (Sortie)</div>
+                <div class="screen-monitor" data-monitor><span class="cursor"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="pedagogy-box" data-explain>
+        👋 <strong>Bienvenue !</strong> Clique sur <strong>"Étape suivante"</strong> pour démarrer l'exécution du programme ligne par ligne.
+    </div>
+</section>
+
+<script>
+/* ==================================================================== */
+/*                        GESTION DES ONGLETS                            */
+/* ==================================================================== */
+document.querySelectorAll('.tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        document.querySelectorAll('.sim').forEach(function (s) { s.classList.remove('active'); });
+        btn.classList.add('active');
+        var target = document.getElementById(btn.dataset.tab);
+        if (target) target.classList.add('active');
+    });
+});
+
+/* ==================================================================== */
+/*             OUTILS PARTAGÉS (créés pour chaque scène)                 */
+/* ==================================================================== */
+function makeSim(rootId) {
+    var root = document.getElementById(rootId);
+    var q = function (sel) { return root.querySelector(sel); };
+    var qa = function (sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); };
+
+    return {
+        root: root,
+        q: q,
+        qa: qa,
+
+        clearHighlights: function () {
+            qa('.code-line').forEach(function (el) { el.classList.remove('highlight'); });
+            qa('.panel').forEach(function (el) { el.classList.remove('active-component'); });
+            qa('.ram-box').forEach(function (el) { el.classList.remove('updated'); });
+        },
+
+        highlightLine: function (n) {
+            this.clearHighlights();
+            var el = q('[data-line="' + n + '"]');
+            if (el) el.classList.add('highlight');
+        },
+
+        markSkipped: function (n) {
+            var el = q('[data-line="' + n + '"]');
+            if (el) el.classList.add('skipped');
+        },
+
+        setActivePanel: function (name) {
+            var el = q('[data-panel="' + name + '"]');
+            if (el) el.classList.add('active-component');
+        },
+
+        print: function (text) {
+            var monitor = q('[data-monitor]');
+            var cursor = monitor.querySelector('.cursor');
+            if (cursor) cursor.remove();
+            monitor.insertAdjacentHTML('beforeend', '<div>&gt; ' + text + '</div>');
+            monitor.insertAdjacentHTML('beforeend', '<span class="cursor"></span>');
+            monitor.scrollTop = monitor.scrollHeight;
+        },
+
+        setCpu: function (text) {
+            q('[data-cpu]').textContent = text;
+        },
+
+        setExplain: function (html) {
+            var box = q('[data-explain]');
+            box.innerHTML = html;
+            /* Rejoue l'animation d'apparition */
+            box.style.animation = 'none';
+            void box.offsetWidth;
+            box.style.animation = '';
+        },
+
+        updateRAM: function (name, value) {
+            var valEl = q('[data-ram-val="' + name + '"]');
+            var boxEl = q('[data-ram-box="' + name + '"]');
+            if (valEl) valEl.textContent = value;
+            if (boxEl) boxEl.classList.add('updated');
+        },
+
+        resetMonitor: function () {
+            q('[data-monitor]').innerHTML = '<span class="cursor"></span>';
+        }
+    };
+}
+
+/* ==================================================================== */
+/*                       SCÈNE 3 : SI / SINON                            */
+/* ==================================================================== */
+(function () {
+    var S = makeSim('sim3');
+    var btnNext = S.q('.btn-next');
+    var btnReset = S.q('.btn-reset');
+    var inputAge = S.q('[data-input="age"]');
+    var btnSendAge = S.q('[data-send="age"]');
+
+    var currentLine = 0;
+    var varAge = null;
+    var waitingForInput = false;
+    var isFinished = false;
+
+    function nextStep() {
+        if (waitingForInput || isFinished) return;
+
+        switch (currentLine) {
+            case 0: currentLine = 1; executeLine1(); break;
+            case 1: currentLine = 2; executeLine2(); break;
+            case 2: currentLine = 3; executeLine3(); break;
+            case 3: currentLine = 4; executeLine4(); break;
+            case 4:
+                if (varAge >= 18) { currentLine = 5; executeLine5(); }
+                else { currentLine = 7; executeLine7(); }
+                break;
+            case 5: currentLine = 8; executeLine8(true); break;
+            case 7: currentLine = 8; executeLine8(false); break;
+            case 8: currentLine = 9; executeLine9(); break;
+        }
+    }
+
+    function executeLine1() {
+        S.highlightLine(1);
+        S.setActivePanel('machine');
+        S.setCpu("Allocation case RAM : age");
+        S.updateRAM('age', 'Vide');
+        S.setExplain('<strong>Ligne 1 (Déclaration) :</strong> Le CPU demande à la <strong>RAM</strong> de réserver une case mémoire nommée <code>age</code> pour stocker un nombre entier.');
+    }
+
+    function executeLine2() {
+        S.highlightLine(2);
+        S.setActivePanel('screen');
+        S.setCpu("Envoi texte vers Écran");
+        S.print("Quel est ton âge ?");
+        S.setExplain('<strong>Ligne 2 (Sortie) :</strong> Le CPU envoie le message à l\'<strong>Écran</strong> pour poser la question à l\'utilisateur.');
+    }
+
+    function executeLine3() {
+        S.highlightLine(3);
+        S.setActivePanel('keyboard');
+        S.setCpu("PAUSE : Attente du Clavier...");
+        waitingForInput = true;
+        btnNext.disabled = true;
+        inputAge.disabled = false;
+        btnSendAge.disabled = false;
+        inputAge.focus();
+        S.setExplain('<strong>Ligne 3 (Entrée) :</strong> Le programme s\'arrête et attend une saisie au <strong>Clavier</strong>. Entre un âge et clique sur <strong>Valider</strong>.');
+    }
+
+    function submitAge() {
+        if (!waitingForInput) return;
+
+        var val = parseInt(inputAge.value, 10);
+        if (isNaN(val) || val < 1) val = 1;
+        if (val > 120) val = 120;
+        inputAge.value = val;
+
+        varAge = val;
+        waitingForInput = false;
+        inputAge.disabled = true;
+        btnSendAge.disabled = true;
+        btnNext.disabled = false;
+
+        S.setActivePanel('machine');
+        S.setCpu('Stockage : age = ' + varAge);
+        S.updateRAM('age', varAge);
+        S.print('<span style="color:#38bdf8">' + varAge + '</span>');
+        S.setExplain('<strong>Saisie enregistrée !</strong> La valeur <strong>' + varAge + '</strong> saisie au clavier est copiée dans la case <code>age</code> de la <strong>RAM</strong>.');
+    }
+
+    function executeLine4() {
+        S.highlightLine(4);
+        S.setActivePanel('machine');
+        var isAdult = varAge >= 18;
+        S.setCpu('Test : ' + varAge + ' ≥ 18 ? ➔ ' + (isAdult ? 'VRAI ✅' : 'FAUX ❌'));
+
+        if (isAdult) {
+            S.markSkipped(6);
+            S.markSkipped(7);
+            S.setExplain('<strong>Ligne 4 (Évaluation de la condition) :</strong> Le CPU lit <code>age</code> (' + varAge + ') en RAM. Le test <strong>' + varAge + ' ≥ 18 est VRAI</strong> ! Le CPU va donc exécuter la <strong>Ligne 5</strong> et ignorer complètement le bloc <code>Sinon</code> (lignes 6-7).');
+        } else {
+            S.markSkipped(5);
+            S.setExplain('<strong>Ligne 4 (Évaluation de la condition) :</strong> Le CPU lit <code>age</code> (' + varAge + ') en RAM. Le test <strong>' + varAge + ' ≥ 18 est FAUX</strong> ! Le CPU saute par-dessus la <strong>Ligne 5</strong> (qui est barrée) pour aller directement au <code>Sinon</code> (Ligne 7).');
+        }
+    }
+
+    function executeLine5() {
+        S.highlightLine(5);
+        S.setActivePanel('screen');
+        S.setCpu("Exécution branche ALORS ➔ Écran");
+        S.print("Accès autorisé : Majeur");
+        S.setExplain('<strong>Ligne 5 (Branche Alors) :</strong> Puisque la condition était vraie, le CPU exécute cette instruction et affiche l\'autorisation sur l\'<strong>Écran</strong>.');
+    }
+
+    function executeLine7() {
+        S.highlightLine(7);
+        S.setActivePanel('screen');
+        S.setCpu("Exécution branche SINON ➔ Écran");
+        S.print("Accès refusé : Mineur");
+        S.setExplain('<strong>Ligne 7 (Branche Sinon) :</strong> Puisque la condition était fausse, le CPU exécute ce chemin alternatif et affiche le refus sur l\'<strong>Écran</strong>.');
+    }
+
+    function executeLine8(cameFromAlors) {
+        S.highlightLine(8);
+        S.setActivePanel('code');
+        S.setCpu("Fin du bloc conditionnel");
+        if (cameFromAlors) {
+            S.setExplain('<strong>Ligne 8 (FinSi) :</strong> Après avoir exécuté la ligne 5, le CPU a sauté automatiquement le bloc <code>Sinon</code> pour rejoindre la sortie du bloc conditionnel.');
+        } else {
+            S.setExplain('<strong>Ligne 8 (FinSi) :</strong> Les deux chemins possibles (<code>Alors</code> et <code>Sinon</code>) se rejoignent ici. Le programme reprend son cours normal.');
+        }
+    }
+
+    function executeLine9() {
+        S.highlightLine(9);
+        S.setActivePanel('screen');
+        S.setCpu("Exécution séquentielle finale");
+        S.print("Fin du contrôle.");
+        isFinished = true;
+        btnNext.disabled = true;
+        S.setExplain('🎉 <strong>Ligne 9 (Suite du programme) :</strong> Cette ligne est hors du <code>Si/Sinon</code>, elle est donc toujours exécutée quel que soit l\'âge saisi. Clique sur <strong>Recommencer</strong> pour tester l\'autre cas !');
+    }
+
+    function resetSim() {
+        currentLine = 0;
+        varAge = null;
+        waitingForInput = false;
+        isFinished = false;
+
+        S.clearHighlights();
+        S.qa('.code-line').forEach(function (el) { el.classList.remove('skipped'); });
+
+        btnNext.disabled = false;
+        inputAge.disabled = true;
+        btnSendAge.disabled = true;
+
+        S.q('[data-ram-val="age"]').textContent = '?';
+        S.setCpu("En attente d'instruction...");
+        S.resetMonitor();
+        S.setExplain('👋 <strong>Simulation réinitialisée !</strong> Clique sur <strong>"Étape suivante"</strong> et teste avec un autre âge.');
+    }
+
+    btnNext.addEventListener('click', nextStep);
+    btnReset.addEventListener('click', resetSim);
+    btnSendAge.addEventListener('click', submitAge);
+    inputAge.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !inputAge.disabled) submitAge();
+    });
+})();
+
+/* ==================================================================== */
+/*                    SCÈNE 4 : CONDITIONS IMBRIQUÉES                    */
+/* ==================================================================== */
+(function () {
+    var S = makeSim('sim4');
+    var btnNext = S.q('.btn-next');
+    var btnReset = S.q('.btn-reset');
+    var inputAge = S.q('[data-input="age"]');
+    var btnSendAge = S.q('[data-send="age"]');
+    var inputVip = S.q('[data-input="vip"]');
+    var btnSendVip = S.q('[data-send="vip"]');
+
+    var currentLine = 0;
+    var varAge = null;
+    var varVip = null;
+    var waitingForInput = false;
+    var isFinished = false;
+
+    function nextStep() {
+        if (waitingForInput || isFinished) return;
+
+        switch (currentLine) {
+            case 0: currentLine = 1; executeLine1(); break;
+            case 1: currentLine = 2; executeLine2(); break;
+            case 2: currentLine = 3; executeLine3(); break;
+            case 3: currentLine = 4; executeLine4(); break;
+            case 4:
+                if (varAge >= 18) { currentLine = 5; executeLine5(); }
+                else { currentLine = 13; executeLine13(); }
+                break;
+            case 5: currentLine = 6; executeLine6(); break;
+            case 6: currentLine = 7; executeLine7(); break;
+            case 7:
+                if (varVip === "Oui") { currentLine = 8; executeLine8(); }
+                else { currentLine = 10; executeLine10(); }
+                break;
+            case 8:
+            case 10:
+                currentLine = 11; executeLine11(); break;
+            case 11:
+            case 13:
+                currentLine = 14; executeLine14(); break;
+            case 14:
+                currentLine = 15; executeLine15(); break;
+        }
+    }
+
+    function executeLine1() {
+        S.highlightLine(1);
+        S.setActivePanel('machine');
+        S.setCpu("Allocation RAM : age, vip");
+        S.updateRAM('age', 'Vide');
+        S.updateRAM('vip', 'Vide');
+        S.setExplain('<strong>Ligne 1 (Déclaration) :</strong> Le CPU réserve 2 cases en <strong>RAM</strong> : une pour un nombre (<code>age</code>) et une pour du texte (<code>vip</code>).');
+    }
+
+    function executeLine2() {
+        S.highlightLine(2);
+        S.setActivePanel('screen');
+        S.setCpu("Affichage question âge");
+        S.print("Quel est votre âge ?");
+        S.setExplain('<strong>Ligne 2 (Sortie) :</strong> Le CPU affiche la première question sur l\'<strong>Écran</strong>.');
+    }
+
+    function executeLine3() {
+        S.highlightLine(3);
+        S.setActivePanel('keyboard');
+        S.setCpu("PAUSE : Attente Clavier (age)");
+        waitingForInput = true;
+        btnNext.disabled = true;
+        inputAge.disabled = false;
+        btnSendAge.disabled = false;
+        inputAge.focus();
+        S.setExplain('<strong>Ligne 3 (Entrée) :</strong> Le programme attend que tu saisisses un âge au <strong>Clavier</strong> et cliques sur <strong>Envoyer Âge</strong>.');
+    }
+
+    function submitAge() {
+        if (!waitingForInput) return;
+
+        var val = parseInt(inputAge.value, 10);
+        if (isNaN(val) || val < 1) val = 1;
+        if (val > 120) val = 120;
+        inputAge.value = val;
+
+        varAge = val;
+        waitingForInput = false;
+        inputAge.disabled = true;
+        btnSendAge.disabled = true;
+        btnNext.disabled = false;
+
+        S.setActivePanel('machine');
+        S.setCpu('RAM[age] ← ' + varAge);
+        S.updateRAM('age', varAge);
+        S.print('<span style="color:#38bdf8">' + varAge + '</span>');
+        S.setExplain('<strong>Âge stocké !</strong> Le nombre <strong>' + varAge + '</strong> est enregistré dans la case <code>age</code> de la <strong>RAM</strong>.');
+    }
+
+    function executeLine4() {
+        S.highlightLine(4);
+        S.setActivePanel('machine');
+        var isAdult = varAge >= 18;
+        S.setCpu('Condition 1 : ' + varAge + ' ≥ 18 ? ➔ ' + (isAdult ? 'VRAI ✅' : 'FAUX ❌'));
+
+        if (isAdult) {
+            S.markSkipped(12);
+            S.markSkipped(13);
+            S.setExplain('<strong>Ligne 4 (1ère Condition - Externe) :</strong> <strong>' + varAge + ' ≥ 18 est VRAI</strong> ! Le CPU entre dans le bloc <code>Alors</code> (lignes 5 à 11) et ignore complètement le <code>Sinon</code> externe (lignes 12-13).');
+        } else {
+            [5, 6, 7, 8, 9, 10, 11].forEach(function (n) { S.markSkipped(n); });
+            S.setExplain('<strong>Ligne 4 (1ère Condition - Externe) :</strong> <strong>' + varAge + ' ≥ 18 est FAUX</strong> ! Le CPU saute directement au <code>Sinon</code> (Ligne 13). Tout le bloc imbriqué (lignes 5 à 11) est ignoré !');
+        }
+    }
+
+    function executeLine5() {
+        S.highlightLine(5);
+        S.setActivePanel('screen');
+        S.setCpu("Affichage question VIP");
+        S.print("Avez-vous un pass VIP ?");
+        S.setExplain('<strong>Ligne 5 (À l\'intérieur du 1er Si) :</strong> Comme l\'utilisateur est majeur, le programme pose la deuxième question sur l\'<strong>Écran</strong>.');
+    }
+
+    function executeLine6() {
+        S.highlightLine(6);
+        S.setActivePanel('keyboard');
+        S.setCpu("PAUSE : Attente Clavier (vip)");
+        waitingForInput = true;
+        btnNext.disabled = true;
+        inputVip.disabled = false;
+        btnSendVip.disabled = false;
+        inputVip.focus();
+        S.setExplain('<strong>Ligne 6 (Entrée) :</strong> Choisis <strong>Oui</strong> ou <strong>Non</strong> au clavier et clique sur <strong>Envoyer VIP</strong>.');
+    }
+
+    function submitVip() {
+        if (!waitingForInput) return;
+
+        varVip = inputVip.value;
+        waitingForInput = false;
+        inputVip.disabled = true;
+        btnSendVip.disabled = true;
+        btnNext.disabled = false;
+
+        S.setActivePanel('machine');
+        S.setCpu('RAM[vip] ← "' + varVip + '"');
+        S.updateRAM('vip', '"' + varVip + '"');
+        S.print('<span style="color:#38bdf8">' + varVip + '</span>');
+        S.setExplain('<strong>Réponse VIP stockée !</strong> La valeur <strong>"' + varVip + '"</strong> est enregistrée dans la case <code>vip</code> de la <strong>RAM</strong>.');
+    }
+
+    function executeLine7() {
+        S.highlightLine(7);
+        S.setActivePanel('machine');
+        var isVip = varVip === "Oui";
+        S.setCpu('Condition 2 : "' + varVip + '" = "Oui" ? ➔ ' + (isVip ? 'VRAI ✅' : 'FAUX ❌'));
+
+        if (isVip) {
+            S.markSkipped(9);
+            S.markSkipped(10);
+            S.setExplain('<strong>Ligne 7 (2ème Condition - Imbriquée) :</strong> Le CPU lit <code>vip</code> en RAM. Comme <strong>"' + varVip + '" = "Oui" est VRAI</strong>, il exécute la <strong>Ligne 8</strong> et saute le <code>Sinon</code> interne (lignes 9-10).');
+        } else {
+            S.markSkipped(8);
+            S.setExplain('<strong>Ligne 7 (2ème Condition - Imbriquée) :</strong> Le CPU lit <code>vip</code> en RAM. Comme <strong>"' + varVip + '" = "Oui" est FAUX</strong>, il saute la ligne 8 et va au <code>Sinon</code> interne (Ligne 10).');
+        }
+    }
+
+    function executeLine8() {
+        S.highlightLine(8);
+        S.setActivePanel('screen');
+        S.setCpu("Branche VRAI + VRAI ➔ Écran");
+        S.print("Bienvenue au salon VIP !");
+        S.setExplain('<strong>Ligne 8 :</strong> Les deux conditions étaient vraies (Majeur ET VIP). Le message VIP s\'affiche sur l\'<strong>Écran</strong>.');
+    }
+
+    function executeLine10() {
+        S.highlightLine(10);
+        S.setActivePanel('screen');
+        S.setCpu("Branche VRAI + FAUX ➔ Écran");
+        S.print("Accès salle standard.");
+        S.setExplain('<strong>Ligne 10 :</strong> La 1ère condition était vraie (Majeur), mais la 2ème était fausse (Pas VIP). Accès standard affiché à l\'<strong>Écran</strong>.');
+    }
+
+    function executeLine11() {
+        S.highlightLine(11);
+        S.setActivePanel('code');
+        S.setCpu("Sortie du Si interne (Ligne 11)");
+        S.setExplain('<strong>Ligne 11 (FinSi interne) :</strong> Ce <code>FinSi</code> ferme uniquement le <strong>Si de la ligne 7</strong> (couleur rose). Comme on vient du bloc <code>Alors</code> du grand Si, le CPU va maintenant sauter le <code>Sinon</code> externe (lignes 12-13).');
+    }
+
+    function executeLine13() {
+        S.highlightLine(13);
+        S.setActivePanel('screen');
+        S.setCpu("Branche FAUX externe ➔ Écran");
+        S.print("Entrée interdite aux mineurs.");
+        S.setExplain('<strong>Ligne 13 (Sinon externe) :</strong> L\'utilisateur étant mineur, le CPU a directement exécuté cette ligne sans jamais poser la question sur le pass VIP.');
+    }
+
+    function executeLine14() {
+        S.highlightLine(14);
+        S.setActivePanel('code');
+        S.setCpu("Sortie du Si externe (Ligne 14)");
+        S.setExplain('<strong>Ligne 14 (FinSi externe) :</strong> Ce <code>FinSi</code> ferme le grand <strong>Si de la ligne 4</strong> (couleur violette). Les 3 chemins possibles se rejoignent ici !');
+    }
+
+    function executeLine15() {
+        S.highlightLine(15);
+        S.setActivePanel('screen');
+        S.setCpu("Fin du programme.");
+        S.print("Contrôle terminé.");
+        isFinished = true;
+        btnNext.disabled = true;
+        S.setExplain('🎉 <strong>Ligne 15 (Fin) :</strong> Programme terminé ! Clique sur <strong>Recommencer</strong> pour tester l\'un des deux autres scénarios.');
+    }
+
+    function resetSim() {
+        currentLine = 0;
+        varAge = null;
+        varVip = null;
+        waitingForInput = false;
+        isFinished = false;
+
+        S.clearHighlights();
+        S.qa('.code-line').forEach(function (el) { el.classList.remove('skipped'); });
+
+        btnNext.disabled = false;
+        inputAge.disabled = true;
+        btnSendAge.disabled = true;
+        inputVip.disabled = true;
+        btnSendVip.disabled = true;
+
+        S.q('[data-ram-val="age"]').textContent = '?';
+        S.q('[data-ram-val="vip"]').textContent = '?';
+        S.setCpu("En attente d'instruction...");
+        S.resetMonitor();
+        S.setExplain('👋 <strong>Simulation réinitialisée !</strong> Clique sur <strong>"Étape suivante"</strong> et teste un nouveau scénario.');
+    }
+
+    btnNext.addEventListener('click', nextStep);
+    btnReset.addEventListener('click', resetSim);
+    btnSendAge.addEventListener('click', submitAge);
+    btnSendVip.addEventListener('click', submitVip);
+
+    inputAge.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !inputAge.disabled) submitAge();
+    });
+    inputVip.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !inputVip.disabled) submitVip();
+    });
+})();
+
+/* ==================================================================== */
+/*                        SCÈNE 5 : BOUCLE TANTQUE                       */
+/* ==================================================================== */
+(function () {
+    var S = makeSim('sim5');
+    var btnNext = S.q('.btn-next');
+    var btnReset = S.q('.btn-reset');
+    var inputN = S.q('[data-input="N"]');
+    var btnSendN = S.q('[data-send="N"]');
+
+    var currentLine = 0;
+    var varN = null;
+    var varI = null;
+    var waitingForInput = false;
+    var isFinished = false;
+
+    function nextStep() {
+        if (waitingForInput || isFinished) return;
+
+        switch (currentLine) {
+            case 0: currentLine = 1; executeLine1(); break;
+            case 1: currentLine = 2; executeLine2(); break;
+            case 2: currentLine = 3; executeLine3(); break;
+            case 3: currentLine = 4; executeLine4(); break;
+            case 4:
+            case 8:
+                currentLine = 5; executeLine5(); break;
+            case 5:
+                if (varI <= varN) { currentLine = 6; executeLine6(); }
+                else { currentLine = 9; executeLine9(); }
+                break;
+            case 6: currentLine = 7; executeLine7(); break;
+            case 7: currentLine = 8; executeLine8(); break;
+        }
+    }
+
+    function executeLine1() {
+        S.highlightLine(1);
+        S.setActivePanel('machine');
+        S.setCpu("Allocation de 2 cases en RAM");
+        S.updateRAM('N', 'Vide');
+        S.updateRAM('i', 'Vide');
+        S.setExplain('<strong>Ligne 1 (Déclaration) :</strong> Le CPU demande à la <strong>RAM</strong> de réserver deux emplacements mémoire vides pour stocker nos futures variables <code>N</code> et <code>i</code>.');
+    }
+
+    function executeLine2() {
+        S.highlightLine(2);
+        S.setActivePanel('screen');
+        S.setCpu("Envoi texte vers Écran");
+        S.print("Compter jusqu'à ?");
+        S.setExplain('<strong>Ligne 2 (Sortie) :</strong> Le CPU envoie l\'ordre à la carte graphique d\'afficher la question sur l\'<strong>Écran</strong> pour l\'utilisateur.');
+    }
+
+    function executeLine3() {
+        S.highlightLine(3);
+        S.setActivePanel('keyboard');
+        S.setCpu("PAUSE : Attente du Clavier...");
+        waitingForInput = true;
+        btnNext.disabled = true;
+        inputN.disabled = false;
+        btnSendN.disabled = false;
+        inputN.focus();
+        S.setExplain('<strong>Ligne 3 (Entrée) :</strong> Le programme se met en pause ! Il attend que tu tapes un nombre au <strong>Clavier</strong> et cliques sur <strong>Valider</strong>.');
+    }
+
+    function submitN() {
+        if (!waitingForInput) return;
+
+        var val = parseInt(inputN.value, 10);
+        if (isNaN(val) || val < 1) val = 1;
+        if (val > 5) val = 5; /* Limite pédagogique */
+        inputN.value = val;
+
+        varN = val;
+        waitingForInput = false;
+        inputN.disabled = true;
+        btnSendN.disabled = true;
+        btnNext.disabled = false;
+
+        S.setActivePanel('machine');
+        S.setCpu('Stockage : N = ' + varN);
+        S.updateRAM('N', varN);
+        S.print('<span style="color:#38bdf8">' + varN + '</span>');
+        S.setExplain('<strong>Saisie reçue !</strong> La valeur <strong>' + varN + '</strong> envoyée par le clavier traverse le CPU et est enregistrée dans la case <code>N</code> de la <strong>RAM</strong>.');
+    }
+
+    function executeLine4() {
+        S.highlightLine(4);
+        S.setActivePanel('machine');
+        varI = 1;
+        S.setCpu("Initialisation : i = 1");
+        S.updateRAM('i', varI);
+        S.setExplain('<strong>Ligne 4 (Initialisation) :</strong> Avant de démarrer la boucle, le CPU place la valeur de départ <strong>1</strong> dans la case mémoire <code>i</code> de la RAM.');
+    }
+
+    function executeLine5() {
+        S.highlightLine(5);
+        S.setActivePanel('machine');
+        var condition = varI <= varN;
+        S.setCpu('Test : ' + varI + ' ≤ ' + varN + ' ? ➔ ' + (condition ? 'VRAI ✅' : 'FAUX ❌'));
+
+        if (condition) {
+            S.setExplain('<strong>Ligne 5 (Condition de boucle) :</strong> Le CPU lit <code>i</code> (' + varI + ') et <code>N</code> (' + varN + ') dans la RAM. Comme <strong>' + varI + ' ≤ ' + varN + ' est VRAI</strong>, on entre dans la boucle !');
+        } else {
+            S.setExplain('<strong>Ligne 5 (Condition de boucle) :</strong> Le CPU compare <code>i</code> (' + varI + ') et <code>N</code> (' + varN + '). Comme <strong>' + varI + ' ≤ ' + varN + ' est FAUX</strong>, la boucle est terminée ! On saute directement après <code>FinTantQue</code>.');
+        }
+    }
+
+    function executeLine6() {
+        S.highlightLine(6);
+        S.setActivePanel('screen');
+        S.setCpu('Lecture RAM (i=' + varI + ') ➔ Écran');
+        S.print('Tour n° ' + varI);
+        S.setExplain('<strong>Ligne 6 (Corps de la boucle) :</strong> Le CPU va chercher la valeur actuelle de <code>i</code> (' + varI + ') en RAM et l\'affiche sur l\'<strong>Écran</strong>.');
+    }
+
+    function executeLine7() {
+        S.highlightLine(7);
+        S.setActivePanel('machine');
+        var oldI = varI;
+        varI = varI + 1;
+        S.setCpu('Calcul ALU : ' + oldI + ' + 1 = ' + varI);
+        S.updateRAM('i', varI);
+        S.setExplain('<strong>Ligne 7 (Incrémentation) :</strong> Étape cruciale ! Le CPU prend <code>i</code> (' + oldI + '), lui ajoute 1, et écrase l\'ancienne valeur dans la <strong>RAM</strong> par <strong>' + varI + '</strong>. Sans cela, la boucle tournerait à l\'infini !');
+    }
+
+    function executeLine8() {
+        S.highlightLine(8);
+        S.setActivePanel('code');
+        S.setCpu("Saut arrière vers Ligne 5 ⤴️");
+        S.setExplain('<strong>Ligne 8 (FinTantQue) :</strong> Ce mot-clé ordonne au CPU de remonter automatiquement à la <strong>Ligne 5</strong> pour tester à nouveau la condition avec la nouvelle valeur de <code>i</code>.');
+    }
+
+    function executeLine9() {
+        S.highlightLine(9);
+        S.setActivePanel('screen');
+        S.setCpu("Fin du programme.");
+        S.print("Terminé !");
+        isFinished = true;
+        btnNext.disabled = true;
+        S.setExplain('🎉 <strong>Ligne 9 (Fin) :</strong> Le programme est sorti de la boucle, affiche le message final à l\'écran et libère la mémoire RAM. Clique sur <strong>Recommencer</strong> pour rejouer !');
+    }
+
+    function resetSim() {
+        currentLine = 0;
+        varN = null;
+        varI = null;
+        waitingForInput = false;
+        isFinished = false;
+
+        S.clearHighlights();
+
+        btnNext.disabled = false;
+        inputN.disabled = true;
+        btnSendN.disabled = true;
+
+        S.q('[data-ram-val="N"]').textContent = '?';
+        S.q('[data-ram-val="i"]').textContent = '?';
+        S.setCpu("En attente d'instruction...");
+        S.resetMonitor();
+        S.setExplain('👋 <strong>Simulation réinitialisée !</strong> Clique sur <strong>"Étape suivante"</strong> pour démarrer.');
+    }
+
+    btnNext.addEventListener('click', nextStep);
+    btnReset.addEventListener('click', resetSim);
+    btnSendN.addEventListener('click', submitN);
+    inputN.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !inputN.disabled) submitN();
+    });
+})();
+</script>
+</body>
+</html>

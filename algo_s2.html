@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulateur : Les Instructions de Base (Affectation, Lire, Écrire)</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #4ade80;
+            --accent-amber: #fbbf24;
+            --accent-purple: #c084fc;
+            --accent-pink: #f472b6;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            color: var(--accent-blue);
+            font-size: 1.75rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Contrôles principaux */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        #btn-next {
+            background-color: var(--accent-green);
+            color: #064e3b;
+        }
+
+        #btn-next:hover:not(:disabled) {
+            background-color: #22c55e;
+            transform: translateY(-2px);
+        }
+
+        #btn-reset {
+            background-color: var(--border-color);
+            color: var(--text-main);
+        }
+
+        #btn-reset:hover {
+            background-color: #475569;
+        }
+
+        /* Grille principale */
+        .architecture-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1.2fr 0.95fr;
+            gap: 18px;
+            max-width: 1380px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1050px) {
+            .architecture-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel.active-component {
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.22);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 1.05rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Section Code */
+        .code-container {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background-color: #0b1120;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            flex-grow: 1;
+        }
+
+        .code-line {
+            padding: 6px 8px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s;
+        }
+
+        .line-left {
+            display: flex;
+        }
+
+        .line-num {
+            color: var(--text-muted);
+            width: 26px;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .tag-instr {
+            font-size: 0.68rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: sans-serif;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .tag-decl { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+        .tag-ecrire { background: rgba(74, 222, 128, 0.15); color: var(--accent-green); }
+        .tag-lire { background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); }
+        .tag-affect { background: rgba(244, 114, 182, 0.15); color: var(--accent-pink); }
+
+        .code-line.highlight {
+            background-color: rgba(56, 189, 248, 0.22);
+            border-left: 4px solid var(--accent-blue);
+            font-weight: bold;
+        }
+
+        .keyword { color: var(--accent-purple); }
+        .string { color: var(--accent-green); }
+        .var { color: var(--accent-blue); }
+        .op { color: var(--accent-pink); font-weight: bold; }
+
+        /* Section CPU */
+        .cpu-core {
+            background-color: #0b1120;
+            border: 1px dashed var(--accent-purple);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .cpu-title {
+            font-size: 0.78rem;
+            color: var(--accent-purple);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .cpu-operation {
+            font-family: monospace;
+            font-size: 1.05rem;
+            min-height: 28px;
+            color: var(--accent-amber);
+        }
+
+        .registers-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .reg-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Section RAM */
+        .ram-slots {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ram-box {
+            background-color: #0b1120;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 11px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .ram-box.updated {
+            border-color: var(--accent-green);
+            background-color: rgba(74, 222, 128, 0.12);
+            transform: scale(1.02);
+        }
+
+        .ram-box.reading {
+            border-color: var(--accent-amber);
+            background-color: rgba(251, 191, 36, 0.1);
+        }
+
+        .ram-label {
+            font-family: monospace;
+            font-size: 1rem;
+            color: var(--accent-blue);
+        }
+
+        .ram-address {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .ram-value {
+            font-family: monospace;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: var(--card-bg);
+            padding: 4px 14px;
+            border-radius: 6px;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        /* Périphériques (Clavier & Écran) */
+        .io-column {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .keyboard-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            width: 95px;
+            padding: 8px;
+            border-radius: 6px;
+            border: 2px solid var(--accent-blue);
+            background: #0b1120;
+            color: white;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        #btn-send-key {
+            background-color: var(--accent-blue);
+            color: #0f172a;
+            padding: 9px 14px;
+            font-size: 0.9rem;
+        }
+
+        .screen-monitor {
+            background-color: #000000;
+            border: 4px solid #475569;
+            border-radius: 8px;
+            padding: 12px;
+            min-height: 175px;
+            font-family: 'Consolas', monospace;
+            color: var(--accent-green);
+            font-size: 0.9rem;
+            overflow-y: auto;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 14px;
+            background-color: var(--accent-green);
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* Boîte pédagogique en bas */
+        .pedagogy-box {
+            max-width: 1380px;
+            margin: 18px auto 0;
+            background-color: #1e293b;
+            border-left: 5px solid var(--accent-blue);
+            padding: 16px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .pedagogy-box strong {
+            color: var(--accent-amber);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🧱 Les 3 Instructions de Base : Affectation, Lire et Écrire</h1>
+        <p>Découvre pas à pas comment l'ordinateur fait circuler les données entre le <strong>Clavier</strong>, la <strong>RAM</strong>, le <strong>CPU</strong> et l'<strong>Écran</strong>.</p>
+    </header>
+
+    <div class="controls">
+        <button id="btn-next" onclick="nextStep()">▶️ Étape suivante</button>
+        <button id="btn-reset" onclick="resetSim()">🔄 Recommencer</button>
+    </div>
+
+    <div class="architecture-grid">
+        <!-- COLONNE 1 : LE PROGRAMME -->
+        <div class="panel" id="panel-code">
+            <div class="panel-header">
+                <span>📜 1. Algorithme (Calcul d'Aire)</span>
+            </div>
+            <div class="code-container">
+                <div class="code-line" id="line-1">
+                    <div class="line-left"><span class="line-num">1</span><span><span class="keyword">Variables</span> <span class="var">L</span>, <span class="var">l</span>, <span class="var">Aire</span> : Entier</span></div>
+                    <span class="tag-instr tag-decl">Mémoire</span>
+                </div>
+                <div class="code-line" id="line-2">
+                    <div class="line-left"><span class="line-num">2</span><span><span class="keyword">Écrire</span>(<span class="string">"Entrez la longueur :"</span>)</span></div>
+                    <span class="tag-instr tag-ecrire">Écrire</span>
+                </div>
+                <div class="code-line" id="line-3">
+                    <div class="line-left"><span class="line-num">3</span><span><span class="keyword">Lire</span>(<span class="var">L</span>)</span></div>
+                    <span class="tag-instr tag-lire">Lire</span>
+                </div>
+                <div class="code-line" id="line-4">
+                    <div class="line-left"><span class="line-num">4</span><span><span class="keyword">Écrire</span>(<span class="string">"Entrez la largeur :"</span>)</span></div>
+                    <span class="tag-instr tag-ecrire">Écrire</span>
+                </div>
+                <div class="code-line" id="line-5">
+                    <div class="line-left"><span class="line-num">5</span><span><span class="keyword">Lire</span>(<span class="var">l</span>)</span></div>
+                    <span class="tag-instr tag-lire">Lire</span>
+                </div>
+                <div class="code-line" id="line-6">
+                    <div class="line-left"><span class="line-num">6</span><span><span class="var">Aire</span> <span class="op">←</span> <span class="var">L</span> * <span class="var">l</span></span></div>
+                    <span class="tag-instr tag-affect">Affectation</span>
+                </div>
+                <div class="code-line" id="line-7">
+                    <div class="line-left"><span class="line-num">7</span><span><span class="keyword">Écrire</span>(<span class="string">"Surface = "</span>, <span class="var">Aire</span>)</span></div>
+                    <span class="tag-instr tag-ecrire">Écrire</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLONNE 2 : LE CŒUR DE LA MACHINE (CPU + RAM) -->
+        <div class="panel" id="panel-machine">
+            <div class="panel-header">🧠 2. Unité Centrale (CPU & RAM)</div>
+            
+            <div class="cpu-core" id="cpu-box">
+                <div class="cpu-title">⚡ CPU (Processeur - Unité de calcul ALU)</div>
+                <div class="cpu-operation" id="cpu-screen">En attente d'instruction...</div>
+                <div class="registers-row">
+                    <div class="reg-box" id="reg-a">Registre R1 : -</div>
+                    <div class="reg-box" id="reg-b">Registre R2 : -</div>
+                </div>
+            </div>
+
+            <div style="font-weight: bold; font-size: 0.9rem; margin-bottom: 10px; color: var(--text-muted);">
+                💾 Mémoire Vive (RAM - Cases variables)
+            </div>
+            <div class="ram-slots">
+                <div class="ram-box" id="ram-L">
+                    <div>
+                        <span class="ram-label">Variable L (Longueur)</span>
+                        <span class="ram-address">Adresse mémoire : 0x0010</span>
+                    </div>
+                    <div class="ram-value" id="val-L">?</div>
+                </div>
+
+                <div class="ram-box" id="ram-l">
+                    <div>
+                        <span class="ram-label">Variable l (Largeur)</span>
+                        <span class="ram-address">Adresse mémoire : 0x0014</span>
+                    </div>
+                    <div class="ram-value" id="val-l">?</div>
+                </div>
+
+                <div class="ram-box" id="ram-Aire">
+                    <div>
+                        <span class="ram-label">Variable Aire</span>
+                        <span class="ram-address">Adresse mémoire : 0x0018</span>
+                    </div>
+                    <div class="ram-value" id="val-Aire">?</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLONNE 3 : PÉRIPHÉRIQUES -->
+        <div class="io-column">
+            <!-- CLAVIER -->
+            <div class="panel" id="panel-keyboard">
+                <div class="panel-header">⌨️ 3. Clavier (Instruction Lire)</div>
+                <p id="keyboard-label" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">
+                    Le clavier est verrouillé tant que le programme n'exécute pas <code>Lire()</code> :
+                </p>
+                <div class="keyboard-area">
+                    <input type="number" id="user-input" min="1" max="100" value="8" disabled>
+                    <button id="btn-send-key" onclick="submitInput()" disabled>Valider (Entrée)</button>
+                </div>
+            </div>
+
+            <!-- ÉCRAN -->
+            <div class="panel" id="panel-screen" style="flex-grow: 1;">
+                <div class="panel-header">🖥️ 4. Écran (Instruction Écrire)</div>
+                <div class="screen-monitor" id="monitor-output">
+                    <span class="cursor"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPLICATION PÉDAGOGIQUE -->
+    <div class="pedagogy-box" id="explanation">
+        👋 <strong>Bienvenue !</strong> Un algorithme dialogue avec l'humain grâce à <strong>Écrire</strong> (vers l'Écran) et <strong>Lire</strong> (depuis le Clavier), et calcule en interne grâce à l'<strong>Affectation (<code>←</code>)</strong>. Clique sur <strong>"Étape suivante"</strong>.
+    </div>
+
+    <script>
+        let currentLine = 0;
+        let varL = null;
+        let varl = null;
+        let varAire = null;
+        let waitingForInput = false;
+        let targetVar = null;
+        let isFinished = false;
+
+        const btnNext = document.getElementById('btn-next');
+        const userInput = document.getElementById('user-input');
+        const btnSendKey = document.getElementById('btn-send-key');
+        const cpuScreen = document.getElementById('cpu-screen');
+        const regA = document.getElementById('reg-a');
+        const regB = document.getElementById('reg-b');
+        const explanation = document.getElementById('explanation');
+        const monitorOutput = document.getElementById('monitor-output');
+
+        function clearHighlights() {
+            document.querySelectorAll('.code-line').forEach(el => el.classList.remove('highlight'));
+            document.querySelectorAll('.panel').forEach(el => el.classList.remove('active-component'));
+            document.querySelectorAll('.ram-box').forEach(el => el.classList.remove('updated', 'reading'));
+        }
+
+        function highlightLine(lineNum) {
+            clearHighlights();
+            const lineEl = document.getElementById(`line-${lineNum}`);
+            if (lineEl) lineEl.classList.add('highlight');
+        }
+
+        function setActivePanel(panelId) {
+            document.getElementById(panelId).classList.add('active-component');
+        }
+
+        function printToScreen(text) {
+            const cursor = monitorOutput.querySelector('.cursor');
+            if (cursor) cursor.remove();
+            monitorOutput.innerHTML += `<div>> ${text}</div><span class="cursor"></span>`;
+            monitorOutput.scrollTop = monitorOutput.scrollHeight;
+        }
+
+        function updateRAM(varName, value) {
+            document.getElementById(`val-${varName}`).textContent = value;
+            document.getElementById(`ram-${varName}`).classList.add('updated');
+        }
+
+        function nextStep() {
+            if (waitingForInput || isFinished) return;
+            currentLine++;
+
+            switch (currentLine) {
+                case 1: executeLine1(); break;
+                case 2: executeLine2(); break;
+                case 3: executeLine3(); break;
+                case 4: executeLine4(); break;
+                case 5: executeLine5(); break;
+                case 6: executeLine6(); break;
+                case 7: executeLine7(); break;
+            }
+        }
+
+        function executeLine1() {
+            highlightLine(1);
+            setActivePanel('panel-machine');
+            cpuScreen.textContent = "Allocation de 3 cases en RAM";
+            updateRAM('L', 'Vide');
+            updateRAM('l', 'Vide');
+            updateRAM('Aire', 'Vide');
+            explanation.innerHTML = `<strong>Ligne 1 (Déclaration des variables) :</strong> Avant de travailler, le CPU demande à la <strong>RAM</strong> de réserver 3 boîtes vides : <code>L</code>, <code>l</code> et <code>Aire</code>.`;
+        }
+
+        function executeLine2() {
+            highlightLine(2);
+            setActivePanel('panel-screen');
+            cpuScreen.textContent = "ÉCRIRE ➔ Envoi texte vers Écran";
+            printToScreen("Entrez la longueur :");
+            explanation.innerHTML = `<strong>Ligne 2 (Instruction Écrire) :</strong> Le flux va du <strong>CPU vers l'Écran</strong>. L'ordinateur affiche un message pour guider l'utilisateur.`;
+        }
+
+        function executeLine3() {
+            highlightLine(3);
+            setActivePanel('panel-keyboard');
+            cpuScreen.textContent = "LIRE(L) ➔ Attente du Clavier...";
+            waitingForInput = true;
+            targetVar = 'L';
+            btnNext.disabled = true;
+            userInput.disabled = false;
+            btnSendKey.disabled = false;
+            userInput.value = 8;
+            document.getElementById('keyboard-label').innerHTML = `Saisis la <strong>Longueur (L)</strong> et clique sur Valider :`;
+            userInput.focus();
+            explanation.innerHTML = `<strong>Ligne 3 (Instruction Lire) :</strong> Le flux s'inverse : il va du <strong>Clavier vers la RAM</strong> ! Le CPU met le programme en pause jusqu'à ce que tu valides un nombre pour <code>L</code>.`;
+        }
+
+        function executeLine4() {
+            highlightLine(4);
+            setActivePanel('panel-screen');
+            cpuScreen.textContent = "ÉCRIRE ➔ Envoi texte vers Écran";
+            printToScreen("Entrez la largeur :");
+            explanation.innerHTML = `<strong>Ligne 4 (Instruction Écrire) :</strong> Le CPU affiche la deuxième question sur l'<strong>Écran</strong>.`;
+        }
+
+        function executeLine5() {
+            highlightLine(5);
+            setActivePanel('panel-keyboard');
+            cpuScreen.textContent = "LIRE(l) ➔ Attente du Clavier...";
+            waitingForInput = true;
+            targetVar = 'l';
+            btnNext.disabled = true;
+            userInput.disabled = false;
+            btnSendKey.disabled = false;
+            userInput.value = 5;
+            document.getElementById('keyboard-label').innerHTML = `Saisis la <strong>Largeur (l)</strong> et clique sur Valider :`;
+            userInput.focus();
+            explanation.innerHTML = `<strong>Ligne 5 (Instruction Lire) :</strong> Le programme se remet en pause et attend ta saisie au <strong>Clavier</strong> pour remplir la case <code>l</code> en RAM.`;
+        }
+
+        function submitInput() {
+            let val = parseInt(userInput.value);
+            if (isNaN(val) || val < 1) val = 1;
+            userInput.value = val;
+
+            waitingForInput = false;
+            userInput.disabled = true;
+            btnSendKey.disabled = true;
+            btnNext.disabled = false;
+            document.getElementById('keyboard-label').textContent = "Clavier verrouillé (en attente d'un Lire).";
+
+            setActivePanel('panel-machine');
+            printToScreen(`<span style="color:#38bdf8">${val}</span>`);
+
+            if (targetVar === 'L') {
+                varL = val;
+                cpuScreen.textContent = `Transfert Clavier ➔ RAM[L] = ${varL}`;
+                updateRAM('L', varL);
+                explanation.innerHTML = `<strong>Lire(L) terminé !</strong> La valeur <strong>${varL}</strong> tapée au clavier a été stockée dans la case mémoire <code>L</code> de la <strong>RAM</strong>.`;
+            } else if (targetVar === 'l') {
+                varl = val;
+                cpuScreen.textContent = `Transfert Clavier ➔ RAM[l] = ${varl}`;
+                updateRAM('l', varl);
+                explanation.innerHTML = `<strong>Lire(l) terminé !</strong> La valeur <strong>${varl}</strong> tapée au clavier a été stockée dans la case mémoire <code>l</code> de la <strong>RAM</strong>.`;
+            }
+        }
+
+        function executeLine6() {
+            highlightLine(6);
+            setActivePanel('panel-machine');
+            
+            // Mise en évidence de la lecture de L et l, puis écriture dans Aire
+            document.getElementById('ram-L').classList.add('reading');
+            document.getElementById('ram-l').classList.add('reading');
+            
+            varAire = varL * varl;
+            regA.textContent = `Registre R1 : ${varL}`;
+            regB.textContent = `Registre R2 : ${varl}`;
+            cpuScreen.textContent = `ALU : ${varL} × ${varl} = ${varAire} ➔ RAM[Aire]`;
+            updateRAM('Aire', varAire);
+
+            explanation.innerHTML = `<strong>Ligne 6 (L'Affectation <code>←</code>) :</strong> Tout se passe à droite de la flèche d'abord ! Le CPU lit <code>L</code> (${varL}) et <code>l</code> (${varl}) en RAM, calcule <strong>${varL} × ${varl} = ${varAire}</strong> dans son ALU, puis range le résultat à gauche dans <code>Aire</code>.`;
+        }
+
+        function executeLine7() {
+            highlightLine(7);
+            setActivePanel('panel-screen');
+            document.getElementById('ram-Aire').classList.add('reading');
+            cpuScreen.textContent = `Lecture RAM[Aire] (${varAire}) ➔ Écran`;
+            printToScreen(`Surface = ${varAire}`);
+            isFinished = true;
+            btnNext.disabled = true;
+            explanation.innerHTML = `🎉 <strong>Ligne 7 (Écrire le résultat) :</strong> Le CPU va chercher la valeur contenue dans <code>Aire</code> (<strong>${varAire}</strong>) en RAM et l'affiche sur l'<strong>Écran</strong>. Note que <code>L</code>, <code>l</code> et <code>Aire</code> restent en RAM jusqu'à la fermeture du programme !`;
+        }
+
+        function resetSim() {
+            currentLine = 0;
+            varL = null;
+            varl = null;
+            varAire = null;
+            waitingForInput = false;
+            targetVar = null;
+            isFinished = false;
+
+            clearHighlights();
+            btnNext.disabled = false;
+            userInput.disabled = true;
+            btnSendKey.disabled = true;
+            document.getElementById('keyboard-label').innerHTML = `Le clavier est verrouillé tant que le programme n'exécute pas <code>Lire()</code> :`;
+
+            document.getElementById('val-L').textContent = '?';
+            document.getElementById('val-l').textContent = '?';
+            document.getElementById('val-Aire').textContent = '?';
+
+            cpuScreen.textContent = "En attente d'instruction...";
+            regA.textContent = "Registre R1 : -";
+            regB.textContent = "Registre R2 : -";
+            monitorOutput.innerHTML = '<span class="cursor"></span>';
+            explanation.innerHTML = `👋 <strong>Simulation réinitialisée !</strong> Clique sur <strong>"Étape suivante"</strong> pour exécuter le programme ligne par ligne.`;
+        }
+    </script>
+</body>
+</html>

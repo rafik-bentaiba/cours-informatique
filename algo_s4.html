@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulateur : Comment l'ordinateur exécute une Fonction</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #4ade80;
+            --accent-amber: #fbbf24;
+            --accent-purple: #c084fc;
+            --accent-pink: #f472b6;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            color: var(--accent-blue);
+            font-size: 1.75rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Contrôles principaux */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        #btn-next {
+            background-color: var(--accent-green);
+            color: #064e3b;
+        }
+
+        #btn-next:hover:not(:disabled) {
+            background-color: #22c55e;
+            transform: translateY(-2px);
+        }
+
+        #btn-reset {
+            background-color: var(--border-color);
+            color: var(--text-main);
+        }
+
+        #btn-reset:hover {
+            background-color: #475569;
+        }
+
+        /* Grille principale */
+        .architecture-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 1.2fr 0.95fr;
+            gap: 18px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1080px) {
+            .architecture-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel.active-component {
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.2);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Section Code */
+        .code-container {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background-color: #0b1120;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.86rem;
+        }
+
+        .code-block-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            display: inline-block;
+            font-weight: bold;
+        }
+
+        .label-func {
+            background: rgba(244, 114, 182, 0.15);
+            color: var(--accent-pink);
+            border: 1px solid rgba(244, 114, 182, 0.4);
+        }
+
+        .label-main {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-blue);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            margin-top: 12px;
+        }
+
+        .code-line {
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-bottom: 2px;
+            display: flex;
+            transition: all 0.2s;
+        }
+
+        .line-num {
+            color: var(--text-muted);
+            width: 26px;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .code-line.highlight {
+            background-color: rgba(56, 189, 248, 0.25);
+            border-left: 4px solid var(--accent-blue);
+            font-weight: bold;
+        }
+
+        .code-line.highlight-func {
+            background-color: rgba(244, 114, 182, 0.25);
+            border-left: 4px solid var(--accent-pink);
+            font-weight: bold;
+        }
+
+        .code-line.paused-caller {
+            background-color: rgba(251, 191, 36, 0.12);
+            border-left: 4px dashed var(--accent-amber);
+            opacity: 0.85;
+        }
+
+        .indent-1 { padding-left: 18px; border-left: 1px dashed #334155; }
+
+        .keyword { color: var(--accent-purple); }
+        .func-name { color: var(--accent-pink); font-weight: bold; }
+        .string { color: var(--accent-green); }
+        .var { color: var(--accent-blue); }
+
+        /* Section CPU */
+        .cpu-core {
+            background-color: #0b1120;
+            border: 1px dashed var(--accent-purple);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .cpu-title {
+            font-size: 0.78rem;
+            color: var(--accent-purple);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .cpu-operation {
+            font-family: monospace;
+            font-size: 0.98rem;
+            min-height: 26px;
+            color: var(--accent-amber);
+        }
+
+        .return-addr-badge {
+            display: inline-block;
+            margin-top: 6px;
+            font-size: 0.76rem;
+            padding: 2px 10px;
+            border-radius: 12px;
+            background: rgba(251, 191, 36, 0.15);
+            color: var(--accent-amber);
+            font-family: monospace;
+        }
+
+        /* Section RAM : Pile d'appels (Call Stack) */
+        .stack-frame {
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+            transition: all 0.35s ease;
+        }
+
+        .frame-main {
+            background-color: #0b1120;
+            border: 1px solid var(--accent-blue);
+        }
+
+        .frame-func {
+            background-color: rgba(244, 114, 182, 0.06);
+            border: 2px dashed var(--accent-pink);
+            display: none; /* Apparaît uniquement pendant l'exécution de la fonction */
+        }
+
+        .frame-func.visible {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .frame-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .ram-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .ram-box {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .ram-box.updated {
+            border-color: var(--accent-green);
+            background-color: rgba(74, 222, 128, 0.15);
+        }
+
+        .ram-label {
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--accent-blue);
+        }
+
+        .ram-sub {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .ram-value {
+            font-family: monospace;
+            font-size: 1.15rem;
+            font-weight: bold;
+            background: #0b1120;
+            padding: 3px 10px;
+            border-radius: 5px;
+            min-width: 48px;
+            text-align: center;
+        }
+
+        /* Périphériques (Clavier & Écran) */
+        .io-column {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .keyboard-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            width: 90px;
+            padding: 8px;
+            border-radius: 6px;
+            border: 2px solid var(--accent-blue);
+            background: #0b1120;
+            color: white;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        #btn-send-key {
+            background-color: var(--accent-blue);
+            color: #0f172a;
+            padding: 9px 14px;
+            font-size: 0.9rem;
+        }
+
+        .screen-monitor {
+            background-color: #000000;
+            border: 4px solid #475569;
+            border-radius: 8px;
+            padding: 12px;
+            min-height: 175px;
+            font-family: 'Consolas', monospace;
+            color: var(--accent-green);
+            font-size: 0.88rem;
+            overflow-y: auto;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 14px;
+            background-color: var(--accent-green);
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* Boîte pédagogique en bas */
+        .pedagogy-box {
+            max-width: 1400px;
+            margin: 18px auto 0;
+            background-color: #1e293b;
+            border-left: 5px solid var(--accent-blue);
+            padding: 16px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .pedagogy-box strong {
+            color: var(--accent-amber);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🧩 Dans les coulisses d'une Fonction (Appels & Pile RAM)</h1>
+        <p>Observe comment le <strong>CPU</strong> met en pause le programme principal, saute vers la fonction, crée sa mémoire locale puis revient avec le résultat.</p>
+    </header>
+
+    <div class="controls">
+        <button id="btn-next" onclick="nextStep()">▶️ Étape suivante</button>
+        <button id="btn-reset" onclick="resetSim()">🔄 Recommencer</button>
+    </div>
+
+    <div class="architecture-grid">
+        <!-- COLONNE 1 : LE PROGRAMME -->
+        <div class="panel" id="panel-code">
+            <div class="panel-header">📜 1. Le Programme (Fonction + Principal)</div>
+            <div class="code-container">
+                <div class="code-block-label label-func">Sous-programme : Fonction CalculerTTC</div>
+                <div class="code-line" id="line-1"><span class="line-num">1</span><span><span class="keyword">Fonction</span> <span class="func-name">CalculerTTC</span>(<span class="var">prixHT</span> : Réel) : Réel</span></div>
+                <div class="code-line" id="line-2"><span class="line-num">2</span><span class="indent-1"><span class="keyword">Variable</span> <span class="var">total</span> : Réel</span></div>
+                <div class="code-line" id="line-3"><span class="line-num">3</span><span class="indent-1"><span class="var">total</span> ← <span class="var">prixHT</span> × 1.20</span></div>
+                <div class="code-line" id="line-4"><span class="line-num">4</span><span class="indent-1"><span class="keyword">Retourner</span> <span class="var">total</span></span></div>
+                <div class="code-line" id="line-5"><span class="line-num">5</span><span><span class="keyword">FinFonction</span></span></div>
+
+                <div class="code-block-label label-main">Programme Principal (Point de départ)</div>
+                <div class="code-line" id="line-6"><span class="line-num">6</span><span><span class="keyword">Variables</span> <span class="var">p</span>, <span class="var">resultat</span> : Réel</span></div>
+                <div class="code-line" id="line-7"><span class="line-num">7</span><span><span class="keyword">Écrire</span>(<span class="string">"Entrez le prix HT :"</span>)</span></div>
+                <div class="code-line" id="line-8"><span class="line-num">8</span><span><span class="keyword">Lire</span>(<span class="var">p</span>)</span></div>
+                <div class="code-line" id="line-9"><span class="line-num">9</span><span><span class="var">resultat</span> ← <span class="func-name">CalculerTTC</span>(<span class="var">p</span>)</span></div>
+                <div class="code-line" id="line-10"><span class="line-num">10</span><span><span class="keyword">Écrire</span>(<span class="string">"Prix TTC = "</span>, <span class="var">resultat</span>)</span></div>
+            </div>
+        </div>
+
+        <!-- COLONNE 2 : LE CŒUR DE LA MACHINE (CPU + PILE RAM) -->
+        <div class="panel" id="panel-machine">
+            <div class="panel-header">🧠 2. Unité Centrale (CPU & Pile RAM)</div>
+            
+            <div class="cpu-core" id="cpu-box">
+                <div class="cpu-title">⚡ CPU (Processeur & Registre de retour)</div>
+                <div class="cpu-operation" id="cpu-screen">En attente d'instruction...</div>
+                <div class="return-addr-badge" id="cpu-return-reg">Adresse de retour : Aucune</div>
+            </div>
+
+            <div style="font-weight: bold; font-size: 0.9rem; margin-bottom: 8px; color: var(--text-muted);">
+                💾 Mémoire Vive (RAM - Pile d'exécution / Call Stack)
+            </div>
+
+            <!-- Espace mémoire temporaire de la Fonction -->
+            <div class="stack-frame frame-func" id="frame-func">
+                <div class="frame-header" style="color: var(--accent-pink);">
+                    <span>📦 Espace Local : CalculerTTC()</span>
+                    <span>Temporaire</span>
+                </div>
+                <div class="ram-grid-2">
+                    <div class="ram-box" id="ram-prixHT">
+                        <div>
+                            <span class="ram-label" style="color:var(--accent-pink)">prixHT</span>
+                            <span class="ram-sub">Paramètre reçu</span>
+                        </div>
+                        <div class="ram-value" id="val-prixHT">?</div>
+                    </div>
+                    <div class="ram-box" id="ram-total">
+                        <div>
+                            <span class="ram-label" style="color:var(--accent-pink)">total</span>
+                            <span class="ram-sub">Variable locale</span>
+                        </div>
+                        <div class="ram-value" id="val-total">?</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Espace mémoire du Programme Principal -->
+            <div class="stack-frame frame-main" id="frame-main">
+                <div class="frame-header" style="color: var(--accent-blue);">
+                    <span>🏠 Espace Principal (Main)</span>
+                    <span>Permanent</span>
+                </div>
+                <div class="ram-grid-2">
+                    <div class="ram-box" id="ram-p">
+                        <div>
+                            <span class="ram-label">p</span>
+                            <span class="ram-sub">Addr : 0x0020</span>
+                        </div>
+                        <div class="ram-value" id="val-p">?</div>
+                    </div>
+                    <div class="ram-box" id="ram-resultat">
+                        <div>
+                            <span class="ram-label">resultat</span>
+                            <span class="ram-sub">Addr : 0x0024</span>
+                        </div>
+                        <div class="ram-value" id="val-resultat">?</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLONNE 3 : PÉRIPHÉRIQUES -->
+        <div class="io-column">
+            <!-- CLAVIER -->
+            <div class="panel" id="panel-keyboard">
+                <div class="panel-header">⌨️ 3. Clavier (Entrée)</div>
+                <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 10px;">
+                    Saisis un prix Hors Taxes (ex: 50 ou 100) lorsque demandé :
+                </p>
+                <div class="keyboard-area">
+                    <input type="number" id="user-input" min="1" max="1000" value="50" disabled>
+                    <button id="btn-send-key" onclick="submitInput()" disabled>Valider (Entrée)</button>
+                </div>
+            </div>
+
+            <!-- ÉCRAN -->
+            <div class="panel" id="panel-screen" style="flex-grow: 1;">
+                <div class="panel-header">🖥️ 4. Écran (Sortie)</div>
+                <div class="screen-monitor" id="monitor-output">
+                    <span class="cursor"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPLICATION PÉDAGOGIQUE -->
+    <div class="pedagogy-box" id="explanation">
+        👋 <strong>Bienvenue !</strong> Remarque bien : même si la fonction est écrite en haut (lignes 1 à 5), l'ordinateur commence <strong>toujours</strong> par le <strong>Programme Principal</strong> (Ligne 6). Clique sur <strong>"Étape suivante"</strong>.
+    </div>
+
+    <script>
+        let currentLine = 0;
+        let varP = null;
+        let varResultat = null;
+        let varPrixHT = null;
+        let varTotal = null;
+        let waitingForInput = false;
+        let isFinished = false;
+
+        const btnNext = document.getElementById('btn-next');
+        const userInput = document.getElementById('user-input');
+        const btnSendKey = document.getElementById('btn-send-key');
+        const cpuScreen = document.getElementById('cpu-screen');
+        const cpuReturnReg = document.getElementById('cpu-return-reg');
+        const explanation = document.getElementById('explanation');
+        const monitorOutput = document.getElementById('monitor-output');
+        const frameFunc = document.getElementById('frame-func');
+
+        function clearActiveHighlights() {
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('highlight', 'highlight-func');
+            });
+            document.querySelectorAll('.panel').forEach(el => el.classList.remove('active-component'));
+            document.querySelectorAll('.ram-box').forEach(el => el.classList.remove('updated'));
+        }
+
+        function highlightLine(lineNum, isFunc = false) {
+            clearActiveHighlights();
+            const lineEl = document.getElementById(`line-${lineNum}`);
+            if (lineEl) {
+                lineEl.classList.add(isFunc ? 'highlight-func' : 'highlight');
+            }
+        }
+
+        function setActivePanel(panelId) {
+            document.getElementById(panelId).classList.add('active-component');
+        }
+
+        function printToScreen(text) {
+            const cursor = monitorOutput.querySelector('.cursor');
+            if (cursor) cursor.remove();
+            monitorOutput.innerHTML += `<div>> ${text}</div><span class="cursor"></span>`;
+            monitorOutput.scrollTop = monitorOutput.scrollHeight;
+        }
+
+        function updateRAM(id, val) {
+            document.getElementById(`val-${id}`).textContent = val;
+            document.getElementById(`ram-${id}`).classList.add('updated');
+        }
+
+        function nextStep() {
+            if (waitingForInput || isFinished) return;
+
+            switch (currentLine) {
+                case 0: currentLine = 6; executeLine6(); break;
+                case 6: currentLine = 7; executeLine7(); break;
+                case 7: currentLine = 8; executeLine8(); break;
+                case 8: currentLine = 9; executeLine9Call(); break;
+                case 9: currentLine = 1; executeLine1(); break;
+                case 1: currentLine = 2; executeLine2(); break;
+                case 2: currentLine = 3; executeLine3(); break;
+                case 3: currentLine = 4; executeLine4(); break;
+                case 4: currentLine = 5; executeLine5(); break;
+                case 5: currentLine = 91; executeLine9Return(); break;
+                case 91: currentLine = 10; executeLine10(); break;
+            }
+        }
+
+        function executeLine6() {
+            highlightLine(6);
+            setActivePanel('panel-machine');
+            cpuScreen.textContent = "Démarrage Main ➔ Allocation p, resultat";
+            updateRAM('p', 'Vide');
+            updateRAM('resultat', 'Vide');
+            explanation.innerHTML = `<strong>Ligne 6 (Début du Programme Principal) :</strong> Le CPU ignore les lignes 1 à 5 (c'est juste la définition de la fonction) et démarre ici. Il réserve <code>p</code> et <code>resultat</code> dans l'espace principal de la <strong>RAM</strong>.`;
+        }
+
+        function executeLine7() {
+            highlightLine(7);
+            setActivePanel('panel-screen');
+            cpuScreen.textContent = "Envoi texte vers Écran";
+            printToScreen("Entrez le prix HT :");
+            explanation.innerHTML = `<strong>Ligne 7 (Sortie) :</strong> Le CPU affiche la demande de saisie sur l'<strong>Écran</strong>.`;
+        }
+
+        function executeLine8() {
+            highlightLine(8);
+            setActivePanel('panel-keyboard');
+            cpuScreen.textContent = "PAUSE : Attente du Clavier (p)";
+            waitingForInput = true;
+            btnNext.disabled = true;
+            userInput.disabled = false;
+            btnSendKey.disabled = false;
+            userInput.focus();
+            explanation.innerHTML = `<strong>Ligne 8 (Entrée) :</strong> Le programme attend que tu entres un prix au <strong>Clavier</strong> et cliques sur <strong>Valider</strong>.`;
+        }
+
+        function submitInput() {
+            let val = parseFloat(userInput.value);
+            if (isNaN(val) || val <= 0) val = 50;
+            userInput.value = val;
+
+            varP = val;
+            waitingForInput = false;
+            userInput.disabled = true;
+            btnSendKey.disabled = true;
+            btnNext.disabled = false;
+
+            setActivePanel('panel-machine');
+            cpuScreen.textContent = `RAM[p] ← ${varP}`;
+            updateRAM('p', varP);
+            printToScreen(`<span style="color:#38bdf8">${varP}</span>`);
+            explanation.innerHTML = `<strong>Prix enregistré !</strong> La valeur <strong>${varP}</strong> est stockée dans la variable <code>p</code> du programme principal.`;
+        }
+
+        function executeLine9Call() {
+            highlightLine(9);
+            document.getElementById('line-9').classList.add('paused-caller');
+            setActivePanel('panel-code');
+            cpuScreen.textContent = `APPEL : CalculerTTC(${varP}) ⤴️`;
+            cpuReturnReg.textContent = "Adresse de retour : Ligne 9";
+            explanation.innerHTML = `<strong>Ligne 9 (Appel de la fonction) :</strong> Le CPU met en pause la ligne 9, mémorise qu'il devra revenir ici plus tard, et saute à la <strong>Ligne 1</strong> en emportant une copie de <code>p</code> (<strong>${varP}</strong>).`;
+        }
+
+        function executeLine1() {
+            highlightLine(1, true);
+            setActivePanel('panel-machine');
+            frameFunc.classList.add('visible');
+            varPrixHT = varP;
+            cpuScreen.textContent = `Création espace local : prixHT ← ${varPrixHT}`;
+            updateRAM('prixHT', varPrixHT);
+            updateRAM('total', 'Vide');
+            explanation.innerHTML = `<strong>Ligne 1 (Entrée dans la fonction) :</strong> Une nouvelle boîte mémoire temporaire s'ouvre au sommet de la <strong>RAM</strong> ! Le paramètre <code>prixHT</code> reçoit la copie de <code>p</code> (<strong>${varPrixHT}</strong>).`;
+        }
+
+        function executeLine2() {
+            highlightLine(2, true);
+            setActivePanel('panel-machine');
+            cpuScreen.textContent = "Allocation variable locale : total";
+            updateRAM('total', 'Vide');
+            explanation.innerHTML = `<strong>Ligne 2 (Variable locale) :</strong> La fonction crée sa propre variable interne <code>total</code>. Le programme principal n'a pas accès à cette case mémoire privée.`;
+        }
+
+        function executeLine3() {
+            highlightLine(3, true);
+            setActivePanel('panel-machine');
+            varTotal = Number((varPrixHT * 1.20).toFixed(2));
+            cpuScreen.textContent = `ALU : ${varPrixHT} × 1.20 = ${varTotal}`;
+            updateRAM('total', varTotal);
+            explanation.innerHTML = `<strong>Ligne 3 (Calcul dans la fonction) :</strong> Le CPU multiplie <code>prixHT</code> (${varPrixHT}) par 1.20 et stocke le résultat <strong>${varTotal}</strong> dans <code>total</code>.`;
+        }
+
+        function executeLine4() {
+            highlightLine(4, true);
+            setActivePanel('panel-machine');
+            cpuScreen.textContent = `Registre Résultat ← ${varTotal}`;
+            explanation.innerHTML = `<strong>Ligne 4 (Retourner) :</strong> Le mot-clé <code>Retourner</code> place la valeur <strong>${varTotal}</strong> dans un registre spécial du CPU pour la renvoyer à l'appelant (la Ligne 9).`;
+        }
+
+        function executeLine5() {
+            highlightLine(5, true);
+            setActivePanel('panel-machine');
+            frameFunc.classList.remove('visible');
+            cpuScreen.textContent = "Destruction espace local RAM 🗑️";
+            explanation.innerHTML = `<strong>Ligne 5 (FinFonction) :</strong> La fonction est terminée ! La RAM <strong>supprime automatiquement</strong> son espace temporaire (<code>prixHT</code> et <code>total</code> disparaissent de la mémoire). Le CPU saute vers l'adresse de retour (Ligne 9).`;
+        }
+
+        function executeLine9Return() {
+            document.getElementById('line-9').classList.remove('paused-caller');
+            highlightLine(9);
+            setActivePanel('panel-machine');
+            varResultat = varTotal;
+            cpuScreen.textContent = `Affectation : resultat ← ${varResultat}`;
+            cpuReturnReg.textContent = "Adresse de retour : Aucune";
+            updateRAM('resultat', varResultat);
+            explanation.innerHTML = `<strong>Retour à la Ligne 9 :</strong> Le programme principal reprend là où il s'était arrêté et range la valeur renvoyée (<strong>${varResultat}</strong>) dans sa variable <code>resultat</code>.`;
+        }
+
+        function executeLine10() {
+            highlightLine(10);
+            setActivePanel('panel-screen');
+            cpuScreen.textContent = `Lecture RAM (resultat=${varResultat}) ➔ Écran`;
+            printToScreen(`Prix TTC = ${varResultat}`);
+            isFinished = true;
+            btnNext.disabled = true;
+            explanation.innerHTML = `🎉 <strong>Ligne 10 (Fin du programme) :</strong> Le CPU affiche le résultat final sur l'<strong>Écran</strong>. Clique sur <strong>Recommencer</strong> pour refaire le parcours !`;
+        }
+
+        function resetSim() {
+            currentLine = 0;
+            varP = null;
+            varResultat = null;
+            varPrixHT = null;
+            varTotal = null;
+            waitingForInput = false;
+            isFinished = false;
+
+            clearActiveHighlights();
+            document.getElementById('line-9').classList.remove('paused-caller');
+            frameFunc.classList.remove('visible');
+
+            btnNext.disabled = false;
+            userInput.disabled = true;
+            btnSendKey.disabled = true;
+
+            document.getElementById('val-p').textContent = '?';
+            document.getElementById('val-resultat').textContent = '?';
+            document.getElementById('val-prixHT').textContent = '?';
+            document.getElementById('val-total').textContent = '?';
+
+            cpuScreen.textContent = "En attente d'instruction...";
+            cpuReturnReg.textContent = "Adresse de retour : Aucune";
+            monitorOutput.innerHTML = '<span class="cursor"></span>';
+            explanation.innerHTML = `👋 <strong>Simulation réinitialisée !</strong> Clique sur <strong>"Étape suivante"</strong> pour démarrer au Programme Principal.`;
+        }
+    </script>
+</body>
+</html>
