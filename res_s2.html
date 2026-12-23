@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atelier Réseau : Sertissage Câble Droit & Croisé (RJ45) + Testeur</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --card-bg: #111827;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #4ade80;
+            --accent-amber: #fbbf24;
+            --accent-purple: #c084fc;
+            --accent-red: #f87171;
+            --border-color: #1f2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 16px;
+            line-height: 1.45;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        header h1 {
+            color: var(--accent-blue);
+            font-size: 1.7rem;
+            margin-bottom: 4px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        /* Rappel théorique normes T568A / T568B */
+        .standards-bar {
+            max-width: 1460px;
+            margin: 0 auto 16px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 1100px) {
+            .standards-bar { grid-template-columns: 1fr; }
+        }
+
+        .std-card {
+            background: var(--card-bg);
+            border: 1px solid #374151;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.82rem;
+        }
+
+        .std-title {
+            font-weight: bold;
+            color: var(--accent-amber);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .mini-pins {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 4px;
+            text-align: center;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+
+        .mini-pin-box {
+            padding: 4px 2px;
+            border-radius: 4px;
+            border: 1px solid #475569;
+            background: #090d16;
+        }
+
+        /* Grille principale de l'atelier */
+        .atelier-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 16px;
+            max-width: 1460px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1150px) {
+            .atelier-grid { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border: 1px solid #374151;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #374151;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Sélecteur de fil à sertir */
+        .wire-palette {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+            background: #090d16;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #374151;
+        }
+
+        .wire-btn {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 2px solid #475569;
+            background: #161f33;
+            color: var(--text-main);
+            font-size: 0.78rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+
+        .wire-btn.selected-wire {
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
+            transform: scale(1.04);
+        }
+
+        .color-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            border: 1px solid #94a3b8;
+            display: inline-block;
+        }
+
+        /* Les 2 Connecteurs RJ45 côte à côte */
+        .connectors-stage {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 650px) {
+            .connectors-stage { grid-template-columns: 1fr; }
+        }
+
+        .rj45-plug {
+            background: #050811;
+            border: 2px solid #475569;
+            border-radius: 12px 12px 6px 6px;
+            padding: 12px;
+            position: relative;
+        }
+
+        .rj45-clip {
+            width: 46%;
+            height: 8px;
+            background: #334155;
+            margin: -18px auto 10px;
+            border-radius: 4px 4px 0 0;
+        }
+
+        .plug-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--accent-blue);
+        }
+
+        .quick-fill-group {
+            display: flex;
+            gap: 4px;
+        }
+
+        .btn-mini {
+            padding: 3px 7px;
+            font-size: 0.7rem;
+            border-radius: 4px;
+            border: 1px solid #475569;
+            background: #1e293b;
+            color: #cbd5e1;
+            cursor: pointer;
+        }
+
+        .btn-mini:hover {
+            border-color: var(--accent-blue);
+            color: white;
+        }
+
+        .pins-container {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 5px;
+        }
+
+        .pin-slot {
+            height: 105px;
+            background: #111827;
+            border: 1px dashed #475569;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 2px;
+            cursor: pointer;
+            transition: all 0.15s;
+            position: relative;
+        }
+
+        .pin-slot:hover {
+            border-color: var(--accent-amber);
+        }
+
+        .pin-gold {
+            width: 70%;
+            height: 12px;
+            background: linear-gradient(180deg, #fbbf24, #b45309);
+            border-radius: 2px;
+        }
+
+        .pin-num {
+            font-family: monospace;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: bold;
+        }
+
+        .pin-wire-fill {
+            width: 75%;
+            height: 62px;
+            border-radius: 3px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .pin-role {
+            font-size: 0.62rem;
+            font-family: monospace;
+            color: #64748b;
+        }
+
+        /* Règles des couleurs de fils (rayés et pleins) */
+        .w-bo { background: repeating-linear-gradient(45deg, #ffffff, #ffffff 4px, #f97316 4px, #f97316 8px); }
+        .w-o  { background: #f97316; }
+        .w-bv { background: repeating-linear-gradient(45deg, #ffffff, #ffffff 4px, #22c55e 4px, #22c55e 8px); }
+        .w-b  { background: #2563eb; }
+        .w-bb { background: repeating-linear-gradient(45deg, #ffffff, #ffffff 4px, #2563eb 4px, #2563eb 8px); }
+        .w-v  { background: #22c55e; }
+        .w-bm { background: repeating-linear-gradient(45deg, #ffffff, #ffffff 4px, #854d0e 4px, #854d0e 8px); }
+        .w-m  { background: #854d0e; }
+
+        /* Colonne de droite : Choix des équipements & Testeur RJ45 */
+        .equip-selector {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 10px;
+            align-items: center;
+            background: #090d16;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #374151;
+            margin-bottom: 14px;
+        }
+
+        select {
+            width: 100%;
+            padding: 8px;
+            border-radius: 6px;
+            background: #161f33;
+            color: white;
+            border: 1px solid var(--accent-blue);
+            font-weight: bold;
+            font-size: 0.86rem;
+        }
+
+        /* Boîtier Testeur de Câble */
+        .tester-box {
+            background: #050811;
+            border: 2px solid #374151;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .leds-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 6px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .led-col {
+            background: #111827;
+            padding: 6px 2px;
+            border-radius: 6px;
+            border: 1px solid #1f2937;
+            font-family: monospace;
+            font-size: 0.72rem;
+        }
+
+        .led {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #334155;
+            margin: 4px auto;
+            transition: all 0.2s;
+        }
+
+        .led.on-green {
+            background: var(--accent-green);
+            box-shadow: 0 0 10px var(--accent-green);
+        }
+
+        .led.on-amber {
+            background: var(--accent-amber);
+            box-shadow: 0 0 10px var(--accent-amber);
+        }
+
+        .led.on-red {
+            background: var(--accent-red);
+            box-shadow: 0 0 10px var(--accent-red);
+        }
+
+        .btn-test {
+            width: 100%;
+            padding: 11px;
+            background: var(--accent-green);
+            color: #064e3b;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.98rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-test:hover {
+            background: #22c55e;
+            transform: translateY(-1px);
+        }
+
+        .result-banner {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        /* Tableau récapitulatif avec qui relier */
+        .rules-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            margin-top: auto;
+        }
+
+        .rules-table th, .rules-table td {
+            padding: 6px 8px;
+            border: 1px solid #1f2937;
+            text-align: left;
+        }
+
+        .rules-table th {
+            background: #161f33;
+            color: var(--accent-blue);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🔌 Atelier Pratique : Sertissage Câble Droit & Croisé (RJ45)</h1>
+        <p>Apprends l'ordre des 8 fils (<strong>T568A / T568B</strong>), choisis quels appareils relier, et passe le câble au <strong>Testeur RJ45</strong> !</p>
+    </header>
+
+    <!-- BANDEAU MÉMO DES NORMES -->
+    <div class="standards-bar">
+        <div class="std-card">
+            <div class="std-title"><span>📘 Norme T568B (La plus utilisée)</span><span>Pins 1 ➔ 8</span></div>
+            <div class="mini-pins">
+                <div class="mini-pin-box"><div class="color-dot w-bo"></div><br>1.BO</div>
+                <div class="mini-pin-box"><div class="color-dot w-o"></div><br>2.O</div>
+                <div class="mini-pin-box"><div class="color-dot w-bv"></div><br>3.BV</div>
+                <div class="mini-pin-box"><div class="color-dot w-b"></div><br>4.B</div>
+                <div class="mini-pin-box"><div class="color-dot w-bb"></div><br>5.BB</div>
+                <div class="mini-pin-box"><div class="color-dot w-v"></div><br>6.V</div>
+                <div class="mini-pin-box"><div class="color-dot w-bm"></div><br>7.BM</div>
+                <div class="mini-pin-box"><div class="color-dot w-m"></div><br>8.M</div>
+            </div>
+        </div>
+
+        <div class="std-card">
+            <div class="std-title"><span>📗 Norme T568A (Inversion Vert/Orange)</span><span>Pins 1 ➔ 8</span></div>
+            <div class="mini-pins">
+                <div class="mini-pin-box"><div class="color-dot w-bv"></div><br>1.BV</div>
+                <div class="mini-pin-box"><div class="color-dot w-v"></div><br>2.V</div>
+                <div class="mini-pin-box"><div class="color-dot w-bo"></div><br>3.BO</div>
+                <div class="mini-pin-box"><div class="color-dot w-b"></div><br>4.B</div>
+                <div class="mini-pin-box"><div class="color-dot w-bb"></div><br>5.BB</div>
+                <div class="mini-pin-box"><div class="color-dot w-o"></div><br>6.O</div>
+                <div class="mini-pin-box"><div class="color-dot w-bm"></div><br>7.BM</div>
+                <div class="mini-pin-box"><div class="color-dot w-m"></div><br>8.M</div>
+            </div>
+        </div>
+
+        <div class="std-card">
+            <div class="std-title"><span>💡 Règle d'Or du Câblage Ethernet</span></div>
+            <p style="color:var(--text-muted); font-size:0.8rem;">
+                • <strong style="color:var(--accent-green)">Câble DROIT</strong> (<code>T568B ↔ T568B</code>) : Relie <strong>2 équipements DIFFÉRENTS</strong> (ex: PC ↔ Switch, Switch ↔ Routeur).<br>
+                • <strong style="color:var(--accent-amber)">Câble CROISÉ</strong> (<code>T568A ↔ T568B</code>) : Relie <strong>2 équipements IDENTIQUES</strong> (ex: PC ↔ PC, Switch ↔ Switch, Routeur ↔ PC).
+            </p>
+        </div>
+    </div>
+
+    <div class="atelier-grid">
+        <!-- GAUCHE : ATELIER DE SERTISSAGE -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>1️⃣ Sertis tes deux connecteurs RJ45 (Clip vers le bas, broches dorées face à toi)</span>
+                <button class="btn-mini" onclick="clearAllPins()" style="border-color:var(--accent-red); color:var(--accent-red);">🗑️ Vider les fils</button>
+            </div>
+
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px;">
+                Étape A : Sélectionne une couleur de fil ci-dessous, puis clique sur une broche (1 à 8) d'un connecteur (ou utilise les boutons rapides <strong>T568A / T568B</strong>) :
+            </div>
+
+            <!-- Palette des 8 fils -->
+            <div class="wire-palette" id="wire-palette"></div>
+
+            <!-- Les 2 prises RJ45 -->
+            <div class="connectors-stage">
+                <!-- Extrémité 1 -->
+                <div class="rj45-plug">
+                    <div class="rj45-clip"></div>
+                    <div class="plug-header">
+                        <span>🔌 Extrémité 1 (Côté A)</span>
+                        <div class="quick-fill-group">
+                            <button class="btn-mini" onclick="autoFill(1, 'T568B')">Auto T568B</button>
+                            <button class="btn-mini" onclick="autoFill(1, 'T568A')">Auto T568A</button>
+                        </div>
+                    </div>
+                    <div class="pins-container" id="plug-1"></div>
+                </div>
+
+                <!-- Extrémité 2 -->
+                <div class="rj45-plug">
+                    <div class="rj45-clip"></div>
+                    <div class="plug-header">
+                        <span>🔌 Extrémité 2 (Côté B)</span>
+                        <div class="quick-fill-group">
+                            <button class="btn-mini" onclick="autoFill(2, 'T568B')">Auto T568B</button>
+                            <button class="btn-mini" onclick="autoFill(2, 'T568A')">Auto T568A</button>
+                        </div>
+                    </div>
+                    <div class="pins-container" id="plug-2"></div>
+                </div>
+            </div>
+
+            <div style="background:#090d16; padding:10px; border-radius:8px; font-size:0.8rem; color:var(--text-muted);">
+                🔍 <strong>Pourquoi croiser les fils 1-2 et 3-6 ?</strong> Sur une carte réseau (PC/Routeur), les broches <strong>1 et 2 envoient (TX)</strong> et les broches <strong>3 et 6 reçoivent (RX)</strong>. Sur un Switch, c'est déjà inversé en interne ! Si on relie deux PC directement sans croiser, TX parle à TX et RX écoute RX : rien ne passe !
+            </div>
+        </div>
+
+        <!-- DROITE : BRANCHEMENT & TESTEUR -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>2️⃣ Branche le câble et lance le Testeur</span>
+            </div>
+
+            <div class="equip-selector">
+                <div>
+                    <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Appareil Côté 1 :</label>
+                    <select id="dev-1">
+                        <option value="pc">💻 PC (Ordinateur)</option>
+                        <option value="switch">🔀 Switch (Commutateur)</option>
+                        <option value="router">📡 Routeur</option>
+                    </select>
+                </div>
+
+                <div style="font-size:1.3rem; padding-top:16px;">🔗</div>
+
+                <div>
+                    <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px;">Appareil Côté 2 :</label>
+                    <select id="dev-2">
+                        <option value="switch">🔀 Switch (Commutateur)</option>
+                        <option value="pc">💻 PC (Ordinateur)</option>
+                        <option value="router">📡 Routeur</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Testeur RJ45 -->
+            <div class="tester-box">
+                <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:bold;">
+                    <span>📟 TESTEUR DE CONTINUITÉ RJ45</span>
+                    <span id="cable-detected-type" style="color:var(--accent-blue);">Câble : Non testé</span>
+                </div>
+
+                <div class="leds-grid" id="leds-grid"></div>
+
+                <button class="btn-test" onclick="testCable()">⚡ Tester le câble et la liaison réseau</button>
+
+                <div class="result-banner" id="test-result"></div>
+            </div>
+
+            <!-- Tableau mémo avec qui relier -->
+            <table class="rules-table">
+                <thead>
+                    <tr>
+                        <th>Liaison entre équipements</th>
+                        <th>Catégorie</th>
+                        <th>Câble requis</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>💻 PC ↔ 🔀 Switch</td><td>Différents</td><td><strong style="color:var(--accent-green)">Câble Droit</strong></td></tr>
+                    <tr><td>🔀 Switch ↔ 📡 Routeur</td><td>Différents</td><td><strong style="color:var(--accent-green)">Câble Droit</strong></td></tr>
+                    <tr><td>💻 PC ↔ 💻 PC</td><td>Identiques</td><td><strong style="color:var(--accent-amber)">Câble Croisé</strong></td></tr>
+                    <tr><td>🔀 Switch ↔ 🔀 Switch</td><td>Identiques</td><td><strong style="color:var(--accent-amber)">Câble Croisé</strong></td></tr>
+                    <tr><td>💻 PC ↔ 📡 Routeur</td><td>Même famille (Couche 3)</td><td><strong style="color:var(--accent-amber)">Câble Croisé</strong></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const wires = [
+            { id: 'bo', code: 'BO', name: 'Blanc-Orange', css: 'w-bo' },
+            { id: 'o',  code: 'O',  name: 'Orange',       css: 'w-o'  },
+            { id: 'bv', code: 'BV', name: 'Blanc-Vert',   css: 'w-bv' },
+            { id: 'b',  code: 'B',  name: 'Bleu',         css: 'w-b'  },
+            { id: 'bb', code: 'BB', name: 'Blanc-Bleu',   css: 'w-bb' },
+            { id: 'v',  code: 'V',  name: 'Vert',         css: 'w-v'  },
+            { id: 'bm', code: 'BM', name: 'Blanc-Marron', css: 'w-bm' },
+            { id: 'm',  code: 'M',  name: 'Marron',       css: 'w-m'  }
+        ];
+
+        const T568B = ['bo', 'o', 'bv', 'b', 'bb', 'v', 'bm', 'm'];
+        const T568A = ['bv', 'v', 'bo', 'b', 'bb', 'o', 'bm', 'm'];
+        const pinRoles = ['TX+', 'TX-', 'RX+', 'NC', 'NC', 'RX-', 'NC', 'NC'];
+
+        let selectedWireId = 'bo';
+        let plug1 = Array(8).fill(null);
+        let plug2 = Array(8).fill(null);
+
+        function initUI() {
+            // Palette de fils
+            const palette = document.getElementById('wire-palette');
+            palette.innerHTML = wires.map(w => `
+                <button class="wire-btn ${w.id === selectedWireId ? 'selected-wire' : ''}" id="wbtn-${w.id}" onclick="selectWire('${w.id}')">
+                    <span class="color-dot ${w.css}"></span>
+                    <span>${w.name}</span>
+                </button>
+            `).join('');
+
+            // LEDs du testeur
+            const ledsGrid = document.getElementById('leds-grid');
+            ledsGrid.innerHTML = Array.from({ length: 8 }, (_, i) => `
+                <div class="led-col">
+                    <div>Pin ${i + 1}</div>
+                    <div class="led" id="led-a-${i}"></div>
+                    <div class="led" id="led-b-${i}"></div>
+                    <div style="font-size:0.65rem; color:#64748b;" id="led-map-${i}">-</div>
+                </div>
+            `).join('');
+
+            renderPlugs();
+        }
+
+        function selectWire(id) {
+            selectedWireId = id;
+            document.querySelectorAll('.wire-btn').forEach(b => b.classList.remove('selected-wire'));
+            document.getElementById(`wbtn-${id}`).classList.add('selected-wire');
+        }
+
+        function assignPin(plugNum, index) {
+            if (plugNum === 1) plug1[index] = selectedWireId;
+            else plug2[index] = selectedWireId;
+            renderPlugs();
+            resetLeds();
+        }
+
+        function autoFill(plugNum, standard) {
+            const pattern = standard === 'T568B' ? [...T568B] : [...T568A];
+            if (plugNum === 1) plug1 = pattern;
+            else plug2 = pattern;
+            renderPlugs();
+            resetLeds();
+        }
+
+        function clearAllPins() {
+            plug1 = Array(8).fill(null);
+            plug2 = Array(8).fill(null);
+            renderPlugs();
+            resetLeds();
+        }
+
+        function renderPlugs() {
+            [1, 2].forEach(num => {
+                const arr = num === 1 ? plug1 : plug2;
+                const container = document.getElementById(`plug-${num}`);
+                container.innerHTML = arr.map((wId, idx) => {
+                    const wireObj = wires.find(w => w.id === wId);
+                    return `
+                        <div class="pin-slot" onclick="assignPin(${num}, ${idx})" title="Cliquer pour insérer le fil sélectionné dans la broche ${idx + 1}">
+                            <div class="pin-gold"></div>
+                            <div class="pin-num">${idx + 1}</div>
+                            ${wireObj
+                                ? `<div class="pin-wire-fill ${wireObj.css}"></div><div class="pin-role" style="color:#f8fafc; font-weight:bold;">${wireObj.code}</div>`
+                                : `<div style="height:62px; display:flex; align-items:center; color:#475569; font-size:0.7rem;">Vide</div><div class="pin-role">${pinRoles[idx]}</div>`
+                            }
+                        </div>
+                    `;
+                }).join('');
+            });
+        }
+
+        function resetLeds() {
+            for (let i = 0; i < 8; i++) {
+                document.getElementById(`led-a-${i}`).className = 'led';
+                document.getElementById(`led-b-${i}`).className = 'led';
+                document.getElementById(`led-map-${i}`).textContent = '-';
+            }
+            document.getElementById('cable-detected-type').textContent = 'Câble : Non testé';
+            document.getElementById('test-result').style.display = 'none';
+        }
+
+        function arraysEqual(a, b) {
+            return a.length === b.length && a.every((val, idx) => val === b[idx]);
+        }
+
+        function testCable() {
+            resetLeds();
+            const resBox = document.getElementById('test-result');
+            const typeLabel = document.getElementById('cable-detected-type');
+            resBox.style.display = 'block';
+
+            // 1. Vérifier que toutes les broches sont remplies
+            if (plug1.includes(null) || plug2.includes(null)) {
+                resBox.style.background = 'rgba(248, 113, 113, 0.15)';
+                resBox.style.border = '1px solid #f87171';
+                resBox.style.color = '#f87171';
+                resBox.innerHTML = `❌ <strong>Câble incomplet :</strong> Certains emplacements (broches 1 à 8) sont encore vides. Sertis les 8 fils des deux côtés avant de tester !`;
+                return;
+            }
+
+            // 2. Vérifier que chaque couleur est utilisée une seule fois par côté
+            if (new Set(plug1).size !== 8 || new Set(plug2).size !== 8) {
+                resBox.style.background = 'rgba(248, 113, 113, 0.15)';
+                resBox.style.border = '1px solid #f87171';
+                resBox.style.color = '#f87171';
+                resBox.innerHTML = `❌ <strong>Erreur de sertissage :</strong> Tu as mis deux fois la même couleur de fil dans un connecteur ! Chaque broche doit recevoir un fil unique.`;
+                return;
+            }
+
+            // 3. Allumer les LEDs du testeur en comparant la position de chaque couleur
+            let isStraight = true;
+            for (let i = 0; i < 8; i++) {
+                const color = plug1[i];
+                const targetIdx = plug2.indexOf(color);
+                document.getElementById(`led-a-${i}`).classList.add('on-green');
+                document.getElementById(`led-map-${i}`).textContent = `${i + 1}➔${targetIdx + 1}`;
+
+                if (targetIdx === i) {
+                    document.getElementById(`led-b-${targetIdx}`).classList.add('on-green');
+                } else {
+                    isStraight = false;
+                    document.getElementById(`led-b-${targetIdx}`).classList.add('on-amber');
+                }
+            }
+
+            // 4. Identifier la norme exacte du câble fabriqué
+            const p1IsB = arraysEqual(plug1, T568B);
+            const p1IsA = arraysEqual(plug1, T568A);
+            const p2IsB = arraysEqual(plug2, T568B);
+            const p2IsA = arraysEqual(plug2, T568A);
+
+            let cableKind = 'invalid';
+            if ((p1IsB && p2IsB) || (p1IsA && p2IsA)) {
+                cableKind = 'straight';
+                typeLabel.textContent = `Câble : DROIT (${p1IsB ? 'T568B ↔ T568B' : 'T568A ↔ T568A'})`;
+                typeLabel.style.color = '#4ade80';
+            } else if ((p1IsA && p2IsB) || (p1IsB && p2IsA)) {
+                cableKind = 'crossover';
+                typeLabel.textContent = `Câble : CROISÉ (T568A ↔ T568B)`;
+                typeLabel.style.color = '#fbbf24';
+            } else {
+                typeLabel.textContent = `Câble : HORS NORME ❌`;
+                typeLabel.style.color = '#f87171';
+                resBox.style.background = 'rgba(248, 113, 113, 0.15)';
+                resBox.style.border = '1px solid #f87171';
+                resBox.style.color = '#f87171';
+                resBox.innerHTML = `❌ <strong>Câble non conforme aux normes TIA/EIA :</strong> Même si les 8 fils conduisent le courant, l'ordre des paires torsadées ne respecte ni <strong>T568A</strong> ni <strong>T568B</strong> (risque de diaphonie et perte de signal).`;
+                return;
+            }
+
+            // 5. Vérifier la compatibilité avec les 2 équipements choisis
+            const d1 = document.getElementById('dev-1').value;
+            const d2 = document.getElementById('dev-2').value;
+
+            // Règle réseau : Switch <-> PC ou Switch <-> Routeur = DROIT. Tout le reste (PC-PC, Switch-Switch, PC-Routeur, Routeur-Routeur) = CROISÉ.
+            const needsStraight = (d1 === 'switch' && d2 !== 'switch') || (d2 === 'switch' && d1 !== 'switch');
+
+            if (needsStraight && cableKind === 'straight') {
+                resBox.style.background = 'rgba(74, 222, 128, 0.15)';
+                resBox.style.border = '1px solid #4ade80';
+                resBox.style.color = '#4ade80';
+                resBox.innerHTML = `🎉 <strong>LIAISON OPÉRATIONNELLE (LED Link Verte) !</strong><br>Tu as fabriqué un <strong>Câble Droit</strong> parfait pour relier deux équipements de nature différente (<code>${d1.toUpperCase()} ↔ ${d2.toUpperCase()}</code>). Les broches TX et RX correspondent !`;
+            } else if (!needsStraight && cableKind === 'crossover') {
+                resBox.style.background = 'rgba(74, 222, 128, 0.15)';
+                resBox.style.border = '1px solid #4ade80';
+                resBox.style.color = '#4ade80';
+                resBox.innerHTML = `🎉 <strong>LIAISON OPÉRATIONNELLE (LED Link Verte) !</strong><br>Tu as fabriqué un <strong>Câble Croisé</strong> parfait pour relier directement deux équipements similaires (<code>${d1.toUpperCase()} ↔ ${d2.toUpperCase()}</code>). Les paires 1-2 et 3-6 sont bien croisées !`;
+            } else {
+                resBox.style.background = 'rgba(251, 191, 36, 0.15)';
+                resBox.style.border = '1px solid #fbbf24';
+                resBox.style.color = '#fbbf24';
+                resBox.innerHTML = `⚠️ <strong>Câble bien serti, MAIS mauvais choix pour ces appareils !</strong><br>
+                Tu as créé un <strong>Câble ${cableKind === 'straight' ? 'DROIT' : 'CROISÉ'}</strong>, alors que pour relier <code>${d1.toUpperCase()} ↔ ${d2.toUpperCase()}</code> il faut un <strong>Câble ${needsStraight ? 'DROIT' : 'CROISÉ'}</strong> (hors fonction Auto-MDIX).`;
+            }
+        }
+
+        initUI();
+    </script>
+</body>
+</html>

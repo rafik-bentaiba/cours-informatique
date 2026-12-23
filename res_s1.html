@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulateur : PAN, LAN, WLAN, VLAN, MAN, WAN & VPN</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --card-bg: #111827;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #4ade80;
+            --accent-amber: #fbbf24;
+            --accent-purple: #c084fc;
+            --accent-pink: #f472b6;
+            --accent-red: #f87171;
+            --border-color: #1f2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 18px;
+            line-height: 1.5;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        header h1 {
+            color: var(--accent-blue);
+            font-size: 1.75rem;
+            margin-bottom: 4px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Barre d'onglets des types de réseaux */
+        .net-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .net-tab {
+            padding: 9px 15px;
+            border-radius: 8px;
+            border: 1px solid #374151;
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            font-weight: bold;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .net-tab:hover {
+            border-color: var(--accent-blue);
+            color: var(--text-main);
+        }
+
+        .net-tab.active {
+            background-color: rgba(56, 189, 248, 0.2);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+        }
+
+        /* Grille principale */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 18px;
+            max-width: 1440px;
+            margin: 0 auto 20px;
+        }
+
+        @media (max-width: 1050px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--card-bg);
+            border: 1px solid #374151;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            font-size: 1.05rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #374151;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Canevas visuel interactif */
+        .visual-stage {
+            position: relative;
+            background: radial-gradient(circle at center, #0f172a 0%, #050811 100%);
+            border: 1px solid #1f2937;
+            border-radius: 10px;
+            height: 390px;
+            overflow: hidden;
+        }
+
+        svg.links-svg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+        }
+
+        .link-line {
+            stroke: #475569;
+            stroke-width: 3;
+        }
+
+        .link-animated {
+            stroke: var(--accent-amber);
+            stroke-width: 4;
+            stroke-dasharray: 8;
+            animation: flow 0.7s linear infinite;
+        }
+
+        .link-wireless {
+            stroke: var(--accent-blue);
+            stroke-width: 3;
+            stroke-dasharray: 4 6;
+            animation: flow 0.9s linear infinite;
+        }
+
+        .link-vpn {
+            stroke: var(--accent-green);
+            stroke-width: 14;
+            stroke-opacity: 0.22;
+        }
+
+        @keyframes flow {
+            to { stroke-dashoffset: -16; }
+        }
+
+        .stage-node {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            background: #161f33;
+            border: 2px solid #374151;
+            border-radius: 10px;
+            padding: 8px 10px;
+            text-align: center;
+            min-width: 110px;
+            z-index: 2;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        .stage-icon { font-size: 1.6rem; line-height: 1.1; }
+        .stage-title { font-weight: bold; font-size: 0.82rem; margin-top: 3px; }
+        .stage-sub { font-family: monospace; font-size: 0.68rem; color: var(--accent-green); }
+
+        .zone-box {
+            position: absolute;
+            border-radius: 12px;
+            padding: 6px 10px;
+            font-family: monospace;
+            font-size: 0.74rem;
+            font-weight: bold;
+            pointer-events: none;
+        }
+
+        .moving-signal {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            background: var(--accent-amber);
+            color: #090d16;
+            font-weight: bold;
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            box-shadow: 0 0 12px var(--accent-amber);
+            z-index: 10;
+            animation: pulseSignal 1.5s infinite alternate;
+        }
+
+        @keyframes pulseSignal {
+            from { transform: translate(-50%, -50%) scale(0.95); }
+            to { transform: translate(-50%, -50%) scale(1.08); }
+        }
+
+        /* Fiche technique à droite */
+        .specs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .spec-card {
+            background: #090d16;
+            border: 1px solid #374151;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .spec-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .spec-val {
+            font-weight: bold;
+            font-size: 0.95rem;
+            color: var(--accent-blue);
+            margin-top: 2px;
+        }
+
+        .desc-box {
+            background: #090d16;
+            border-left: 4px solid var(--accent-amber);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            margin-bottom: 12px;
+        }
+
+        .examples-list {
+            list-style: none;
+            font-size: 0.88rem;
+        }
+
+        .examples-list li {
+            padding: 5px 0;
+            border-bottom: 1px dashed #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Tableau comparatif récapitulatif */
+        .summary-panel {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        table.comp-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+            background: #090d16;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        table.comp-table th, table.comp-table td {
+            padding: 10px 12px;
+            border: 1px solid #1f2937;
+            text-align: left;
+        }
+
+        table.comp-table th {
+            background: #161f33;
+            color: var(--accent-blue);
+        }
+
+        table.comp-table tr {
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        table.comp-table tr:hover {
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        table.comp-table tr.selected-row {
+            background: rgba(56, 189, 248, 0.18);
+            border-left: 4px solid var(--accent-amber);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌍 Classification des Réseaux : PAN, LAN, WLAN, VLAN, MAN, WAN & VPN</h1>
+        <p>Clique sur chaque type de réseau pour visualiser sa portée géographique, ses équipements et son fonctionnement.</p>
+    </header>
+
+    <!-- ONGLETS DE NAVIGATION -->
+    <div class="net-tabs">
+        <button class="net-tab active" onclick="loadNet('pan')" id="tab-pan">⌚ PAN (Personnel)</button>
+        <button class="net-tab" onclick="loadNet('lan')" id="tab-lan">🏢 LAN (Local)</button>
+        <button class="net-tab" onclick="loadNet('wlan')" id="tab-wlan">📶 WLAN (Wi-Fi)</button>
+        <button class="net-tab" onclick="loadNet('vlan')" id="tab-vlan">🔀 VLAN (Virtuel)</button>
+        <button class="net-tab" onclick="loadNet('man')" id="tab-man">🏙️ MAN (Métropolitain)</button>
+        <button class="net-tab" onclick="loadNet('wan')" id="tab-wan">🌐 WAN (Mondial)</button>
+        <button class="net-tab" onclick="loadNet('vpn')" id="tab-vpn">🔒 VPN (Tunnel Sécurisé)</button>
+    </div>
+
+    <!-- ZONE PRINCIPALE -->
+    <div class="main-grid">
+        <!-- GAUCHE : SCHÉMA VISUEL -->
+        <div class="panel">
+            <div class="panel-header">
+                <span id="visual-title">Schéma Architecture</span>
+                <span id="visual-badge" style="font-size:0.78rem; color:var(--accent-amber); font-family:monospace;"></span>
+            </div>
+            <div class="visual-stage" id="stage"></div>
+        </div>
+
+        <!-- DROITE : FICHE PÉDAGOGIQUE -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>📋 Fiche Technique & Fonctionnement</span>
+            </div>
+
+            <div class="specs-grid">
+                <div class="spec-card">
+                    <div class="spec-label">Signification</div>
+                    <div class="spec-val" id="spec-full">-</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-label">Portée Géographique</div>
+                    <div class="spec-val" id="spec-range" style="color:var(--accent-green);">-</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-label">Technologies Clés</div>
+                    <div class="spec-val" id="spec-tech" style="color:var(--accent-purple);">-</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-label">Équipement Principal</div>
+                    <div class="spec-val" id="spec-device" style="color:var(--accent-amber);">-</div>
+                </div>
+            </div>
+
+            <div class="desc-box" id="spec-desc"></div>
+
+            <div style="font-weight:bold; font-size:0.88rem; margin-bottom:6px; color:var(--text-muted);">
+                💡 Exemples concrets sur le terrain :
+            </div>
+            <ul class="examples-list" id="spec-examples"></ul>
+        </div>
+    </div>
+
+    <!-- TABLEAU COMPARATIF INTERACTIF -->
+    <div class="panel summary-panel">
+        <div class="panel-header">
+            <span>📊 Tableau Comparatif Récapitulatif (Clique sur une ligne pour l'afficher)</span>
+        </div>
+        <div style="overflow-x:auto;">
+            <table class="comp-table">
+                <thead>
+                    <tr>
+                        <th>Acronyme</th>
+                        <th>Nom Complet</th>
+                        <th>Distance / Échelle</th>
+                        <th>Support / Technologie</th>
+                        <th>Exemple Typique</th>
+                    </tr>
+                </thead>
+                <tbody id="summary-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const networksData = {
+            pan: {
+                acronym: "PAN",
+                fullName: "Personal Area Network",
+                title: "PAN : Réseau Personnel (Autour de l'individu)",
+                range: "1 à 10 mètres",
+                tech: "Bluetooth, USB, NFC, Zigbee",
+                device: "Smartphone / PC / Montre",
+                exampleShort: "Écouteurs Bluetooth + Smartphone",
+                desc: "Le <strong>PAN</strong> est le plus petit réseau informatique. Il relie les appareils personnels situés à proximité immédiate d'une seule personne, sans nécessiter de routeur ni de box internet.",
+                examples: [
+                    "🎧 Connexion entre un smartphone et des écouteurs sans fil (Bluetooth).",
+                    "⌚ Synchronisation d'une montre connectée avec un téléphone.",
+                    "🖱️ Clavier et souris sans fil reliés à un ordinateur portable."
+                ],
+                renderStage: () => `
+                    <div class="zone-box" style="top:15%; left:22%; width:56%; height:70%; border:2px dashed rgba(56,189,248,0.4); background:rgba(56,189,248,0.04); color:var(--accent-blue); text-align:center;">
+                        BULLE PERSONNELLE (Rayon ~10 mètres)
+                    </div>
+                    <svg class="links-svg">
+                        <line class="link-wireless" x1="50%" y1="50%" x2="28%" y2="32%" />
+                        <line class="link-wireless" x1="50%" y1="50%" x2="72%" y2="32%" />
+                        <line class="link-wireless" x1="50%" y1="50%" x2="50%" y2="76%" />
+                    </svg>
+                    <div class="stage-node" style="top:50%; left:50%; border-color:var(--accent-blue);">
+                        <div class="stage-icon">📱</div>
+                        <div class="stage-title">Smartphone</div>
+                        <div class="stage-sub">Maître Bluetooth</div>
+                    </div>
+                    <div class="stage-node" style="top:32%; left:28%;">
+                        <div class="stage-icon">🎧</div>
+                        <div class="stage-title">Écouteurs</div>
+                        <div class="stage-sub">Audio PAN</div>
+                    </div>
+                    <div class="stage-node" style="top:32%; left:72%;">
+                        <div class="stage-icon">⌚</div>
+                        <div class="stage-title">Montre</div>
+                        <div class="stage-sub">Capteurs PAN</div>
+                    </div>
+                    <div class="stage-node" style="top:76%; left:50%;">
+                        <div class="stage-icon">💻</div>
+                        <div class="stage-title">PC Portable</div>
+                        <div class="stage-sub">Partage USB / BT</div>
+                    </div>
+                    <div class="moving-signal" style="top:41%; left:39%;">🔵 Ondes 2.4 GHz</div>
+                `
+            },
+            lan: {
+                acronym: "LAN",
+                fullName: "Local Area Network",
+                title: "LAN : Réseau Local (Bureau, Maison, École)",
+                range: "10 m à 1 km (Un bâtiment)",
+                tech: "Ethernet RJ45 (1 Gbps / 10 Gbps)",
+                device: "Switch (Commutateur)",
+                exampleShort: "Salle informatique / Bureau d'entreprise",
+                desc: "Le <strong>LAN</strong> relie des ordinateurs, imprimantes et serveurs dans un même bâtiment grâce à des câbles Ethernet (RJ45) et un <strong>Switch</strong>. Les débits sont très élevés et la latence est quasi nulle.",
+                examples: [
+                    "🏫 Tous les PC d'une salle de formation reliés à un même Switch.",
+                    "🖨️ Partage d'une imprimante réseau entre 15 employés d'un bureau.",
+                    "🎮 Réseau local câblé pour le jeu vidéo ou le partage de fichiers."
+                ],
+                renderStage: () => `
+                    <div class="zone-box" style="top:10%; left:10%; width:80%; height:80%; border:2px dashed rgba(74,222,128,0.4); background:rgba(74,222,128,0.03); color:var(--accent-green);">
+                        BÂTIMENT UNIQUE : RÉSEAU LOCAL (192.168.1.0/24)
+                    </div>
+                    <svg class="links-svg">
+                        <line class="link-animated" x1="22%" y1="30%" x2="50%" y2="52%" />
+                        <line class="link-line" x1="22%" y1="74%" x2="50%" y2="52%" />
+                        <line class="link-animated" x1="78%" y1="30%" x2="50%" y2="52%" />
+                        <line class="link-line" x1="78%" y1="74%" x2="50%" y2="52%" />
+                    </svg>
+                    <div class="stage-node" style="top:52%; left:50%; border-color:var(--accent-amber);">
+                        <div class="stage-icon">🔀</div>
+                        <div class="stage-title">Switch Ethernet</div>
+                        <div class="stage-sub">1000 Mbps (RJ45)</div>
+                    </div>
+                    <div class="stage-node" style="top:30%; left:22%;">
+                        <div class="stage-icon">💻</div>
+                        <div class="stage-title">PC Bureau 1</div>
+                        <div class="stage-sub">192.168.1.10</div>
+                    </div>
+                    <div class="stage-node" style="top:74%; left:22%;">
+                        <div class="stage-icon">💻</div>
+                        <div class="stage-title">PC Bureau 2</div>
+                        <div class="stage-sub">192.168.1.11</div>
+                    </div>
+                    <div class="stage-node" style="top:30%; left:78%;">
+                        <div class="stage-icon">🖨️</div>
+                        <div class="stage-title">Imprimante</div>
+                        <div class="stage-sub">192.168.1.50</div>
+                    </div>
+                    <div class="stage-node" style="top:74%; left:78%;">
+                        <div class="stage-icon">🗄️</div>
+                        <div class="stage-title">Serveur Fichiers</div>
+                        <div class="stage-sub">192.168.1.100</div>
+                    </div>
+                    <div class="moving-signal" style="top:38%; left:36%;">⚡ Trame Ethernet</div>
+                `
+            },
+            wlan: {
+                acronym: "WLAN",
+                fullName: "Wireless Local Area Network",
+                title: "WLAN : Réseau Local Sans Fil (Wi-Fi)",
+                range: "20 à 100 mètres",
+                tech: "Wi-Fi 5 / Wi-Fi 6 / Wi-Fi 7 (IEEE 802.11)",
+                device: "Point d'Accès Wi-Fi (Access Point)",
+                exampleShort: "Borne Wi-Fi d'un café ou d'une maison",
+                desc: "Le <strong>WLAN</strong> est l'équivalent sans fil du LAN. Un <strong>Point d'Accès (Borne Wi-Fi)</strong> convertit les signaux radio émis par les appareils mobiles en signaux câblés vers le Switch ou le Routeur.",
+                examples: [
+                    "📶 Le réseau Wi-Fi domestique fourni par votre Box internet.",
+                    "🏢 Les bornes Wi-Fi au plafond d'un campus universitaire ou d'un hôtel.",
+                    "📱 Connexion d'une tablette ou d'un PC portable en mobilité dans un bureau."
+                ],
+                renderStage: () => `
+                    <div class="zone-box" style="top:12%; left:14%; width:72%; height:76%; border:2px dotted rgba(56,189,248,0.5); background:radial-gradient(circle, rgba(56,189,248,0.12) 0%, transparent 70%); color:var(--accent-blue); text-align:center;">
+                        COUVERTURE RADIO WI-FI (IEEE 802.11ax)
+                    </div>
+                    <svg class="links-svg">
+                        <line class="link-wireless" x1="45%" y1="50%" x2="22%" y2="28%" />
+                        <line class="link-wireless" x1="45%" y1="50%" x2="22%" y2="72%" />
+                        <line class="link-animated" x1="45%" y1="50%" x2="80%" y2="50%" />
+                    </svg>
+                    <div class="stage-node" style="top:50%; left:45%; border-color:var(--accent-blue);">
+                        <div class="stage-icon">📡</div>
+                        <div class="stage-title">Borne Wi-Fi (AP)</div>
+                        <div class="stage-sub">SSID: Entreprise_WiFi</div>
+                    </div>
+                    <div class="stage-node" style="top:28%; left:22%;">
+                        <div class="stage-icon">💻</div>
+                        <div class="stage-title">Laptop Wi-Fi</div>
+                        <div class="stage-sub">Ondes 5 GHz</div>
+                    </div>
+                    <div class="stage-node" style="top:72%; left:22%;">
+                        <div class="stage-icon">📱</div>
+                        <div class="stage-title">Tablette</div>
+                        <div class="stage-sub">Ondes 2.4 GHz</div>
+                    </div>
+                    <div class="stage-node" style="top:50%; left:80%;">
+                        <div class="stage-icon">🔀</div>
+                        <div class="stage-title">Switch Filaire</div>
+                        <div class="stage-sub">Câble RJ45</div>
+                    </div>
+                    <div class="moving-signal" style="top:38%; left:33%;">📶 Signal Radio</div>
+                `
+            },
+            vlan: {
+                acronym: "VLAN",
+                fullName: "Virtual Local Area Network",
+                title: "VLAN : Réseau Local Virtuel (Découpage Logique)",
+                range: "Logique (Sur un ou plusieurs Switchs)",
+                tech: "Norme IEEE 802.1Q (Tagging)",
+                device: "Switch Administrable (Manageable)",
+                exampleShort: "Séparer le réseau RH et le réseau Invités",
+                desc: "Le <strong>VLAN</strong> permet de découper <strong>un seul Switch physique</strong> en plusieurs réseaux totalement isolés virtuellement. Même branchés sur le même boîtier, les PC du VLAN 10 ne voient pas ceux du VLAN 20.",
+                examples: [
+                    "🔒 Isoler les ordinateurs de la Comptabilité (VLAN 10) du Wi-Fi des Visiteurs (VLAN 20).",
+                    "☎️ Séparer le trafic des téléphones IP (VLAN Voix) du trafic informatique (VLAN Data).",
+                    "🛡️ Limiter la propagation d'un virus à un seul service de l'entreprise."
+                ],
+                renderStage: () => `
+                    <div class="zone-box" style="top:12%; left:10%; width:35%; height:76%; border:2px dashed var(--accent-blue); background:rgba(56,189,248,0.06); color:var(--accent-blue);">
+                        VLAN 10 : ADMINISTRATION
+                    </div>
+                    <div class="zone-box" style="top:12%; right:10%; width:35%; height:76%; border:2px dashed var(--accent-pink); background:rgba(244,114,182,0.06); color:var(--accent-pink); text-align:right;">
+                        VLAN 20 : ÉTUDIANTS / INVITÉS
+                    </div>
+                    <svg class="links-svg">
+                        <line class="link-animated" x1="22%" y1="32%" x2="50%" y2="50%" />
+                        <line class="link-animated" x1="22%" y1="70%" x2="50%" y2="50%" />
+                        <line class="link-line" x1="78%" y1="32%" x2="50%" y2="50%" />
+                        <line class="link-line" x1="78%" y1="70%" x2="50%" y2="50%" />
+                    </svg>
+                    <div class="stage-node" style="top:50%; left:50%; border-color:var(--accent-amber);">
+                        <div class="stage-icon">🔀</div>
+                        <div class="stage-title">1 Seul Switch L2</div>
+                        <div class="stage-sub">Cloisonné 802.1Q</div>
+                    </div>
+                    <div class="stage-node" style="top:32%; left:22%; border-color:var(--accent-blue);">
+                        <div class="stage-icon">💻</div>
+                        <div class="stage-title">PC Admin 1</div>
+                        <div class="stage-sub">Port 1 (VLAN 10)</div>
+                    </div>
+                    <div class="stage-node" style="top:70%; left:22%; border-color:var(--accent-blue);">
+                        <div class="stage-icon">💻</div>
+                        <div class="stage-title">PC Admin 2</div>
+                        <div class="stage-sub">Port 2 (VLAN 10)</div>
+                    </div>
+                    <div class="stage-node" style="top:32%; left:78%; border-color:var(--accent-pink);">
+                        <div class="stage-icon">🧑‍🎓</div>
+                        <div class="stage-title">PC Étudiant 1</div>
+                        <div class="stage-sub">Port 3 (VLAN 20)</div>
+                    </div>
+                    <div class="stage-node" style="top:70%; left:78%; border-color:var(--accent-pink);">
+                        <div class="stage-icon">🧑‍🎓</div>
+                        <div class="stage-title">PC Étudiant 2</div>
+                        <div class="stage-sub">Port 4 (VLAN 20)</div>
+                    </div>
+                    <div class="moving-signal" style="top:50%; left:28%;">🛡️ Trafic Isolé</div>
+                `
+            },
+            man: {
+                acronym: "MAN",
+                fullName: "Metropolitan Area Network",
+                title: "MAN : Réseau Métropolitain (À l'échelle d'une ville)",
+                range: "1 à 50 km (Une agglomération)",
+                tech: "Fibre Optique Métropolitaine, Boucle BLR",
+                device: "Routeurs Haut Débit / Fibre",
+                exampleShort: "Relier la Mairie et ses annexes dans une ville",
+                desc: "Le <strong>MAN</strong> interconnecte plusieurs réseaux locaux (LAN) répartis dans une <strong>même ville</strong> (par exemple le siège social d'une banque et ses 5 agences municipales) via des liaisons en <strong>Fibre Optique</strong> très haut débit.",
+                examples: [
+                    "🏛️ Interconnexion des différents campus d'une université situés dans la même ville.",
+                    "🏥 Liaison fibre entre un hôpital central et ses cliniques de quartier.",
+                    "🏦 Réseau d'agences bancaires au sein d'une métropole (ex: Alger, Oran, Mascara)."
+                ],
+                renderStage: () => `
+                    <div class="zone-box" style="top:10%; left:10%; width:80%; height:80%; border:2px dashed rgba(192,132,252,0.45); background:rgba(192,132,252,0.04); color:var(--accent-purple); text-align:center;">
+                        ÉCHELLE D'UNE VILLE / AGGLOMÉRATION (~25 km)
+                    </div>
+                    <svg class="links-svg">
+                        <line class="link-animated" x1="25%" y1="32%" x2="75%" y2="32%" />
+                        <line class="link-animated" x1="75%" y1="32%" x2="50%" y2="74%" />
+                        <line class="link-animated" x1="50%" y1="74%" x2="25%" y2="32%" />
+                    </svg>
+                    <div class="stage-node" style="top:32%; left:25%; border-color:var(--accent-purple);">
+                        <div class="stage-icon">🏢</div>
+                        <div class="stage-title">Siège Central</div>
+                        <div class="stage-sub">LAN 1 (Centre-ville)</div>
+                    </div>
+                    <div class="stage-node" style="top:32%; left:75%; border-color:var(--accent-purple);">
+                        <div class="stage-icon">🏫</div>
+                        <div class="stage-title">Annexe Nord</div>
+                        <div class="stage-sub">LAN 2 (Quartier Nord)</div>
+                    </div>
+                    <div class="stage-node" style="top:74%; left:50%; border-color:var(--accent-purple);">
+                        <div class="stage-icon">🏭</div>
+                        <div class="stage-title">Entrepôt Zone Ind.</div>
+                        <div class="stage-sub">LAN 3 (Périphérie)</div>
+                    </div>
+                    <div class="moving-signal" style="top:32%; left:50%;">⚡ Boucle Fibre Optique</div>
+                `
+            },
+            wan: {
+                acronym: "WAN",
+                fullName: "Wide Area Network",
+                title: "WAN : Réseau Étendu (Pays, Continents, Internet)",
+                range: "100 km à l'échelle mondiale",
+                tech: "Câbles Sous-Marins, Satellites, 4G/5G, MPLS",
+                device: "Routeurs Opérateurs (FAI / Backbone)",
+                exampleShort: "Internet mondial / Filiales internationales",
+                desc: "Le <strong>WAN</strong> relie des réseaux LAN et MAN sur de très longues distances (entre villes, pays ou continents) via les infrastructures des opérateurs télécoms (Algérie Télécom, câbles sous-marins, satellites). <strong>Internet est le plus grand WAN du monde.</strong>",
+                examples: [
+                    "🌍 Le réseau mondial Internet reliant des milliards d'appareils.",
+                    "🌊 Les câbles sous-marins en fibre optique traversant la Méditerranée ou l'Atlantique.",
+                    "🛰️ Les liaisons satellites et antennes relais 4G/5G nationales."
+                ],
+                renderStage: () => `
+                    <div class="zone-box" style="top:10%; left:8%; width:84%; height:80%; border:2px dashed rgba(251,191,36,0.4); background:rgba(251,191,36,0.03); color:var(--accent-amber); text-align:center;">
+                        ÉCHELLE NATIONALE & MONDIALE (Milliers de km)
+                    </div>
+                    <svg class="links-svg">
+                        <line class="link-animated" x1="20%" y1="55%" x2="50%" y2="42%" />
+                        <line class="link-animated" x1="50%" y1="42%" x2="80%" y2="55%" />
+                    </svg>
+                    <div class="stage-node" style="top:55%; left:20%;">
+                        <div class="stage-icon">🇩🇿</div>
+                        <div class="stage-title">Réseau Algérie</div>
+                        <div class="stage-sub">Routeur FAI Local</div>
+                    </div>
+                    <div class="stage-node" style="top:42%; left:50%; border-color:var(--accent-amber); width:145px;">
+                        <div class="stage-icon">🌊🛰️</div>
+                        <div class="stage-title">Backbone WAN</div>
+                        <div class="stage-sub">Câbles Sous-marins</div>
+                    </div>
+                    <div class="stage-node" style="top:55%; left:80%;">
+                        <div class="stage-icon">☁️</div>
+                        <div class="stage-title">Serveur Cloud</div>
+                        <div class="stage-sub">Europe / Amérique</div>
+                    </div>
+                    <div class="moving-signal" style="top:48%; left:35%;">🌐 Paquet IP Routé</div>
+                `
+            },
+            vpn: {
+                acronym: "VPN",
+                fullName: "Virtual Private Network",
+                title: "VPN : Réseau Privé Virtuel (Tunnel Chiffré sur WAN)",
+                range: "Mondial (Via Internet)",
+                tech: "IPsec, WireGuard, OpenVPN (Chiffrement AES)",
+                device: "Passerelle VPN / Client VPN",
+                exampleShort: "Télétravail sécurisé vers le serveur d'entreprise",
+                desc: "Le <strong>VPN</strong> crée un <strong>tunnel virtuel chiffré</strong> à travers un réseau public non sécurisé (Internet / WAN). Il permet à un employé en télétravail d'accéder aux serveurs internes de son entreprise comme s'il était physiquement assis dans le bureau.",
+                examples: [
+                    "🏠 Un informaticien en télétravail qui se connecte à la base de données interne de sa société.",
+                    "🏢 Relier en toute sécurité deux bureaux (ex: Alger et Paris) via Internet sans louer de câble privé.",
+                    "🔐 Protéger ses données confidentielles sur un Wi-Fi public (aéroport, hôtel)."
+                ],
+                renderStage: () => `
+                    <svg class="links-svg">
+                        <line class="link-vpn" x1="20%" y1="52%" x2="80%" y2="52%" />
+                        <line class="link-animated" x1="20%" y1="52%" x2="80%" y2="52%" />
+                    </svg>
+                    <div class="stage-node" style="top:52%; left:20%; border-color:var(--accent-green);">
+                        <div class="stage-icon">🏠💻</div>
+                        <div class="stage-title">Télétravailleur</div>
+                        <div class="stage-sub">Client VPN Actif</div>
+                    </div>
+                    <div class="stage-node" style="top:26%; left:50%; border-color:var(--accent-red); opacity:0.85;">
+                        <div class="stage-icon">☁️🕵️</div>
+                        <div class="stage-title">Internet Public</div>
+                        <div class="stage-sub">Données illisibles (Chiffrées)</div>
+                    </div>
+                    <div class="stage-node" style="top:52%; left:80%; border-color:var(--accent-green);">
+                        <div class="stage-icon">🏢🗄️</div>
+                        <div class="stage-title">Réseau Entreprise</div>
+                        <div class="stage-sub">Passerelle VPN</div>
+                    </div>
+                    <div class="moving-signal" style="top:52%; left:50%; background:var(--accent-green);">🔒 Tunnel Chiffré AES-256</div>
+                `
+            }
+        };
+
+        function buildSummaryTable() {
+            const tbody = document.getElementById('summary-tbody');
+            tbody.innerHTML = Object.keys(networksData).map(key => {
+                const n = networksData[key];
+                return `<tr id="row-${key}" onclick="loadNet('${key}')">
+                    <td><strong style="color:var(--accent-blue)">${n.acronym}</strong></td>
+                    <td>${n.fullName}</td>
+                    <td>${n.range}</td>
+                    <td>${n.tech}</td>
+                    <td>${n.exampleShort}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function loadNet(key) {
+            const data = networksData[key];
+            if (!data) return;
+
+            // Onglets actifs
+            document.querySelectorAll('.net-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(`tab-${key}`).classList.add('active');
+
+            // Ligne active dans le tableau
+            document.querySelectorAll('#summary-tbody tr').forEach(r => r.classList.remove('selected-row'));
+            const row = document.getElementById(`row-${key}`);
+            if (row) row.classList.add('selected-row');
+
+            // Mise à jour visuelle
+            document.getElementById('visual-title').textContent = data.title;
+            document.getElementById('visual-badge').textContent = `Échelle : ${data.range}`;
+            document.getElementById('stage').innerHTML = data.renderStage();
+
+            // Fiche technique
+            document.getElementById('spec-full').textContent = data.fullName;
+            document.getElementById('spec-range').textContent = data.range;
+            document.getElementById('spec-tech').textContent = data.tech;
+            document.getElementById('spec-device').textContent = data.device;
+            document.getElementById('spec-desc').innerHTML = data.desc;
+            document.getElementById('spec-examples').innerHTML = data.examples.map(ex => `<li>${ex}</li>`).join('');
+        }
+
+        buildSummaryTable();
+        loadNet('pan');
+    </script>
+</body>
+</html>

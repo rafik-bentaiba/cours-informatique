@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulateur Grande Architecture Réseau d'Entreprise</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --card-bg: #111827;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #4ade80;
+            --accent-amber: #fbbf24;
+            --accent-purple: #c084fc;
+            --accent-pink: #f472b6;
+            --accent-red: #f87171;
+            --border-color: #1f2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 14px;
+            line-height: 1.4;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        header h1 {
+            color: var(--accent-blue);
+            font-size: 1.6rem;
+            margin-bottom: 3px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Barre de scénarios et contrôles */
+        .controls-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        button:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .scen-btn {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid #374151;
+        }
+
+        .scen-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--text-main);
+        }
+
+        .scen-btn.active {
+            background-color: rgba(56, 189, 248, 0.18);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+        }
+
+        #btn-next {
+            background-color: var(--accent-green);
+            color: #064e3b;
+            font-weight: bold;
+        }
+
+        #btn-next:hover:not(:disabled) {
+            background-color: #22c55e;
+            transform: translateY(-1px);
+        }
+
+        #btn-reset {
+            background-color: #374151;
+            color: var(--text-main);
+        }
+
+        /* Grille Principale */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2.1fr 0.95fr;
+            gap: 14px;
+            max-width: 1560px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--card-bg);
+            border: 1px solid #374151;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #374151;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Grand Canevas Topologie */
+        .topology-canvas {
+            position: relative;
+            background-color: #050811;
+            border-radius: 10px;
+            height: 620px;
+            border: 1px solid #1f2937;
+            overflow: hidden;
+        }
+
+        .topology-scroll { overflow-x: auto; }
+        .topology-canvas { min-width: 860px; }
+        .main-grid > * { min-width: 0; }
+        .osi-row { gap: 8px; }
+        .osi-row span:last-child { text-align: right; }
+
+        /* Zones Réseaux (VLANs / DMZ / WAN / DataCenter) */
+        .zone {
+            position: absolute;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.72rem;
+            font-family: monospace;
+            font-weight: bold;
+            pointer-events: none;
+        }
+
+        .zone-vlan10 {
+            top: 10px; left: 10px; width: 31%; height: 290px;
+            background: rgba(56, 189, 248, 0.04);
+            border: 1px dashed rgba(56, 189, 248, 0.35);
+            color: var(--accent-blue);
+        }
+
+        .zone-vlan20 {
+            bottom: 10px; left: 10px; width: 31%; height: 300px;
+            background: rgba(74, 222, 128, 0.04);
+            border: 1px dashed rgba(74, 222, 128, 0.35);
+            color: var(--accent-green);
+        }
+
+        .zone-core {
+            top: 10px; left: 33.5%; width: 33%; height: 600px;
+            background: rgba(251, 191, 36, 0.03);
+            border: 1px dashed rgba(251, 191, 36, 0.3);
+            color: var(--accent-amber);
+            text-align: center;
+        }
+
+        .zone-dmz {
+            top: 10px; right: 10px; width: 31%; height: 290px;
+            background: rgba(244, 114, 182, 0.04);
+            border: 1px dashed rgba(244, 114, 182, 0.35);
+            color: var(--accent-pink);
+            text-align: right;
+        }
+
+        .zone-dc {
+            bottom: 10px; right: 10px; width: 31%; height: 300px;
+            background: rgba(192, 132, 252, 0.04);
+            border: 1px dashed rgba(192, 132, 252, 0.35);
+            color: var(--accent-purple);
+            text-align: right;
+        }
+
+        /* Câbles SVG */
+        svg.cables {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+        }
+
+        line.cable {
+            stroke: #334155;
+            stroke-width: 2.5;
+            transition: stroke 0.3s, stroke-width 0.3s;
+        }
+
+        line.cable.active-cable {
+            stroke: var(--accent-amber);
+            stroke-width: 4.5;
+            stroke-dasharray: 7;
+            animation: dashMove 0.5s linear infinite;
+        }
+
+        line.cable.blocked-cable {
+            stroke: var(--accent-red);
+            stroke-width: 4.5;
+        }
+
+        @keyframes dashMove {
+            to { stroke-dashoffset: -14; }
+        }
+
+        /* Équipements (Nodes) */
+        .node {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            background-color: #161f33;
+            border: 2px solid #374151;
+            border-radius: 8px;
+            padding: 5px 7px;
+            text-align: center;
+            width: 112px;
+            z-index: 2;
+            transition: all 0.25s;
+        }
+
+        .node.active-node {
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 16px rgba(251, 191, 36, 0.5);
+            transform: translate(-50%, -50%) scale(1.07);
+        }
+
+        .node.blocked-node {
+            border-color: var(--accent-red);
+            box-shadow: 0 0 18px rgba(248, 113, 113, 0.6);
+        }
+
+        .node-icon { font-size: 1.25rem; line-height: 1.1; }
+        .node-title { font-weight: bold; font-size: 0.76rem; margin-top: 2px; }
+        .node-ip { font-family: monospace; font-size: 0.66rem; color: var(--accent-green); }
+        .node-sub { font-family: monospace; font-size: 0.6rem; color: var(--text-muted); }
+
+        /* Paquet animé */
+        .packet {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            background: var(--accent-amber);
+            color: #090d16;
+            font-weight: bold;
+            font-size: 0.72rem;
+            padding: 4px 9px;
+            border-radius: 16px;
+            box-shadow: 0 0 14px var(--accent-amber);
+            z-index: 15;
+            transition: top 0.55s linear, left 0.55s linear, background 0.3s;
+            display: none;
+            white-space: nowrap;
+        }
+
+        .packet.danger {
+            background: var(--accent-red);
+            color: white;
+            box-shadow: 0 0 16px var(--accent-red);
+        }
+
+        /* Panneau d'inspection à droite */
+        .inspector-col {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .osi-box {
+            background: #050811;
+            border: 1px solid #374151;
+            border-radius: 8px;
+            padding: 8px;
+            font-family: monospace;
+            font-size: 0.78rem;
+        }
+
+        .osi-row {
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .l7 { background: rgba(244, 114, 182, 0.12); border-left: 3px solid var(--accent-pink); }
+        .l4 { background: rgba(192, 132, 252, 0.12); border-left: 3px solid var(--accent-purple); }
+        .l3 { background: rgba(74, 222, 128, 0.12); border-left: 3px solid var(--accent-green); }
+        .l2 { background: rgba(56, 189, 248, 0.12); border-left: 3px solid var(--accent-blue); }
+
+        .log-console {
+            background: #000000;
+            border: 1px solid #374151;
+            border-radius: 8px;
+            padding: 10px;
+            height: 220px;
+            overflow-y: auto;
+            font-family: 'Consolas', monospace;
+            font-size: 0.76rem;
+            color: #cbd5e1;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            padding-bottom: 4px;
+            border-bottom: 1px dashed #1e293b;
+        }
+
+        .log-time { color: var(--accent-amber); }
+
+        /* Boîte pédagogique en bas */
+        .pedagogy-box {
+            max-width: 1560px;
+            margin: 12px auto 0;
+            background-color: var(--card-bg);
+            border-left: 5px solid var(--accent-blue);
+            padding: 13px 18px;
+            border-radius: 8px;
+            font-size: 0.94rem;
+        }
+
+        .pedagogy-box strong { color: var(--accent-amber); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🏢 Grande Architecture Réseau d'Entreprise (Multi-VLAN, DMZ, Firewall & Serveurs)</h1>
+        <p>Explore le fonctionnement complet d'une infrastructure moderne : <strong>Switchs</strong>, <strong>Routeur Cœur</strong>, <strong>Pare-feu</strong>, <strong>DNS</strong>, <strong>DHCP</strong>, <strong>Serveur Web</strong> et <strong>Base de Données</strong>.</p>
+    </header>
+
+    <div class="controls-bar">
+        <button class="scen-btn active" id="btn-scen-web" onclick="selectScenario('web')">1️⃣ Requête Web (DNS + Firewall + DMZ)</button>
+        <button class="scen-btn" id="btn-scen-dhcp" onclick="selectScenario('dhcp')">2️⃣ Démarrage PC (Attribution IP DHCP)</button>
+        <button class="scen-btn" id="btn-scen-vlan" onclick="selectScenario('vlan')">3️⃣ Inter-VLAN (Commercial ➔ Compta)</button>
+        <button class="scen-btn" id="btn-scen-attack" onclick="selectScenario('attack')">4️⃣ Sécurité (Attaque bloquée par Firewall)</button>
+        <button id="btn-next" onclick="nextStep()">▶️ Étape suivante</button>
+        <button id="btn-reset" onclick="resetSim()">🔄 Recommencer</button>
+    </div>
+
+    <div class="main-grid">
+        <!-- GAUCHE : SCHÉMA GLOBAL -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>🗺️ Topologie Complète de l'Infrastructure</span>
+                <span style="font-size:0.78rem; color:var(--accent-amber);">4 Sous-réseaux + Cœur de réseau + Internet</span>
+            </div>
+
+            <div class="topology-scroll"><div class="topology-canvas">
+                <!-- Zones -->
+                <div class="zone zone-vlan10">VLAN 10 : COMMERCIAL (192.168.10.0/24)</div>
+                <div class="zone zone-vlan20">VLAN 20 : COMPTABILITÉ (192.168.20.0/24)</div>
+                <div class="zone zone-core">CŒUR DE RÉSEAU & SÉCURITÉ</div>
+                <div class="zone zone-dmz">ZONE DMZ (172.16.0.0/24)</div>
+                <div class="zone zone-dc">DATA CENTER INTERNE (10.0.0.0/24)</div>
+
+                <!-- Câbles SVG -->
+                <svg class="cables">
+                    <!-- VLAN 10 vers Switch 1 -->
+                    <line class="cable" id="c-pc1-sw1" x1="9%" y1="18%" x2="23%" y2="27%" />
+                    <line class="cable" id="c-pc2-sw1" x1="9%" y1="36%" x2="23%" y2="27%" />
+                    <!-- VLAN 20 vers Switch 2 -->
+                    <line class="cable" id="c-pc3-sw2" x1="9%" y1="68%" x2="23%" y2="77%" />
+                    <line class="cable" id="c-pc4-sw2" x1="9%" y1="86%" x2="23%" y2="77%" />
+
+                    <!-- Switchs vers Routeur Central (50%, 50%) -->
+                    <line class="cable" id="c-sw1-rt" x1="23%" y1="27%" x2="50%" y2="50%" />
+                    <line class="cable" id="c-sw2-rt" x1="23%" y1="77%" x2="50%" y2="50%" />
+
+                    <!-- Internet (50%, 14%) -> Firewall (50%, 31%) -> Routeur (50%, 50%) -->
+                    <line class="cable" id="c-wan-fw" x1="50%" y1="14%" x2="50%" y2="31%" />
+                    <line class="cable" id="c-fw-rt" x1="50%" y1="31%" x2="50%" y2="50%" />
+
+                    <!-- Routeur (50%, 50%) -> Switch DMZ (76%, 27%) -> Serveurs DMZ -->
+                    <line class="cable" id="c-fw-swdmz" x1="50%" y1="31%" x2="76%" y2="27%" />
+                    <line class="cable" id="c-swdmz-web" x1="76%" y1="27%" x2="91%" y2="18%" />
+                    <line class="cable" id="c-swdmz-dns" x1="76%" y1="27%" x2="91%" y2="36%" />
+
+                    <!-- Routeur (50%, 50%) -> Switch DC (76%, 77%) -> Serveurs DC -->
+                    <line class="cable" id="c-fw-swdc" x1="50%" y1="31%" x2="76%" y2="77%" />
+                    <line class="cable" id="c-swdc-db" x1="76%" y1="77%" x2="91%" y2="68%" />
+                    <line class="cable" id="c-swdc-dhcp" x1="76%" y1="77%" x2="91%" y2="86%" />
+                </svg>
+
+                <!-- EQUIPEMENTS VLAN 10 -->
+                <div class="node" id="n-pc1" style="top: 18%; left: 9%;">
+                    <div class="node-icon">💻</div>
+                    <div class="node-title">PC-Com-1</div>
+                    <div class="node-ip">192.168.10.11</div>
+                    <div class="node-sub">MAC: A1:01</div>
+                </div>
+                <div class="node" id="n-pc2" style="top: 36%; left: 9%;">
+                    <div class="node-icon">💻</div>
+                    <div class="node-title">PC-Com-2</div>
+                    <div class="node-ip" id="ip-pc2">0.0.0.0 (Boot)</div>
+                    <div class="node-sub">MAC: A1:02</div>
+                </div>
+                <div class="node" id="n-sw1" style="top: 27%; left: 23%;">
+                    <div class="node-icon">🔀</div>
+                    <div class="node-title">Switch 1 (L2)</div>
+                    <div class="node-ip" style="color:var(--accent-blue)">VLAN 10</div>
+                    <div class="node-sub">24 Ports</div>
+                </div>
+
+                <!-- EQUIPEMENTS VLAN 20 -->
+                <div class="node" id="n-pc3" style="top: 68%; left: 9%;">
+                    <div class="node-icon">🖥️</div>
+                    <div class="node-title">PC-Compta-1</div>
+                    <div class="node-ip">192.168.20.15</div>
+                    <div class="node-sub">MAC: B2:01</div>
+                </div>
+                <div class="node" id="n-pc4" style="top: 86%; left: 9%;">
+                    <div class="node-icon">🖨️</div>
+                    <div class="node-title">Imprimante Réseau</div>
+                    <div class="node-ip">192.168.20.50</div>
+                    <div class="node-sub">MAC: B2:99</div>
+                </div>
+                <div class="node" id="n-sw2" style="top: 77%; left: 23%;">
+                    <div class="node-icon">🔀</div>
+                    <div class="node-title">Switch 2 (L2)</div>
+                    <div class="node-ip" style="color:var(--accent-green)">VLAN 20</div>
+                    <div class="node-sub">24 Ports</div>
+                </div>
+
+                <!-- CŒUR DE RÉSEAU -->
+                <div class="node" id="n-wan" style="top: 14%; left: 50%;">
+                    <div class="node-icon">☁️</div>
+                    <div class="node-title">Internet (WAN)</div>
+                    <div class="node-ip" style="color:var(--accent-red)">Réseau public</div>
+                    <div class="node-sub">Externe</div>
+                </div>
+                <div class="node" id="n-fw" style="top: 31%; left: 50%;">
+                    <div class="node-icon">🛡️</div>
+                    <div class="node-title">Pare-feu (Firewall)</div>
+                    <div class="node-ip">198.51.100.10</div>
+                    <div class="node-sub">IP publique</div>
+                </div>
+                <div class="node" id="n-rt" style="top: 50%; left: 50%; width: 130px;">
+                    <div class="node-icon">📡</div>
+                    <div class="node-title">Routeur Cœur (L3)</div>
+                    <div class="node-ip">Passerelle Inter-VLAN</div>
+                    <div class="node-sub">Routage & NAT</div>
+                </div>
+
+                <!-- ZONE DMZ -->
+                <div class="node" id="n-swdmz" style="top: 27%; left: 76%;">
+                    <div class="node-icon">🔀</div>
+                    <div class="node-title">Switch DMZ</div>
+                    <div class="node-ip" style="color:var(--accent-pink)">172.16.0.0</div>
+                    <div class="node-sub">Zone Exposée</div>
+                </div>
+                <div class="node" id="n-web" style="top: 18%; left: 91%;">
+                    <div class="node-icon">🌐</div>
+                    <div class="node-title">Serveur Web</div>
+                    <div class="node-ip">172.16.0.10</div>
+                    <div class="node-sub">Port TCP 443</div>
+                </div>
+                <div class="node" id="n-dns" style="top: 36%; left: 91%;">
+                    <div class="node-icon">📖</div>
+                    <div class="node-title">Serveur DNS</div>
+                    <div class="node-ip">172.16.0.53</div>
+                    <div class="node-sub">Port UDP 53</div>
+                </div>
+
+                <!-- DATA CENTER INTERNE -->
+                <div class="node" id="n-swdc" style="top: 77%; left: 76%;">
+                    <div class="node-icon">🔀</div>
+                    <div class="node-title">Switch Serveurs</div>
+                    <div class="node-ip" style="color:var(--accent-purple)">10.0.0.0</div>
+                    <div class="node-sub">Haute Vitesse</div>
+                </div>
+                <div class="node" id="n-db" style="top: 68%; left: 91%;">
+                    <div class="node-icon">🗄️</div>
+                    <div class="node-title">Serveur SQL (BDD)</div>
+                    <div class="node-ip">10.0.0.100</div>
+                    <div class="node-sub">Port TCP 3306</div>
+                </div>
+                <div class="node" id="n-dhcp" style="top: 86%; left: 91%;">
+                    <div class="node-icon">🏷️</div>
+                    <div class="node-title">Serveur DHCP</div>
+                    <div class="node-ip">10.0.0.67</div>
+                    <div class="node-sub">Port UDP 67</div>
+                </div>
+
+                <!-- PAQUET ANIMÉ -->
+                <div class="packet" id="packet">📦 Paquet</div>
+            </div></div>
+        </div>
+
+        <!-- DROITE : ANALYSEUR DE TRAME & LOGS -->
+        <div class="inspector-col">
+            <div class="panel">
+                <div class="panel-header">🔬 Analyseur de Paquet (Modèle OSI)</div>
+                <div class="osi-box">
+                    <div class="osi-row l7"><span><strong>L7 Application :</strong></span><span id="osi-l7">-</span></div>
+                    <div class="osi-row l4"><span><strong>L4 Transport :</strong></span><span id="osi-l4">-</span></div>
+                    <div class="osi-row l3"><span><strong>L3 Réseau (IP) :</strong></span><span id="osi-l3">-</span></div>
+                    <div class="osi-row l2"><span><strong>L2 Liaison (MAC) :</strong></span><span id="osi-l2">-</span></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">🛡️ Règles du Pare-feu (Firewall ACL)</div>
+                <div style="font-family:monospace; font-size:0.74rem; background:#050811; padding:8px; border-radius:6px;">
+                    <div style="color:var(--accent-green);">✅ AUTORISER : LAN ➔ DMZ (DNS:53, HTTPS:443)</div>
+                    <div style="color:var(--accent-green);">✅ AUTORISER : LAN ➔ DataCenter (DHCP:67, via relais)</div>
+                    <div style="color:var(--accent-green);">✅ AUTORISER : Internet ➔ Serveur Web (HTTPS:443, NAT)</div>
+                    <div style="color:var(--accent-green);">✅ AUTORISER : Serveur Web ➔ SQL (3306)</div>
+                    <div style="color:var(--accent-red);">❌ BLOQUER : Tout le reste (dont Internet ➔ SQL:3306)</div>
+                    <div style="color:var(--text-muted); margin-top:4px;">Inter-VLAN : filtré par l'ACL du routeur.</div>
+                </div>
+            </div>
+
+            <div class="panel" style="flex-grow: 1;">
+                <div class="panel-header">📟 Journal des Événements (Logs Réseau)</div>
+                <div class="log-console" id="log-console"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPLICATION PÉDAGOGIQUE -->
+    <div class="pedagogy-box" id="explanation"></div>
+
+    <script>
+const $ = id => document.getElementById(id);
+const packet = $('packet'), btnNext = $('btn-next');
+
+const positions = {
+  pc1:[9,18], pc2:[9,36], sw1:[23,27], pc3:[9,68], pc4:[9,86], sw2:[23,77],
+  wan:[50,14], fw:[50,31], rt:[50,50], swdmz:[76,27], web:[91,18], dns:[91,36],
+  swdc:[76,77], db:[91,68], dhcp:[91,86]
+};
+
+/* Adresses MAC (abrégées) des interfaces. Les switchs ne les modifient pas. */
+const hostMac = { pc1:'A1:01', pc2:'A1:02', pc3:'B2:01', web:'D1:10', dns:'D1:53', dhcp:'C1:67', db:'C1:99', wan:'E0:01 (FAI)' };
+const rtMac = { sw1:'0C:10', sw2:'0C:20', fw:'0C:01' };
+const fwMac = { rt:'F0:01', swdmz:'F0:02', swdc:'F0:03', wan:'F0:04' };
+const isSwitch = n => n.startsWith('sw');
+
+/* MAC source et destination sur le segment path[i] ➔ path[i+1] */
+function macs(path, i, broadcast) {
+  let a = i, b = i + 1;
+  while (a > 0 && isSwitch(path[a])) a--;
+  while (b < path.length - 1 && isSwitch(path[b])) b++;
+  const of = (k, neighbour) => k === 'rt' ? rtMac[neighbour] : k === 'fw' ? fwMac[neighbour] : hostMac[k];
+  const src = of(path[a], path[a + 1]);
+  const dst = broadcast ? 'FF:FF (broadcast)' : of(path[b], path[b - 1]);
+  return `${src} ➔ ${dst}`;
+}
+
+const reverse = p => [...p].reverse();
+const toDns = ['pc1','sw1','rt','fw','swdmz','dns'];
+const toWeb = ['pc1','sw1','rt','fw','swdmz','web'];
+const dhcpLan = ['pc2','sw1','rt'];
+const dhcpDc = ['rt','fw','swdc','dhcp'];
+const leg = (path, l7, l4, l3, extra = {}) => ({ path, l7, l4, l3, ...extra });
+
+const scenarios = {
+  web: {
+    intro: `👋 <strong>Scénario 1 (Requête Web) :</strong> <code>PC-Com-1</code> ouvre <code>intranet.dz</code> : résolution <strong>DNS</strong> puis connexion <strong>HTTPS</strong> vers la <strong>DMZ</strong>, à travers le pare-feu. Observe la ligne L2 : les MAC changent au routeur et au pare-feu, pas les IP.`,
+    steps: [
+      { legs:[leg(toDns,'DNS : intranet.dz ?','UDP ➔ port 53','192.168.10.11 ➔ 172.16.0.53')],
+        label:'📖 intranet.dz ?', who:'PC-Com-1', log:'Demande l\'IP de "intranet.dz" au serveur DNS.',
+        text:`<strong>Étape 1 (Requête DNS) :</strong> le PC ne connaît que le nom. La requête passe par le switch, le routeur, le <strong>pare-feu</strong> (port 53 autorisé) puis arrive au serveur DNS en DMZ.` },
+      { legs:[leg(reverse(toDns),'Réponse : 172.16.0.10','UDP port 53 ➔ client','172.16.0.53 ➔ 192.168.10.11')],
+        label:'✅ 172.16.0.10', who:'Serveur DNS', log:'intranet.dz = 172.16.0.10, réponse reçue par PC-Com-1.',
+        text:`<strong>Étape 2 (Réponse DNS) :</strong> le serveur DNS renvoie l'IP du serveur Web jusqu'au PC. Le pare-feu laisse passer la réponse, car il suit l'état de la connexion.` },
+      { legs:[leg(toWeb,'HTTPS GET /accueil','TCP ➔ port 443','192.168.10.11 ➔ 172.16.0.10')],
+        label:'🔒 GET /accueil', who:'PC-Com-1', log:'Requête HTTPS vers 172.16.0.10:443.',
+        text:`<strong>Étape 3 (Requête HTTPS) :</strong> le pare-feu vérifie la règle « LAN ➔ DMZ, port 443 » et laisse passer. (La poignée de main TCP et TLS n'est pas détaillée ici.)` },
+      { focus:['web'], who:'Serveur Web', log:'Génération de la page.',
+        text:`<strong>Étape 4 (Traitement) :</strong> le serveur Web prépare la page. La <strong>DMZ</strong> isole les serveurs exposés du réseau interne.` },
+      { legs:[leg(reverse(toWeb),'HTTP 200 OK (HTML/CSS)','TCP port 443 ➔ client','172.16.0.10 ➔ 192.168.10.11')],
+        label:'🎉 Page OK', who:'PC-Com-1', log:'Page intranet.dz affichée.',
+        text:`🎉 <strong>Étape 5 (Affichage) :</strong> la réponse fait le chemin inverse et la page s'affiche.` }
+    ]
+  },
+  dhcp: {
+    intro: `👋 <strong>Scénario 2 (DHCP) :</strong> <code>PC-Com-2</code> démarre sans adresse IP. Suis les quatre messages <strong>DORA</strong> : Discover, Offer, Request, ACK.`,
+    steps: [
+      { legs:[leg(dhcpLan,'DHCP Discover','UDP 68 ➔ 67','0.0.0.0 ➔ 255.255.255.255',{broadcast:true}),
+              leg(dhcpDc,'Discover relayé (giaddr 192.168.10.1)','UDP 67 ➔ 67','192.168.10.1 ➔ 10.0.0.67')],
+        label:'📢 DISCOVER', who:'PC-Com-2', log:'Discover en broadcast, relayé par le routeur.',
+        text:`<strong>D (Discover) :</strong> le PC diffuse un appel. Un routeur ne transmet pas les broadcasts : il joue le rôle de <strong>relais DHCP</strong> (<code>ip helper-address 10.0.0.67</code>) et envoie la demande en unicast au serveur.` },
+      { legs:[leg(reverse(dhcpDc),'DHCP Offer : 192.168.10.12','UDP 67 ➔ 67','10.0.0.67 ➔ 192.168.10.1'),
+              leg(reverse(dhcpLan),'Offer : 192.168.10.12','UDP 67 ➔ 68','192.168.10.1 ➔ 255.255.255.255',{broadcast:true})],
+        label:'🏷️ OFFER .12', who:'Serveur DHCP', log:'Propose 192.168.10.12, masque, passerelle et DNS.',
+        text:`<strong>O (Offer) :</strong> grâce à l'adresse du relais, le serveur choisit une IP dans le pool du VLAN 10. L'offre revient jusqu'au PC (diffusée ici ; elle peut aussi être envoyée en unicast).` },
+      { legs:[leg(dhcpLan,'DHCP Request : je prends .12','UDP 68 ➔ 67','0.0.0.0 ➔ 255.255.255.255',{broadcast:true}),
+              leg(dhcpDc,'Request relayé','UDP 67 ➔ 67','192.168.10.1 ➔ 10.0.0.67')],
+        label:'🙋 REQUEST', who:'PC-Com-2', log:'Demande officiellement 192.168.10.12.',
+        text:`<strong>R (Request) :</strong> le PC accepte l'offre. Il diffuse encore, car il n'a pas le droit d'utiliser l'IP avant la confirmation.` },
+      { legs:[leg(reverse(dhcpDc),'DHCP ACK','UDP 67 ➔ 67','10.0.0.67 ➔ 192.168.10.1'),
+              leg(reverse(dhcpLan),'ACK : bail accordé','UDP 67 ➔ 68','192.168.10.1 ➔ 255.255.255.255',{broadcast:true})],
+        label:'✅ ACK', who:'Serveur DHCP', log:'Bail confirmé : 192.168.10.12.',
+        done:() => $('ip-pc2').textContent = '192.168.10.12',
+        text:`🎉 <strong>A (ACK) :</strong> le serveur confirme le bail et <code>PC-Com-2</code> configure sa carte réseau avec <strong>192.168.10.12</strong>.` }
+    ]
+  },
+  vlan: {
+    intro: `👋 <strong>Scénario 3 (Inter-VLAN) :</strong> deux PC de VLAN différents doivent passer par le <strong>Routeur Cœur</strong> pour communiquer.`,
+    steps: [
+      { legs:[leg(['pc1','sw1'],'Partage de fichier (SMB)','TCP ➔ port 445','192.168.10.11 ➔ 192.168.20.15')],
+        from:['pc1','sw1','rt'], label:'📄 Facture.pdf', who:'PC-Com-1', log:'Envoie un fichier vers 192.168.20.15.',
+        text:`<strong>Étape 1 :</strong> la destination est dans un autre réseau, donc le PC adresse la trame à la MAC de sa <strong>passerelle</strong>, tout en gardant l'IP du PC de la compta.` },
+      { legs:[leg(['sw1','rt'],'Partage de fichier (SMB)','TCP ➔ port 445','192.168.10.11 ➔ 192.168.20.15')],
+        from:['pc1','sw1','rt'], label:'📡 VLAN 10 ➔ 20', who:'Routeur Cœur', log:'ACL du routeur vérifiée : autorisé.',
+        text:`<strong>Étape 2 (Routage) :</strong> le routeur lit l'IP de destination, applique son <strong>ACL</strong> et route vers le VLAN 20. Ce trafic ne traverse pas le pare-feu.` },
+      { legs:[leg(['rt','sw2','pc3'],'Partage de fichier (SMB)','TCP ➔ port 445','192.168.10.11 ➔ 192.168.20.15')],
+        label:'✅ Facture.pdf', who:'PC-Compta-1', log:'Facture.pdf reçue.',
+        text:`🎉 <strong>Étape 3 (Livraison) :</strong> nouvelle trame, nouvelles MAC, mêmes IP. La segmentation en VLAN limite aussi les diffusions.` }
+    ]
+  },
+  attack: {
+    intro: `👋 <strong>Scénario 4 (Sécurité) :</strong> un attaquant sur Internet vise le port SQL (3306) de l'IP publique de l'entreprise.`,
+    steps: [
+      { focus:['wan'], label:'☠️ Port 3306 ?', danger:true, who:'Internet', log:'203.0.113.66 tente de joindre 198.51.100.10:3306.',
+        text:`<strong>Étape 1 (Tentative) :</strong> depuis Internet, l'adresse privée <code>10.0.0.100</code> est injoignable. L'attaquant <code>203.0.113.66</code> teste donc l'IP publique <code>198.51.100.10</code>.` },
+      { legs:[leg(['wan','fw'],'Connexion SQL non sollicitée','TCP ➔ port 3306','203.0.113.66 ➔ 198.51.100.10')],
+        label:'🛑 BLOQUÉ', danger:true, blocked:true, who:'Pare-feu', log:'Aucune règle n\'autorise ce flux : paquet détruit (DROP).',
+        text:`🛡️ <strong>Étape 2 (Blocage) :</strong> le pare-feu applique sa règle par défaut : tout ce qui n'est pas autorisé est refusé. Attention : cela ne protège pas contre une <strong>injection SQL</strong> passant par le site Web en HTTPS. Il faut aussi des requêtes paramétrées et, au besoin, un WAF.` }
+    ]
+  }
+};
+
+let current = 'web', step = 0, run = 0;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function clearVisuals() {
+  document.querySelectorAll('.node').forEach(n => n.classList.remove('active-node','blocked-node'));
+  document.querySelectorAll('.cable').forEach(c => c.classList.remove('active-cable','blocked-cable'));
+  packet.classList.remove('danger');
+}
+const mark = (k, cls = 'active-node') => $('n-' + k).classList.add(cls);
+const cable = (a, b) => $(`c-${a}-${b}`) || $(`c-${b}-${a}`);
+function place(k) { packet.style.left = positions[k][0] + '%'; packet.style.top = positions[k][1] + '%'; }
+function setOSI(l7 = '-', l4 = '-', l3 = '-', l2 = '-') {
+  $('osi-l7').textContent = l7; $('osi-l4').textContent = l4;
+  $('osi-l3').textContent = l3; $('osi-l2').textContent = l2;
+}
+
+async function nextStep() {
+  const sc = scenarios[current], s = sc.steps[step];
+  if (!s) return;
+  step++;
+  const token = ++run;
+  btnNext.disabled = true;
+  clearVisuals();
+  $('explanation').innerHTML = s.text;
+  packet.textContent = s.label || '';
+  packet.style.display = s.label ? 'block' : 'none';
+  if (s.danger) packet.classList.add('danger');
+  (s.focus || []).forEach(k => mark(k));
+  if (s.focus) { setOSI(); if (s.label) place(s.focus[0]); }
+
+  for (const l of s.legs || []) {
+    /* placement immédiat au départ, sans animation */
+    packet.style.transition = 'none';
+    place(l.path[0]);
+    void packet.offsetWidth;
+    packet.style.transition = '';
+    mark(l.path[0]);
+    for (let i = 0; i < l.path.length - 1; i++) {
+      const a = l.path[i], b = l.path[i + 1];
+      /* pour l'étape 2 Inter-VLAN, les MAC sont calculées sur le segment complet */
+      const full = s.from || l.path, j = full.indexOf(a);
+      setOSI(l.l7, l.l4, l.l3, macs(full, j, l.broadcast));
+      cable(a, b).classList.add('active-cable');
+      await wait(40);
+      if (token !== run) return;
+      place(b);
+      await wait(600);
+      if (token !== run) return;
+      mark(b);
+    }
+  }
+  if (s.blocked) {
+    document.querySelectorAll('.active-cable').forEach(c => c.classList.replace('active-cable','blocked-cable'));
+    ['wan','fw'].forEach(k => { $('n-' + k).classList.remove('active-node'); mark(k, 'blocked-node'); });
+  }
+  if (s.done) s.done();
+  $('log-console').insertAdjacentHTML('beforeend', `<div class="log-entry"><span class="log-time">[Étape ${step}]</span> <strong>${s.who}:</strong> ${s.log}</div>`);
+  $('log-console').scrollTop = $('log-console').scrollHeight;
+  btnNext.disabled = step >= sc.steps.length;
+}
+
+function resetSim() {
+  run++; step = 0;
+  btnNext.disabled = false;
+  clearVisuals();
+  packet.style.display = 'none';
+  $('ip-pc2').textContent = '0.0.0.0 (Boot)';
+  setOSI();
+  $('log-console').innerHTML = '';
+  $('explanation').innerHTML = scenarios[current].intro + ' Clique sur <strong>« Étape suivante »</strong>.';
+}
+
+function selectScenario(name) {
+  current = name;
+  document.querySelectorAll('.scen-btn').forEach(b => b.classList.toggle('active', b.id === 'btn-scen-' + name));
+  resetSim();
+}
+
+resetSim();
+</script>
+
+</body>
+</html>

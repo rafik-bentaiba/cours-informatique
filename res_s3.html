@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP Réseau : Configurer une Adresse IP et Tester avec Ping</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --card-bg: #111827;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #4ade80;
+            --accent-amber: #fbbf24;
+            --accent-purple: #c084fc;
+            --accent-red: #f87171;
+            --border-color: #1f2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 16px;
+            line-height: 1.45;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        header h1 {
+            color: var(--accent-blue);
+            font-size: 1.7rem;
+            margin-bottom: 4px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        /* Rappel théorique rapide en bandeau */
+        .cheat-sheet {
+            max-width: 1450px;
+            margin: 0 auto 16px;
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 10px;
+            padding: 10px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            gap: 12px;
+            font-size: 0.85rem;
+        }
+
+        .cheat-item strong {
+            color: var(--accent-amber);
+        }
+
+        /* Grille principale */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr 1.15fr;
+            gap: 16px;
+            max-width: 1450px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1150px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--card-bg);
+            border: 1px solid #374151;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #374151;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Colonne 1 : Schéma cliquable */
+        .topo-box {
+            position: relative;
+            background: #050811;
+            border: 1px solid #1f2937;
+            border-radius: 10px;
+            height: 360px;
+            margin-bottom: 12px;
+        }
+
+        svg.wires {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+        }
+
+        line.wire {
+            stroke: #334155;
+            stroke-width: 3;
+            transition: stroke 0.3s;
+        }
+
+        line.wire.ping-ok {
+            stroke: var(--accent-green);
+            stroke-width: 5;
+            stroke-dasharray: 8;
+            animation: dash 0.6s linear infinite;
+        }
+
+        line.wire.ping-fail {
+            stroke: var(--accent-red);
+            stroke-width: 5;
+        }
+
+        @keyframes dash {
+            to { stroke-dashoffset: -16; }
+        }
+
+        .pc-node {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            background: #161f33;
+            border: 2px solid #374151;
+            border-radius: 10px;
+            padding: 7px 9px;
+            text-align: center;
+            width: 126px;
+            cursor: pointer;
+            transition: all 0.2s;
+            z-index: 2;
+        }
+
+        .pc-node:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .pc-node.selected {
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.35);
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+
+        .pc-node.infra {
+            cursor: default;
+            border-style: dashed;
+        }
+
+        .node-icon { font-size: 1.4rem; }
+        .node-name { font-weight: bold; font-size: 0.8rem; }
+        .node-ip-tag { font-family: monospace; font-size: 0.7rem; color: var(--accent-green); margin-top: 2px; }
+
+        /* Checklist Objectifs TP */
+        .missions-list {
+            list-style: none;
+            font-size: 0.84rem;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .mission-item {
+            background: #090d16;
+            padding: 7px 10px;
+            border-radius: 6px;
+            border-left: 3px solid #475569;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mission-item.done {
+            border-left-color: var(--accent-green);
+            color: var(--accent-green);
+            background: rgba(74, 222, 128, 0.08);
+        }
+
+        /* Colonne 2 : Formulaire Carte Réseau (TCP/IPv4) */
+        .nic-window {
+            background: #090d16;
+            border: 1px solid #374151;
+            border-radius: 10px;
+            padding: 14px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background: #111827;
+            color: var(--accent-blue);
+            font-family: 'Consolas', monospace;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent-amber);
+        }
+
+        .binary-preview {
+            font-family: monospace;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .btn-apply {
+            width: 100%;
+            padding: 10px;
+            background: var(--accent-blue);
+            color: #090d16;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-apply:hover {
+            background: #7dd3fc;
+        }
+
+        .status-toast {
+            margin-top: 10px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            display: none;
+        }
+
+        /* Colonne 3 : Terminal CMD & Diagnostic */
+        .terminal-window {
+            background: #000000;
+            border: 2px solid #374151;
+            border-radius: 8px;
+            padding: 12px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.82rem;
+            color: #e2e8f0;
+            height: 295px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+        }
+
+        .cmd-line { margin-bottom: 6px; }
+        .cmd-prompt { color: var(--accent-green); font-weight: bold; }
+        .cmd-ok { color: var(--accent-green); }
+        .cmd-err { color: var(--accent-red); }
+        .cmd-warn { color: var(--accent-amber); }
+
+        .quick-tests {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .test-btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        button.cmd-btn {
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid #374151;
+            background: #161f33;
+            color: var(--text-main);
+            font-family: monospace;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        button.cmd-btn:hover {
+            border-color: var(--accent-green);
+            background: rgba(74, 222, 128, 0.12);
+        }
+
+        /* Boîte explication diagnostic en bas */
+        .diag-box {
+            max-width: 1450px;
+            margin: 14px auto 0;
+            background: var(--card-bg);
+            border-left: 5px solid var(--accent-amber);
+            padding: 14px 18px;
+            border-radius: 8px;
+            font-size: 0.94rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🛠️ Atelier Pratique : Configurer une Adresse IP et Tester le Réseau</h1>
+        <p>Clique sur un <strong>PC</strong>, configure sa carte réseau (IP, Masque, Passerelle), puis utilise le terminal <strong>Ping</strong> pour vérifier que ça marche !</p>
+    </header>
+
+    <!-- RAPPEL DE COURS -->
+    <div class="cheat-sheet">
+        <div class="cheat-item">📌 <strong>Réseau Local (LAN) :</strong> <code>192.168.1.0</code></div>
+        <div class="cheat-item">🎭 <strong>Masque :</strong> <code>255.255.255.0</code> (Les 3 premiers nombres doivent être identiques : <code>192.168.1.X</code>)</div>
+        <div class="cheat-item">🔢 <strong>Plage valide pour X :</strong> de <code>1</code> à <code>254</code> (interdit : <code>.0</code> et <code>.255</code>, et pas de doublons !)</div>
+        <div class="cheat-item">🚪 <strong>Passerelle (Routeur) :</strong> <code>192.168.1.1</code> (Indispensable pour sortir vers le Serveur <code>10.0.0.50</code>)</div>
+    </div>
+
+    <div class="workspace-grid">
+        <!-- COLONNE 1 : TOPOLOGIE & MISSIONS -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>1️⃣ Choisis un PC sur le schéma</span>
+                <span style="font-size:0.75rem; color:var(--accent-amber);">Clique pour configurer</span>
+            </div>
+
+            <div class="topo-box">
+                <svg class="wires">
+                    <line class="wire" id="w-pc1-sw" x1="20%" y1="22%" x2="48%" y2="50%" />
+                    <line class="wire" id="w-pc2-sw" x1="20%" y1="52%" x2="48%" y2="50%" />
+                    <line class="wire" id="w-pc3-sw" x1="20%" y1="82%" x2="48%" y2="50%" />
+                    <line class="wire" id="w-sw-rt"  x1="48%" y1="50%" x2="78%" y2="30%" />
+                    <line class="wire" id="w-rt-srv" x1="78%" y1="30%" x2="78%" y2="76%" />
+                </svg>
+
+                <!-- PC 1 -->
+                <div class="pc-node selected" id="node-pc1" style="top: 22%; left: 20%;" onclick="selectPC('pc1')">
+                    <div class="node-icon">💻</div>
+                    <div class="node-name">PC 1 (Admin)</div>
+                    <div class="node-ip-tag" id="tag-pc1">192.168.1.10</div>
+                </div>
+
+                <!-- PC 2 -->
+                <div class="pc-node" id="node-pc2" style="top: 52%; left: 20%;" onclick="selectPC('pc2')">
+                    <div class="node-icon">💻</div>
+                    <div class="node-name">PC 2 (Stagiaire)</div>
+                    <div class="node-ip-tag" id="tag-pc2" style="color:var(--accent-red);">Non configuré</div>
+                </div>
+
+                <!-- PC 3 -->
+                <div class="pc-node" id="node-pc3" style="top: 82%; left: 20%;" onclick="selectPC('pc3')">
+                    <div class="node-icon">💻</div>
+                    <div class="node-name">PC 3 (Erreur IP)</div>
+                    <div class="node-ip-tag" id="tag-pc3" style="color:var(--accent-amber);">192.168.5.30</div>
+                </div>
+
+                <!-- Switch -->
+                <div class="pc-node infra" style="top: 50%; left: 48%; width:105px;">
+                    <div class="node-icon">🔀</div>
+                    <div class="node-name">Switch</div>
+                    <div class="node-ip-tag" style="color:var(--accent-blue);">LAN</div>
+                </div>
+
+                <!-- Routeur -->
+                <div class="pc-node infra" style="top: 30%; left: 78%;">
+                    <div class="node-icon">📡</div>
+                    <div class="node-name">Routeur</div>
+                    <div class="node-ip-tag">192.168.1.1</div>
+                </div>
+
+                <!-- Serveur -->
+                <div class="pc-node infra" style="top: 76%; left: 78%;">
+                    <div class="node-icon">🗄️</div>
+                    <div class="node-name">Serveur Web</div>
+                    <div class="node-ip-tag" style="color:var(--accent-purple);">10.0.0.50</div>
+                </div>
+            </div>
+
+            <div style="font-weight:bold; font-size:0.85rem; margin-bottom:6px; color:var(--text-muted);">🎯 Objectifs du TP à valider :</div>
+            <ul class="missions-list">
+                <li class="mission-item" id="m-1">⬜ 1. Donner une IP valide à <strong>PC 2</strong> et réussir un <code>ping 192.168.1.10</code> (PC 1).</li>
+                <li class="mission-item" id="m-2">⬜ 2. Réussir un <code>ping 10.0.0.50</code> (Serveur) depuis <strong>PC 2</strong> (nécessite la passerelle !).</li>
+                <li class="mission-item" id="m-3">⬜ 3. Corriger l'erreur réseau de <strong>PC 3</strong> et réussir un <code>ping</code> vers PC 1.</li>
+            </ul>
+        </div>
+
+        <!-- COLONNE 2 : PROPRIÉTÉS TCP/IPv4 -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>2️⃣ Propriétés TCP/IPv4 : <strong id="form-pc-title" style="color:var(--accent-amber)">PC 1 (Admin)</strong></span>
+            </div>
+
+            <div class="nic-window">
+                <div>
+                    <div class="form-group">
+                        <label>Adresse IPv4 :</label>
+                        <input type="text" id="inp-ip" placeholder="ex: 192.168.1.20" oninput="updateBinaryPreview()">
+                        <div class="binary-preview" id="bin-ip">Structure : [Partie Réseau] . [Partie Hôte]</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Masque de sous-réseau :</label>
+                        <input type="text" id="inp-mask" placeholder="ex: 255.255.255.0" oninput="updateBinaryPreview()">
+                        <div class="binary-preview" id="bin-mask">255.255.255.0 = 3 octets réseau, 1 octet machine</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Passerelle par défaut (Default Gateway) :</label>
+                        <input type="text" id="inp-gw" placeholder="ex: 192.168.1.1">
+                        <div class="binary-preview">Adresse IP interne du Routeur pour accéder aux autres réseaux</div>
+                    </div>
+                </div>
+
+                <div>
+                    <button class="btn-apply" onclick="saveConfig()">💾 Enregistrer la configuration IP</button>
+                    <div class="status-toast" id="save-toast"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLONNE 3 : TERMINAL CMD & TESTS -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>3️⃣ Invite de commandes (CMD) de <strong id="cmd-pc-title" style="color:var(--accent-green)">PC 1</strong></span>
+                <button onclick="clearTerminal()" style="background:none; border:1px solid #374151; color:#94a3b8; padding:2px 8px; border-radius:4px; cursor:pointer; font-size:0.75rem;">Effacer</button>
+            </div>
+
+            <div class="terminal-window" id="terminal"></div>
+
+            <div class="quick-tests">
+                <div style="font-size:0.8rem; color:var(--text-muted); font-weight:bold;">🧪 Lancer un test depuis le PC sélectionné :</div>
+                <div class="test-btn-row">
+                    <button class="cmd-btn" onclick="runIpconfig()">🔍 ipconfig (Vérifier mon IP)</button>
+                    <button class="cmd-btn" onclick="runPing('192.168.1.10', 'PC 1')">📶 ping 192.168.1.10 (PC 1)</button>
+                    <button class="cmd-btn" onclick="runPingTargetPC('pc2')">📶 ping PC 2</button>
+                    <button class="cmd-btn" onclick="runPingTargetPC('pc3')">📶 ping PC 3</button>
+                </div>
+                <button class="cmd-btn" style="border-color:var(--accent-purple);" onclick="runPing('10.0.0.50', 'Serveur Web')">🌍 ping 10.0.0.50 (Tester la sortie vers le Serveur Web)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIAGNOSTIC PÉDAGOGIQUE -->
+    <div class="diag-box" id="diag-box">
+        💡 <strong>Comment faire :</strong>
+        1) Clique sur <strong>PC 2 (Stagiaire)</strong> à gauche.
+        2) Au centre, tape l'IP <code>192.168.1.20</code>, le masque <code>255.255.255.0</code> et la passerelle <code>192.168.1.1</code> puis clique sur <strong>Enregistrer</strong>.
+        3) À droite, clique sur <strong>ping 192.168.1.10</strong> puis <strong>ping 10.0.0.50</strong> pour vérifier que la liaison fonctionne !
+    </div>
+
+    <script>
+        // État initial des 3 PC
+        const pcs = {
+            pc1: {
+                name: "PC 1 (Admin)",
+                short: "PC 1",
+                ip: "192.168.1.10",
+                mask: "255.255.255.0",
+                gw: "192.168.1.1",
+                wire: "w-pc1-sw"
+            },
+            pc2: {
+                name: "PC 2 (Stagiaire)",
+                short: "PC 2",
+                ip: "",
+                mask: "",
+                gw: "",
+                wire: "w-pc2-sw"
+            },
+            pc3: {
+                name: "PC 3 (Erreur IP)",
+                short: "PC 3",
+                ip: "192.168.5.30", // Mauvais sous-réseau volontaire pour exercice !
+                mask: "255.255.255.0",
+                gw: "192.168.1.1",
+                wire: "w-pc3-sw"
+            }
+        };
+
+        let selectedId = 'pc1';
+        const missionsDone = { m1: false, m2: false, m3: false };
+        const terminal = document.getElementById('terminal');
+        const diagBox = document.getElementById('diag-box');
+
+        function isValidIPv4(ip) {
+            const parts = ip.trim().split('.');
+            if (parts.length !== 4) return false;
+            return parts.every(p => /^\d+$/.test(p) && Number(p) >= 0 && Number(p) <= 255);
+        }
+
+        function selectPC(id) {
+            selectedId = id;
+            document.querySelectorAll('.pc-node').forEach(n => n.classList.remove('selected'));
+            document.getElementById(`node-${id}`).classList.add('selected');
+
+            const pc = pcs[id];
+            document.getElementById('form-pc-title').textContent = pc.name;
+            document.getElementById('cmd-pc-title').textContent = pc.short;
+            document.getElementById('inp-ip').value = pc.ip;
+            document.getElementById('inp-mask').value = pc.mask;
+            document.getElementById('inp-gw').value = pc.gw;
+            document.getElementById('save-toast').style.display = 'none';
+            updateBinaryPreview();
+            clearWires();
+        }
+
+        function updateBinaryPreview() {
+            const ip = document.getElementById('inp-ip').value.trim();
+            const binIpEl = document.getElementById('bin-ip');
+            if (isValidIPv4(ip)) {
+                const octets = ip.split('.');
+                binIpEl.innerHTML = `Réseau : <strong style="color:#38bdf8">${octets[0]}.${octets[1]}.${octets[2]}</strong> | Machine (Hôte) : <strong style="color:#fbbf24">.${octets[3]}</strong>`;
+            } else {
+                binIpEl.textContent = "Format attendu : 4 nombres entre 0 et 255 séparés par des points";
+            }
+        }
+
+        function saveConfig() {
+            const ip = document.getElementById('inp-ip').value.trim();
+            const mask = document.getElementById('inp-mask').value.trim();
+            const gw = document.getElementById('inp-gw').value.trim();
+            const toast = document.getElementById('save-toast');
+
+            if (!isValidIPv4(ip) || !isValidIPv4(mask)) {
+                toast.style.display = 'block';
+                toast.style.background = 'rgba(248, 113, 113, 0.15)';
+                toast.style.color = '#f87171';
+                toast.innerHTML = "❌ <strong>Erreur de syntaxe :</strong> L'adresse IP et le Masque doivent contenir 4 nombres valides (ex: <code>192.168.1.20</code>).";
+                return;
+            }
+
+            if (gw !== "" && !isValidIPv4(gw)) {
+                toast.style.display = 'block';
+                toast.style.background = 'rgba(248, 113, 113, 0.15)';
+                toast.style.color = '#f87171';
+                toast.innerHTML = "❌ <strong>Passerelle invalide :</strong> Laisse vide ou mets une IP valide (<code>192.168.1.1</code>).";
+                return;
+            }
+
+            pcs[selectedId].ip = ip;
+            pcs[selectedId].mask = mask;
+            pcs[selectedId].gw = gw;
+
+            const tag = document.getElementById(`tag-${selectedId}`);
+            tag.textContent = ip;
+            tag.style.color = '#4ade80';
+
+            toast.style.display = 'block';
+            toast.style.background = 'rgba(74, 222, 128, 0.15)';
+            toast.style.color = '#4ade80';
+            toast.innerHTML = `✅ Paramètres enregistrés sur <strong>${pcs[selectedId].short}</strong> ! Lance maintenant un <code>ping</code> à droite pour tester.`;
+        }
+
+        function clearWires() {
+            document.querySelectorAll('.wire').forEach(w => w.classList.remove('ping-ok', 'ping-fail'));
+        }
+
+        function printCmd(html) {
+            terminal.innerHTML += `<div class="cmd-line">${html}</div>`;
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function clearTerminal() {
+            terminal.innerHTML = '';
+        }
+
+        function runIpconfig() {
+            const pc = pcs[selectedId];
+            printCmd(`<span class="cmd-prompt">C:\\${pc.short}></span> ipconfig`);
+            if (!pc.ip) {
+                printCmd(`<span class="cmd-err">Carte Ethernet : Aucune adresse IP configurée (0.0.0.0)</span>`);
+                diagBox.innerHTML = `⚠️ <strong>Diagnostic :</strong> <code>${pc.short}</code> n'a pas encore d'adresse IP. Remplis le formulaire au centre et clique sur <strong>Enregistrer</strong>.`;
+            } else {
+                printCmd(`Carte Ethernet Réseau Local :<br>
+                &nbsp;&nbsp;Adresse IPv4 . . . . . . : <strong>${pc.ip}</strong><br>
+                &nbsp;&nbsp;Masque de sous-réseau . : <strong>${pc.mask}</strong><br>
+                &nbsp;&nbsp;Passerelle par défaut . : <strong>${pc.gw || '(Aucune)'}</strong>`);
+            }
+        }
+
+        function runPingTargetPC(targetId) {
+            const target = pcs[targetId];
+            if (!target.ip) {
+                printCmd(`<span class="cmd-prompt">C:\\${pcs[selectedId].short}></span> ping ${target.short}`);
+                printCmd(`<span class="cmd-err">Impossible de pinger ${target.short} : ce PC n'a pas encore d'adresse IP !</span>`);
+                return;
+            }
+            runPing(target.ip, target.short);
+        }
+
+        function runPing(destIP, destLabel) {
+            clearWires();
+            const src = pcs[selectedId];
+            printCmd(`<span class="cmd-prompt">C:\\${src.short}></span> ping ${destIP} <span style="color:#64748b">(${destLabel})</span>`);
+
+            // 1. Vérifier si le PC source a une IP
+            if (!src.ip || !src.mask) {
+                printCmd(`<span class="cmd-err">PING: échec de la transmission. Défaillance générale (Carte réseau non configurée).</span>`);
+                diagBox.innerHTML = `❌ <strong>Échec :</strong> Tu dois d'abord attribuer une IP et un Masque à <strong>${src.short}</strong> avant de pouvoir envoyer un ping.`;
+                return;
+            }
+
+            const oct = src.ip.split('.').map(Number);
+
+            // 2. Vérifier adresses réservées (.0 réseau, .255 broadcast, .1 routeur)
+            if (oct[3] === 0 || oct[3] === 255) {
+                document.getElementById(src.wire).classList.add('ping-fail');
+                printCmd(`<span class="cmd-err">Erreur : ${src.ip} est une adresse réservée (${oct[3] === 0 ? 'Adresse Réseau' : 'Broadcast'}) !</span>`);
+                diagBox.innerHTML = `❌ <strong>Adresse interdite :</strong> Le dernier nombre d'une IP (l'hôte) ne peut jamais être <strong>0</strong> (réseau) ni <strong>255</strong> (diffusion). Choisis un nombre entre <strong>1 et 254</strong>.`;
+                return;
+            }
+
+            if (src.ip === "192.168.1.1") {
+                document.getElementById(src.wire).classList.add('ping-fail');
+                printCmd(`<span class="cmd-err">Conflit d'adresse IP détecté avec le Routeur (192.168.1.1) !</span>`);
+                diagBox.innerHTML = `❌ <strong>Conflit IP :</strong> <code>192.168.1.1</code> est déjà prise par le <strong>Routeur</strong> ! Choisis un autre numéro (ex: <code>192.168.1.20</code>).`;
+                return;
+            }
+
+            // 3. Vérifier conflit IP avec un autre PC
+            for (const key in pcs) {
+                if (key !== selectedId && pcs[key].ip === src.ip) {
+                    document.getElementById(src.wire).classList.add('ping-fail');
+                    printCmd(`<span class="cmd-err">Conflit d'adresse IP ! ${pcs[key].short} utilise déjà ${src.ip}.</span>`);
+                    diagBox.innerHTML = `❌ <strong>Conflit d'IP :</strong> Deux machines ne peuvent jamais avoir la même adresse IP sur un réseau ! Change le dernier chiffre de <strong>${src.short}</strong>.`;
+                    return;
+                }
+            }
+
+            // 4. Vérifier le masque et l'appartenance au réseau 192.168.1.x
+            if (src.mask !== "255.255.255.0") {
+                document.getElementById(src.wire).classList.add('ping-fail');
+                printCmd(`<span class="cmd-err">Délai d'attente de la demande dépassé (Masque de sous-réseau incompatible).</span>`);
+                diagBox.innerHTML = `❌ <strong>Erreur de Masque :</strong> Utilise le masque standard <code>255.255.255.0</code> pour être dans le même sous-réseau que les autres PC.`;
+                return;
+            }
+
+            const sameLan = (oct[0] === 192 && oct[1] === 168 && oct[2] === 1);
+            if (!sameLan) {
+                document.getElementById(src.wire).classList.add('ping-fail');
+                printCmd(`<span class="cmd-err">Impossible de joindre l'hôte de destination (Sous-réseau ${oct[0]}.${oct[1]}.${oct[2]}.0 isolé).</span>`);
+                diagBox.innerHTML = `❌ <strong>Mauvais sous-réseau :</strong> Ton PC est dans le réseau <code>${oct[0]}.${oct[1]}.${oct[2]}.x</code> alors que le LAN est en <code>192.168.1.x</code>. Avec le masque <code>255.255.255.0</code>, les 3 premiers nombres doivent être <strong>192.168.1</strong> !`;
+                return;
+            }
+
+            // 5. Cas A : Ping vers le Serveur Web (10.0.0.50 -> Nécessite Passerelle !)
+            if (destIP === "10.0.0.50") {
+                if (src.gw !== "192.168.1.1") {
+                    document.getElementById(src.wire).classList.add('ping-fail');
+                    document.getElementById('w-sw-rt').classList.add('ping-fail');
+                    printCmd(`<span class="cmd-err">Impossible de joindre le réseau 10.0.0.0 : Passerelle par défaut absente ou incorrecte !</span>`);
+                    diagBox.innerHTML = `⚠️ <strong>Passerelle manquante :</strong> Le ping local fonctionne, mais pour sortir vers le Serveur (<code>10.0.0.50</code>), le PC a besoin de connaître l'IP du Routeur dans le champ <strong>Passerelle par défaut</strong> : <code>192.168.1.1</code>.`;
+                    return;
+                }
+
+                // Succès Serveur !
+                document.getElementById(src.wire).classList.add('ping-ok');
+                document.getElementById('w-sw-rt').classList.add('ping-ok');
+                document.getElementById('w-rt-srv').classList.add('ping-ok');
+                printCmd(`<span class="cmd-ok">Réponse de 10.0.0.50 : octets=32 temps=2 ms TTL=63<br>Réponse de 10.0.0.50 : octets=32 temps=1 ms TTL=63<br>Paquets : envoyés = 2, reçus = 2, perdus = 0 (0% perte) ✅</span>`);
+                diagBox.innerHTML = `🎉 <strong>Succès total (Routage réussi) :</strong> Le paquet a traversé le Switch, utilisé la Passerelle <code>192.168.1.1</code> et atteint le Serveur Web <code>10.0.0.50</code> !`;
+                if (selectedId === 'pc2') completeMission('m2');
+                return;
+            }
+
+            // 6. Cas B : Ping local entre deux PC du LAN
+            const destObj = Object.values(pcs).find(p => p.ip === destIP);
+            if (!destObj) {
+                printCmd(`<span class="cmd-err">Délai d'attente de la demande dépassé (Aucune machine à l'adresse ${destIP}).</span>`);
+                return;
+            }
+
+            const destOct = destObj.ip.split('.').map(Number);
+            if (destOct[0] !== 192 || destOct[1] !== 168 || destOct[2] !== 1 || destObj.mask !== "255.255.255.0") {
+                document.getElementById(src.wire).classList.add('ping-fail');
+                document.getElementById(destObj.wire).classList.add('ping-fail');
+                printCmd(`<span class="cmd-err">Délai d'attente dépassé : ${destObj.short} (${destObj.ip}) n'est pas dans le réseau 192.168.1.0/24 !</span>`);
+                diagBox.innerHTML = `⚠️ <strong>${destObj.short} mal configuré :</strong> ${src.short} est bien configuré, mais la cible <strong>${destObj.short}</strong> a une mauvaise IP (<code>${destObj.ip}</code>). Clique sur ${destObj.short} pour corriger son IP !`;
+                return;
+            }
+
+            // Succès Local !
+            document.getElementById(src.wire).classList.add('ping-ok');
+            document.getElementById(destObj.wire).classList.add('ping-ok');
+            printCmd(`<span class="cmd-ok">Réponse de ${destIP} : octets=32 temps&lt;1ms TTL=128<br>Réponse de ${destIP} : octets=32 temps&lt;1ms TTL=128<br>Paquets : envoyés = 2, reçus = 2, perdus = 0 (0% perte) ✅</span>`);
+            diagBox.innerHTML = `✅ <strong>Communication locale réussie !</strong> Les câbles s'illuminent en vert : <strong>${src.short}</strong> et <strong>${destObj.short}</strong> sont sur le même réseau <code>192.168.1.0/24</code> et dialoguent via le Switch.`;
+
+            if (selectedId === 'pc2' && destIP === '192.168.1.10') completeMission('m1');
+            if (selectedId === 'pc3' && destIP === '192.168.1.10') completeMission('m3');
+        }
+
+        function completeMission(mId) {
+            if (missionsDone[mId]) return;
+            missionsDone[mId] = true;
+            const el = document.getElementById(`m-${mId.slice(1)}`);
+            el.classList.add('done');
+            el.innerHTML = el.innerHTML.replace('⬜', '✅');
+        }
+
+        // Initialisation
+        selectPC('pc1');
+        printCmd(`<span class="cmd-warn">Microsoft Windows [Version 10.0] - Simulateur Réseau Prêt.</span>`);
+    </script>
+</body>
+</html>
