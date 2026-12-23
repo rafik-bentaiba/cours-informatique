@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratoire Réseaux Avancés : DNS, DHCP, Routage, VLAN, NAT & Pare-feu</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --card-bg: #111827;
+            --sub-bg: #050811;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #4ade80;
+            --accent-amber: #fbbf24;
+            --accent-purple: #c084fc;
+            --accent-pink: #f472b6;
+            --accent-red: #f87171;
+            --border-color: #1f2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 18px;
+            line-height: 1.5;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        header h1 {
+            color: var(--accent-blue);
+            font-size: 1.75rem;
+            margin-bottom: 4px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.94rem;
+        }
+
+        /* Navigation par onglets */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .tab-btn {
+            padding: 9px 16px;
+            border-radius: 8px;
+            border: 1px solid #374151;
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            font-weight: bold;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            background-color: rgba(56, 189, 248, 0.2);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+        }
+
+        /* Conteneur principal */
+        .module-container {
+            max-width: 1420px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 18px;
+        }
+
+        @media (max-width: 1100px) {
+            .module-container { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background-color: var(--card-bg);
+            border: 1px solid #374151;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            font-size: 1.05rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #374151;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stage-area {
+            background-color: var(--sub-bg);
+            border: 1px solid #1f2937;
+            border-radius: 10px;
+            padding: 16px;
+            min-height: 360px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Boutons et inputs communs */
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+            align-items: center;
+        }
+
+        button.btn-primary {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            background: var(--accent-green);
+            color: #064e3b;
+            font-weight: bold;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button.btn-primary:hover:not(:disabled) {
+            background: #22c55e;
+            transform: translateY(-1px);
+        }
+
+        button.btn-primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        button.btn-sec {
+            padding: 8px 14px;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background: #1e293b;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        select, input[type="text"] {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--accent-blue);
+            background: #111827;
+            color: white;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        /* Tableaux techniques */
+        table.tech-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: monospace;
+            font-size: 0.8rem;
+            background: #090d16;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        table.tech-table th, table.tech-table td {
+            padding: 7px 9px;
+            border: 1px solid #1f2937;
+            text-align: left;
+        }
+
+        table.tech-table th {
+            background: #161f33;
+            color: var(--accent-blue);
+        }
+
+        tr.row-active {
+            background: rgba(74, 222, 128, 0.18);
+            color: var(--accent-green);
+            font-weight: bold;
+        }
+
+        tr.row-blocked {
+            background: rgba(248, 113, 113, 0.18);
+            color: var(--accent-red);
+            font-weight: bold;
+        }
+
+        /* Boîtes d'étapes visuelles (DNS / DHCP) */
+        .flow-steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 14px 0;
+        }
+
+        @media (max-width: 700px) {
+            .flow-steps { grid-template-columns: 1fr 1fr; }
+        }
+
+        .step-card {
+            background: #111827;
+            border: 2px solid #374151;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            opacity: 0.45;
+            transition: all 0.3s;
+        }
+
+        .step-card.done {
+            opacity: 1;
+            border-color: var(--accent-green);
+            background: rgba(74, 222, 128, 0.08);
+        }
+
+        .step-card.current {
+            opacity: 1;
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.3);
+            transform: translateY(-3px);
+        }
+
+        /* Explication pédagogique colonne droite */
+        .concept-card {
+            background: var(--sub-bg);
+            border-left: 4px solid var(--accent-blue);
+            padding: 12px 14px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .concept-card h3 {
+            color: var(--accent-amber);
+            font-size: 0.98rem;
+            margin-bottom: 5px;
+        }
+
+        .key-points {
+            list-style: none;
+            font-size: 0.86rem;
+        }
+
+        .key-points li {
+            padding: 6px 0;
+            border-bottom: 1px dashed #1f2937;
+        }
+
+        .badge-port {
+            font-family: monospace;
+            background: rgba(192, 132, 252, 0.15);
+            color: var(--accent-purple);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.78rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🚀 Laboratoire Réseaux Avancés : DNS, DHCP, Routage, VLAN, NAT & Pare-feu</h1>
+        <p>Manipule chaque protocole en direct pour maîtriser les mécanismes fondamentaux des infrastructures réseau d'entreprise.</p>
+    </header>
+
+    <!-- ONGLETS -->
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('dns')" id="tab-dns">📖 1. DNS (Résolution de noms)</button>
+        <button class="tab-btn" onclick="switchTab('dhcp')" id="tab-dhcp">🏷️ 2. DHCP (Processus DORA)</button>
+        <button class="tab-btn" onclick="switchTab('routing')" id="tab-routing">📡 3. Routage IP (Tables)</button>
+        <button class="tab-btn" onclick="switchTab('vlan')" id="tab-vlan">🔀 4. VLAN & Trunk 802.1Q</button>
+        <button class="tab-btn" onclick="switchTab('nat')" id="tab-nat">🔄 5. NAT / PAT (Traduction IP)</button>
+        <button class="tab-btn" onclick="switchTab('firewall')" id="tab-firewall">🛡️ 6. Pare-feu (Firewall ACL)</button>
+    </div>
+
+    <!-- CONTENEUR DYNAMIQUE -->
+    <div class="module-container">
+        <!-- GAUCHE : SIMULATEUR INTERACTIF -->
+        <div class="panel">
+            <div class="panel-header">
+                <span id="sim-title">Simulateur</span>
+                <span class="badge-port" id="sim-protocol">Protocole</span>
+            </div>
+            <div class="stage-area" id="sim-stage"></div>
+        </div>
+
+        <!-- DROITE : THÉORIE & POINTS CLÉS -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>🎓 Fiche de Synthèse & Rôle dans le Réseau</span>
+            </div>
+            <div id="theory-panel"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'dns';
+        let subStep = 0;
+        let natTable = [];
+        let fwRules = [
+            { id: 1, action: 'ALLOW', proto: 'TCP', port: 443, desc: 'HTTPS (Navigation Web sécurisée)', enabled: true },
+            { id: 2, action: 'ALLOW', proto: 'UDP', port: 53,  desc: 'DNS (Résolution de noms)', enabled: true },
+            { id: 3, action: 'DENY',  proto: 'TCP', port: 22,  desc: 'SSH (Administration distante)', enabled: true },
+            { id: 4, action: 'DENY',  proto: 'TCP', port: 3306,desc: 'MySQL (Base de données interne)', enabled: true }
+        ];
+
+        const modules = {
+            dns: {
+                title: "1. Résolution Hiérarchique DNS",
+                protocol: "UDP / TCP Port 53",
+                theory: `
+                    <div class="concept-card">
+                        <h3>À quoi sert le DNS ?</h3>
+                        <p>Le <strong>DNS (Domain Name System)</strong> est l'annuaire d'Internet. Il traduit les noms de domaine lisibles par l'humain (ex: <code>www.univ-mascara.dz</code>) en adresses IP compréhensibles par les routeurs (ex: <code>193.194.82.10</code>).</p>
+                    </div>
+                    <ul class="key-points">
+                        <li><strong>1. Cache local (Hosts / OS) :</strong> Le PC vérifie d'abord s'il connaît déjà l'IP en mémoire RAM.</li>
+                        <li><strong>2. Résolveur Récursif (FAI / Entreprise) :</strong> Interroge la hiérarchie mondiale à la place du PC.</li>
+                        <li><strong>3. Serveur Racine (<code>.</code>) :</strong> Oriente vers le bon serveur d'extension (<code>.dz</code>, <code>.com</code>, <code>.org</code>).</li>
+                        <li><strong>4. Serveur TLD (<code>.dz</code>) :</strong> Indique quel serveur gère le domaine précis.</li>
+                        <li><strong>5. Serveur Autoritaire :</strong> Donne l'enregistrement final (<strong>Record A</strong> pour IPv4, <strong>AAAA</strong> pour IPv6).</li>
+                    </ul>
+                `,
+                init: () => {
+                    subStep = 0;
+                    renderDNS();
+                }
+            },
+            dhcp: {
+                title: "2. Attribution Automatique IP (DHCP DORA)",
+                protocol: "UDP Ports 67 (Serveur) & 68 (Client)",
+                theory: `
+                    <div class="concept-card">
+                        <h3>À quoi sert le DHCP ?</h3>
+                        <p>Le <strong>DHCP (Dynamic Host Configuration Protocol)</strong> évite à l'administrateur de configurer manuellement chaque PC. Dès qu'un appareil se branche, il loue automatiquement une configuration réseau complète pour une durée limitée (le <strong>bail</strong>).</p>
+                    </div>
+                    <ul class="key-points">
+                        <li><strong>D - Discover (Broadcast) :</strong> Le client (IP <code>0.0.0.0</code>) envoie un message à tout le réseau pour trouver un serveur DHCP.</li>
+                        <li><strong>O - Offer :</strong> Le serveur réserve une IP libre dans son pool et la propose au client.</li>
+                        <li><strong>R - Request :</strong> Le client accepte officiellement l'IP proposée.</li>
+                        <li><strong>A - Acknowledge (ACK) :</strong> Le serveur valide le bail et transmet : <strong>IP + Masque + Passerelle + DNS</strong>.</li>
+                    </ul>
+                `,
+                init: () => {
+                    subStep = 0;
+                    renderDHCP();
+                }
+            },
+            routing: {
+                title: "3. Décision de Routage IP (Longest Prefix Match)",
+                protocol: "Couche 3 (IPv4) • OSPF / BGP / Statique",
+                theory: `
+                    <div class="concept-card">
+                        <h3>Comment un Routeur choisit le chemin ?</h3>
+                        <p>Lorsqu'un paquet arrive, le routeur compare l'<strong>IP de destination</strong> avec chaque ligne de sa <strong>Table de Routage</strong> en appliquant un <code>ET logique</code> avec le masque de sous-réseau.</p>
+                    </div>
+                    <ul class="key-points">
+                        <li><strong>Règle de précision (CIDR) :</strong> Si plusieurs routes correspondent, le routeur choisit <strong>toujours le masque le plus long</strong> (ex: <code>/24</code> est prioritaire sur <code>/16</code>).</li>
+                        <li><strong>Route par défaut (<code>0.0.0.0/0</code>) :</strong> C'est la sortie de secours (vers Internet) utilisée si aucune autre route ne correspond.</li>
+                        <li><strong>Métrique :</strong> Permet de départager deux chemins vers le même réseau (le coût le plus faible gagne).</li>
+                    </ul>
+                `,
+                init: () => {
+                    renderRouting();
+                }
+            },
+            vlan: {
+                title: "4. Segmentation VLAN & Lien Trunk (IEEE 802.1Q)",
+                protocol: "Couche 2 • Tagging 4 octets (VLAN ID)",
+                theory: `
+                    <div class="concept-card">
+                        <h3>Comment faire passer plusieurs VLANs sur 1 seul câble ?</h3>
+                        <p>Entre deux Switchs, on configure un port en mode <strong>Trunk</strong>. Lorsqu'une trame traverse ce câble, le Switch ajoute une étiquette (<strong>Tag 802.1Q</strong>) contenant le numéro du VLAN (ex: VLAN 10 ou VLAN 20).</p>
+                    </div>
+                    <ul class="key-points">
+                        <li><strong>Port Access :</strong> Relie un équipement final (PC, Imprimante) à un seul VLAN. La trame n'a pas de tag.</li>
+                        <li><strong>Port Trunk :</strong> Relie deux Switchs (ou un Switch et un Routeur) et transporte plusieurs VLANs simultanément.</li>
+                        <li><strong>Sécurité & Performance :</strong> Réduit la taille des domaines de diffusion (Broadcast) et isole les services sensibles.</li>
+                    </ul>
+                `,
+                init: () => {
+                    renderVLAN();
+                }
+            },
+            nat: {
+                title: "5. Traduction d'Adresses NAT / PAT",
+                protocol: "Couche 3 & 4 • IP Privée ↔ IP Publique",
+                theory: `
+                    <div class="concept-card">
+                        <h3>Pourquoi le NAT est-il indispensable ?</h3>
+                        <p>Les adresses IPv4 privées (<code>192.168.x.x</code>, <code>10.x.x.x</code>) ne peuvent pas circuler sur Internet. Le <strong>NAT/PAT</strong> (Network Address Translation) du routeur remplace l'IP privée de chaque PC par l'<strong>unique IP publique</strong> de l'entreprise, en les distinguant par un <strong>numéro de port source</strong>.</p>
+                    </div>
+                    <ul class="key-points">
+                        <li><strong>Économie d'IPv4 :</strong> 500 employés peuvent naviguer sur Internet avec une seule IP publique.</li>
+                        <li><strong>Masquage interne :</strong> Les serveurs externes ne voient jamais les vraies adresses IP des PC internes.</li>
+                        <li><strong>Table de translation :</strong> Le routeur mémorise chaque paire <code>(IP Privée : Port) ↔ (IP Publique : Port Traduit)</code> pour aiguiller la réponse.</li>
+                    </ul>
+                `,
+                init: () => {
+                    natTable = [];
+                    renderNAT();
+                }
+            },
+            firewall: {
+                title: "6. Filtrage Pare-feu (Firewall Stateful & ACL)",
+                protocol: "Couches 3, 4 et 7 • Ports TCP/UDP",
+                theory: `
+                    <div class="concept-card">
+                        <h3>Comment un Pare-feu protège le réseau ?</h3>
+                        <p>Le <strong>Pare-feu (Firewall)</strong> inspecte chaque paquet entrant ou sortant et applique une liste de règles ordonnées (<strong>ACL</strong>) basées sur l'IP source, l'IP destination, le protocole et le <strong>Port</strong>.</p>
+                    </div>
+                    <ul class="key-points">
+                        <li><strong>Stateful (À état) :</strong> Si un PC interne initie une connexion HTTPS (Port 443), le pare-feu autorise automatiquement le paquet de retour.</li>
+                        <li><strong>Politique par défaut (Default Deny) :</strong> Tout trafic non explicitement autorisé est bloqué (<code>DROP</code>).</li>
+                        <li><strong>Protection des ports critiques :</strong> Bloque l'accès externe aux ports d'administration (SSH 22, RDP 3389) ou aux bases de données (SQL 3306).</li>
+                    </ul>
+                `,
+                init: () => {
+                    renderFirewall();
+                }
+            }
+        };
+
+        function switchTab(tabKey) {
+            currentTab = tabKey;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`tab-${tabKey}`).classList.add('active');
+
+            const mod = modules[tabKey];
+            document.getElementById('sim-title').textContent = mod.title;
+            document.getElementById('sim-protocol').textContent = mod.protocol;
+            document.getElementById('theory-panel').innerHTML = mod.theory;
+            mod.init();
+        }
+
+        /* ================= 1. DNS ================= */
+        function renderDNS() {
+            const domains = {
+                "www.univ-mascara.dz": { tld: ".dz (Algérie)", ip: "193.194.82.10" },
+                "entreprise.com": { tld: ".com (Commercial)", ip: "172.16.0.10" },
+                "api.cloud-dz.net": { tld: ".net (Réseau)", ip: "41.111.45.88" }
+            };
+            const selectedDom = document.getElementById('dns-select')?.value || "www.univ-mascara.dz";
+            const info = domains[selectedDom];
+
+            const steps = [
+                { title: "1. Résolveur DNS", desc: "Le PC interroge son serveur DNS local (ex: 8.8.8.8)." },
+                { title: "2. Serveur Racine (.)", desc: `Renvoie vers le serveur d'extension ${info.tld}.` },
+                { title: `3. Serveur TLD (${info.tld.split(' ')[0]})`, desc: `Indique le serveur autoritaire de ${selectedDom}.` },
+                { title: "4. Serveur Autoritaire", desc: `Répond Record A : IP = ${info.ip} ✅` }
+            ];
+
+            document.getElementById('sim-stage').innerHTML = `
+                <div>
+                    <div class="action-bar">
+                        <label style="font-size:0.85rem;">Nom de domaine :</label>
+                        <select id="dns-select" onchange="subStep=0; renderDNS()">
+                            <option value="www.univ-mascara.dz" ${selectedDom === 'www.univ-mascara.dz' ? 'selected' : ''}>www.univ-mascara.dz</option>
+                            <option value="entreprise.com" ${selectedDom === 'entreprise.com' ? 'selected' : ''}>entreprise.com</option>
+                            <option value="api.cloud-dz.net" ${selectedDom === 'api.cloud-dz.net' ? 'selected' : ''}>api.cloud-dz.net</option>
+                        </select>
+                        <button class="btn-primary" onclick="if(subStep<4){subStep++; renderDNS();}" ${subStep >= 4 ? 'disabled' : ''}>▶️ Étape DNS suivante (${subStep}/4)</button>
+                        <button class="btn-sec" onclick="subStep=0; renderDNS()">🔄 Reset</button>
+                    </div>
+
+                    <div class="flow-steps">
+                        ${steps.map((s, idx) => `
+                            <div class="step-card ${idx + 1 < subStep ? 'done' : (idx + 1 === subStep ? 'current' : '')}">
+                                <div style="font-weight:bold; color:var(--accent-blue); font-size:0.85rem; margin-bottom:6px;">${s.title}</div>
+                                <div style="font-size:0.78rem; color:var(--text-muted);">${s.desc}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div style="background:#111827; padding:12px; border-radius:8px; border:1px solid #374151; font-family:monospace; font-size:0.85rem;">
+                    ${subStep === 0 ? '💻 Clique sur "Étape DNS suivante" pour tracer la requête DNS.' :
+                      subStep < 4 ? `⏳ Requête en cours : ${steps[subStep - 1].desc}` :
+                      `🎉 <strong style="color:var(--accent-green)">Résolution terminée !</strong> Le navigateur du PC sait maintenant que <strong>${selectedDom}</strong> correspond à l'adresse IP <strong>${info.ip}</strong> et le met en cache (TTL 3600s).`}
+                </div>
+            `;
+        }
+
+        /* ================= 2. DHCP ================= */
+        function renderDHCP() {
+            const dora = [
+                { code: "D", name: "DISCOVER", dir: "Client (0.0.0.0) ➔ Broadcast", detail: "Qui est serveur DHCP sur ce réseau ?" },
+                { code: "O", name: "OFFER", dir: "Serveur (192.168.1.1) ➔ Client", detail: "Je te propose l'IP 192.168.1.25 (Bail 24h)." },
+                { code: "R", name: "REQUEST", dir: "Client ➔ Broadcast", detail: "J'accepte l'offre 192.168.1.25 de ce serveur !" },
+                { code: "A", name: "ACK", dir: "Serveur ➔ Client", detail: "Bail confirmé ! IP: 192.168.1.25 /24 | GW: 192.168.1.1" }
+            ];
+
+            document.getElementById('sim-stage').innerHTML = `
+                <div>
+                    <div class="action-bar">
+                        <button class="btn-primary" onclick="if(subStep<4){subStep++; renderDHCP();}" ${subStep >= 4 ? 'disabled' : ''}>▶️ Avancer cycle DORA (${subStep}/4)</button>
+                        <button class="btn-sec" onclick="subStep=0; renderDHCP()">🔄 Redémarrer le PC</button>
+                    </div>
+
+                    <div class="flow-steps">
+                        ${dora.map((d, idx) => `
+                            <div class="step-card ${idx + 1 < subStep ? 'done' : (idx + 1 === subStep ? 'current' : '')}">
+                                <div style="font-size:1.4rem; font-weight:bold; color:var(--accent-amber);">${d.code}</div>
+                                <div style="font-weight:bold; font-size:0.85rem; margin-bottom:4px;">${d.name}</div>
+                                <div style="font-size:0.7rem; color:var(--accent-blue); margin-bottom:4px;">${d.dir}</div>
+                                <div style="font-size:0.75rem; color:var(--text-muted);">${d.detail}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div style="background:#111827; padding:12px; border-radius:8px; border:1px solid #374151; font-family:monospace; font-size:0.84rem;">
+                    <strong>État de la carte réseau du PC :</strong><br>
+                    ${subStep < 4
+                        ? `<span style="color:var(--accent-red)">IPv4 : 0.0.0.0 (En attente d'attribution DHCP...)</span>`
+                        : `<span style="color:var(--accent-green)">✅ IPv4 : 192.168.1.25 | Masque : 255.255.255.0 | Passerelle : 192.168.1.1 | DNS : 192.168.1.53</span>`}
+                </div>
+            `;
+        }
+
+        /* ================= 3. ROUTAGE ================= */
+        function renderRouting(testIp = "192.168.10.45") {
+            const routes = [
+                { id: 1, dest: "192.168.10.0", mask: "/24 (255.255.255.0)", gw: "Directement connecté", iface: "eth0 (VLAN 10)", prefix: "192.168.10.", len: 24 },
+                { id: 2, dest: "192.168.0.0",  mask: "/16 (255.255.0.0)",   gw: "10.0.0.2",             iface: "eth1 (Réseau Campus)", prefix: "192.168.", len: 16 },
+                { id: 3, dest: "10.0.0.0",     mask: "/8 (255.0.0.0)",      gw: "Directement connecté", iface: "eth2 (DataCenter)", prefix: "10.", len: 8 },
+                { id: 4, dest: "0.0.0.0",      mask: "/0 (Route par défaut)",gw: "41.111.20.1 (FAI)",   iface: "wan0 (Internet)", prefix: "", len: 0 }
+            ];
+
+            // Trouver la meilleure route (Longest Prefix Match)
+            let matched = routes[3];
+            for (const r of routes) {
+                if (r.prefix && testIp.startsWith(r.prefix) && r.len > matched.len) {
+                    matched = r;
+                }
+            }
+
+            document.getElementById('sim-stage').innerHTML = `
+                <div>
+                    <div class="action-bar">
+                        <label style="font-size:0.85rem;">IP Destination du paquet :</label>
+                        <input type="text" id="rt-input" value="${testIp}" style="width:160px;">
+                        <button class="btn-primary" onclick="renderRouting(document.getElementById('rt-input').value.trim())">📡 Calculer la route</button>
+                        <button class="btn-sec" onclick="renderRouting('192.168.50.12')">Tester 192.168.50.12</button>
+                        <button class="btn-sec" onclick="renderRouting('8.8.8.8')">Tester 8.8.8.8</button>
+                    </div>
+
+                    <table class="tech-table">
+                        <thead>
+                            <tr><th>Réseau Destination</th><th>Masque (CIDR)</th><th>Prochain Saut (Next Hop)</th><th>Interface Sortie</th></tr>
+                        </thead>
+                        <tbody>
+                            ${routes.map(r => `
+                                <tr class="${r.id === matched.id ? 'row-active' : ''}">
+                                    <td>${r.dest}</td>
+                                    <td>${r.mask}</td>
+                                    <td>${r.gw}</td>
+                                    <td>${r.iface} ${r.id === matched.id ? '⬅️ CHOISIE' : ''}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="background:#111827; padding:10px 12px; border-radius:8px; border-left:4px solid var(--accent-green); font-size:0.86rem;">
+                    <strong>Décision du Routeur pour <code>${testIp}</code> :</strong> Le routeur sélectionne la ligne <strong>${matched.dest} ${matched.mask}</strong> car c'est le masque le plus précis qui correspond, et envoie le paquet sur l'interface <strong>${matched.iface}</strong>.
+                </div>
+            `;
+        }
+
+        /* ================= 4. VLAN & TRUNK ================= */
+        function renderVLAN(selectedVlan = 10) {
+            const isV10 = selectedVlan === 10;
+            document.getElementById('sim-stage').innerHTML = `
+                <div>
+                    <div class="action-bar">
+                        <span style="font-size:0.85rem;">Envoyer une trame depuis :</span>
+                        <button class="btn-primary" style="background:${isV10 ? 'var(--accent-blue)' : '#1e293b'}; color:${isV10 ? '#090d16' : 'white'};" onclick="renderVLAN(10)">💻 PC-A (VLAN 10 - RH)</button>
+                        <button class="btn-primary" style="background:${!isV10 ? 'var(--accent-pink)' : '#1e293b'}; color:${!isV10 ? '#090d16' : 'white'};" onclick="renderVLAN(20)">💻 PC-B (VLAN 20 - Invités)</button>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:10px; align-items:center; text-align:center; margin:16px 0;">
+                        <div style="background:#111827; padding:12px; border-radius:8px; border:1px solid #374151;">
+                            <div style="font-weight:bold; color:var(--accent-blue);">Switch 1</div>
+                            <div style="font-size:0.76rem; color:var(--text-muted); margin-top:4px;">Reçoit trame sans tag sur Port Access <strong>VLAN ${selectedVlan}</strong></div>
+                        </div>
+
+                        <div style="background:#161f33; padding:12px; border-radius:8px; border:2px dashed var(--accent-amber);">
+                            <div style="font-size:0.75rem; color:var(--accent-amber); font-weight:bold;">CÂBLE TRUNK (802.1Q)</div>
+                            <div style="margin-top:6px; font-family:monospace; font-size:0.8rem; background:#050811; padding:5px; border-radius:4px;">
+                                [MAC Dest][MAC Src]<span style="background:${isV10 ? 'var(--accent-blue)' : 'var(--accent-pink)'}; color:#000; padding:1px 5px; font-weight:bold;">TAG: VLAN ${selectedVlan}</span>[Data]
+                            </div>
+                        </div>
+
+                        <div style="background:#111827; padding:12px; border-radius:8px; border:1px solid #374151;">
+                            <div style="font-weight:bold; color:var(--accent-green);">Switch 2</div>
+                            <div style="font-size:0.76rem; color:var(--text-muted); margin-top:4px;">Lit le Tag <strong>VLAN ${selectedVlan}</strong>, le retire et livre uniquement aux ports <strong>VLAN ${selectedVlan}</strong> !</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:#111827; padding:10px 12px; border-radius:8px; border-left:4px solid var(--accent-amber); font-size:0.86rem;">
+                    <strong>Isolation garantie :</strong> Grâce à l'étiquette <code>802.1Q (VLAN ${selectedVlan})</code> ajoutée sur le lien Trunk, Switch 2 sait exactement à quel groupe appartient la trame. Les PC du VLAN ${isV10 ? '20' : '10'} ne recevront jamais ce trafic !
+                </div>
+            `;
+        }
+
+        /* ================= 5. NAT / PAT ================= */
+        function triggerNAT(privIp, site) {
+            const randPort = Math.floor(40000 + Math.random() * 20000);
+            const translatedPort = 1024 + natTable.length;
+            natTable.unshift({
+                priv: `${privIp}:${randPort}`,
+                pub: `41.111.20.5:${translatedPort}`,
+                dest: site
+            });
+            if (natTable.length > 4) natTable.pop();
+            renderNAT();
+        }
+
+        function renderNAT() {
+            document.getElementById('sim-stage').innerHTML = `
+                <div>
+                    <div class="action-bar">
+                        <button class="btn-primary" onclick="triggerNAT('192.168.1.10', 'google.com:443')">💻 PC 1 (192.168.1.10) ➔ Web</button>
+                        <button class="btn-primary" onclick="triggerNAT('192.168.1.22', 'github.com:443')">💻 PC 2 (192.168.1.22) ➔ Web</button>
+                        <button class="btn-sec" onclick="natTable=[]; renderNAT()">🗑️ Vider table NAT</button>
+                    </div>
+
+                    <div style="font-size:0.8rem; color:var(--accent-amber); margin-bottom:6px; font-family:monospace;">
+                        📋 Table de Translation PAT du Routeur (IP Publique unique : 41.111.20.5) :
+                    </div>
+
+                    <table class="tech-table">
+                        <thead>
+                            <tr><th>IP Privée : Port Source (LAN)</th><th>Traduction IP Publique : Port (WAN)</th><th>Destination Internet</th></tr>
+                        </thead>
+                        <tbody>
+                            ${natTable.length === 0
+                                ? `<tr><td colspan="3" style="text-align:center; color:#64748b;">Aucune session active. Clique sur un PC ci-dessus pour générer du trafic NAT.</td></tr>`
+                                : natTable.map((row, idx) => `
+                                    <tr class="${idx === 0 ? 'row-active' : ''}">
+                                        <td>${row.priv}</td>
+                                        <td><strong>${row.pub}</strong></td>
+                                        <td>${row.dest}</td>
+                                    </tr>
+                                `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="background:#111827; padding:10px 12px; border-radius:8px; border-left:4px solid var(--accent-blue); font-size:0.86rem;">
+                    <strong>Fonctionnement PAT :</strong> Même si PC 1 et PC 2 utilisent tous deux la même IP publique <code>41.111.20.5</code>, le routeur leur attribue des <strong>ports publics différents</strong> (<code>:1024</code>, <code>:1025</code>...) pour savoir à quel PC renvoyer chaque réponse !
+                </div>
+            `;
+        }
+
+        /* ================= 6. PARE-FEU (FIREWALL) ================= */
+        function toggleFwRule(id) {
+            const rule = fwRules.find(r => r.id === id);
+            if (rule) rule.action = rule.action === 'ALLOW' ? 'DENY' : 'ALLOW';
+            renderFirewall();
+        }
+
+        function testFwPacket(port, proto, label) {
+            const rule = fwRules.find(r => r.port === port && r.proto === proto);
+            const allowed = rule && rule.action === 'ALLOW';
+            renderFirewall({ port, proto, label, allowed });
+        }
+
+        function renderFirewall(lastTest = null) {
+            document.getElementById('sim-stage').innerHTML = `
+                <div>
+                    <div class="action-bar">
+                        <span style="font-size:0.82rem;">Tester un paquet entrant :</span>
+                        <button class="btn-sec" onclick="testFwPacket(443, 'TCP', 'HTTPS (443)')">🌐 Envoyer HTTPS (443)</button>
+                        <button class="btn-sec" onclick="testFwPacket(22, 'TCP', 'SSH (22)')">🔑 Envoyer SSH (22)</button>
+                        <button class="btn-sec" onclick="testFwPacket(3306, 'TCP', 'SQL (3306)')">🗄️ Envoyer SQL (3306)</button>
+                    </div>
+
+                    <table class="tech-table">
+                        <thead>
+                            <tr><th>Règle</th><th>Protocole / Port</th><th>Service</th><th>Action (Cliquer pour inverser)</th></tr>
+                        </thead>
+                        <tbody>
+                            ${fwRules.map(r => `
+                                <tr class="${lastTest && lastTest.port === r.port ? (r.action === 'ALLOW' ? 'row-active' : 'row-blocked') : ''}">
+                                    <td>#${r.id}</td>
+                                    <td>${r.proto} / ${r.port}</td>
+                                    <td>${r.desc}</td>
+                                    <td>
+                                        <button onclick="toggleFwRule(${r.id})" style="padding:3px 10px; border-radius:4px; border:none; font-weight:bold; cursor:pointer; background:${r.action === 'ALLOW' ? 'var(--accent-green)' : 'var(--accent-red)'}; color:#090d16;">
+                                            ${r.action === 'ALLOW' ? '✅ ALLOW' : '🛑 DENY'}
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="background:#111827; padding:10px 12px; border-radius:8px; border-left:4px solid ${!lastTest ? 'var(--accent-blue)' : (lastTest.allowed ? 'var(--accent-green)' : 'var(--accent-red)')}; font-size:0.86rem;">
+                    ${!lastTest
+                        ? '🛡️ Clique sur un bouton de test ci-dessus, ou inverse une règle (<strong>ALLOW / DENY</strong>) dans le tableau pour voir comment le Pare-feu réagit.'
+                        : lastTest.allowed
+                            ? `✅ <strong>PAQUET AUTORISÉ (${lastTest.label}) :</strong> La règle correspondante est en <code>ALLOW</code>. Le trafic traverse le Pare-feu vers le serveur !`
+                            : `🛑 <strong>PAQUET BLOQUÉ / DROP (${lastTest.label}) :</strong> La règle est en <code>DENY</code>. Le Pare-feu détruit silencieusement le paquet pour protéger le réseau !`}
+                </div>
+            `;
+        }
+
+        // Initialisation au premier onglet
+        switchTab('dns');
+    </script>
+</body>
+</html>
