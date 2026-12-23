@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الشبكات المعلوماتية: نموذج OSI</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --c-blue: #2563eb;
+    --c-green: #16a34a;
+    --c-orange: #ea580c;
+    --c-purple: #7c3aed;
+    --c-red: #dc2626;
+    --c-teal: #0d9488;
+    --c-pink: #db2777;
+    --c-slate: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 16px;
+  }
+
+  /* Animations CSS */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes flowDash {
+    to { stroke-dashoffset: -40; }
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  @keyframes ringExpand {
+    0% { transform: scale(0.8); opacity: 0.9; }
+    100% { transform: scale(2.4); opacity: 0; }
+  }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  @keyframes shimmer {
+    0% { opacity: 0.85; }
+    50% { opacity: 1; }
+    100% { opacity: 0.85; }
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 1000;
+    background: #1e293b;
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    transition: transform 0.2s, background 0.2s;
+  }
+  .print-btn:hover {
+    background: #0f172a;
+    transform: scale(1.04);
+  }
+
+  /* Container */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Hero Header */
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb, #0284c7, #1d4ed8);
+    background-size: 200% 200%;
+    animation: heroShift 8s ease infinite, fadeInUp 0.6s ease-out;
+    color: #fff;
+    padding: 48px 32px;
+    border-radius: 18px;
+    text-align: center;
+    margin-bottom: 28px;
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
+  }
+
+  .hero h1 {
+    font-size: 2.3rem;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+
+  .hero .subtitle {
+    font-size: 1.15rem;
+    opacity: 0.92;
+    margin-bottom: 22px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .chip {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    animation: shimmer 3s infinite;
+  }
+
+  /* Table of Contents */
+  .toc {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    animation: fadeInUp 0.7s ease-out;
+  }
+
+  .toc h2 {
+    font-size: 1.25rem;
+    color: var(--c-slate);
+    margin-bottom: 14px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 8px;
+  }
+
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+  }
+
+  .toc a {
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+
+  .toc a:hover {
+    background: #f1f5f9;
+    color: var(--c-blue);
+  }
+
+  .toc-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  /* Sections */
+  section {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 28px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  .sec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.55rem;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  /* Section Colors */
+  .sec-green .sec-title { color: var(--c-green); border-color: #bbf7d0; }
+  .sec-green .badge { background: var(--c-green); }
+  .sec-green h3 { border-right: 4px solid var(--c-green); }
+
+  .sec-blue .sec-title { color: var(--c-blue); border-color: #bfdbfe; }
+  .sec-blue .badge { background: var(--c-blue); }
+  .sec-blue h3 { border-right: 4px solid var(--c-blue); }
+
+  .sec-purple .sec-title { color: var(--c-purple); border-color: #ddd6fe; }
+  .sec-purple .badge { background: var(--c-purple); }
+  .sec-purple h3 { border-right: 4px solid var(--c-purple); }
+
+  .sec-orange .sec-title { color: var(--c-orange); border-color: #fed7aa; }
+  .sec-orange .badge { background: var(--c-orange); }
+  .sec-orange h3 { border-right: 4px solid var(--c-orange); }
+
+  .sec-teal .sec-title { color: var(--c-teal); border-color: #99f6e4; }
+  .sec-teal .badge { background: var(--c-teal); }
+  .sec-teal h3 { border-right: 4px solid var(--c-teal); }
+
+  .sec-red .sec-title { color: var(--c-red); border-color: #fecaca; }
+  .sec-red .badge { background: var(--c-red); }
+  .sec-red h3 { border-right: 4px solid var(--c-red); }
+
+  .sec-pink .sec-title { color: var(--c-pink); border-color: #fbcfe8; }
+  .sec-pink .badge { background: var(--c-pink); }
+  .sec-pink h3 { border-right: 4px solid var(--c-pink); }
+
+  .sec-slate .sec-title { color: var(--c-slate); border-color: #cbd5e1; }
+  .sec-slate .badge { background: var(--c-slate); }
+  .sec-slate h3 { border-right: 4px solid var(--c-slate); }
+
+  h3 {
+    font-size: 1.2rem;
+    margin: 22px 0 12px;
+    padding-right: 12px;
+    color: #0f172a;
+  }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul.clean-list {
+    margin: 10px 24px 16px 0;
+  }
+  ul.clean-list li {
+    margin-bottom: 6px;
+  }
+
+  /* LTR Code & Math */
+  .ltr, code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    font-family: "Consolas", "Courier New", monospace;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 0.92em;
+    display: inline-block;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 16px 18px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 auto;
+    text-align: center;
+    font-size: 0.95rem;
+  }
+
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+  }
+
+  th {
+    background: #1e293b;
+    color: #fff;
+    font-weight: bold;
+  }
+
+  .th-green th { background: var(--c-green); }
+  .th-blue th { background: var(--c-blue); }
+  .th-purple th { background: var(--c-purple); }
+  .th-orange th { background: var(--c-orange); }
+  .th-teal th { background: var(--c-teal); }
+  .th-pink th { background: var(--c-pink); }
+
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* Callout Boxes */
+  .box, .warn, .ok {
+    padding: 15px 18px;
+    border-radius: 10px;
+    margin: 16px 0;
+    border-right: 5px solid;
+  }
+
+  .box {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+
+  .warn {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #713f12;
+  }
+
+  .ok {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+
+  .box-title {
+    font-weight: bold;
+    display: block;
+    margin-bottom: 5px;
+    font-size: 1.02rem;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 20px auto;
+    text-align: center;
+  }
+
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 0.92rem;
+    font-weight: bold;
+    color: var(--c-slate);
+  }
+
+  /* SVG Animated Classes */
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.4s linear infinite;
+  }
+  .flow-line-slow {
+    stroke-dasharray: 10 8;
+    animation: flowDash 2.4s linear infinite;
+  }
+  .pulse-dot {
+    animation: pulseDot 1.4s ease-in-out infinite;
+  }
+  .radar-ring {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: ringExpand 2.2s ease-out infinite;
+  }
+  .float-box {
+    animation: floatY 3s ease-in-out infinite;
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 2px solid #cbd5e1;
+    border-right: 6px solid var(--c-slate);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    background: #ffffff;
+  }
+
+  .exo-header {
+    font-weight: bold;
+    font-size: 1.08rem;
+    color: var(--c-slate);
+    margin-bottom: 10px;
+  }
+
+  .sol {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-right: 4px solid #16a34a;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 12px;
+    color: #14532d;
+  }
+
+  .sol-title {
+    font-weight: bold;
+    margin-bottom: 6px;
+    display: block;
+    color: #15803d;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 20px 10px 40px;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .hero { padding: 32px 18px; }
+    .hero h1 { font-size: 1.7rem; }
+    section { padding: 18px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 13px; }
+  }
+
+  /* Print Styles */
+  @page {
+    margin: 1.4cm;
+  }
+
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    body {
+      background: #fff;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .print-btn {
+      display: none !important;
+    }
+
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+
+    .hero {
+      background: #1e3a8a !important;
+      color: #fff !important;
+      padding: 24px 18px;
+      box-shadow: none;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .hero h1 { font-size: 1.65rem; }
+    .hero .subtitle { font-size: 1rem; margin-bottom: 12px; }
+
+    section, .toc {
+      box-shadow: none;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table { font-size: 11px; }
+    th, td { padding: 6px 8px; }
+    pre { font-size: 11px; padding: 10px 12px; }
+    .box, .warn, .ok { font-size: 11.5px; padding: 10px 12px; }
+    .exo-card { font-size: 11.5px; padding: 12px 14px; }
+
+    .sec-title, .badge, th, .box, .warn, .ok, pre, svg, .chip, .toc-num {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO HEADER -->
+  <header class="hero">
+    <h1>الشبكات المعلوماتية: نموذج OSI</h1>
+    <p class="subtitle">دليل مبسط وشامل لفهم طبقات الاتصال السبع وكيفية انتقال البيانات عبر الشبكة</p>
+    <div class="chips">
+      <span class="chip">7 طبقات (7 Couches)</span>
+      <span class="chip">التغليف (Encapsulation)</span>
+      <span class="chip">وحدات البيانات (PDU)</span>
+      <span class="chip">البروتوكولات والأجهزة</span>
+      <span class="chip">حساب الترويسات (En-têtes)</span>
+    </div>
+  </header>
+
+  <!-- TABLE OF CONTENTS -->
+  <nav class="toc">
+    <h2>📑 فهرس محتويات الدرس</h2>
+    <ul>
+      <li><a href="#sec1"><span class="toc-num" style="background:var(--c-green)">1</span> القواعد الأساسية والمصطلحات</a></li>
+      <li><a href="#sec2"><span class="toc-num" style="background:var(--c-blue)">2</span> البنية العامة لنموذج OSI</a></li>
+      <li><a href="#sec3"><span class="toc-num" style="background:var(--c-purple)">3</span> الطبقات العليا (الطبقات 7 إلى 5)</a></li>
+      <li><a href="#sec4"><span class="toc-num" style="background:var(--c-orange)">4</span> الطبقات السفلى (الطبقات 4 إلى 1)</a></li>
+      <li><a href="#sec5"><span class="toc-num" style="background:var(--c-teal)">5</span> آلية التغليف وفك التغليف</a></li>
+      <li><a href="#sec6"><span class="toc-num" style="background:var(--c-pink)">6</span> مقارنة نموذج OSI ونموذج TCP/IP</a></li>
+      <li><a href="#sec7"><span class="toc-num" style="background:var(--c-red)">7</span> الأخطاء الشائعة (احذر الوقوع فيها!)</a></li>
+      <li><a href="#sec8"><span class="toc-num" style="background:var(--c-slate)">8</span> الجدول الشامل والتمارين المحلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1: BASICS -->
+  <section id="sec1" class="sec-green">
+    <h2 class="sec-title"><span class="badge">1</span> القواعد الأساسية والمصطلحات</h2>
+    <p>قبل الغوص في تفاصيل الطبقات السبع، يجب أن نتقن المفردات الأساسية المستعملة في علم الشبكات المعلوماتية (Réseaux Informatiques).</p>
+
+    <div class="table-wrap th-green">
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح بالعربية</th>
+            <th>المصطلح بالفرنسية / الإنجليزية</th>
+            <th>التعريف المبسط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>نموذج OSI</strong></td>
+            <td><code class="ltr">Open Systems Interconnection</code></td>
+            <td>نموذج مرجعي عالمي (ISO) يقسم اتصال الشبكة إلى <strong>7 طبقات</strong> مستقلة لتسهيل الفهم والتوافق بين الأجهزة.</td>
+          </tr>
+          <tr>
+            <td><strong>البروتوكول</strong></td>
+            <td><code class="ltr">Protocole (Protocol)</code></td>
+            <td>مجموعة من القواعد والاتفاقيات التي تنظم كيفية تبادل البيانات بين جهازين (مثل لغة مشتركة).</td>
+          </tr>
+          <tr>
+            <td><strong>التغليف</strong></td>
+            <td><code class="ltr">Encapsulation</code></td>
+            <td>عملية إضافة معلومات تحكم (ترويسة Header) إلى البيانات عند نزولها من الطبقة 7 نحو الطبقة 1.</td>
+          </tr>
+          <tr>
+            <td><strong>وحدة بيانات البروتوكول</strong></td>
+            <td><code class="ltr">PDU (Protocol Data Unit)</code></td>
+            <td>الاسم الذي تأخذه البيانات في كل طبقة (بيانات، قطعة، حزمة، إطار، بت).</td>
+          </tr>
+          <tr>
+            <td><strong>البت والبايت</strong></td>
+            <td><code class="ltr">Bit &amp; Byte (Octet)</code></td>
+            <td>البت (<code class="ltr">bit</code>) أصغر وحدة (<code class="ltr">0</code> أو <code class="ltr">1</code>). البايت (<code class="ltr">1 Byte = 1 Octet</code>) يساوي <code class="ltr">8 bits</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box">
+      <span class="box-title">💡 القاعدة الذهبية لنموذج OSI:</span>
+      كل طبقة تقدم خدمات للطبقة التي تعلوها، وتستفيد من خدمات الطبقة التي تليها مباشرة، دون الحاجة لمعرفة تفاصيل عمل الطبقات الأخرى.
+    </div>
+  </section>
+
+  <!-- SECTION 2: OVERVIEW -->
+  <section id="sec2" class="sec-blue">
+    <h2 class="sec-title"><span class="badge">2</span> البنية العامة لنموذج OSI</h2>
+    <p>يتكون نموذج <strong>OSI</strong> من <strong>7 طبقات</strong> مرتبة من الأسفل (العتاد الفيزيائي) إلى الأعلى (برامج المستخدم). تنقسم هذه الطبقات إلى مجموعتين رئيسيتين:</p>
+    <ul class="clean-list">
+      <li><strong>الطبقات العليا (7، 6، 5) – طبقات التطبيقات (Couches Hautes):</strong> تهتم بتجهيز البيانات وتنسيقها وعرضها للمستخدم.</li>
+      <li><strong>الطبقات السفلى (4، 3، 2، 1) – طبقات النقل والشبكة (Couches Basses):</strong> تهتم بنقل البيانات وتوجيهها عبر الكابلات والموجات.</li>
+    </ul>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 340" role="img" aria-label="مخطط طبقات نموذج OSI السبع">
+        <defs>
+          <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#2563eb"/>
+          </marker>
+        </defs>
+        <!-- Title -->
+        <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e293b">الهرم المعماري لنموذج OSI (من الطبقة 7 إلى الطبقة 1)</text>
+
+        <!-- Group Labels -->
+        <rect x="20" y="42" width="130" height="114" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5"/>
+        <text x="85" y="95" text-anchor="middle" font-size="13" font-weight="bold" fill="#6d28d9">الطبقات العليا</text>
+        <text x="85" y="115" text-anchor="middle" font-size="11" fill="#5b21b6">(برمجية / تطبيقات)</text>
+
+        <rect x="20" y="164" width="130" height="154" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+        <text x="85" y="235" text-anchor="middle" font-size="13" font-weight="bold" fill="#c2410c">الطبقات السفلى</text>
+        <text x="85" y="255" text-anchor="middle" font-size="11" fill="#9a3412">(نقل وتوجيه وعتاد)</text>
+
+        <!-- Layers Stack -->
+        <!-- L7 -->
+        <rect x="170" y="42" width="320" height="34" rx="6" fill="#7c3aed"/>
+        <text x="330" y="64" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">7. طبقة التطبيقات (Application)</text>
+        <!-- L6 -->
+        <rect x="170" y="82" width="320" height="34" rx="6" fill="#8b5cf6"/>
+        <text x="330" y="104" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">6. طبقة التقديم (Présentation)</text>
+        <!-- L5 -->
+        <rect x="170" y="122" width="320" height="34" rx="6" fill="#a855f7"/>
+        <text x="330" y="144" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">5. طبقة الجلسة (Session)</text>
+        <!-- L4 -->
+        <rect x="170" y="164" width="320" height="34" rx="6" fill="#ea580c"/>
+        <text x="330" y="186" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">4. طبقة النقل (Transport)</text>
+        <!-- L3 -->
+        <rect x="170" y="204" width="320" height="34" rx="6" fill="#f97316"/>
+        <text x="330" y="226" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">3. طبقة الشبكة (Réseau)</text>
+        <!-- L2 -->
+        <rect x="170" y="244" width="320" height="34" rx="6" fill="#2563eb"/>
+        <text x="330" y="266" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">2. طبقة ربط البيانات (Liaison)</text>
+        <!-- L1 -->
+        <rect x="170" y="284" width="320" height="34" rx="6" fill="#0d9488"/>
+        <text x="330" y="306" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">1. الطبقة الفيزيائية (Physique)</text>
+
+        <!-- Animated Data Flow Side -->
+        <line x1="540" y1="50" x2="540" y2="310" stroke="#94a3b8" stroke-width="3" class="flow-line"/>
+        <text x="585" y="180" text-anchor="middle" font-size="12" font-weight="bold" fill="#2563eb">تدفق البيانات</text>
+        <circle class="pulse-dot" cx="540" cy="50" r="6" fill="#16a34a"/>
+        <circle class="radar-ring" cx="540" cy="50" r="6" fill="none" stroke="#16a34a" stroke-width="2"/>
+
+        <!-- Moving Packets -->
+        <circle r="5" fill="#dc2626">
+          <animateMotion dur="2.5s" repeatCount="indefinite" path="M540,50 L540,310"/>
+        </circle>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2.5s" begin="0.8s" repeatCount="indefinite" path="M540,50 L540,310"/>
+        </circle>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2.5s" begin="1.6s" repeatCount="indefinite" path="M540,50 L540,310"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 1: الترتيب الهرمي لطبقات نموذج OSI السبع وتدفق البيانات من الأعلى إلى الأسفل</div>
+    </div>
+
+    <div class="warn">
+      <span class="box-title">🧠 حيلة لحفظ ترتيب الطبقات بسهولة:</span>
+      احفظ الجملة الفرنسية الشهيرة من الأسفل للأعلى (1 إلى 7):<br>
+      <code class="ltr">Pour Le Réseau Tout Se Passe Automatiquement</code><br>
+      (<strong>P</strong>hysique, <strong>L</strong>iaison, <strong>R</strong>éseau, <strong>T</strong>ransport, <strong>S</strong>ession, <strong>P</strong>résentation, <strong>A</strong>pplication).
+    </div>
+  </section>
+
+  <!-- SECTION 3: UPPER LAYERS -->
+  <section id="sec3" class="sec-purple">
+    <h2 class="sec-title"><span class="badge">3</span> الطبقات العليا (الطبقات 7 إلى 5)</h2>
+    <p>هذه الطبقات تتعامل مباشرة مع البرمجيات والتطبيقات التي يستعملها الإنسان (مثل متصفح الويب أو تطبيق البريد الإلكتروني).</p>
+
+    <h3>الطبقة 7: طبقة التطبيقات (Couche Application)</h3>
+    <ul class="clean-list">
+      <li><strong>القاعدة:</strong> هي الواجهة المباشرة بين برامج المستخدم والشبكة. لا تعني البرنامج نفسه (مثل Chrome)، بل البروتوكولات التي يستخدمها للاتصال.</li>
+      <li><strong>أشهر البروتوكولات:</strong> <code class="ltr">HTTP / HTTPS</code> (تصفح الويب)، <code class="ltr">SMTP / IMAP</code> (البريد الإلكتروني)، <code class="ltr">FTP</code> (نقل الملفات)، <code class="ltr">DNS</code> (ترجمة أسماء النطاقات).</li>
+      <li><strong>وحدة البيانات (PDU):</strong> بيانات (<code class="ltr">Données / Data</code>).</li>
+    </ul>
+
+    <h3>الطبقة 6: طبقة التقديم (Couche Présentation)</h3>
+    <ul class="clean-list">
+      <li><strong>القاعدة:</strong> تعمل كمترجم للشبكة؛ تضمن أن البيانات المرسلة من جهاز ستكون مفهومة ومقروءة عند الجهاز المستقبل.</li>
+      <li><strong>مهامها الثلاث:</strong> الترجمة والترميز (<code class="ltr">ASCII, UTF-8, JPEG</code>)، التشفير (<code class="ltr">Chiffrement TLS/SSL</code>)، والضغط (<code class="ltr">Compression ZIP</code>).</li>
+    </ul>
+
+    <h3>الطبقة 5: طبقة الجلسة (Couche Session)</h3>
+    <ul class="clean-list">
+      <li><strong>القاعدة:</strong> مسؤولة عن فتح وإدارة وإغلاق الحوار (الجلسة) بين تطبيقين على جهازين مختلفين، وتضع نقاط استرجاع في حال انقطاع الاتصال.</li>
+      <li><strong>مثال عملي:</strong> عند تسجيل دخولك إلى حسابك البنكي، تقوم طبقة الجلسة بإنشاء جلسة مؤقتة (<code class="ltr">Session ID</code>) وتغلقها تلقائياً بعد فترة خمول.</li>
+    </ul>
+  </section>
+
+  <!-- SECTION 4: LOWER LAYERS -->
+  <section id="sec4" class="sec-orange">
+    <h2 class="sec-title"><span class="badge">4</span> الطبقات السفلى (الطبقات 4 إلى 1)</h2>
+    <p>هذه الطبقات مسؤولة عن نقل البيانات فعلياً من جهاز المصدر إلى جهاز الوجهة عبر الشبكة.</p>
+
+    <h3>الطبقة 4: طبقة النقل (Couche Transport)</h3>
+    <ul class="clean-list">
+      <li><strong>القاعدة:</strong> تقطع البيانات الكبيرة إلى أجزاء صغيرة، وتضمن وصولها سليمة وبالترتيب الصحيح باستخدام أرقام المنافذ (<code class="ltr">Ports</code>).</li>
+      <li><strong>البروتوكولات:</strong> <code class="ltr">TCP</code> (نقل موثوق مع التأكد من الوصول) و <code class="ltr">UDP</code> (نقل سريع بدون تأكيد، مثل البث المباشر).</li>
+      <li><strong>وحدة البيانات (PDU):</strong> قطعة (<code class="ltr">Segment</code> في TCP) أو مخطط بيانات (<code class="ltr">Datagramme</code> في UDP).</li>
+    </ul>
+
+    <h3>الطبقة 3: طبقة الشبكة (Couche Réseau)</h3>
+    <ul class="clean-list">
+      <li><strong>القاعدة:</strong> مسؤولة عن العنونة المنطقية (<code class="ltr">Adresse IP</code>) واختيار أفضل مسار (التوجيه / <code class="ltr">Routage</code>) لإيصال الحزم بين شبكات مختلفة.</li>
+      <li><strong>الجهاز الرئيسي:</strong> الموجه (<code class="ltr">Routeur / Router</code>).</li>
+      <li><strong>وحدة البيانات (PDU):</strong> حزمة (<code class="ltr">Paquet / Packet</code>).</li>
+    </ul>
+
+    <h3>الطبقة 2: طبقة ربط البيانات (Couche Liaison de données)</h3>
+    <ul class="clean-list">
+      <li><strong>القاعدة:</strong> تنقل البيانات داخل نفس الشبكة المحلية باستخدام العنوان الفيزيائي الدائم (<code class="ltr">Adresse MAC</code>)، وتكتشف أخطاء النقل (<code class="ltr">CRC</code>).</li>
+      <li><strong>الجهاز الرئيسي:</strong> المبدل (<code class="ltr">Commutateur / Switch</code>).</li>
+      <li><strong>وحدة البيانات (PDU):</strong> إطار (<code class="ltr">Trame / Frame</code>).</li>
+    </ul>
+
+    <h3>الطبقة 1: الطبقة الفيزيائية (Couche Physique)</h3>
+    <ul class="clean-list">
+      <li><strong>القاعدة:</strong> تحول الأصفار والآحاد (<code class="ltr">Bits</code>) إلى إشارات كهربائية (كابل نحاسي)، ضوئية (ألياف بصرية)، أو موجات راديو (<code class="ltr">Wi-Fi</code>).</li>
+      <li><strong>الأجهزة:</strong> الكابلات (<code class="ltr">RJ45</code>)، الموزع (<code class="ltr">Hub</code>)، المكرر (<code class="ltr">Répéteur</code>).</li>
+      <li><strong>وحدة البيانات (PDU):</strong> بت (<code class="ltr">Bit</code>).</li>
+    </ul>
+  </section>
+
+  <!-- SECTION 5: ENCAPSULATION & CALCULATION -->
+  <section id="sec5" class="sec-teal">
+    <h2 class="sec-title"><span class="badge">5</span> آلية التغليف وفك التغليف وحساب الحجم</h2>
+    <p>عند إرسال رسالة عبر الشبكة، تمر البيانات بعملية <strong>التغليف (Encapsulation)</strong> عند المرسل، حيث تضيف كل طبقة ترويستها الخاصة (<code class="ltr">Header</code>). وعند المستقبل تحدث العملية العكسية: <strong>فك التغليف (Désencapsulation)</strong>.</p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 270" role="img" aria-label="رسم متحرك يوضح عملية التغليف وفك التغليف">
+        <!-- Sender -->
+        <rect x="20" y="20" width="160" height="170" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="100" y="42" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">المرسل (التغليف)</text>
+        <rect x="35" y="52" width="130" height="24" rx="4" fill="#7c3aed"/>
+        <text x="100" y="68" text-anchor="middle" font-size="11" fill="#fff">بيانات (Data)</text>
+        <rect x="35" y="82" width="130" height="24" rx="4" fill="#ea580c"/>
+        <text x="100" y="98" text-anchor="middle" font-size="11" fill="#fff">[TCP] + بيانات = قطعة</text>
+        <rect x="35" y="112" width="130" height="24" rx="4" fill="#f97316"/>
+        <text x="100" y="128" text-anchor="middle" font-size="11" fill="#fff">[IP] + قطعة = حزمة</text>
+        <rect x="35" y="142" width="130" height="24" rx="4" fill="#2563eb"/>
+        <text x="100" y="158" text-anchor="middle" font-size="11" fill="#fff">[MAC] + حزمة = إطار</text>
+
+        <!-- Receiver -->
+        <rect x="460" y="20" width="160" height="170" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="540" y="42" text-anchor="middle" font-size="13" font-weight="bold" fill="#14532d">المستقبل (فك التغليف)</text>
+        <rect x="475" y="52" width="130" height="24" rx="4" fill="#7c3aed"/>
+        <text x="540" y="68" text-anchor="middle" font-size="11" fill="#fff">بيانات مقروءة</text>
+        <rect x="475" y="82" width="130" height="24" rx="4" fill="#ea580c"/>
+        <text x="540" y="98" text-anchor="middle" font-size="11" fill="#fff">نزع ترويسة TCP</text>
+        <rect x="475" y="112" width="130" height="24" rx="4" fill="#f97316"/>
+        <text x="540" y="128" text-anchor="middle" font-size="11" fill="#fff">نزع ترويسة IP</text>
+        <rect x="475" y="142" width="130" height="24" rx="4" fill="#2563eb"/>
+        <text x="540" y="158" text-anchor="middle" font-size="11" fill="#fff">نزع ترويسة MAC</text>
+
+        <!-- Physical Link -->
+        <path d="M 100 190 L 100 230 L 540 230 L 540 190" fill="none" stroke="#0d9488" stroke-width="3" class="flow-line"/>
+        <text x="320" y="252" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f766e">الوسط الفيزيائي: إرسال البتات (010110110...)</text>
+
+        <!-- Animated Bits / Frames -->
+        <circle r="5" fill="#dc2626">
+          <animateMotion dur="3s" repeatCount="indefinite" path="M 100 190 L 100 230 L 540 230 L 540 190"/>
+        </circle>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="3s" begin="1s" repeatCount="indefinite" path="M 100 190 L 100 230 L 540 230 L 540 190"/>
+        </circle>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="3s" begin="2s" repeatCount="indefinite" path="M 100 190 L 100 230 L 540 230 L 540 190"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: مسار البيانات خطوة بخطوة أثناء التغليف عند المرسل وفك التغليف عند المستقبل</div>
+    </div>
+
+    <h3>مثال تطبيقي: حساب الحجم الإجمالي للإطار (Trame) بالبايت والبت</h3>
+    <p><strong>نص المثال:</strong> نريد إرسال رسالة نصية حجمها <code class="ltr">100 Bytes</code> عبر الشبكة. تمر البيانات عبر الطبقات حيث تضيف كل طبقة ترويستها القياسية: ترويسة <code class="ltr">TCP = 20 Bytes</code>، ترويسة <code class="ltr">IP = 20 Bytes</code>، وترويسة وذيل <code class="ltr">Ethernet (MAC + FCS) = 18 Bytes</code>. احسب الحجم الإجمالي للإطار بالبايت ثم بالبت.</p>
+
+    <div class="table-wrap th-teal">
+      <table>
+        <thead>
+          <tr>
+            <th>المرحلة / الطبقة</th>
+            <th>العناصر المكونة</th>
+            <th>العملية الحسابية (بالبايت)</th>
+            <th>الحجم التراكمي</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>طبقة التطبيقات (7)</strong></td>
+            <td>البيانات الأصلية (<code class="ltr">Data</code>)</td>
+            <td><code class="ltr">100</code></td>
+            <td><code class="ltr">100 Bytes</code></td>
+          </tr>
+          <tr>
+            <td><strong>طبقة النقل (4)</strong></td>
+            <td><code class="ltr">TCP Header (20) + Data (100)</code></td>
+            <td><code class="ltr">20 + 100</code></td>
+            <td><code class="ltr">120 Bytes</code></td>
+          </tr>
+          <tr>
+            <td><strong>طبقة الشبكة (3)</strong></td>
+            <td><code class="ltr">IP Header (20) + Segment (120)</code></td>
+            <td><code class="ltr">20 + 120</code></td>
+            <td><code class="ltr">140 Bytes</code></td>
+          </tr>
+          <tr>
+            <td><strong>طبقة الربط (2)</strong></td>
+            <td><code class="ltr">Ethernet (18) + Packet (140)</code></td>
+            <td><code class="ltr">18 + 140</code></td>
+            <td><code class="ltr">158 Bytes</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>العملية الحسابية العمودية والتحويل إلى البت:</strong></p>
+    <pre>
+   100   (Données / Data)
++   20   (En-tête TCP)
++   20   (En-tête IP)
++   18   (En-tête + Queue Ethernet)
+-------
+=  158 Bytes (Octets)
+
+Conversion en bits (1 Byte = 8 bits) :
+   158 × 8 = 1264 bits</pre>
+
+    <div class="ok">
+      <span class="box-title">✅ التحقق من النتيجة:</span>
+      مجموع الترويسات المضافة هو <code class="ltr">20 + 20 + 18 = 58 Bytes</code>. وبإضافتها للبيانات الأصلية (<code class="ltr">100 Bytes</code>) نحصل على <code class="ltr">158 Bytes</code>، أي ما يعادل <code class="ltr">1264 bits</code> ستُرسل عبر الكابل.
+    </div>
+  </section>
+
+  <!-- SECTION 6: COMPARISON OSI vs TCP/IP -->
+  <section id="sec6" class="sec-pink">
+    <h2 class="sec-title"><span class="badge">6</span> مقارنة نموذج OSI ونموذج TCP/IP</h2>
+    <p>نموذج <strong>OSI</strong> هو نموذج نظري تعليمي مكون من 7 طبقات، بينما نموذج <strong>TCP/IP</strong> هو النموذج العملي المطبق فعلياً في شبكة الإنترنت ويتكون من <strong>4 طبقات</strong> فقط (حيث دُمجت بعض طبقات OSI معاً).</p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 290" role="img" aria-label="مقارنة بين طبقات نموذج OSI ونموذج TCP/IP">
+        <text x="170" y="25" text-anchor="middle" font-size="14" font-weight="bold" fill="#7c3aed">نموذج OSI (7 طبقات)</text>
+        <text x="470" y="25" text-anchor="middle" font-size="14" font-weight="bold" fill="#db2777">نموذج TCP/IP (4 طبقات)</text>
+
+        <!-- OSI Left -->
+        <rect x="60" y="40" width="220" height="30" rx="5" fill="#7c3aed"/>
+        <text x="170" y="60" text-anchor="middle" font-size="12" fill="#fff">7. التطبيقات (Application)</text>
+
+        <rect x="60" y="74" width="220" height="30" rx="5" fill="#8b5cf6"/>
+        <text x="170" y="94" text-anchor="middle" font-size="12" fill="#fff">6. التقديم (Présentation)</text>
+
+        <rect x="60" y="108" width="220" height="30" rx="5" fill="#a855f7"/>
+        <text x="170" y="128" text-anchor="middle" font-size="12" fill="#fff">5. الجلسة (Session)</text>
+
+        <rect x="60" y="144" width="220" height="32" rx="5" fill="#ea580c"/>
+        <text x="170" y="165" text-anchor="middle" font-size="12" fill="#fff">4. النقل (Transport)</text>
+
+        <rect x="60" y="182" width="220" height="32" rx="5" fill="#f97316"/>
+        <text x="170" y="203" text-anchor="middle" font-size="12" fill="#fff">3. الشبكة (Réseau)</text>
+
+        <rect x="60" y="220" width="220" height="28" rx="5" fill="#2563eb"/>
+        <text x="170" y="239" text-anchor="middle" font-size="12" fill="#fff">2. ربط البيانات (Liaison)</text>
+
+        <rect x="60" y="252" width="220" height="28" rx="5" fill="#0d9488"/>
+        <text x="170" y="271" text-anchor="middle" font-size="12" fill="#fff">1. الفيزيائية (Physique)</text>
+
+        <!-- TCP/IP Right -->
+        <rect x="360" y="40" width="220" height="98" rx="6" fill="#db2777" class="float-box"/>
+        <text x="470" y="94" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">4. التطبيقات (Application)</text>
+
+        <rect x="360" y="144" width="220" height="32" rx="6" fill="#ea580c"/>
+        <text x="470" y="165" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">3. النقل (Transport)</text>
+
+        <rect x="360" y="182" width="220" height="32" rx="6" fill="#f97316"/>
+        <text x="470" y="203" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">2. الإنترنت (Internet)</text>
+
+        <rect x="360" y="220" width="220" height="60" rx="6" fill="#0284c7" class="float-box"/>
+        <text x="470" y="255" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">1. الوصول للشبكة (Accès Réseau)</text>
+
+        <!-- Connecting Dashed Lines -->
+        <line x1="280" y1="89" x2="360" y2="89" stroke="#db2777" stroke-width="2" class="flow-line-slow"/>
+        <line x1="280" y1="160" x2="360" y2="160" stroke="#ea580c" stroke-width="2" class="flow-line-slow"/>
+        <line x1="280" y1="198" x2="360" y2="198" stroke="#f97316" stroke-width="2" class="flow-line-slow"/>
+        <line x1="280" y1="250" x2="360" y2="250" stroke="#0284c7" stroke-width="2" class="flow-line-slow"/>
+      </svg>
+      <div class="svg-caption">شكل 3: التطابق بين طبقات نموذج OSI السبع وطبقات نموذج TCP/IP الأربع</div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: COMMON MISTAKES -->
+  <section id="sec7" class="sec-red">
+    <h2 class="sec-title"><span class="badge">7</span> الأخطاء الشائعة (احذر الوقوع فيها!)</h2>
+    <p>يقع العديد من الطلبة المبتدئين في أخطاء متكررة عند دراسة نموذج OSI. انتبه جيداً لهذه الفخاخ الثلاثة:</p>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الخطأ الأول: الخلط بين عمل المبدل (Switch) والموجه (Router)</span>
+      <strong>الخطأ:</strong> الاعتقاد بأن المبدل (<code class="ltr">Switch</code>) يقرأ عناوين <code class="ltr">IP</code>.<br>
+      <strong>الصواب:</strong> المبدل (<code class="ltr">Switch</code>) يعمل في <strong>الطبقة 2</strong> ويعتمد على العنوان الفيزيائي <code class="ltr">MAC</code> فقط، بينما الموجه (<code class="ltr">Router</code>) يعمل في <strong>الطبقة 3</strong> ويعتمد على العنوان المنطقي <code class="ltr">IP</code> لتوجيه الحزم بين الشبكات.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الخطأ الثاني: الاعتقاد بأن متصفح الويب (Chrome / Firefox) هو الطبقة 7</span>
+      <strong>الخطأ:</strong> القول بأن برنامج المتصفح نفسه يمثل طبقة التطبيقات.<br>
+      <strong>الصواب:</strong> المتصفح هو برنامج مستخدم خارج النموذج، أما <strong>الطبقة 7</strong> فهي البروتوكولات التي يستدعيها المتصفح للاتصال بالشبكة مثل <code class="ltr">HTTP</code> و <code class="ltr">HTTPS</code>.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الخطأ الثالث: عكس ترتيب الطبقات عند التغليف وفك التغليف</span>
+      <strong>الخطأ:</strong> البدء من الطبقة 1 إلى الطبقة 7 عند الإرسال.<br>
+      <strong>الصواب:</strong> عند <strong>الإرسال (التغليف)</strong> ننزل من الأعلى للأسفل (<code class="ltr">7 ➔ 1</code>)، وعند <strong>الاستقبال (فك التغليف)</strong> نصعد من الأسفل للأعلى (<code class="ltr">1 ➔ 7</code>).
+    </div>
+  </section>
+
+  <!-- SECTION 8: SUMMARY & EXERCISES -->
+  <section id="sec8" class="sec-slate">
+    <h2 class="sec-title"><span class="badge">8</span> الجدول الشامل والتمارين المحلولة</h2>
+
+    <h3>الجدول التلخيصي النهائي لطبقات OSI</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الرقم</th>
+            <th>اسم الطبقة</th>
+            <th>وحدة البيانات (PDU)</th>
+            <th>العنونة / المعرف</th>
+            <th>أشهر البروتوكولات</th>
+            <th>الأجهزة المرتبطة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>7</strong></td>
+            <td>التطبيقات (<code class="ltr">Application</code>)</td>
+            <td>بيانات (<code class="ltr">Data</code>)</td>
+            <td>أسماء النطاقات</td>
+            <td><code class="ltr">HTTP, FTP, DNS, SMTP</code></td>
+            <td>الحاسوب، الخادم</td>
+          </tr>
+          <tr>
+            <td><strong>6</strong></td>
+            <td>التقديم (<code class="ltr">Présentation</code>)</td>
+            <td>بيانات (<code class="ltr">Data</code>)</td>
+            <td>صيغ الملفات</td>
+            <td><code class="ltr">SSL/TLS, JPEG, ASCII</code></td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><strong>5</strong></td>
+            <td>الجلسة (<code class="ltr">Session</code>)</td>
+            <td>بيانات (<code class="ltr">Data</code>)</td>
+            <td>معرف الجلسة</td>
+            <td><code class="ltr">NetBIOS, RPC</code></td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td><strong>4</strong></td>
+            <td>النقل (<code class="ltr">Transport</code>)</td>
+            <td>قطعة (<code class="ltr">Segment</code>)</td>
+            <td>رقم المنفذ (<code class="ltr">Port</code>)</td>
+            <td><code class="ltr">TCP, UDP</code></td>
+            <td>جدار الحماية (<code class="ltr">Firewall</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td>الشبكة (<code class="ltr">Réseau</code>)</td>
+            <td>حزمة (<code class="ltr">Paquet</code>)</td>
+            <td>عنوان <code class="ltr">IP</code></td>
+            <td><code class="ltr">IPv4, IPv6, ICMP</code></td>
+            <td>الموجه (<code class="ltr">Router</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td>ربط البيانات (<code class="ltr">Liaison</code>)</td>
+            <td>إطار (<code class="ltr">Trame</code>)</td>
+            <td>عنوان <code class="ltr">MAC</code></td>
+            <td><code class="ltr">Ethernet, Wi-Fi</code></td>
+            <td>المبدل (<code class="ltr">Switch</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>1</strong></td>
+            <td>الفيزيائية (<code class="ltr">Physique</code>)</td>
+            <td>بت (<code class="ltr">Bit</code>)</td>
+            <td>إشارات كهربائية/ضوئية</td>
+            <td><code class="ltr">RJ45, Fibre Optique</code></td>
+            <td>الكابل، الموزع (<code class="ltr">Hub</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>تمارين تطبيقية محلولة</h3>
+
+    <!-- EXO 1 -->
+    <div class="exo-card">
+      <div class="exo-header">📝 التمرين 1: تحديد الطبقة المناسبة</div>
+      <p>انسب كل عنصر من العناصر التالية إلى رقم واسم الطبقة المناسبة له في نموذج OSI:
+      <br>1) عنوان <code class="ltr">IP</code> — 2) كابل الألياف البصرية — 3) تشفير البيانات — 4) المبدل (<code class="ltr">Switch</code>) — 5) بروتوكول <code class="ltr">TCP</code>.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي:</span>
+        1) عنوان <code class="ltr">IP</code>: <strong>الطبقة 3 (الشبكة - Réseau)</strong>.<br>
+        2) كابل الألياف البصرية: <strong>الطبقة 1 (الفيزيائية - Physique)</strong>.<br>
+        3) تشفير البيانات: <strong>الطبقة 6 (التقديم - Présentation)</strong>.<br>
+        4) المبدل (<code class="ltr">Switch</code>): <strong>الطبقة 2 (ربط البيانات - Liaison)</strong>.<br>
+        5) بروتوكول <code class="ltr">TCP</code>: <strong>الطبقة 4 (النقل - Transport)</strong>.
+      </div>
+    </div>
+
+    <!-- EXO 2 -->
+    <div class="exo-card">
+      <div class="exo-header">📝 التمرين 2: تتبع عملية التغليف (Encapsulation)</div>
+      <p>رتب وحدات البيانات (PDU) التالية حسب ظهورها عند إرسال ملف من حاسوبك إلى خادم الويب (من الأعلى إلى الأسفل):<br>
+      <code class="ltr">Trame — Données — Bit — Paquet — Segment</code>.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي:</span>
+        الترتيب الصحيح أثناء النزول من الطبقة 7 إلى الطبقة 1 هو:<br>
+        <code class="ltr">1. Données (طبقات 7-5) ➔ 2. Segment (طبقة 4) ➔ 3. Paquet (طبقة 3) ➔ 4. Trame (طبقة 2) ➔ 5. Bit (طبقة 1)</code>.
+      </div>
+    </div>
+
+    <!-- EXO 3 -->
+    <div class="exo-card">
+      <div class="exo-header">📝 التمرين 3: حساب حجم الحزمة والبتات المرسلة</div>
+      <p>يرسل تطبيق بيانات حجمها <code class="ltr">250 Bytes</code> باستخدام بروتوكول <code class="ltr">UDP</code> (حجم ترويسته <code class="ltr">8 Bytes</code>) وبروتوكول <code class="ltr">IPv4</code> (حجم ترويسته <code class="ltr">20 Bytes</code>). احسب حجم حزمة <code class="ltr">IP</code> الناتجة بالبايت ثم بالبت.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي:</span>
+        حجم الحزمة (<code class="ltr">Paquet IP</code>) = البيانات + ترويسة UDP + ترويسة IP:<br>
+        <code class="ltr">250 + 8 + 20 = 278 Bytes</code>.<br>
+        التحويل إلى البت (بالضرب في 8):<br>
+        <code class="ltr">278 × 8 = 2224 bits</code>.
+      </div>
+    </div>
+
+    <!-- EXO 4 -->
+    <div class="exo-card">
+      <div class="exo-header">📝 التمرين 4: تشخيص عطل في الشبكة باستعمال OSI</div>
+      <p>حاسوبك متصل بالشبكة المحلية، يمكنك الوصول إلى جهاز زميلك في نفس القاعة (باستعمال <code class="ltr">Switch</code>)، لكنك لا تستطيع فتح مواقع الإنترنت الخارجية. ما هي الطبقة التي يُحتمل وجود خلل بها؟</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي:</span>
+        بما أن الاتصال الداخلي يعمل، فإن <strong>الطبقة 1 (الفيزيائية)</strong> و<strong>الطبقة 2 (ربط البيانات - Switch)</strong> سليمتان. المشكلة تكمن في الخروج نحو الشبكات الخارجية، إذن الخلل غالباً في <strong>الطبقة 3 (طبقة الشبكة - إعدادات IP أو الموجه Router)</strong> أو في خدمة <code class="ltr">DNS</code> (الطبقة 7).
+      </div>
+    </div>
+
+    <!-- BONUS EXO -->
+    <div class="exo-card" style="border-right-color: var(--c-purple);">
+      <div class="exo-header" style="color: var(--c-purple);">🌟 تمرين إضافي (Bonus): أجب بـ صحيح أو خطأ مع التصحيح</div>
+      <p>1) يتكون نموذج TCP/IP من 7 طبقات تماماً مثل نموذج OSI.<br>
+      2) تقوم طبقة النقل (الطبقة 4) بتوجيه الحزم بين مختلف الشبكات العالمية.<br>
+      3) البايت الواحد (<code class="ltr">1 Byte</code>) يساوي <code class="ltr">8 bits</code>.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي:</span>
+        1) <strong>خطأ:</strong> يتكون نموذج TCP/IP من <strong>4 طبقات</strong> فقط.<br>
+        2) <strong>خطأ:</strong> <strong>طبقة الشبكة (الطبقة 3)</strong> هي المسؤولة عن التوجيه (<code class="ltr">Routage</code>)، أما طبقة النقل فتقسم البيانات وتضمن وصولها.<br>
+        3) <strong>صحيح:</strong> <code class="ltr">1 Byte = 1 Octet = 8 bits</code>.
+      </div>
+    </div>
+
+  </section>
+
+  <footer>
+    ملخص تعليمي في مادة الشبكات المعلوماتية (نموذج OSI) — هذه الصفحة مصممة ومنسقة خصيصاً لتكون <strong>جاهزة للطباعة بصيغة PDF (prête à imprimer en PDF)</strong>.
+  </footer>
+
+</div>
+
+</body>
+</html>
