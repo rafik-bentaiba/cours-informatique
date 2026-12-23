@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درس HTML : الجداول في لغة HTML (Tableaux HTML)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --c-blue: #2563eb;
+    --c-green: #16a34a;
+    --c-orange: #ea580c;
+    --c-purple: #7c3aed;
+    --c-red: #dc2626;
+    --c-teal: #0d9488;
+    --c-pink: #db2777;
+    --c-slate: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    padding: 20px;
+    font-size: 16px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--surface);
+    padding: 32px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.45);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes flowDash {
+    to { stroke-dashoffset: -24; }
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.85; }
+    100% { r: 22; opacity: 0; }
+  }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes shimmer {
+    0% { opacity: 0.75; }
+    50% { opacity: 1; }
+    100% { opacity: 0.75; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 6 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+
+  .flow-line.slow {
+    animation-duration: 2.2s;
+  }
+
+  .flow-line.fast {
+    animation-duration: 0.7s;
+  }
+
+  .live-dot {
+    animation: pulseDot 1.5s infinite ease-in-out;
+  }
+
+  .radar-ring {
+    animation: ringExpand 2s infinite ease-out;
+  }
+
+  .float-elem {
+    animation: floatY 3s infinite ease-in-out;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #1e3a8a, #2563eb, #0284c7, #1d4ed8);
+    background-size: 200% 200%;
+    animation: heroShift 8s ease infinite, fadeInUp 0.6s ease-out;
+    color: #ffffff;
+    padding: 36px 28px;
+    border-radius: 14px;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-size: 2.15rem;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    margin-bottom: 20px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .chip {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    direction: ltr;
+  }
+
+  /* TOC */
+  .toc {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    animation: fadeInUp 0.7s ease-out;
+  }
+
+  .toc-title {
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: var(--c-slate);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 18px;
+  }
+
+  .toc a {
+    text-decoration: none;
+    color: #1e40af;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+
+  .toc a:hover {
+    background: #e0e7ff;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 38px;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-size: 1.18rem;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid currentColor;
+  }
+
+  /* Section Colors */
+  .sec-blue h2, .sec-blue h3 { color: var(--c-blue); }
+  .sec-blue .badge { background: var(--c-blue); }
+
+  .sec-green h2, .sec-green h3 { color: var(--c-green); }
+  .sec-green .badge { background: var(--c-green); }
+
+  .sec-orange h2, .sec-orange h3 { color: var(--c-orange); }
+  .sec-orange .badge { background: var(--c-orange); }
+
+  .sec-purple h2, .sec-purple h3 { color: var(--c-purple); }
+  .sec-purple .badge { background: var(--c-purple); }
+
+  .sec-teal h2, .sec-teal h3 { color: var(--c-teal); }
+  .sec-teal .badge { background: var(--c-teal); }
+
+  .sec-red h2, .sec-red h3 { color: var(--c-red); }
+  .sec-red .badge { background: var(--c-red); }
+
+  .sec-pink h2, .sec-pink h3 { color: var(--c-pink); }
+  .sec-pink .badge { background: var(--c-pink); }
+
+  .sec-slate h2, .sec-slate h3 { color: var(--c-slate); }
+  .sec-slate .badge { background: var(--c-slate); }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul.styled-list {
+    margin: 10px 24px 16px 0;
+  }
+
+  ul.styled-list li {
+    margin-bottom: 6px;
+  }
+
+  /* LTR Code & Math */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #f1f5f9;
+    color: #be123c;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92em;
+    border: 1px solid #e2e8f0;
+  }
+
+  .math-ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    font-family: "Consolas", "Courier New", monospace;
+    font-weight: bold;
+    color: #0f172a;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+
+  .tag { color: #38bdf8; }
+  .attr { color: #a7f3d0; }
+  .val { color: #fde047; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.95rem;
+    text-align: center;
+  }
+
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+  }
+
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 14px 0;
+    border-right: 5px solid;
+  }
+
+  .box {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+
+  .warn {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #713f12;
+  }
+
+  .ok {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+
+  .box-title {
+    font-weight: bold;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* Demo Preview Box */
+  .preview-box {
+    border: 2px dashed #0d9488;
+    background: #f0fdfa;
+    padding: 16px;
+    border-radius: 10px;
+    margin: 14px 0;
+  }
+
+  .preview-box table th {
+    background: #0d9488;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 18px 0;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  }
+
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: var(--muted);
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 2px solid #cbd5e1;
+    border-right: 6px solid var(--c-pink);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+    background: #fff;
+  }
+
+  .exo-header {
+    font-weight: bold;
+    font-size: 1.08rem;
+    color: var(--c-pink);
+    margin-bottom: 8px;
+  }
+
+  .sol {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #f0fdf4;
+    border: 1px dashed #16a34a;
+    border-radius: 8px;
+    color: #14532d;
+  }
+
+  .sol-title {
+    font-weight: bold;
+    color: #15803d;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 680px) {
+    body { padding: 10px; }
+    .container { padding: 18px; }
+    .hero h1 { font-size: 1.65rem; }
+    .print-btn {
+      position: static;
+      display: block;
+      width: 100%;
+      margin-bottom: 14px;
+      border-radius: 10px;
+    }
+  }
+
+  /* Print Styles */
+  @page {
+    margin: 1.4cm;
+  }
+
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    body {
+      background: #fff;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .container {
+      box-shadow: none;
+      padding: 0;
+      max-width: 100%;
+    }
+
+    .print-btn {
+      display: none !important;
+    }
+
+    .hero {
+      background: #1d4ed8 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .badge, th, pre, .box, .warn, .ok, .exo-card, svg {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap, .preview-box {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table { font-size: 11px; }
+    pre { font-size: 11px; padding: 10px 14px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; padding: 10px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>لغة HTML : الجداول (Tableaux HTML)</h1>
+    <p>تعلم كيفية تنظيم البيانات في صفوف وأعمدة ودمج الخلايا باحترافية في صفحات الويب</p>
+    <div class="chips">
+      <span class="chip">&lt;table&gt;</span>
+      <span class="chip">&lt;tr&gt;</span>
+      <span class="chip">&lt;th&gt;</span>
+      <span class="chip">&lt;td&gt;</span>
+      <span class="chip">colspan</span>
+      <span class="chip">rowspan</span>
+      <span class="chip">&lt;thead&gt; / &lt;tbody&gt;</span>
+    </div>
+  </header>
+
+  <!-- TABLE OF CONTENTS -->
+  <nav class="toc" aria-label="فهرس الدرس">
+    <div class="toc-title">📑 فهرس محتويات الدرس</div>
+    <ul>
+      <li><a href="#sec1">1. مفاهيم ومصطلحات الجداول الأساسية</a></li>
+      <li><a href="#sec2">2. المخطط الهيكلي العام للجدول في HTML</a></li>
+      <li><a href="#sec3">3. آلية بناء الجدول خطوة بخطوة</a></li>
+      <li><a href="#sec4">4. دمج الخلايا: الفرق بين colspan و rowspan</a></li>
+      <li><a href="#sec5">5. مثال تطبيقي متكامل (جدول نقاط الطلاب)</a></li>
+      <li><a href="#sec6">6. الأخطاء الشائعة للمبتدئين</a></li>
+      <li><a href="#sec7">7. جدول ملخص شامل للوسوم والخصائص</a></li>
+      <li><a href="#sec8">8. تمارين تطبيقية محلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="sec1" class="sec-blue">
+    <h2><span class="badge">1</span> مفاهيم ومصطلحات الجداول الأساسية</h2>
+    <p>
+      تُستخدم <strong>الجداول (Tables / Tableaux)</strong> في HTML لعرض البيانات المنظمة في شكل شبكة تتكون من <strong>صفوف أفقية (Rows)</strong> و<strong>أعمدة عمودية (Columns)</strong>، مما يسهل مقارنة المعلومات مثل الجداول الدراسية أو قوائم الأسعار.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>الوسم / الخاصية</th>
+          <th>الاختصار الإنجليزي</th>
+          <th>المعنى بالعربية</th>
+          <th>الدور داخل الجدول</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">&lt;table&gt;</code></td>
+          <td>Table</td>
+          <td>جدول</td>
+          <td>الحاوية الرئيسية التي تضم جميع عناصر الجدول.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;caption&gt;</code></td>
+          <td>Caption</td>
+          <td>عنوان الجدول</td>
+          <td>يوضع مباشرة بعد <code class="ltr">&lt;table&gt;</code> لوصف محتوى الجدول.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;tr&gt;</code></td>
+          <td>Table Row</td>
+          <td>صف الجدول</td>
+          <td>ينشئ سطراً أفقياً جديداً داخل الجدول.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;th&gt;</code></td>
+          <td>Table Header</td>
+          <td>خلية رأس (عنوان عمود)</td>
+          <td>خلية عنوان، يظهر نصها عريضاً (Bold) ومتوسطاً افتراضياً.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;td&gt;</code></td>
+          <td>Table Data</td>
+          <td>خلية بيانات</td>
+          <td>تحتوي على البيانات العادية داخل الصف.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">colspan="n"</code></td>
+          <td>Column Span</td>
+          <td>دمج الأعمدة</td>
+          <td>تمديد الخلية أفقياً لتشغل عدد <code class="ltr">n</code> من الأعمدة.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">rowspan="n"</code></td>
+          <td>Row Span</td>
+          <td>دمج الصفوف</td>
+          <td>تمديد الخلية عمودياً لتشغل عدد <code class="ltr">n</code> من الصفوف.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box">
+      <span class="box-title">💡 قاعدة الحساب الذهبية في الجداول :</span>
+      إذا كان الجدول يتكون من <span class="math-ltr">R</span> صفوف و <span class="math-ltr">C</span> أعمدة (بدون دمج)، فإن العدد الإجمالي للخلايا (<code class="ltr">&lt;th&gt;</code> + <code class="ltr">&lt;td&gt;</code>) يساوي دائماً: <span class="math-ltr">Total = R × C</span>.
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="sec2" class="sec-green">
+    <h2><span class="badge">2</span> المخطط الهيكلي العام للجدول في HTML</h2>
+    <p>
+      يُبنى الجدول في HTML بطريقة <strong>صفاً تلو الآخر</strong> (وليس عموداً تلو الآخر). داخل كل صف <code class="ltr">&lt;tr&gt;</code> نضع الخلايا الخاصة به، كما يمكن تقسيم الجدول دلالياً إلى ثلاثة أقسام: <code class="ltr">&lt;thead&gt;</code> (رأس الجدول)، <code class="ltr">&lt;tbody&gt;</code> (جسم البيانات)، و <code class="ltr">&lt;tfoot&gt;</code> (تذييل المجموع).
+    </p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 295" role="img" aria-label="المخطط الهيكلي الشجري لعناصر الجدول في HTML">
+        <!-- Root Table -->
+        <rect x="220" y="12" width="200" height="40" rx="9" fill="#16a34a"/>
+        <text x="320" y="37" text-anchor="middle" font-family="Consolas, monospace" font-size="16" font-weight="bold" fill="#ffffff">&lt;table&gt;</text>
+        <circle cx="405" cy="24" r="4" fill="#fde047" class="live-dot"/>
+
+        <!-- Branches to thead, tbody, tfoot -->
+        <path d="M 370 52 L 500 95" stroke="#2563eb" stroke-width="2.5" fill="none" class="flow-line"/>
+        <path d="M 320 52 L 320 95" stroke="#16a34a" stroke-width="2.5" fill="none" class="flow-line"/>
+        <path d="M 270 52 L 140 95" stroke="#ea580c" stroke-width="2.5" fill="none" class="flow-line"/>
+
+        <!-- Moving Packets -->
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 370 52 L 500 95"/>
+        </circle>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M 320 52 L 320 95"/>
+        </circle>
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M 270 52 L 140 95"/>
+        </circle>
+
+        <!-- THEAD (Right) -->
+        <rect x="425" y="95" width="150" height="38" rx="8" fill="#2563eb"/>
+        <text x="500" y="119" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#ffffff">&lt;thead&gt; (الرأس)</text>
+
+        <!-- TBODY (Center) -->
+        <rect x="245" y="95" width="150" height="38" rx="8" fill="#0d9488"/>
+        <text x="320" y="119" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#ffffff">&lt;tbody&gt; (الجسم)</text>
+
+        <!-- TFOOT (Left) -->
+        <rect x="65" y="95" width="150" height="38" rx="8" fill="#ea580c"/>
+        <text x="140" y="119" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#ffffff">&lt;tfoot&gt; (التذييل)</text>
+
+        <!-- TR Level -->
+        <line x1="500" y1="133" x2="500" y2="165" stroke="#2563eb" stroke-width="2"/>
+        <line x1="320" y1="133" x2="320" y2="165" stroke="#0d9488" stroke-width="2"/>
+        <line x1="140" y1="133" x2="140" y2="165" stroke="#ea580c" stroke-width="2"/>
+
+        <rect x="445" y="165" width="110" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+        <text x="500" y="187" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#1e3a8a">&lt;tr&gt; صف</text>
+
+        <rect x="265" y="165" width="110" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="320" y="187" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#115e59">&lt;tr&gt; صف</text>
+
+        <rect x="85" y="165" width="110" height="34" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+        <text x="140" y="187" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#9a3412">&lt;tr&gt; صف</text>
+
+        <!-- Cells Level -->
+        <line x1="500" y1="199" x2="500" y2="230" stroke="#2563eb" stroke-width="2"/>
+        <line x1="320" y1="199" x2="320" y2="230" stroke="#0d9488" stroke-width="2"/>
+        <line x1="140" y1="199" x2="140" y2="230" stroke="#ea580c" stroke-width="2"/>
+
+        <rect x="435" y="230" width="130" height="36" rx="6" fill="#dbeafe" stroke="#2563eb"/>
+        <text x="500" y="253" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#1e3a8a">&lt;th&gt; خلايا عنوان</text>
+
+        <rect x="255" y="230" width="130" height="36" rx="6" fill="#ccfbf1" stroke="#0d9488"/>
+        <text x="320" y="253" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#115e59">&lt;td&gt; خلايا بيانات</text>
+
+        <rect x="75" y="230" width="130" height="36" rx="6" fill="#ffedd5" stroke="#ea580c"/>
+        <text x="140" y="253" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#9a3412">&lt;td&gt; خلايا مجموع</text>
+      </svg>
+      <div class="svg-caption">شكل 1: البنية الشجرية الكاملة للجدول وتقسيمه إلى رأس وجسم وتذييل</div>
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="sec3" class="sec-orange">
+    <h2><span class="badge">3</span> آلية بناء الجدول خطوة بخطوة</h2>
+    <p>
+      لبناء أي جدول من الصفر دون أخطاء، نتبع المنهجية التالية:
+    </p>
+    <ul class="styled-list">
+      <li><strong>الخطوة 1 (تحديد الأبعاد) :</strong> نحسب عدد الصفوف (<span class="math-ltr">R</span>) وعدد الأعمدة (<span class="math-ltr">C</span>) المطلوبة.</li>
+      <li><strong>الخطوة 2 (إنشاء الإطار) :</strong> نفتح وسم <code class="ltr">&lt;table&gt;</code> ونضع بداخله عدداً من وسوم <code class="ltr">&lt;tr&gt;</code> يساوي <span class="math-ltr">R</span>.</li>
+      <li><strong>الخطوة 3 (ملء الخلايا) :</strong> داخل الصف الأول نضع وسوم <code class="ltr">&lt;th&gt;</code> للعناوين، وفي باقي الصفوف نضع وسوم <code class="ltr">&lt;td&gt;</code> للبيانات.</li>
+    </ul>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 200" role="img" aria-label="خطوات تحويل البيانات إلى جدول منظم في المتصفح">
+        <!-- Step 1 -->
+        <rect x="440" y="42" width="170" height="100" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+        <text x="525" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">1. تحديد الأبعاد</text>
+        <text x="525" y="98" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#ea580c">3 صفوف × 2 عمود</text>
+        <text x="525" y="120" text-anchor="middle" font-size="12" fill="#475569">المجموع = 6 خلايا</text>
+
+        <!-- Step 2 -->
+        <rect x="235" y="42" width="170" height="100" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="320" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">2. كتابة الوسوم</text>
+        <text x="320" y="98" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#2563eb">&lt;tr&gt; + &lt;th&gt;/&lt;td&gt;</text>
+        <circle cx="320" cy="122" r="5" fill="#16a34a" class="live-dot"/>
+        <circle cx="320" cy="122" r="6" fill="none" stroke="#16a34a" stroke-width="2" class="radar-ring"/>
+
+        <!-- Step 3 -->
+        <rect x="30" y="42" width="170" height="100" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5" class="float-elem"/>
+        <text x="115" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">3. رسم الشبكة</text>
+        <text x="115" y="98" text-anchor="middle" font-size="12" fill="#16a34a">محاذاة الأعمدة تلقائياً</text>
+        <text x="115" y="120" text-anchor="middle" font-size="12" fill="#475569">عرض منظم للمستخدم</text>
+
+        <!-- Flow Lines -->
+        <line x1="440" y1="92" x2="405" y2="92" stroke="#ea580c" stroke-width="3" class="flow-line"/>
+        <line x1="235" y1="92" x2="200" y2="92" stroke="#2563eb" stroke-width="3" class="flow-line"/>
+
+        <!-- Animated Packets -->
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 440 92 L 405 92"/>
+        </circle>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M 235 92 L 200 92"/>
+        </circle>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M 440 92 L 405 92"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: مراحل بناء الجدول من الحساب النظري للأبعاد إلى العرض الشبكي</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="sec4" class="sec-purple">
+    <h2><span class="badge">4</span> دمج الخلايا: الفرق بين colspan و rowspan</h2>
+    <p>
+      نحتاج أحياناً إلى دمج خليتين أو أكثر في خلية واحدة (مثل خانة "المجموع الكلي" التي تمتد على عمودين). يتم ذلك باستخدام خاصيتين:
+    </p>
+    <ul class="styled-list">
+      <li><strong>الدمج الأفقي <code class="ltr">colspan="N"</code> :</strong> يدمج <span class="math-ltr">N</span> خلايا متجاورة في <strong>نفس الصف</strong>. وبالتالي نحذف <span class="math-ltr">N - 1</span> خلية من ذلك الصف.</li>
+      <li><strong>الدمج العمودي <code class="ltr">rowspan="N"</code> :</strong> يدمج <span class="math-ltr">N</span> خلايا متتالية في <strong>نفس العمود</strong> عبر صفوف مختلفة. وبالتالي نحذف خلية واحدة من كل صف من الصفوف <span class="math-ltr">N - 1</span> التالية.</li>
+    </ul>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 230" role="img" aria-label="مقارنة بصرية بين الدمج الأفقي colspan والدمج العمودي rowspan">
+        <!-- Right: colspan -->
+        <rect x="340" y="15" width="270" height="195" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="475" y="42" text-anchor="middle" font-size="14" font-weight="bold" fill="#5b21b6">1. الدمج الأفقي (colspan="2")</text>
+
+        <!-- Grid for colspan -->
+        <rect x="375" y="60" width="200" height="42" rx="4" fill="#7c3aed"/>
+        <text x="475" y="86" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#ffffff">&lt;th colspan="2"&gt;دمج عمودين&lt;/th&gt;</text>
+
+        <rect x="477" y="106" width="98" height="42" rx="4" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+        <text x="526" y="132" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#5b21b6">&lt;td&gt; 1 &lt;/td&gt;</text>
+
+        <rect x="375" y="106" width="98" height="42" rx="4" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+        <text x="424" y="132" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#5b21b6">&lt;td&gt; 2 &lt;/td&gt;</text>
+
+        <text x="475" y="182" text-anchor="middle" font-size="12" fill="#5b21b6">الصف الأول فيه خلية واحدة بدل اثنتين</text>
+
+        <!-- Left: rowspan -->
+        <rect x="30" y="15" width="270" height="195" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="165" y="42" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">2. الدمج العمودي (rowspan="2")</text>
+
+        <!-- Grid for rowspan -->
+        <rect x="167" y="60" width="108" height="88" rx="4" fill="#2563eb"/>
+        <text x="221" y="100" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="bold" fill="#ffffff">rowspan="2"</text>
+        <text x="221" y="118" text-anchor="middle" font-size="11" fill="#dbeafe">دمج صفين</text>
+
+        <rect x="55" y="60" width="108" height="42" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="109" y="86" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#1e3a8a">&lt;td&gt; صف 1 &lt;/td&gt;</text>
+
+        <rect x="55" y="106" width="108" height="42" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="109" y="132" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#1e3a8a">&lt;td&gt; صف 2 &lt;/td&gt;</text>
+
+        <text x="165" y="182" text-anchor="middle" font-size="12" fill="#1e3a8a">الصف الثاني فيه خلية واحدة بدل اثنتين</text>
+      </svg>
+      <div class="svg-caption">شكل 3: الفرق الهندسي بين الدمج الأفقي (colspan) والدمج العمودي (rowspan)</div>
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="sec5" class="sec-teal">
+    <h2><span class="badge">5</span> مثال تطبيقي متكامل (جدول نقاط الطلاب)</h2>
+    <p>
+      لنقم بإنشاء جدول يعرض درجات طالب في مادتين مع صف أخير للمعدل مدمج على عمودين باستخدام <code class="ltr">colspan="2"</code>.
+    </p>
+
+    <h3>الكود المصدري للجدول</h3>
+<pre><span class="tag">&lt;table</span> <span class="attr">border</span>=<span class="val">"1"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;caption&gt;</span>كشف نقاط الطالب للفصل الأول<span class="tag">&lt;/caption&gt;</span>
+  <span class="tag">&lt;thead&gt;</span>
+    <span class="tag">&lt;tr&gt;</span>
+      <span class="tag">&lt;th&gt;</span>المادة<span class="tag">&lt;/th&gt;</span>
+      <span class="tag">&lt;th&gt;</span>العلامة / 20<span class="tag">&lt;/th&gt;</span>
+      <span class="tag">&lt;th&gt;</span>الملاحظة<span class="tag">&lt;/th&gt;</span>
+    <span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;/thead&gt;</span>
+  <span class="tag">&lt;tbody&gt;</span>
+    <span class="tag">&lt;tr&gt;</span>
+      <span class="tag">&lt;td&gt;</span>المعلوماتية<span class="tag">&lt;/td&gt;</span>
+      <span class="tag">&lt;td&gt;</span>18<span class="tag">&lt;/td&gt;</span>
+      <span class="tag">&lt;td&gt;</span>ممتاز<span class="tag">&lt;/td&gt;</span>
+    <span class="tag">&lt;/tr&gt;</span>
+    <span class="tag">&lt;tr&gt;</span>
+      <span class="tag">&lt;td&gt;</span>الرياضيات<span class="tag">&lt;/td&gt;</span>
+      <span class="tag">&lt;td&gt;</span>16<span class="tag">&lt;/td&gt;</span>
+      <span class="tag">&lt;td&gt;</span>جيد جداً<span class="tag">&lt;/td&gt;</span>
+    <span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;/tbody&gt;</span>
+  <span class="tag">&lt;tfoot&gt;</span>
+    <span class="tag">&lt;tr&gt;</span>
+      <span class="tag">&lt;td</span> <span class="attr">colspan</span>=<span class="val">"2"</span><span class="tag">&gt;</span>المعدل العام<span class="tag">&lt;/td&gt;</span>
+      <span class="tag">&lt;td&gt;</span>17 / 20<span class="tag">&lt;/td&gt;</span>
+    <span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;/tfoot&gt;</span>
+<span class="tag">&lt;/table&gt;</span></pre>
+
+    <h3>النتيجة المعروضة في المتصفح</h3>
+    <div class="preview-box">
+      <table>
+        <caption><strong>كشف نقاط الطالب للفصل الأول</strong></caption>
+        <thead>
+          <tr>
+            <th>المادة</th>
+            <th>العلامة / 20</th>
+            <th>الملاحظة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>المعلوماتية</td>
+            <td>18</td>
+            <td>ممتاز</td>
+          </tr>
+          <tr>
+            <td>الرياضيات</td>
+            <td>16</td>
+            <td>جيد جداً</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2"><strong>المعدل العام</strong></td>
+            <td><strong>17 / 20</strong></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="ok">
+      <span class="box-title">✅ التحقق الحسابي من توازن الأعمدة :</span>
+      • الصف 1 (<code class="ltr">thead</code>) : <span class="math-ltr">1 + 1 + 1 = 3</span> أعمدة.<br>
+      • الصف 2 و 3 (<code class="ltr">tbody</code>) : <span class="math-ltr">1 + 1 + 1 = 3</span> أعمدة.<br>
+      • الصف 4 (<code class="ltr">tfoot</code>) : <span class="math-ltr">colspan(2) + 1 = 3</span> أعمدة.<br>
+      <strong>النتيجة :</strong> جميع الصفوف تساوي 3 وحدات عرض، إذن الجدول متوازن تماماً!
+    </div>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="sec6" class="sec-red">
+    <h2><span class="badge">6</span> الأخطاء الشائعة للمبتدئين</h2>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الأول : نسيان حذف الخلايا الزائدة بعد الدمج (colspan / rowspan)</span>
+      <strong>المشكلة :</strong> كتابة <code class="ltr">&lt;td colspan="2"&gt;</code> ثم إضافة خليتين أخريين في صف مكون من 3 أعمدة (المجموع يصبح 4 فيتشوه الجدول).<br>
+      <strong>الحل :</strong> احسب دائماً مجموع قيم <code class="ltr">colspan</code> في كل صف بحيث يساوي العدد الكلي لأعمدة الجدول.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثاني : كتابة نص مباشر داخل &lt;table&gt; أو &lt;tr&gt; بدون خلية</span>
+      <strong>المشكلة :</strong> كتابة <code class="ltr">&lt;tr&gt;الاسم&lt;/tr&gt;</code> مباشرة.<br>
+      <strong>الحل :</strong> لا يُكتب أي محتوى داخل <code class="ltr">&lt;tr&gt;</code> إلا بداخل خلية <code class="ltr">&lt;th&gt;</code> أو <code class="ltr">&lt;td&gt;</code>.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثالث : استخدام الجداول لتصميم تخطيط الموقع بالكامل</span>
+      <strong>المشكلة :</strong> بناء القائمة الجانبية والترويسة داخل <code class="ltr">&lt;table&gt;</code>.<br>
+      <strong>الحل :</strong> الجداول مخصصة <strong>للبيانات الجدولية فقط</strong>، أما تخطيط الصفحة فيتم عبر الوسوم الدلالية و CSS.
+    </div>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="sec7" class="sec-slate">
+    <h2><span class="badge">7</span> جدول ملخص شامل للوسوم والخصائص</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>العنصر / الخاصية</th>
+          <th>مكانه الصحيح</th>
+          <th>الوظيفة باختصار</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">&lt;table&gt;...&lt;/table&gt;</code></td>
+          <td>داخل <code class="ltr">&lt;body&gt;</code></td>
+          <td>تعريف بداية ونهاية الجدول</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;caption&gt;...&lt;/caption&gt;</code></td>
+          <td>أول عنصر داخل <code class="ltr">&lt;table&gt;</code></td>
+          <td>إضافة عنوان توضيحي للجدول</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;thead&gt;</code> / <code class="ltr">&lt;tbody&gt;</code> / <code class="ltr">&lt;tfoot&gt;</code></td>
+          <td>داخل <code class="ltr">&lt;table&gt;</code></td>
+          <td>تنظيم الجدول إلى رأس وجسم وتذييل</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;tr&gt;...&lt;/tr&gt;</code></td>
+          <td>داخل <code class="ltr">&lt;table&gt;</code> أو أقسامه</td>
+          <td>إنشاء صف أفقي جديد</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;th&gt;...&lt;/th&gt;</code></td>
+          <td>داخل <code class="ltr">&lt;tr&gt;</code></td>
+          <td>إنشاء خلية رأس (خط عريض ومتوسط)</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;td&gt;...&lt;/td&gt;</code></td>
+          <td>داخل <code class="ltr">&lt;tr&gt;</code></td>
+          <td>إنشاء خلية بيانات عادية</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">colspan</code> / <code class="ltr">rowspan</code></td>
+          <td>داخل <code class="ltr">&lt;th&gt;</code> أو <code class="ltr">&lt;td&gt;</code></td>
+          <td>دمج الخلايا أفقياً (أعمدة) أو عمودياً (صفوف)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 8 -->
+  <section id="sec8" class="sec-pink">
+    <h2><span class="badge">8</span> تمارين تطبيقية محلولة</h2>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 1 : حساب عدد الوسوم في جدول منتظم</div>
+      <p>نريد إنشاء جدول مكون من <strong>4 صفوف</strong> و <strong>3 أعمدة</strong> (الصف الأول للعناوين والبقية للبيانات، بدون أي دمج للخلايا). احسب:</p>
+      <ul class="styled-list">
+        <li>1. عدد وسوم <code class="ltr">&lt;tr&gt;</code> اللازمة.</li>
+        <li>2. عدد وسوم <code class="ltr">&lt;th&gt;</code> وعدد وسوم <code class="ltr">&lt;td&gt;</code>.</li>
+      </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. عدد وسوم <code class="ltr">&lt;tr&gt;</code> = <span class="math-ltr">4</span> (يساوي عدد الصفوف).<br>
+        2. الصف الأول للعناوين، إذن عدد <code class="ltr">&lt;th&gt;</code> = <span class="math-ltr">3</span>.<br>
+        3. تتبقى <span class="math-ltr">3</span> صفوف للبيانات في <span class="math-ltr">3</span> أعمدة، إذن عدد <code class="ltr">&lt;td&gt;</code> = <span class="math-ltr">3 × 3 = 9</span> خلايا.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 2 : اكتشاف خطأ دمج الخلايا</div>
+      <p>ما هو الخطأ في الكود التالي لجدول يتكون من عمودين؟</p>
+<pre>&lt;table border="1"&gt;
+  &lt;tr&gt;
+    &lt;th&gt;المنتج&lt;/th&gt;
+    &lt;th&gt;السعر&lt;/th&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td colspan="2"&gt;تخفيض خاص&lt;/td&gt;
+    &lt;td&gt;500 دج&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</pre>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        <strong>الخطأ :</strong> في الصف الثاني، الخلية الأولى أخذت <code class="ltr">colspan="2"</code> (أي شغلت العمودين معاً)، ثم أُضيفت خلية ثانية <code class="ltr">&lt;td&gt;500 دج&lt;/td&gt;</code> فأصبح مجموع الأعمدة <span class="math-ltr">2 + 1 = 3</span> أعمدة بدل 2.<br>
+        <strong>التصحيح :</strong> إما حذف الخلية الثانية <code class="ltr">&lt;td&gt;500 دج&lt;/td&gt;</code> أو إزالة <code class="ltr">colspan="2"</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 3 : كتابة كود جدول بالدمج العمودي (rowspan)</div>
+      <p>اكتب كود HTML لجدول يعرض برنامج يوم الأحد، بحيث تمتد كلمة <strong>"الأحد"</strong> عمودياً على صفين (الفترة الصباحية: رياضيات، الفترة المسائية: فيزياء).</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+<pre><span class="tag">&lt;table</span> <span class="attr">border</span>=<span class="val">"1"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;tr&gt;</span>
+    <span class="tag">&lt;th&gt;</span>اليوم<span class="tag">&lt;/th&gt;</span>
+    <span class="tag">&lt;th&gt;</span>الفترة<span class="tag">&lt;/th&gt;</span>
+    <span class="tag">&lt;th&gt;</span>المادة<span class="tag">&lt;/th&gt;</span>
+  <span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;tr&gt;</span>
+    <span class="tag">&lt;td</span> <span class="attr">rowspan</span>=<span class="val">"2"</span><span class="tag">&gt;</span>الأحد<span class="tag">&lt;/td&gt;</span>
+    <span class="tag">&lt;td&gt;</span>صباحاً<span class="tag">&lt;/td&gt;</span>
+    <span class="tag">&lt;td&gt;</span>رياضيات<span class="tag">&lt;/td&gt;</span>
+  <span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;tr&gt;</span>
+    <span class="tag">&lt;td&gt;</span>مساءً<span class="tag">&lt;/td&gt;</span>
+    <span class="tag">&lt;td&gt;</span>فيزياء<span class="tag">&lt;/td&gt;</span>
+  <span class="tag">&lt;/tr&gt;</span>
+<span class="tag">&lt;/table&gt;</span></pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 4 : بناء جدول أسعار مع عنوان وتذييل</div>
+      <p>اكتب كود جدول بعنوان <strong>"قائمة الهواتف"</strong> يحتوي على عمودين (الهاتف، السعر)، صف بيانات (هاتف A — 30000 دج)، وصف تذييل مدمج أفقياً يكتب فيه <strong>"الأسعار شاملة للضريبة"</strong>.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+<pre><span class="tag">&lt;table</span> <span class="attr">border</span>=<span class="val">"1"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;caption&gt;</span>قائمة الهواتف<span class="tag">&lt;/caption&gt;</span>
+  <span class="tag">&lt;thead&gt;</span>
+    <span class="tag">&lt;tr&gt;&lt;th&gt;</span>الهاتف<span class="tag">&lt;/th&gt;&lt;th&gt;</span>السعر<span class="tag">&lt;/th&gt;&lt;/tr&gt;</span>
+  <span class="tag">&lt;/thead&gt;</span>
+  <span class="tag">&lt;tbody&gt;</span>
+    <span class="tag">&lt;tr&gt;&lt;td&gt;</span>هاتف A<span class="tag">&lt;/td&gt;&lt;td&gt;</span>30000 دج<span class="tag">&lt;/td&gt;&lt;/tr&gt;</span>
+  <span class="tag">&lt;/tbody&gt;</span>
+  <span class="tag">&lt;tfoot&gt;</span>
+    <span class="tag">&lt;tr&gt;&lt;td</span> <span class="attr">colspan</span>=<span class="val">"2"</span><span class="tag">&gt;</span>الأسعار شاملة للضريبة<span class="tag">&lt;/td&gt;&lt;/tr&gt;</span>
+  <span class="tag">&lt;/tfoot&gt;</span>
+<span class="tag">&lt;/table&gt;</span></pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">تمرين إضافي (Bonus) : صح أم خطأ؟</div>
+      <ul class="styled-list">
+        <li>1. الوسم <code class="ltr">&lt;tr&gt;</code> يُستخدم لإنشاء عمود جديد داخل الجدول.</li>
+        <li>2. الخاصية <code class="ltr">rowspan="3"</code> تدمج ثلاث خلايا عمودياً عبر ثلاثة صفوف متتالية.</li>
+        <li>3. يظهر النص داخل وسم <code class="ltr">&lt;th&gt;</code> بخط عريض (Bold) افتراضياً في المتصفح.</li>
+      </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. <strong>خطأ :</strong> <code class="ltr">&lt;tr&gt;</code> (Table Row) ينشئ <strong>صفاً أفقياً</strong> وليس عموداً.<br>
+        2. <strong>صح :</strong> <code class="ltr">rowspan</code> يمتد عمودياً عبر الصفوف.<br>
+        3. <strong>صح :</strong> لتمييز خلايا العناوين عن خلايا البيانات <code class="ltr">&lt;td&gt;</code>.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    مذكرة تعليمية في مادة المعلوماتية — صفحة منسقة وجاهزة للطباعة أو الحفظ بصيغة PDF
+  </footer>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درس CSS : التخطيط الشبكي (CSS Grid)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --c-blue: #2563eb;
+    --c-green: #16a34a;
+    --c-orange: #ea580c;
+    --c-purple: #7c3aed;
+    --c-red: #dc2626;
+    --c-teal: #0d9488;
+    --c-pink: #db2777;
+    --c-slate: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    padding: 20px;
+    font-size: 16px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--surface);
+    padding: 32px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.45);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes flowDash {
+    to { stroke-dashoffset: -24; }
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.85; }
+    100% { r: 22; opacity: 0; }
+  }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes shimmer {
+    0% { opacity: 0.75; }
+    50% { opacity: 1; }
+    100% { opacity: 0.75; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 6 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+
+  .flow-line.slow {
+    animation-duration: 2.2s;
+  }
+
+  .flow-line.fast {
+    animation-duration: 0.7s;
+  }
+
+  .live-dot {
+    animation: pulseDot 1.5s infinite ease-in-out;
+  }
+
+  .radar-ring {
+    animation: ringExpand 2s infinite ease-out;
+  }
+
+  .float-elem {
+    animation: floatY 3s infinite ease-in-out;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #1e3a8a, #2563eb, #0284c7, #1d4ed8);
+    background-size: 200% 200%;
+    animation: heroShift 8s ease infinite, fadeInUp 0.6s ease-out;
+    color: #ffffff;
+    padding: 36px 28px;
+    border-radius: 14px;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-size: 2.15rem;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    margin-bottom: 20px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .chip {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    direction: ltr;
+  }
+
+  /* TOC */
+  .toc {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    animation: fadeInUp 0.7s ease-out;
+  }
+
+  .toc-title {
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: var(--c-slate);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 18px;
+  }
+
+  .toc a {
+    text-decoration: none;
+    color: #1e40af;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+
+  .toc a:hover {
+    background: #e0e7ff;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 38px;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-size: 1.18rem;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid currentColor;
+  }
+
+  /* Section Colors */
+  .sec-blue h2, .sec-blue h3 { color: var(--c-blue); }
+  .sec-blue .badge { background: var(--c-blue); }
+
+  .sec-green h2, .sec-green h3 { color: var(--c-green); }
+  .sec-green .badge { background: var(--c-green); }
+
+  .sec-orange h2, .sec-orange h3 { color: var(--c-orange); }
+  .sec-orange .badge { background: var(--c-orange); }
+
+  .sec-purple h2, .sec-purple h3 { color: var(--c-purple); }
+  .sec-purple .badge { background: var(--c-purple); }
+
+  .sec-teal h2, .sec-teal h3 { color: var(--c-teal); }
+  .sec-teal .badge { background: var(--c-teal); }
+
+  .sec-red h2, .sec-red h3 { color: var(--c-red); }
+  .sec-red .badge { background: var(--c-red); }
+
+  .sec-pink h2, .sec-pink h3 { color: var(--c-pink); }
+  .sec-pink .badge { background: var(--c-pink); }
+
+  .sec-slate h2, .sec-slate h3 { color: var(--c-slate); }
+  .sec-slate .badge { background: var(--c-slate); }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul.styled-list {
+    margin: 10px 24px 16px 0;
+  }
+
+  ul.styled-list li {
+    margin-bottom: 6px;
+  }
+
+  /* LTR Code & Math */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #f1f5f9;
+    color: #be123c;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92em;
+    border: 1px solid #e2e8f0;
+  }
+
+  .math-ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    font-family: "Consolas", "Courier New", monospace;
+    font-weight: bold;
+    color: #0f172a;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+
+  .sel { color: #38bdf8; }
+  .prop { color: #a7f3d0; }
+  .val { color: #fde047; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.95rem;
+    text-align: center;
+  }
+
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+  }
+
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 14px 0;
+    border-right: 5px solid;
+  }
+
+  .box {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+
+  .warn {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #713f12;
+  }
+
+  .ok {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+
+  .box-title {
+    font-weight: bold;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* Live Grid Demo Box */
+  .grid-demo-wrap {
+    border: 2px dashed #0d9488;
+    background: #f0fdfa;
+    padding: 16px;
+    border-radius: 12px;
+    margin: 14px 0;
+  }
+
+  .grid-demo-layout {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 10px;
+    text-align: center;
+    font-weight: bold;
+    color: #fff;
+  }
+
+  .g-header { grid-column: 1 / -1; background: #0f766e; padding: 10px; border-radius: 6px; }
+  .g-aside { background: #0d9488; padding: 24px 10px; border-radius: 6px; }
+  .g-main { background: #14b8a6; padding: 24px 10px; border-radius: 6px; }
+  .g-footer { grid-column: 1 / -1; background: #115e59; padding: 10px; border-radius: 6px; }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 18px 0;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  }
+
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: var(--muted);
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 2px solid #cbd5e1;
+    border-right: 6px solid var(--c-pink);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+    background: #fff;
+  }
+
+  .exo-header {
+    font-weight: bold;
+    font-size: 1.08rem;
+    color: var(--c-pink);
+    margin-bottom: 8px;
+  }
+
+  .sol {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #f0fdf4;
+    border: 1px dashed #16a34a;
+    border-radius: 8px;
+    color: #14532d;
+  }
+
+  .sol-title {
+    font-weight: bold;
+    color: #15803d;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 680px) {
+    body { padding: 10px; }
+    .container { padding: 18px; }
+    .hero h1 { font-size: 1.65rem; }
+    .print-btn {
+      position: static;
+      display: block;
+      width: 100%;
+      margin-bottom: 14px;
+      border-radius: 10px;
+    }
+    .grid-demo-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Print Styles */
+  @page {
+    margin: 1.4cm;
+  }
+
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    body {
+      background: #fff;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .container {
+      box-shadow: none;
+      padding: 0;
+      max-width: 100%;
+    }
+
+    .print-btn {
+      display: none !important;
+    }
+
+    .hero {
+      background: #1d4ed8 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .badge, th, pre, .box, .warn, .ok, .exo-card, svg, .g-header, .g-aside, .g-main, .g-footer {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap, .grid-demo-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table { font-size: 11px; }
+    pre { font-size: 11px; padding: 10px 14px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; padding: 10px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>لغة CSS : التخطيط الشبكي (CSS Grid)</h1>
+    <p>تعلم بناء هياكل صفحات ويب ثنائية الأبعاد (صفوف وأعمدة معاً) بدقة هندسية فائقة</p>
+    <div class="chips">
+      <span class="chip">display: grid</span>
+      <span class="chip">grid-template-columns</span>
+      <span class="chip">grid-template-rows</span>
+      <span class="chip">وحدة fr</span>
+      <span class="chip">repeat()</span>
+      <span class="chip">gap</span>
+      <span class="chip">grid-column / grid-row</span>
+    </div>
+  </header>
+
+  <!-- TABLE OF CONTENTS -->
+  <nav class="toc" aria-label="فهرس الدرس">
+    <div class="toc-title">📑 فهرس محتويات الدرس</div>
+    <ul>
+      <li><a href="#sec1">1. مفاهيم ومصطلحات CSS Grid الأساسية</a></li>
+      <li><a href="#sec2">2. المخطط الهندسي للشبكة (الخطوط والمسارات والخلايا)</a></li>
+      <li><a href="#sec3">3. حساب الأبعاد باستخدام الوحدة المرنة (fr) خطوة بخطوة</a></li>
+      <li><a href="#sec4">4. مقارنة: CSS Grid مقابل Flexbox</a></li>
+      <li><a href="#sec5">5. مثال تطبيقي متكامل (تخطيط صفحة كاملة بـ Grid)</a></li>
+      <li><a href="#sec6">6. الأخطاء الشائعة للمبتدئين</a></li>
+      <li><a href="#sec7">7. جدول ملخص شامل لخصائص CSS Grid</a></li>
+      <li><a href="#sec8">8. تمارين تطبيقية محلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="sec1" class="sec-blue">
+    <h2><span class="badge">1</span> مفاهيم ومصطلحات CSS Grid الأساسية</h2>
+    <p>
+      <strong>نظام الشبكة (CSS Grid Layout)</strong> هو أقوى نظام تخطيط ثنائي الأبعاد (2D) في CSS، حيث يتيح لك تقسيم الصفحة إلى <strong>صفوف أفقية (Rows)</strong> و<strong>أعمدة عمودية (Columns)</strong> في آنٍ واحد، ووضع كل عنصر في الخلية أو المساحة التي تختارها.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>المصطلح / الخاصية</th>
+          <th>المعنى بالعربية</th>
+          <th>الوظيفة والشرح المبسط</th>
+          <th>مثال في CSS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">Grid Container</code></td>
+          <td>حاوية الشبكة (الأب)</td>
+          <td>تُنشأ بكتابة <code class="ltr">display: grid;</code> على العنصر الأب.</td>
+          <td><code class="ltr">.wrapper { display: grid; }</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">grid-template-columns</code></td>
+          <td>قالب الأعمدة</td>
+          <td>يحدد عدد الأعمدة وعرض كل عمود في الشبكة.</td>
+          <td><code class="ltr">grid-template-columns: 200px 1fr 1fr;</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">grid-template-rows</code></td>
+          <td>قالب الصفوف</td>
+          <td>يحدد عدد الصفوف وارتفاع كل صف في الشبكة.</td>
+          <td><code class="ltr">grid-template-rows: 80px auto 60px;</code></td>
+        </tr>
+        <tr>
+          <td>وحدة <code class="ltr">fr</code></td>
+          <td>الجزء المرن (Fraction)</td>
+          <td>وحدة خاصة بـ Grid تمثل حصة من المساحة الفارغة المتبقية.</td>
+          <td><code class="ltr">1fr 2fr</code> (الثاني ضعف الأول)</td>
+        </tr>
+        <tr>
+          <td>دالة <code class="ltr">repeat(n, size)</code></td>
+          <td>التكرار المختصر</td>
+          <td>تختصر كتابة الأعمدة أو الصفوف المتساوية بدل تكرارها يدوياً.</td>
+          <td><code class="ltr">repeat(3, 1fr)</code> تعادل <code class="ltr">1fr 1fr 1fr</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">gap</code></td>
+          <td>الفجوة الشبكية</td>
+          <td>تحدد المسافة الفاصلة بين الصفوف والأعمدة.</td>
+          <td><code class="ltr">gap: 15px;</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">grid-column</code> / <code class="ltr">grid-row</code></td>
+          <td>امتداد العنصر الابن</td>
+          <td>يحدد من أي خط شبكة يبدأ العنصر وإلى أي خط ينتهي.</td>
+          <td><code class="ltr">grid-column: 1 / 3;</code> (يمتد لعمودين)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box">
+      <span class="box-title">💡 قاعدة ترقيم خطوط الشبكة (Grid Lines) :</span>
+      إذا كانت الشبكة تحتوي على <span class="math-ltr">N</span> أعمدة، فإن عدد الخطوط العمودية الفاصلة بينها يساوي <span class="math-ltr">N + 1</span> (تبدأ من الخط <span class="math-ltr">1</span> إلى الخط <span class="math-ltr">N + 1</span>). ولجعل عنصر يمتد على كامل عرض الشبكة مهما كان عدد أعمدتها نكتب: <code class="ltr">grid-column: 1 / -1;</code>.
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="sec2" class="sec-green">
+    <h2><span class="badge">2</span> المخطط الهندسي للشبكة (الخطوط والمسارات والخلايا)</h2>
+    <p>
+      تتكون أي شبكة CSS من تقاطع خطوط أفقية وعمودية تُنتج خلايا (Cells)، كما يوضح المخطط الهندسي التالي لشبكة من 3 أعمدة وصفين:
+    </p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 290" role="img" aria-label="المخطط الهندسي لعناصر وخطوط شبكة CSS Grid">
+        <!-- Container Outline -->
+        <rect x="60" y="45" width="520" height="200" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+        <text x="320" y="25" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#14532d">Grid Container: 3 Columns × 2 Rows</text>
+
+        <!-- Vertical Grid Lines (Lines 1, 2, 3, 4) -->
+        <line x1="580" y1="40" x2="580" y2="255" stroke="#dc2626" stroke-width="2.5" class="flow-line"/>
+        <text x="580" y="273" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#dc2626">Line 1</text>
+
+        <line x1="406" y1="40" x2="406" y2="255" stroke="#dc2626" stroke-width="2" class="flow-line"/>
+        <text x="406" y="273" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#dc2626">Line 2</text>
+
+        <line x1="233" y1="40" x2="233" y2="255" stroke="#dc2626" stroke-width="2" class="flow-line"/>
+        <text x="233" y="273" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#dc2626">Line 3</text>
+
+        <line x1="60" y1="40" x2="60" y2="255" stroke="#dc2626" stroke-width="2.5" class="flow-line"/>
+        <text x="60" y="273" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#dc2626">Line 4 (-1)</text>
+
+        <!-- Horizontal Line (Row Divider) -->
+        <line x1="55" y1="145" x2="585" y2="145" stroke="#2563eb" stroke-width="2.5" class="flow-line"/>
+
+        <!-- Row 1 Cells -->
+        <rect x="416" y="55" width="154" height="80" rx="7" fill="#2563eb"/>
+        <text x="493" y="92" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">خلية (1, 1)</text>
+        <text x="493" y="112" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#dbeafe">1fr</text>
+
+        <rect x="243" y="55" width="153" height="80" rx="7" fill="#0d9488"/>
+        <text x="320" y="92" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">خلية (1, 2)</text>
+        <text x="320" y="112" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#ccfbf1">1fr</text>
+
+        <rect x="70" y="55" width="153" height="80" rx="7" fill="#2563eb"/>
+        <text x="146" y="92" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">خلية (1, 3)</text>
+        <text x="146" y="112" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#dbeafe">1fr</text>
+
+        <!-- Row 2 Merged Cell (grid-column: 2 / 4) + Single Cell -->
+        <rect x="416" y="155" width="154" height="80" rx="7" fill="#16a34a"/>
+        <text x="493" y="192" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">خلية (2, 1)</text>
+
+        <rect x="70" y="155" width="326" height="80" rx="7" fill="#7c3aed" class="float-elem"/>
+        <text x="233" y="192" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">عنصر مدمج (grid-column: 2 / 4)</text>
+        <text x="233" y="212" text-anchor="middle" font-size="11.5" fill="#ede9fe">يمتد من الخط 2 إلى الخط 4</text>
+
+        <!-- Moving Packets -->
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2.2s" begin="0s" repeatCount="indefinite" path="M 580 145 L 60 145"/>
+        </circle>
+        <circle r="5" fill="#7c3aed">
+          <animateMotion dur="2.2s" begin="0.8s" repeatCount="indefinite" path="M 406 40 L 406 255"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 1: شبكة CSS Grid (3 أعمدة × صفين) مع ترقيم خطوط الشبكة ودمج الخلايا</div>
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="sec3" class="sec-orange">
+    <h2><span class="badge">3</span> حساب الأبعاد باستخدام الوحدة المرنة (fr) خطوة بخطوة</h2>
+    <p>
+      تُوزّع الوحدة <code class="ltr">fr</code> (اختصار <em>Fraction</em> أي كسر/حصة) <strong>المساحة الفارغة المتبقية</strong> في الحاوية بعد خصم الأحجام الثابتة (مثل <code class="ltr">px</code>) والفجوات (<code class="ltr">gap</code>).
+    </p>
+
+    <h3>مثال حسابي مفصل :</h3>
+    <p>حاوية شبكية عرضها <span class="math-ltr">900 px</span>، وتحتوي على 3 أعمدة معرّفة بـ <code class="ltr">grid-template-columns: 200px 1fr 2fr;</code> وفجوة بين الأعمدة <code class="ltr">gap: 20px;</code>. احسب عرض كل عمود بالبكسل (<span class="math-ltr">px</span>):</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>المرحلة</th>
+          <th>العملية الحسابية</th>
+          <th>النتيجة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. حساب مجموع الفجوات (<code class="ltr">gap</code>)</td>
+          <td>لدينا 3 أعمدة ⬅ إذن توجد فجوتان بينها: <span class="math-ltr">2 × 20</span></td>
+          <td><span class="math-ltr">40 px</span></td>
+        </tr>
+        <tr>
+          <td>2. طرح العرض الثابت والفجوات</td>
+          <td><span class="math-ltr">900 - 200 - 40</span></td>
+          <td><span class="math-ltr">660 px</span> (مساحة متبقية)</td>
+        </tr>
+        <tr>
+          <td>3. جمع حصص <code class="ltr">fr</code></td>
+          <td><span class="math-ltr">1fr + 2fr = 3fr</span></td>
+          <td><span class="math-ltr">3</span> حصص</td>
+        </tr>
+        <tr>
+          <td>4. قيمة الحصة الواحدة (<span class="math-ltr">1fr</span>)</td>
+          <td><span class="math-ltr">660 ÷ 3</span></td>
+          <td><span class="math-ltr">220 px</span></td>
+        </tr>
+        <tr>
+          <td>5. عرض كل عمود نهائياً</td>
+          <td>• العمود الأول (ثابت): <span class="math-ltr">200 px</span><br>• العمود الثاني (<span class="math-ltr">1fr</span>): <span class="math-ltr">1 × 220 = 220 px</span><br>• العمود الثالث (<span class="math-ltr">2fr</span>): <span class="math-ltr">2 × 220 = 440 px</span></td>
+          <td>التحقق: <span class="math-ltr">200 + 220 + 440 + 40 = 900 px</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 195" role="img" aria-label="رسم متحرك يوضح خطوات حساب وحدة fr في شبكة CSS Grid">
+        <!-- Step 1 -->
+        <rect x="440" y="42" width="170" height="100" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+        <text x="525" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">1. خصم الثوابت</text>
+        <text x="525" y="98" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#ea580c">900 - 200 - 40</text>
+        <text x="525" y="120" text-anchor="middle" font-size="12" fill="#475569">المتبقي = 660 px</text>
+
+        <!-- Step 2 -->
+        <rect x="235" y="42" width="170" height="100" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="320" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">2. قسمة الحصص</text>
+        <text x="320" y="98" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#2563eb">660 ÷ 3fr = 220px</text>
+        <circle cx="320" cy="122" r="5" fill="#16a34a" class="live-dot"/>
+        <circle cx="320" cy="122" r="6" fill="none" stroke="#16a34a" stroke-width="2" class="radar-ring"/>
+
+        <!-- Step 3 -->
+        <rect x="30" y="42" width="170" height="100" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5" class="float-elem"/>
+        <text x="115" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">3. النتيجة النهائية</text>
+        <text x="115" y="98" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="bold" fill="#16a34a">200 | 220 | 440</text>
+        <text x="115" y="120" text-anchor="middle" font-size="12" fill="#475569">توزيع دقيق ومتوازن</text>
+
+        <!-- Flow Lines -->
+        <line x1="440" y1="92" x2="405" y2="92" stroke="#ea580c" stroke-width="3" class="flow-line"/>
+        <line x1="235" y1="92" x2="200" y2="92" stroke="#2563eb" stroke-width="3" class="flow-line"/>
+
+        <!-- Moving Packets -->
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 440 92 L 405 92"/>
+        </circle>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M 235 92 L 200 92"/>
+        </circle>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M 440 92 L 405 92"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: تسلسل حساب المساحات وتوزيع حصص fr في محرك CSS Grid</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="sec4" class="sec-purple">
+    <h2><span class="badge">4</span> مقارنة: CSS Grid مقابل Flexbox</h2>
+    <p>
+      لا يُغني Grid عن Flexbox بل يُكمله؛ لكل منهما مجال يتفوق فيه بوضوح:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>وجه المقارنة</th>
+          <th>نظام Flexbox</th>
+          <th>نظام CSS Grid</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>الأبعاد (Dimensions)</td>
+          <td><strong>أحادي البُعد (1D) :</strong> صف واحد أو عمود واحد في كل مرة.</td>
+          <td><strong>ثنائي الأبعاد (2D) :</strong> يتحكم في الصفوف والأعمدة معاً.</td>
+        </tr>
+        <tr>
+          <td>نقطة الانطلاق</td>
+          <td>ينطلق من <strong>المحتوى (Content-first)</strong>؛ العناصر تدفع بعضها.</td>
+          <td>ينطلق من <strong>التخطيط (Layout-first)</strong>؛ ترسم الشبكة أولاً ثم تملؤها.</td>
+        </tr>
+        <tr>
+          <td>أفضل استخدام عملي</td>
+          <td>شريط التنقل (Navbar)، محاذاة الأزرار، توسيط أيقونة مع نص.</td>
+          <td>الهيكل العام للصفحة (Header, Sidebar, Main, Footer)، معارض الصور.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 215" role="img" aria-label="مقارنة بصرية بين تخطيط Flexbox أحادي البعد وتخطيط Grid ثنائي الأبعاد">
+        <!-- Right Box: Flexbox 1D -->
+        <rect x="335" y="18" width="275" height="180" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="472" y="44" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">1. Flexbox (أحادي البُعد 1D)</text>
+        <rect x="355" y="75" width="235" height="65" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+        <rect x="520" y="88" width="58" height="40" rx="5" fill="#2563eb"/>
+        <rect x="444" y="88" width="58" height="40" rx="5" fill="#2563eb"/>
+        <rect x="368" y="88" width="58" height="40" rx="5" fill="#2563eb"/>
+        <text x="472" y="172" text-anchor="middle" font-size="12" fill="#1e3a8a">مثالي لترتيب سطر واحد من العناصر</text>
+
+        <!-- Left Box: Grid 2D -->
+        <rect x="30" y="18" width="275" height="180" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="167" y="44" text-anchor="middle" font-size="14" font-weight="bold" fill="#5b21b6">2. CSS Grid (ثنائي الأبعاد 2D)</text>
+        <rect x="50" y="60" width="235" height="90" rx="8" fill="#ede9fe" stroke="#7c3aed"/>
+        <!-- Row 1 -->
+        <rect x="60" y="68" width="215" height="20" rx="4" fill="#7c3aed"/>
+        <!-- Row 2 -->
+        <rect x="195" y="94" width="80" height="24" rx="4" fill="#9333ea"/>
+        <rect x="60" y="94" width="128" height="24" rx="4" fill="#a855f7"/>
+        <!-- Row 3 -->
+        <rect x="60" y="124" width="215" height="18" rx="4" fill="#6b21a8"/>
+        <text x="167" y="172" text-anchor="middle" font-size="12" fill="#5b21b6">مثالي لتقسيم الصفحة إلى صفوف وأعمدة</text>
+      </svg>
+      <div class="svg-caption">شكل 3: مقارنة بصرية بين التخطيط الخطي في Flexbox والتخطيط الشبكي في Grid</div>
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="sec5" class="sec-teal">
+    <h2><span class="badge">5</span> مثال تطبيقي متكامل (تخطيط صفحة كاملة بـ Grid)</h2>
+    <p>
+      لنقم ببناء هيكل صفحة ويب كلاسيكي يتكون من: ترويسة علوية تمتد على العرض الكامل، قائمة جانبية بعرض <span class="math-ltr">200px</span>، محتوى رئيسي يأخذ باقي المساحة (<span class="math-ltr">1fr</span>)، وتذييل سفلي يمتد على العرض الكامل:
+    </p>
+
+<pre><span class="sel">.page-grid</span> {
+  <span class="prop">display</span>: <span class="val">grid</span>;
+  <span class="prop">grid-template-columns</span>: <span class="val">200px 1fr</span>;
+  <span class="prop">grid-template-rows</span>: <span class="val">auto 1fr auto</span>;
+  <span class="prop">gap</span>: <span class="val">10px</span>;
+}
+
+<span class="sel">.header, .footer</span> {
+  <span class="prop">grid-column</span>: <span class="val">1 / -1</span>; <span class="cmt">/* يمتد من العمود الأول حتى الأخير */</span>
+}</pre>
+
+    <h3>المعاينة الحية لتخطيط الشبكة أعلاه</h3>
+    <div class="grid-demo-wrap">
+      <div class="grid-demo-layout">
+        <div class="g-header">Header (يمتد على العمودين: 1 / -1)</div>
+        <div class="g-aside">Sidebar (200px)</div>
+        <div class="g-main">Main Content (1fr - يأخذ باقي العرض)</div>
+        <div class="g-footer">Footer (يمتد على العمودين: 1 / -1)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="sec6" class="sec-red">
+    <h2><span class="badge">6</span> الأخطاء الشائعة للمبتدئين</h2>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الأول : الخلط بين عدد الأعمدة وعدد خطوط الشبكة (Grid Lines)</span>
+      <strong>المشكلة :</strong> كتابة <code class="ltr">grid-column: 1 / 3;</code> في شبكة من 3 أعمدة ظناً أنها ستملأ العرض الكامل، فتتوقف عند نهاية العمود الثاني فقط!<br>
+      <strong>الحل :</strong> تذكر أن 3 أعمدة تعني <strong>4 خطوط</strong>؛ لملء الأعمدة الثلاثة اكتب <code class="ltr">grid-column: 1 / 4;</code> أو <code class="ltr">grid-column: 1 / -1;</code>.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثاني : استخدام النسبة المئوية 100% مع وجود gap</span>
+      <strong>المشكلة :</strong> كتابة <code class="ltr">grid-template-columns: 50% 50%; gap: 20px;</code>؛ فالمجموع يصبح <span class="math-ltr">100% + 20px</span> مما يسبب شريط تمرير أفقي (Overflow)!<br>
+      <strong>الحل :</strong> استخدم وحدة <code class="ltr">fr</code> دائماً بدل النسب المئوية: <code class="ltr">grid-template-columns: 1fr 1fr; gap: 20px;</code> لأنها تخصم الفجوة تلقائياً.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثالث : وضع خصائص الحاوية على الأبناء أو العكس</span>
+      <strong>المشكلة :</strong> كتابة <code class="ltr">grid-column: 1 / 3;</code> على الحاوية الأب، أو <code class="ltr">grid-template-columns</code> على العنصر الابن.<br>
+      <strong>الحل :</strong> رسم الشبكة (<code class="ltr">grid-template-*</code>) يوضع على <strong>الأب</strong>، بينما تحديد موقع الخلية (<code class="ltr">grid-column / grid-row</code>) يوضع على <strong>الابن</strong>.
+    </div>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="sec7" class="sec-slate">
+    <h2><span class="badge">7</span> جدول ملخص شامل لخصائص CSS Grid</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>الخاصية</th>
+          <th>تُكتب على</th>
+          <th>الوظيفة</th>
+          <th>مثال</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">display: grid</code></td>
+          <td>الحاوية (الأب)</td>
+          <td>تفعيل نظام التخطيط الشبكي</td>
+          <td><code class="ltr">display: grid;</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">grid-template-columns</code></td>
+          <td>الحاوية (الأب)</td>
+          <td>تعريف عدد وعرض الأعمدة</td>
+          <td><code class="ltr">repeat(4, 1fr)</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">grid-template-rows</code></td>
+          <td>الحاوية (الأب)</td>
+          <td>تعريف عدد وارتفاع الصفوف</td>
+          <td><code class="ltr">100px auto 50px</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">gap</code></td>
+          <td>الحاوية (الأب)</td>
+          <td>تحديد الفجوة بين الصفوف والأعمدة</td>
+          <td><code class="ltr">gap: 16px;</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">grid-column</code></td>
+          <td>العنصر (الابن)</td>
+          <td>تحديد بداية ونهاية العنصر أفقياً</td>
+          <td><code class="ltr">grid-column: 1 / 3;</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">grid-row</code></td>
+          <td>العنصر (الابن)</td>
+          <td>تحديد بداية ونهاية العنصر عمودياً</td>
+          <td><code class="ltr">grid-row: 1 / 3;</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 8 -->
+  <section id="sec8" class="sec-pink">
+    <h2><span class="badge">8</span> تمارين تطبيقية محلولة</h2>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 1 : حساب عرض الأعمدة بالبكسل (fr)</div>
+      <p>حاوية شبكية عرضها <span class="math-ltr">740 px</span>، وتحتوي على 3 أعمدة معرّفة بـ <code class="ltr">grid-template-columns: 100px 1fr 3fr;</code> وفجوة <code class="ltr">gap: 20px;</code>. احسب عرض العمود الثاني والثالث بالبكسل.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. مجموع الفجوات بين 3 أعمدة = <span class="math-ltr">2 × 20 = 40 px</span>.<br>
+        2. المساحة المتبقية = <span class="math-ltr">740 - 100 (ثابت) - 40 (فجوات) = 600 px</span>.<br>
+        3. مجموع حصص <code class="ltr">fr</code> = <span class="math-ltr">1 + 3 = 4fr</span> ⬅ قيمة <span class="math-ltr">1fr = 600 ÷ 4 = 150 px</span>.<br>
+        4. عرض العمود الثاني (<span class="math-ltr">1fr</span>) = <strong><span class="math-ltr">150 px</span></strong>، وعرض العمود الثالث (<span class="math-ltr">3fr</span>) = <span class="math-ltr">3 × 150 = </span><strong><span class="math-ltr">450 px</span></strong>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 2 : إنشاء معرض صور متساوٍ</div>
+      <p>اكتب كود CSS لحاوية <code class="ltr">.gallery</code> تعرض 4 أعمدة متساوية العرض تماماً مع فجوة <span class="math-ltr">15px</span> بين جميع الصور، باستخدام دالة <code class="ltr">repeat()</code>.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+<pre><span class="sel">.gallery</span> {
+  <span class="prop">display</span>: <span class="val">grid</span>;
+  <span class="prop">grid-template-columns</span>: <span class="val">repeat(4, 1fr)</span>;
+  <span class="prop">gap</span>: <span class="val">15px</span>;
+}</pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 3 : دمج الخلايا عبر الخطوط</div>
+      <p>في شبكة مكونة من 4 أعمدة، ما هي القيمة التي نكتبها لخاصية <code class="ltr">grid-column</code> لكي يبدأ العنصر من بداية العمود الثاني وينتهي بنهاية العمود الرابع؟</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        بداية العمود الثاني هي الخط رقم <span class="math-ltr">2</span>، ونهاية العمود الرابع هي الخط رقم <span class="math-ltr">5</span> (أو <span class="math-ltr">-1</span>).<br>
+        إذن نكتب: <code class="ltr">grid-column: 2 / 5;</code> (أو <code class="ltr">grid-column: 2 / -1;</code> أو <code class="ltr">grid-column: 2 / span 3;</code>).
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 4 : تصحيح أخطاء الشبكة</div>
+      <p>اكتشف وصحح <strong>الخطأين</strong> في الكود التالي لشبكة من عمودين متساويين:</p>
+<pre>.grid-box {
+  display: grid;
+  grid-template-columns: 50% 50%;
+  gap: 30px;
+}</pre>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        <strong>المشكلة :</strong> جمع <span class="math-ltr">50% + 50% + 30px</span> يتجاوز عرض الحاوية (<span class="math-ltr">100%</span>) ويسبب خروج المحتوى عن الشاشة.<br>
+        <strong>التصحيح :</strong> استبدال <code class="ltr">50% 50%</code> بـ <code class="ltr">1fr 1fr</code> (أو <code class="ltr">repeat(2, 1fr)</code>).
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">تمرين إضافي (Bonus) : صح أم خطأ؟</div>
+      <ul class="styled-list">
+        <li>1. نظام CSS Grid هو نظام تخطيط ثنائي الأبعاد يتحكم في الصفوف والأعمدة في نفس الوقت.</li>
+        <li>2. شبكة تحتوي على 5 أعمدة يكون عدد خطوطها العمودية 5 خطوط فقط.</li>
+        <li>3. القيمة <code class="ltr">grid-column: 1 / -1;</code> تجعل العنصر يمتد على كامل عرض الشبكة.</li>
+      </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. <strong>صح :</strong> على عكس Flexbox الذي يُعد أحادي البُعد.<br>
+        2. <strong>خطأ :</strong> عدد الخطوط يكون دائماً <span class="math-ltr">N + 1</span>، أي <span class="math-ltr">6</span> خطوط عمودية.<br>
+        3. <strong>صح :</strong> لأن <span class="math-ltr">-1</span> يشير دائماً إلى الخط الأخير في الشبكة.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    مذكرة تعليمية في مادة المعلوماتية — صفحة منسقة وجاهزة للطباعة أو الحفظ بصيغة PDF
+  </footer>
+
+</div>
+
+</body>
+</html>

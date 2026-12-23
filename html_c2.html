@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درس HTML5 : البنية الدلالية لصفحة الويب</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --c-blue: #2563eb;
+    --c-green: #16a34a;
+    --c-orange: #ea580c;
+    --c-purple: #7c3aed;
+    --c-red: #dc2626;
+    --c-teal: #0d9488;
+    --c-pink: #db2777;
+    --c-slate: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    padding: 20px;
+    font-size: 16px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--surface);
+    padding: 32px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.45);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes flowDash {
+    to { stroke-dashoffset: -24; }
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.85; }
+    100% { r: 22; opacity: 0; }
+  }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes shimmer {
+    0% { opacity: 0.7; }
+    50% { opacity: 1; }
+    100% { opacity: 0.7; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 6 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+
+  .flow-line.slow {
+    animation-duration: 2.2s;
+  }
+
+  .flow-line.fast {
+    animation-duration: 0.7s;
+  }
+
+  .live-dot {
+    animation: pulseDot 1.5s infinite ease-in-out;
+  }
+
+  .radar-ring {
+    animation: ringExpand 2s infinite ease-out;
+  }
+
+  .float-elem {
+    animation: floatY 3s infinite ease-in-out;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #1e3a8a, #2563eb, #0284c7, #1d4ed8);
+    background-size: 200% 200%;
+    animation: heroShift 8s ease infinite, fadeInUp 0.6s ease-out;
+    color: #ffffff;
+    padding: 36px 28px;
+    border-radius: 14px;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-size: 2.15rem;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    margin-bottom: 20px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .chip {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    direction: ltr;
+  }
+
+  /* TOC */
+  .toc {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    animation: fadeInUp 0.7s ease-out;
+  }
+
+  .toc-title {
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: var(--c-slate);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 18px;
+  }
+
+  .toc a {
+    text-decoration: none;
+    color: #1e40af;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+
+  .toc a:hover {
+    background: #e0e7ff;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 38px;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-size: 1.18rem;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid currentColor;
+  }
+
+  /* Section Colors */
+  .sec-blue h2, .sec-blue h3 { color: var(--c-blue); }
+  .sec-blue .badge { background: var(--c-blue); }
+
+  .sec-green h2, .sec-green h3 { color: var(--c-green); }
+  .sec-green .badge { background: var(--c-green); }
+
+  .sec-orange h2, .sec-orange h3 { color: var(--c-orange); }
+  .sec-orange .badge { background: var(--c-orange); }
+
+  .sec-purple h2, .sec-purple h3 { color: var(--c-purple); }
+  .sec-purple .badge { background: var(--c-purple); }
+
+  .sec-teal h2, .sec-teal h3 { color: var(--c-teal); }
+  .sec-teal .badge { background: var(--c-teal); }
+
+  .sec-red h2, .sec-red h3 { color: var(--c-red); }
+  .sec-red .badge { background: var(--c-red); }
+
+  .sec-pink h2, .sec-pink h3 { color: var(--c-pink); }
+  .sec-pink .badge { background: var(--c-pink); }
+
+  .sec-slate h2, .sec-slate h3 { color: var(--c-slate); }
+  .sec-slate .badge { background: var(--c-slate); }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul.styled-list {
+    margin: 10px 24px 16px 0;
+  }
+
+  ul.styled-list li {
+    margin-bottom: 6px;
+  }
+
+  /* LTR Code & Math */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #f1f5f9;
+    color: #be123c;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92em;
+    border: 1px solid #e2e8f0;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+
+  .tag { color: #38bdf8; }
+  .attr { color: #a7f3d0; }
+  .val { color: #fde047; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.95rem;
+    text-align: center;
+  }
+
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+  }
+
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 14px 0;
+    border-right: 5px solid;
+  }
+
+  .box {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+
+  .warn {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #713f12;
+  }
+
+  .ok {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+
+  .box-title {
+    font-weight: bold;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 18px 0;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  }
+
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: var(--muted);
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 2px solid #cbd5e1;
+    border-right: 6px solid var(--c-pink);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+    background: #fff;
+  }
+
+  .exo-header {
+    font-weight: bold;
+    font-size: 1.08rem;
+    color: var(--c-pink);
+    margin-bottom: 8px;
+  }
+
+  .sol {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #f0fdf4;
+    border: 1px dashed #16a34a;
+    border-radius: 8px;
+    color: #14532d;
+  }
+
+  .sol-title {
+    font-weight: bold;
+    color: #15803d;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 680px) {
+    body { padding: 10px; }
+    .container { padding: 18px; }
+    .hero h1 { font-size: 1.65rem; }
+    .print-btn {
+      position: static;
+      display: block;
+      width: 100%;
+      margin-bottom: 14px;
+      border-radius: 10px;
+    }
+  }
+
+  /* Print Styles */
+  @page {
+    margin: 1.4cm;
+  }
+
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    body {
+      background: #fff;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .container {
+      box-shadow: none;
+      padding: 0;
+      max-width: 100%;
+    }
+
+    .print-btn {
+      display: none !important;
+    }
+
+    .hero {
+      background: #1d4ed8 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .badge, th, pre, .box, .warn, .ok, .exo-card, svg {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table { font-size: 11px; }
+    pre { font-size: 11px; padding: 10px 14px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; padding: 10px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>لغة HTML5 : البنية الدلالية لصفحة الويب</h1>
+    <p>تعلم كيف تعطي معنىً واضحاً لكل جزء في موقعك لفهم أسهل من المتصفحات ومحركات البحث</p>
+    <div class="chips">
+      <span class="chip">&lt;header&gt;</span>
+      <span class="chip">&lt;nav&gt;</span>
+      <span class="chip">&lt;main&gt;</span>
+      <span class="chip">&lt;section&gt;</span>
+      <span class="chip">&lt;article&gt;</span>
+      <span class="chip">&lt;aside&gt;</span>
+      <span class="chip">&lt;footer&gt;</span>
+    </div>
+  </header>
+
+  <!-- TABLE OF CONTENTS -->
+  <nav class="toc" aria-label="فهرس الدرس">
+    <div class="toc-title">📑 فهرس محتويات الدرس</div>
+    <ul>
+      <li><a href="#sec1">1. ما هي البنية الدلالية (Semantic HTML)؟</a></li>
+      <li><a href="#sec2">2. المخطط الهندسي العام للصفحة الدلالية</a></li>
+      <li><a href="#sec3">3. رحلة قراءة الصفحة الدلالية (SEO وإمكانية الوصول)</a></li>
+      <li><a href="#sec4">4. مقارنة: الوسوم الدلالية مقابل الوسوم العامة &lt;div&gt;</a></li>
+      <li><a href="#sec5">5. مثال تطبيقي متكامل لصفحة مدونة</a></li>
+      <li><a href="#sec6">6. الأخطاء الشائعة للمبتدئين</a></li>
+      <li><a href="#sec7">7. جدول ملخص للوسوم الدلالية</a></li>
+      <li><a href="#sec8">8. تمارين تطبيقية محلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="sec1" class="sec-blue">
+    <h2><span class="badge">1</span> ما هي البنية الدلالية (Semantic HTML)؟</h2>
+    <p>
+      <strong>الوسم الدلالي (Semantic Tag)</strong> هو عنصر في HTML يصف <strong>معنى ودور المحتوى</strong> الموجود بداخله بوضوح لكل من المبرمج، والمتصفح، ومحركات البحث، وقارئات الشاشة للمكفوفين.
+    </p>
+    <p>
+      في السابق، كان المطورون يستخدمون وسم <code class="ltr">&lt;div&gt;</code> لتقسيم كل أجزاء الصفحة، مما يجعل الكود غامضاً. جاءت <strong>HTML5</strong> بوسوم تحمل أسماء وظيفية صريحة تُغني عن التخمين.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>الوسم الدلالي</th>
+          <th>المعنى بالعربية</th>
+          <th>الوظيفة داخل صفحة الويب</th>
+          <th>مثال استخدام</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">&lt;header&gt;</code></td>
+          <td>ترويسة / رأس</td>
+          <td>يحتوي على شعار الموقع، العنوان الرئيسي، أو مقدمة القسم.</td>
+          <td>أعلى الصفحة أو أعلى مقال</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;nav&gt;</code></td>
+          <td>شريط التنقل</td>
+          <td>يجمع روابط التنقل الرئيسية بين صفحات أو أقسام الموقع.</td>
+          <td>قائمة: الرئيسية، من نحن، اتصل بنا</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;main&gt;</code></td>
+          <td>المحتوى الرئيسي</td>
+          <td>يضم المحتوى الأساسي والفريد للصفحة (يُستخدم مرة واحدة).</td>
+          <td>جسم المقالات والمنتجات الرئيسية</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;section&gt;</code></td>
+          <td>قسم موضوعي</td>
+          <td>يُجمّع محتوى مترابطاً حول موضوع واحد وله عنوان.</td>
+          <td>قسم "خدماتنا" أو قسم "التعليقات"</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;article&gt;</code></td>
+          <td>مقال / وحدة مستقلة</td>
+          <td>محتوى مستقل بذاته يمكن إعادة نشره أو توزيعه منفصلاً.</td>
+          <td>تدوينة، خبر صحفي، بطاقة منتج</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;aside&gt;</code></td>
+          <td>محتوى جانبي</td>
+          <td>معلومات تكميلية مرتبطة بالمحتوى الأساسي بشكل غير مباشر.</td>
+          <td>شريط جانبي، روابط ذات صلة، إعلانات</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;footer&gt;</code></td>
+          <td>تذييل / أسفل الصفحة</td>
+          <td>يوضع في نهاية الصفحة أو القسم لحقوق النشر ومعلومات التواصل.</td>
+          <td>"جميع الحقوق محفوظة © 2026"</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box">
+      <span class="box-title">💡 لماذا نستخدم الوسوم الدلالية؟</span>
+      1. <strong>تحسين محركات البحث (SEO) :</strong> تفهم Google أين يوجد المحتوى الأهم في صفحتك.<br>
+      2. <strong>إمكانية الوصول (Accessibility) :</strong> تساعد برامج قراءة الشاشة ذوي الإعاقة البصرية على التنقل السريع.<br>
+      3. <strong>تنظيم الكود :</strong> يصبح الكود سهل القراءة والصيانة لأي مبرمج يقرؤه لاحقاً.
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="sec2" class="sec-green">
+    <h2><span class="badge">2</span> المخطط الهندسي العام للصفحة الدلالية</h2>
+    <p>
+      تتوزع الوسوم الدلالية داخل وسم <code class="ltr">&lt;body&gt;</code> بشكل هندسي منطقي يشبه تخطيط الصحيفة أو المجلة، كما يوضح المخطط التالي:
+    </p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 360" role="img" aria-label="المخطط الهندسي لتوزيع العناصر الدلالية في صفحة HTML5">
+        <!-- Outer Page Container -->
+        <rect x="30" y="10" width="580" height="340" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>
+        <text x="320" y="30" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">هيكل الصفحة داخل &lt;body&gt;</text>
+
+        <!-- HEADER -->
+        <rect x="50" y="40" width="540" height="44" rx="8" fill="#2563eb"/>
+        <text x="320" y="67" text-anchor="middle" font-family="Consolas, monospace" font-size="15" font-weight="bold" fill="#ffffff">&lt;header&gt; (ترويسة الموقع والشعار)</text>
+        <circle cx="70" cy="62" r="4" fill="#fde047" class="live-dot"/>
+
+        <!-- NAV -->
+        <rect x="50" y="92" width="540" height="38" rx="8" fill="#0d9488"/>
+        <text x="320" y="116" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#ffffff">&lt;nav&gt; (قائمة روابط التنقل الرئيسية)</text>
+
+        <!-- MAIN Container (Right side in RTL) -->
+        <rect x="215" y="140" width="375" height="150" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+        <text x="402" y="162" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#14532d">&lt;main&gt; (المحتوى الرئيسي الفريد)</text>
+
+        <!-- SECTION inside MAIN -->
+        <rect x="230" y="172" width="345" height="50" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="402" y="202" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#166534">&lt;section&gt; (قسم موضوعي)</text>
+
+        <!-- ARTICLE inside MAIN -->
+        <rect x="230" y="230" width="345" height="50" rx="7" fill="#bbf7d0" stroke="#15803d" stroke-width="1.5"/>
+        <text x="402" y="260" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#14532d">&lt;article&gt; (مقال أو محتوى مستقل)</text>
+
+        <!-- ASIDE (Left side in RTL) -->
+        <rect x="50" y="140" width="152" height="150" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5" class="float-elem"/>
+        <text x="126" y="208" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#9a3412">&lt;aside&gt;</text>
+        <text x="126" y="230" text-anchor="middle" font-size="12" fill="#c2410c">(شريط جانبي)</text>
+
+        <!-- Animated Connection Line between Main and Aside -->
+        <line x1="215" y1="215" x2="202" y2="215" stroke="#ea580c" stroke-width="3" class="flow-line"/>
+
+        <!-- FOOTER -->
+        <rect x="50" y="300" width="540" height="40" rx="8" fill="#334155"/>
+        <text x="320" y="325" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#ffffff">&lt;footer&gt; (تذييل الصفحة وحقوق النشر)</text>
+      </svg>
+      <div class="svg-caption">شكل 1: المخطط الهندسي القياسي لتوزيع العناصر الدلالية في صفحة الويب</div>
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="sec3" class="sec-orange">
+    <h2><span class="badge">3</span> رحلة قراءة الصفحة الدلالية (محركات البحث وقارئات الشاشة)</h2>
+    <p>
+      عندما يزور محرك بحث (مثل Google) أو قارئ شاشة صفحتك، فإنه يتتبع البنية الدلالية خطوة بخطوة لفهم أولوية المعلومات:
+    </p>
+    <ul class="styled-list">
+      <li><strong>الخطوة 1 :</strong> يتعرف على هوية الموقع عبر <code class="ltr">&lt;header&gt;</code> ويتخطى روابط <code class="ltr">&lt;nav&gt;</code> المتكررة للوصول السريع للمحتوى.</li>
+      <li><strong>الخطوة 2 :</strong> يركز مباشرة على <code class="ltr">&lt;main&gt;</code> باعتباره جوهر الصفحة ومصدر الفائدة للزائر.</li>
+      <li><strong>الخطوة 3 :</strong> يفهرس المقالات <code class="ltr">&lt;article&gt;</code> والأقسام <code class="ltr">&lt;section&gt;</code> ويعطي وزناً أقل للمحتوى الجانبي <code class="ltr">&lt;aside&gt;</code>.</li>
+    </ul>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 200" role="img" aria-label="رسم متحرك يوضح كيفية فهرسة محرك البحث للعناصر الدلالية">
+        <!-- Node 1: HTML5 Semantic File -->
+        <rect x="440" y="45" width="170" height="100" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="525" y="78" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">1. كود دلالي منظم</text>
+        <text x="525" y="102" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#2563eb">&lt;main&gt; &lt;article&gt;</text>
+        <text x="525" y="124" text-anchor="middle" font-size="12" fill="#475569">إشارات واضحة المعنى</text>
+
+        <!-- Node 2: Search Engine / Screen Reader -->
+        <rect x="235" y="45" width="170" height="100" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+        <text x="320" y="78" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">2. محرك البحث / القارئ</text>
+        <text x="320" y="102" text-anchor="middle" font-size="12" fill="#ea580c">تحليل وفهم الأولويات</text>
+        <circle cx="320" cy="126" r="5" fill="#16a34a" class="live-dot"/>
+        <circle cx="320" cy="126" r="6" fill="none" stroke="#16a34a" stroke-width="2" class="radar-ring"/>
+
+        <!-- Node 3: High SEO & Accessibility -->
+        <rect x="30" y="45" width="170" height="100" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+        <text x="115" y="78" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">3. النتيجة النهائية</text>
+        <text x="115" y="102" text-anchor="middle" font-size="12" fill="#16a34a">تصدر نتائج البحث (SEO)</text>
+        <text x="115" y="124" text-anchor="middle" font-size="12" fill="#475569">تصفح ميسر للجميع</text>
+
+        <!-- Flow Lines -->
+        <line x1="440" y1="95" x2="405" y2="95" stroke="#2563eb" stroke-width="3" class="flow-line"/>
+        <line x1="235" y1="95" x2="200" y2="95" stroke="#ea580c" stroke-width="3" class="flow-line"/>
+
+        <!-- Moving Packets -->
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 440 95 L 405 95"/>
+        </circle>
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M 235 95 L 200 95"/>
+        </circle>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M 440 95 L 405 95"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: مسار تدفق المعلومات الدلالية من الكود إلى محركات البحث وقارئات الشاشة</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="sec4" class="sec-purple">
+    <h2><span class="badge">4</span> مقارنة: الوسوم الدلالية مقابل الوسوم العامة &lt;div&gt;</h2>
+    <p>
+      الفرق الجوهري ليس في الشكل المرئي على الشاشة (فكلاهما يعطي نفس المظهر افتراضياً)، بل في <strong>الوضوح البرمجي والدلالي</strong>.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>معيار المقارنة</th>
+          <th>الطريقة القديمة (Non-Semantic)</th>
+          <th>الطريقة الحديثة (Semantic HTML5)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>الوسوم المستخدمة</td>
+          <td><code class="ltr">&lt;div id="header"&gt;</code> ، <code class="ltr">&lt;div class="nav"&gt;</code></td>
+          <td><code class="ltr">&lt;header&gt;</code> ، <code class="ltr">&lt;nav&gt;</code></td>
+        </tr>
+        <tr>
+          <td>فهم المتصفح ومحرك البحث</td>
+          <td>لا يفهم وظيفة الصندوق، يراه مجرد حاوية عامة.</td>
+          <td>يدرك فوراً أن هذا ترويسة وهذا شريط تنقل.</td>
+        </tr>
+        <tr>
+          <td>قراءة الكود وصيانته</td>
+          <td>صعبة لكثرة إغلاق <code class="ltr">&lt;/div&gt;</code> المتشابهة.</td>
+          <td>سهلة وواضحة لأن كل إغلاق يحمل اسمه.</td>
+        </tr>
+        <tr>
+          <td>متى نستخدم <code class="ltr">&lt;div&gt;</code>؟</td>
+          <td colspan="2">نستخدم <code class="ltr">&lt;div&gt;</code> فقط للتجميع الشكلي والتنسيق بـ CSS عندما لا يوجد وسم دلالي مناسب.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 230" role="img" aria-label="مقارنة بصرية بين الكود غير الدلالي والكود الدلالي">
+        <!-- Right Box: Non-Semantic -->
+        <rect x="340" y="20" width="270" height="190" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="475" y="46" text-anchor="middle" font-size="14" font-weight="bold" fill="#991b1b">❌ أسلوب غير دلالي (غامض)</text>
+        <rect x="360" y="60" width="230" height="32" rx="6" fill="#fee2e2" stroke="#f87171"/>
+        <text x="475" y="81" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#7f1d1d">&lt;div id="top"&gt;</text>
+        <rect x="360" y="102" width="230" height="32" rx="6" fill="#fee2e2" stroke="#f87171"/>
+        <text x="475" y="123" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#7f1d1d">&lt;div class="box"&gt;</text>
+        <rect x="360" y="144" width="230" height="32" rx="6" fill="#fee2e2" stroke="#f87171"/>
+        <text x="475" y="165" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#7f1d1d">&lt;div id="bottom"&gt;</text>
+
+        <!-- VS Circle -->
+        <circle cx="320" cy="115" r="18" fill="#7c3aed"/>
+        <text x="320" y="120" text-anchor="middle" font-size="12" font-weight="bold" fill="#ffffff">VS</text>
+
+        <!-- Left Box: Semantic -->
+        <rect x="30" y="20" width="270" height="190" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="165" y="46" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">✅ أسلوب دلالي (واضح)</text>
+        <rect x="50" y="60" width="230" height="32" rx="6" fill="#dcfce7" stroke="#4ade80"/>
+        <text x="165" y="81" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#14532d">&lt;header&gt;</text>
+        <rect x="50" y="102" width="230" height="32" rx="6" fill="#dcfce7" stroke="#4ade80"/>
+        <text x="165" y="123" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#14532d">&lt;article&gt;</text>
+        <rect x="50" y="144" width="230" height="32" rx="6" fill="#dcfce7" stroke="#4ade80"/>
+        <text x="165" y="165" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#14532d">&lt;footer&gt;</text>
+      </svg>
+      <div class="svg-caption">شكل 3: مقارنة بين البنية العامة بـ &lt;div&gt; والبنية الدلالية الواضحة في HTML5</div>
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="sec5" class="sec-teal">
+    <h2><span class="badge">5</span> مثال تطبيقي متكامل لصفحة مدونة</h2>
+    <p>
+      إليك مثالاً عملياً لكيفية بناء هيكل صفحة مدونة تقنية باستخدام جميع الوسوم الدلالية في أماكنها الصحيحة:
+    </p>
+
+    <h3>الكود المصدري الكامل (blog.html)</h3>
+<pre><span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="val">"ar"</span> <span class="attr">dir</span>=<span class="val">"rtl"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;head&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">charset</span>=<span class="val">"UTF-8"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;title&gt;</span>مدونة التقنية والبرمجة<span class="tag">&lt;/title&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+<span class="tag">&lt;body&gt;</span>
+
+  <span class="cmt">&lt;!-- 1. ترويسة الموقع --&gt;</span>
+  <span class="tag">&lt;header&gt;</span>
+    <span class="tag">&lt;h1&gt;</span>مدونة آفاق البرمجة<span class="tag">&lt;/h1&gt;</span>
+    <span class="tag">&lt;nav&gt;</span>
+      <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"#home"</span><span class="tag">&gt;</span>الرئيسية<span class="tag">&lt;/a&gt;</span> |
+      <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"#articles"</span><span class="tag">&gt;</span>المقالات<span class="tag">&lt;/a&gt;</span> |
+      <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"#contact"</span><span class="tag">&gt;</span>تواصل معنا<span class="tag">&lt;/a&gt;</span>
+    <span class="tag">&lt;/nav&gt;</span>
+  <span class="tag">&lt;/header&gt;</span>
+
+  <span class="cmt">&lt;!-- 2. المحتوى الرئيسي للصفحة --&gt;</span>
+  <span class="tag">&lt;main&gt;</span>
+    <span class="tag">&lt;section</span> <span class="attr">id</span>=<span class="val">"articles"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;h2&gt;</span>أحدث المقالات التقنية<span class="tag">&lt;/h2&gt;</span>
+
+      <span class="tag">&lt;article&gt;</span>
+        <span class="tag">&lt;header&gt;</span>
+          <span class="tag">&lt;h3&gt;</span>أهمية لغة HTML5 في بناء الويب<span class="tag">&lt;/h3&gt;</span>
+        <span class="tag">&lt;/header&gt;</span>
+        <span class="tag">&lt;p&gt;</span>تساعد الوسوم الدلالية على تنظيم صفحات الإنترنت بشكل احترافي.<span class="tag">&lt;/p&gt;</span>
+      <span class="tag">&lt;/article&gt;</span>
+    <span class="tag">&lt;/section&gt;</span>
+
+    <span class="cmt">&lt;!-- 3. محتوى جانبي تكميلي --&gt;</span>
+    <span class="tag">&lt;aside&gt;</span>
+      <span class="tag">&lt;h4&gt;</span>روابط مفيدة<span class="tag">&lt;/h4&gt;</span>
+      <span class="tag">&lt;p&gt;</span>تعلم أساسيات CSS لتنسيق هذه العناصر الدلالية.<span class="tag">&lt;/p&gt;</span>
+    <span class="tag">&lt;/aside&gt;</span>
+  <span class="tag">&lt;/main&gt;</span>
+
+  <span class="cmt">&lt;!-- 4. تذييل الصفحة --&gt;</span>
+  <span class="tag">&lt;footer&gt;</span>
+    <span class="tag">&lt;p&gt;</span>جميع الحقوق محفوظة &amp;copy; 2026 مدونة آفاق البرمجة<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/footer&gt;</span>
+
+<span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></pre>
+
+    <div class="ok">
+      <span class="box-title">✅ ملاحظة ذكية حول التداخل :</span>
+      لاحظ في المثال أعلاه أنه يمكن وضع <code class="ltr">&lt;header&gt;</code> و <code class="ltr">&lt;footer&gt;</code> داخل وسم <code class="ltr">&lt;article&gt;</code> أيضاً لتحديد ترويسة المقال (عنوانه وتاريخه) وتذييله (اسم الكاتب)، وهذا استخدام صحيح تماماً!
+    </div>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="sec6" class="sec-red">
+    <h2><span class="badge">6</span> الأخطاء الشائعة للمبتدئين</h2>
+    <p>انتبه لهذه الأخطاء الثلاثة عند تطبيق البنية الدلالية في مشاريعك:</p>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الأول : تكرار وسم &lt;main&gt; أكثر من مرة في الصفحة</span>
+      <strong>المشكلة :</strong> وضع وسمي <code class="ltr">&lt;main&gt;</code> ظاهرين في نفس الصفحة.<br>
+      <strong>الحل :</strong> يجب أن تحتوي الصفحة على عنصر <code class="ltr">&lt;main&gt;</code> <strong>واحد فقط</strong>، كما لا يجوز وضعه داخل <code class="ltr">&lt;header&gt;</code> أو <code class="ltr">&lt;footer&gt;</code> أو <code class="ltr">&lt;nav&gt;</code>.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثاني : الخلط بين &lt;header&gt; و &lt;head&gt;</span>
+      <strong>المشكلة :</strong> كتابة <code class="ltr">&lt;title&gt;</code> أو <code class="ltr">&lt;meta&gt;</code> داخل <code class="ltr">&lt;header&gt;</code>.<br>
+      <strong>الحل :</strong> تذكر أن <code class="ltr">&lt;head&gt;</code> للإعدادات المخفية قبل الجسم، بينما <code class="ltr">&lt;header&gt;</code> هو جزء مرئي يوضع داخل <code class="ltr">&lt;body&gt;</code>.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثالث : استخدام &lt;nav&gt; لكل رابط صغير في الصفحة</span>
+      <strong>المشكلة :</strong> إحاطة كل رابط عادي داخل الفقرات أو التذييل بوسم <code class="ltr">&lt;nav&gt;</code>.<br>
+      <strong>الحل :</strong> خصص <code class="ltr">&lt;nav&gt;</code> فقط لمجموعات الروابط الأساسية المخصصة للتنقل في الموقع.
+    </div>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="sec7" class="sec-slate">
+    <h2><span class="badge">7</span> جدول ملخص للوسوم الدلالية</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>الوسم</th>
+          <th>هل يتكرر في الصفحة؟</th>
+          <th>الاستخدام الأمثل</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">&lt;header&gt;</code></td>
+          <td>نعم (للصفحة أو للمقال)</td>
+          <td>مقدمة الصفحة، الشعار، عنوان المقال</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;nav&gt;</code></td>
+          <td>نعم (عند الحاجة)</td>
+          <td>القائمة الرئيسية، قائمة التنقل الجانبية</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;main&gt;</code></td>
+          <td><strong>لا (مرة واحدة فقط)</strong></td>
+          <td>حاوية المحتوى الأساسي الفريد للصفحة</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;section&gt;</code></td>
+          <td>نعم</td>
+          <td>تقسيم الصفحة إلى مواضيع أو فصول ذات عناوين</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;article&gt;</code></td>
+          <td>نعم</td>
+          <td>مقال، منشور، خبر، بطاقة منتج مستقلة</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;aside&gt;</code></td>
+          <td>نعم</td>
+          <td>شريط جانبي، اقتباسات، روابط ذات صلة</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;footer&gt;</code></td>
+          <td>نعم (للصفحة أو للمقال)</td>
+          <td>معلومات الكاتب، حقوق الملكية، روابط التواصل</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 8 -->
+  <section id="sec8" class="sec-pink">
+    <h2><span class="badge">8</span> تمارين تطبيقية محلولة</h2>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 1 : استبدال الوسوم العامة بوسوم دلالية</div>
+      <p>أعد كتابة الجزء التالي من <code class="ltr">&lt;body&gt;</code> باستبدال وسوم <code class="ltr">&lt;div&gt;</code> بالوسوم الدلالية المناسبة:</p>
+<pre>&lt;div id="header"&gt;
+  &lt;h1&gt;موقع الأخبار&lt;/h1&gt;
+  &lt;div id="menu"&gt;&lt;a href="#"&gt;سياسة&lt;/a&gt; | &lt;a href="#"&gt;رياضة&lt;/a&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div id="content"&gt;
+  &lt;div class="news-item"&gt;خبر عاجل اليوم...&lt;/div&gt;
+&lt;/div&gt;
+&lt;div id="footer"&gt;حقوق النشر 2026&lt;/div&gt;</pre>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+<pre><span class="tag">&lt;header&gt;</span>
+  <span class="tag">&lt;h1&gt;</span>موقع الأخبار<span class="tag">&lt;/h1&gt;</span>
+  <span class="tag">&lt;nav&gt;&lt;a</span> <span class="attr">href</span>=<span class="val">"#"</span><span class="tag">&gt;</span>سياسة<span class="tag">&lt;/a&gt;</span> | <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"#"</span><span class="tag">&gt;</span>رياضة<span class="tag">&lt;/a&gt;&lt;/nav&gt;</span>
+<span class="tag">&lt;/header&gt;</span>
+<span class="tag">&lt;main&gt;</span>
+  <span class="tag">&lt;article&gt;</span>خبر عاجل اليوم...<span class="tag">&lt;/article&gt;</span>
+<span class="tag">&lt;/main&gt;</span>
+<span class="tag">&lt;footer&gt;</span>حقوق النشر 2026<span class="tag">&lt;/footer&gt;</span></pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 2 : اختيار الوسم المناسب</div>
+      <p>اختر الوسم الدلالي الأنسب لكل حالة من الحالات التالية:</p>
+      <ul class="styled-list">
+        <li>1. قائمة روابط في أعلى الموقع للانتقال بين (الرئيسية، الدروس، الاختبارات).</li>
+        <li>2. صندوق جانبي يعرض نبذة قصيرة عن مؤلف المدونة.</li>
+        <li>3. تدوينة تعليمية كاملة يمكن مشاركتها بشكل مستقل على مواقع التواصل.</li>
+      </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. <code class="ltr">&lt;nav&gt;</code> (لأنه شريط تنقل).<br>
+        2. <code class="ltr">&lt;aside&gt;</code> (لأنه محتوى جانبي تكميلي).<br>
+        3. <code class="ltr">&lt;article&gt;</code> (لأنه محتوى مستقل وقابل للتوزيع).
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 3 : اكتشاف الخطأ البنيوي</div>
+      <p>ما الخطأ الدلالي الموجود في الكود التالي؟</p>
+<pre>&lt;body&gt;
+  &lt;header&gt;
+    &lt;main&gt;
+      &lt;h1&gt;مرحبا بكم&lt;/h1&gt;
+    &lt;/main&gt;
+  &lt;/header&gt;
+&lt;/body&gt;</pre>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        <strong>الخطأ :</strong> وضع وسم <code class="ltr">&lt;main&gt;</code> داخل وسم <code class="ltr">&lt;header&gt;</code>.<br>
+        <strong>التصحيح :</strong> يجب أن يكون <code class="ltr">&lt;main&gt;</code> عنصراً شقيقاً لـ <code class="ltr">&lt;header&gt;</code> داخل <code class="ltr">&lt;body&gt;</code> وليس ابناً له.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 4 : بناء هيكل صفحة متجر إلكتروني</div>
+      <p>اكتب هيكلاً دلالياً مبسطاً لصفحة متجر تحتوي على: اسم المتجر، قسم للكتب المعروضة يضم بطاقتي كتاب، وتذييل برقم الهاتف.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+<pre><span class="tag">&lt;body&gt;</span>
+  <span class="tag">&lt;header&gt;&lt;h1&gt;</span>متجر المعرفة للكتب<span class="tag">&lt;/h1&gt;&lt;/header&gt;</span>
+  <span class="tag">&lt;main&gt;</span>
+    <span class="tag">&lt;section&gt;</span>
+      <span class="tag">&lt;h2&gt;</span>أحدث الكتب<span class="tag">&lt;/h2&gt;</span>
+      <span class="tag">&lt;article&gt;&lt;h3&gt;</span>كتاب تعلم HTML5<span class="tag">&lt;/h3&gt;&lt;/article&gt;</span>
+      <span class="tag">&lt;article&gt;&lt;h3&gt;</span>كتاب أساسيات CSS3<span class="tag">&lt;/h3&gt;&lt;/article&gt;</span>
+    <span class="tag">&lt;/section&gt;</span>
+  <span class="tag">&lt;/main&gt;</span>
+  <span class="tag">&lt;footer&gt;&lt;p&gt;</span>للطلب اتصل على: 0550000000<span class="tag">&lt;/p&gt;&lt;/footer&gt;</span>
+<span class="tag">&lt;/body&gt;</span></pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">تمرين إضافي (Bonus) : صح أم خطأ؟</div>
+      <ul class="styled-list">
+        <li>1. استخدام الوسوم الدلالية يغيّر ألوان وأحجام النصوص تلقائياً دون الحاجة إلى CSS.</li>
+        <li>2. يمكن وضع أكثر من عنصر <code class="ltr">&lt;article&gt;</code> داخل عنصر <code class="ltr">&lt;section&gt;</code> واحد.</li>
+        <li>3. وسم <code class="ltr">&lt;footer&gt;</code> يُستخدم فقط في نهاية ملف HTML ولا يجوز وضعه داخل <code class="ltr">&lt;article&gt;</code>.</li>
+      </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. <strong>خطأ :</strong> الوسوم الدلالية تعطي معنىً بنيوياً فقط، أما التنسيق والألوان فتتم عبر CSS.<br>
+        2. <strong>صح :</strong> مثل قسم الأخبار (<code class="ltr">&lt;section&gt;</code>) الذي يحتوي على عدة أخبار (<code class="ltr">&lt;article&gt;</code>).<br>
+        3. <strong>خطأ :</strong> يمكن استخدام <code class="ltr">&lt;footer&gt;</code> في نهاية المقال لعرض معلومات الكاتب وتاريخ النشر.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    مذكرة تعليمية في مادة المعلوماتية — صفحة منسقة وجاهزة للطباعة أو الحفظ بصيغة PDF
+  </footer>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درس HTML : النماذج في لغة HTML (Formulaires)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --c-blue: #2563eb;
+    --c-green: #16a34a;
+    --c-orange: #ea580c;
+    --c-purple: #7c3aed;
+    --c-red: #dc2626;
+    --c-teal: #0d9488;
+    --c-pink: #db2777;
+    --c-slate: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    padding: 20px;
+    font-size: 16px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--surface);
+    padding: 32px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.45);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes flowDash {
+    to { stroke-dashoffset: -24; }
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.85; }
+    100% { r: 22; opacity: 0; }
+  }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes shimmer {
+    0% { opacity: 0.75; }
+    50% { opacity: 1; }
+    100% { opacity: 0.75; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 6 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+
+  .flow-line.slow {
+    animation-duration: 2.2s;
+  }
+
+  .flow-line.fast {
+    animation-duration: 0.7s;
+  }
+
+  .live-dot {
+    animation: pulseDot 1.5s infinite ease-in-out;
+  }
+
+  .radar-ring {
+    animation: ringExpand 2s infinite ease-out;
+  }
+
+  .float-elem {
+    animation: floatY 3s infinite ease-in-out;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #1e3a8a, #2563eb, #0284c7, #1d4ed8);
+    background-size: 200% 200%;
+    animation: heroShift 8s ease infinite, fadeInUp 0.6s ease-out;
+    color: #ffffff;
+    padding: 36px 28px;
+    border-radius: 14px;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-size: 2.15rem;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    margin-bottom: 20px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .chip {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    direction: ltr;
+  }
+
+  /* TOC */
+  .toc {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    animation: fadeInUp 0.7s ease-out;
+  }
+
+  .toc-title {
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: var(--c-slate);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 18px;
+  }
+
+  .toc a {
+    text-decoration: none;
+    color: #1e40af;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+
+  .toc a:hover {
+    background: #e0e7ff;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 38px;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-size: 1.18rem;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid currentColor;
+  }
+
+  /* Section Colors */
+  .sec-blue h2, .sec-blue h3 { color: var(--c-blue); }
+  .sec-blue .badge { background: var(--c-blue); }
+
+  .sec-green h2, .sec-green h3 { color: var(--c-green); }
+  .sec-green .badge { background: var(--c-green); }
+
+  .sec-orange h2, .sec-orange h3 { color: var(--c-orange); }
+  .sec-orange .badge { background: var(--c-orange); }
+
+  .sec-purple h2, .sec-purple h3 { color: var(--c-purple); }
+  .sec-purple .badge { background: var(--c-purple); }
+
+  .sec-teal h2, .sec-teal h3 { color: var(--c-teal); }
+  .sec-teal .badge { background: var(--c-teal); }
+
+  .sec-red h2, .sec-red h3 { color: var(--c-red); }
+  .sec-red .badge { background: var(--c-red); }
+
+  .sec-pink h2, .sec-pink h3 { color: var(--c-pink); }
+  .sec-pink .badge { background: var(--c-pink); }
+
+  .sec-slate h2, .sec-slate h3 { color: var(--c-slate); }
+  .sec-slate .badge { background: var(--c-slate); }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul.styled-list {
+    margin: 10px 24px 16px 0;
+  }
+
+  ul.styled-list li {
+    margin-bottom: 6px;
+  }
+
+  /* LTR Code & Math */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #f1f5f9;
+    color: #be123c;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92em;
+    border: 1px solid #e2e8f0;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+
+  .tag { color: #38bdf8; }
+  .attr { color: #a7f3d0; }
+  .val { color: #fde047; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.95rem;
+    text-align: center;
+  }
+
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+  }
+
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 14px 0;
+    border-right: 5px solid;
+  }
+
+  .box {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+
+  .warn {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #713f12;
+  }
+
+  .ok {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+
+  .box-title {
+    font-weight: bold;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* Interactive Form Preview */
+  .form-preview {
+    border: 2px dashed #0d9488;
+    background: #f0fdfa;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 14px 0;
+  }
+
+  .form-preview label {
+    font-weight: bold;
+    display: inline-block;
+    margin-bottom: 4px;
+    color: #115e59;
+  }
+
+  .form-preview input[type="text"],
+  .form-preview input[type="email"],
+  .form-preview input[type="password"],
+  .form-preview select,
+  .form-preview textarea {
+    width: 100%;
+    max-width: 380px;
+    padding: 8px 10px;
+    border: 1px solid #99f6e4;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    margin-bottom: 12px;
+    display: block;
+    background: #fff;
+  }
+
+  .form-preview .inline-group {
+    margin-bottom: 12px;
+  }
+
+  .form-preview .inline-group label {
+    font-weight: normal;
+    margin-left: 14px;
+  }
+
+  .form-preview button {
+    background: #0d9488;
+    color: #fff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 18px 0;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  }
+
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: var(--muted);
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 2px solid #cbd5e1;
+    border-right: 6px solid var(--c-pink);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+    background: #fff;
+  }
+
+  .exo-header {
+    font-weight: bold;
+    font-size: 1.08rem;
+    color: var(--c-pink);
+    margin-bottom: 8px;
+  }
+
+  .sol {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #f0fdf4;
+    border: 1px dashed #16a34a;
+    border-radius: 8px;
+    color: #14532d;
+  }
+
+  .sol-title {
+    font-weight: bold;
+    color: #15803d;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 680px) {
+    body { padding: 10px; }
+    .container { padding: 18px; }
+    .hero h1 { font-size: 1.65rem; }
+    .print-btn {
+      position: static;
+      display: block;
+      width: 100%;
+      margin-bottom: 14px;
+      border-radius: 10px;
+    }
+  }
+
+  /* Print Styles */
+  @page {
+    margin: 1.4cm;
+  }
+
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    body {
+      background: #fff;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .container {
+      box-shadow: none;
+      padding: 0;
+      max-width: 100%;
+    }
+
+    .print-btn {
+      display: none !important;
+    }
+
+    .hero {
+      background: #1d4ed8 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .badge, th, pre, .box, .warn, .ok, .exo-card, svg {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap, .form-preview {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table { font-size: 11px; }
+    pre { font-size: 11px; padding: 10px 14px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; padding: 10px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>لغة HTML : النماذج (Formulaires HTML)</h1>
+    <p>تعلم كيفية جمع بيانات المستخدمين وإرسالها إلى الخادم عبر الحقول والأزرار التفاعلية</p>
+    <div class="chips">
+      <span class="chip">&lt;form&gt;</span>
+      <span class="chip">&lt;label&gt;</span>
+      <span class="chip">&lt;input&gt;</span>
+      <span class="chip">&lt;select&gt;</span>
+      <span class="chip">&lt;textarea&gt;</span>
+      <span class="chip">&lt;button&gt;</span>
+      <span class="chip">GET vs POST</span>
+    </div>
+  </header>
+
+  <!-- TABLE OF CONTENTS -->
+  <nav class="toc" aria-label="فهرس الدرس">
+    <div class="toc-title">📑 فهرس محتويات الدرس</div>
+    <ul>
+      <li><a href="#sec1">1. مفاهيم ومصطلحات النماذج الأساسية</a></li>
+      <li><a href="#sec2">2. المخطط الهيكلي العام للنموذج &lt;form&gt;</a></li>
+      <li><a href="#sec3">3. رحلة إرسال البيانات من المتصفح إلى الخادم</a></li>
+      <li><a href="#sec4">4. مقارنة: طرق الإرسال GET مقابل POST وأنواع الحقول</a></li>
+      <li><a href="#sec5">5. مثال تطبيقي متكامل (نموذج تسجيل طالب)</a></li>
+      <li><a href="#sec6">6. الأخطاء الشائعة للمبتدئين</a></li>
+      <li><a href="#sec7">7. جدول ملخص شامل لعناصر وخصائص النماذج</a></li>
+      <li><a href="#sec8">8. تمارين تطبيقية محلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="sec1" class="sec-blue">
+    <h2><span class="badge">1</span> مفاهيم ومصطلحات النماذج الأساسية</h2>
+    <p>
+      <strong>النموذج (Form / Formulaire)</strong> هو الوسيلة الأساسية للتفاعل بين الزائر والموقع الإلكتروني (مثل تسجيل الدخول، إنشاء حساب، البحث، أو إرسال رسالة). يتيح النموذج للمستخدم إدخال البيانات ثم إرسالها إلى <strong>الخادم (Server)</strong> لمعالجتها.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>العنصر / الخاصية</th>
+          <th>المعنى بالعربية</th>
+          <th>الوظيفة داخل النموذج</th>
+          <th>مثال توضيحي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">&lt;form&gt;</code></td>
+          <td>حاوية النموذج</td>
+          <td>يجمع كل حقول الإدخال وأزرار الإرسال بداخله.</td>
+          <td><code class="ltr">&lt;form action="login.php" method="POST"&gt;</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">action</code></td>
+          <td>وجهة الإرسال</td>
+          <td>خاصية تحدد رابط الصفحة أو الملف الذي سيستقبل البيانات.</td>
+          <td><code class="ltr">action="/register"</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">method</code></td>
+          <td>طريقة الإرسال</td>
+          <td>تحدد كيفية نقل البيانات عبر بروتوكول HTTP (<code class="ltr">GET</code> أو <code class="ltr">POST</code>).</td>
+          <td><code class="ltr">method="POST"</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;label&gt;</code></td>
+          <td>تسمية الحقل</td>
+          <td>نص توضيحي يرتبط بالحقل عبر خاصية <code class="ltr">for</code> و <code class="ltr">id</code>.</td>
+          <td><code class="ltr">&lt;label for="nom"&gt;الاسم:&lt;/label&gt;</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;input&gt;</code></td>
+          <td>حقل إدخال</td>
+          <td>وسم فردي يتغير شكله حسب خاصية <code class="ltr">type</code> (نص، كلمة مرور، اختيار...).</td>
+          <td><code class="ltr">&lt;input type="text" id="nom" name="nom"&gt;</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">name</code></td>
+          <td>اسم المتغير</td>
+          <td><strong>أهم خاصية للإرسال؛</strong> بدونها لا تُرسل قيمة الحقل إلى الخادم.</td>
+          <td><code class="ltr">name="email"</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box">
+      <span class="box-title">💡 قاعدة الربط الذهبية بين &lt;label&gt; و &lt;input&gt; :</span>
+      اجعل قيمة <code class="ltr">for</code> في <code class="ltr">&lt;label&gt;</code> مطابقة تماماً لقيمة <code class="ltr">id</code> في <code class="ltr">&lt;input&gt;</code>. عندها إذا نقر المستخدم على النص التوضيحي، يُفعَّل الحقل تلقائياً!
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="sec2" class="sec-green">
+    <h2><span class="badge">2</span> المخطط الهيكلي العام للنموذج &lt;form&gt;</h2>
+    <p>
+      يتكون أي نموذج متكامل من حاوية <code class="ltr">&lt;form&gt;</code> تضم أربع فئات رئيسية من العناصر التفاعلية:
+    </p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 285" role="img" aria-label="المخطط الهيكلي الشجري لعناصر النموذج في HTML">
+        <!-- Root Form -->
+        <rect x="175" y="12" width="290" height="42" rx="9" fill="#16a34a"/>
+        <text x="320" y="38" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#ffffff">&lt;form action="..." method="POST"&gt;</text>
+        <circle cx="450" cy="24" r="4" fill="#fde047" class="live-dot"/>
+
+        <!-- Branches -->
+        <path d="M 390 54 L 535 105" stroke="#2563eb" stroke-width="2.5" fill="none" class="flow-line"/>
+        <path d="M 345 54 L 390 105" stroke="#0d9488" stroke-width="2.5" fill="none" class="flow-line"/>
+        <path d="M 295 54 L 250 105" stroke="#7c3aed" stroke-width="2.5" fill="none" class="flow-line"/>
+        <path d="M 250 54 L 105 105" stroke="#ea580c" stroke-width="2.5" fill="none" class="flow-line"/>
+
+        <!-- Moving Packets -->
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 390 54 L 535 105"/>
+        </circle>
+        <circle r="5" fill="#7c3aed">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M 295 54 L 250 105"/>
+        </circle>
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M 250 54 L 105 105"/>
+        </circle>
+
+        <!-- 1. INPUT (Right) -->
+        <rect x="465" y="105" width="145" height="65" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="537" y="130" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#1e3a8a">&lt;input&gt;</text>
+        <text x="537" y="152" text-anchor="middle" font-size="11.5" fill="#1e40af">نص، مرور، radio، checkbox</text>
+
+        <!-- 2. SELECT -->
+        <rect x="325" y="105" width="130" height="65" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="390" y="130" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#115e59">&lt;select&gt;</text>
+        <text x="390" y="152" text-anchor="middle" font-size="11.5" fill="#0f766e">قائمة منسدلة + &lt;option&gt;</text>
+
+        <!-- 3. TEXTAREA -->
+        <rect x="180" y="105" width="135" height="65" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="247" y="130" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#5b21b6">&lt;textarea&gt;</text>
+        <text x="247" y="152" text-anchor="middle" font-size="11.5" fill="#6d28d9">مربع نص متعدد الأسطر</text>
+
+        <!-- 4. BUTTON (Left) -->
+        <rect x="30" y="105" width="140" height="65" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+        <text x="100" y="130" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#9a3412">&lt;button&gt;</text>
+        <text x="100" y="152" text-anchor="middle" font-size="11.5" fill="#c2410c">زر إرسال (submit) أو مسح</text>
+
+        <!-- Bottom Shared Rule Box -->
+        <rect x="80" y="200" width="480" height="62" rx="10" fill="#f8fafc" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="320" y="226" text-anchor="middle" font-size="13" font-weight="bold" fill="#14532d">كل حقل يُرسل إلى الخادم على شكل زوج: (name = value)</text>
+        <text x="320" y="248" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" fill="#166534">مثال: username="ahmed" &amp; city="algiers"</text>
+      </svg>
+      <div class="svg-caption">شكل 1: المكونات الأساسية للنموذج وآلية تمثيل البيانات كأزواج (اسم = قيمة)</div>
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="sec3" class="sec-orange">
+    <h2><span class="badge">3</span> رحلة إرسال البيانات من المتصفح إلى الخادم</h2>
+    <p>
+      عندما يملأ المستخدم الحقول ويضغط على زر الإرسال <code class="ltr">type="submit"</code>، تمر البيانات بثلاث مراحل:
+    </p>
+    <ul class="styled-list">
+      <li><strong>المرحلة 1 (التحقق المبدئي - Validation) :</strong> يفحص المتصفح الحقول التي تحمل <code class="ltr">required</code> أو <code class="ltr">type="email"</code> للتأكد من صحة الإدخال قبل الإرسال.</li>
+      <li><strong>المرحلة 2 (التغليف والنقل) :</strong> يجمع المتصفح قيم الحقول ويرسلها عبر بروتوكول HTTP إلى العنوان المحدد في <code class="ltr">action</code>.</li>
+      <li><strong>المرحلة 3 (المعالجة والرد) :</strong> يستقبل الخادم البيانات ويعالجها (مثل حفظها في قاعدة البيانات) ثم يرسل صفحة تأكيد للمستخدم.</li>
+    </ul>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 200" role="img" aria-label="رسم متحرك يوضح إرسال بيانات النموذج من المتصفح إلى الخادم">
+        <!-- Step 1: Browser Form -->
+        <rect x="440" y="42" width="170" height="100" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+        <text x="525" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">1. متصفح المستخدم</text>
+        <text x="525" y="98" text-anchor="middle" font-size="12" fill="#ea580c">ملء الحقول + زر Submit</text>
+        <text x="525" y="120" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" fill="#475569">user=ali &amp; age=20</text>
+
+        <!-- Step 2: HTTP Request -->
+        <rect x="235" y="42" width="170" height="100" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="320" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">2. طلب HTTP</text>
+        <text x="320" y="98" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#2563eb">GET أو POST</text>
+        <circle cx="320" cy="122" r="5" fill="#16a34a" class="live-dot"/>
+        <circle cx="320" cy="122" r="6" fill="none" stroke="#16a34a" stroke-width="2" class="radar-ring"/>
+
+        <!-- Step 3: Web Server -->
+        <rect x="30" y="42" width="170" height="100" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5" class="float-elem"/>
+        <text x="115" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">3. الخادم (Server)</text>
+        <text x="115" y="98" text-anchor="middle" font-size="12" fill="#16a34a">معالجة وحفظ البيانات</text>
+        <text x="115" y="120" text-anchor="middle" font-size="12" fill="#475569">إرسال صفحة الرد</text>
+
+        <!-- Flow Lines -->
+        <line x1="440" y1="92" x2="405" y2="92" stroke="#ea580c" stroke-width="3" class="flow-line"/>
+        <line x1="235" y1="92" x2="200" y2="92" stroke="#2563eb" stroke-width="3" class="flow-line"/>
+
+        <!-- Animated Packets -->
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 440 92 L 405 92"/>
+        </circle>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M 235 92 L 200 92"/>
+        </circle>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M 440 92 L 405 92"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: دورة انتقال بيانات النموذج من المتصفح عبر HTTP إلى الخادم</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="sec4" class="sec-purple">
+    <h2><span class="badge">4</span> مقارنة: طرق الإرسال GET مقابل POST وأنواع الحقول</h2>
+
+    <h3>أولاً : الفرق بين طريقة GET وطريقة POST</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>وجه المقارنة</th>
+          <th>الطريقة <code class="ltr">method="GET"</code></th>
+          <th>الطريقة <code class="ltr">method="POST"</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>مكان ظهور البيانات</td>
+          <td>تظهر علناً في شريط عنوان المتصفح (URL) بعد علامة <code class="ltr">?</code>.</td>
+          <td>تُرسل مخفية داخل جسم الطلب (Request Body) ولا تظهر في الرابط.</td>
+        </tr>
+        <tr>
+          <td>الأمان والخصوصية</td>
+          <td>غير آمنة للبيانات الحساسة (تُحفظ في سجل التصفح).</td>
+          <td>أكثر أماناً؛ تُستخدم لكلمات المرور والبيانات الشخصية.</td>
+        </tr>
+        <tr>
+          <td>حجم البيانات</td>
+          <td>محدود بطول رابط URL.</td>
+          <td>غير محدود (تسمح بإرسال نصوص طويلة وملفات).</td>
+        </tr>
+        <tr>
+          <td>الاستخدام الشائع</td>
+          <td>نماذج البحث (Search) والفلاتر.</td>
+          <td>تسجيل الدخول، إنشاء حساب، إرسال رسائل.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 215" role="img" aria-label="مقارنة بصرية بين إرسال البيانات عبر GET و POST">
+        <!-- Right Box: GET -->
+        <rect x="335" y="18" width="275" height="180" rx="12" fill="#fefce8" stroke="#eab308" stroke-width="2"/>
+        <text x="472" y="45" text-anchor="middle" font-size="14" font-weight="bold" fill="#854d0e">1. طريقة GET (مكشوفة في الرابط)</text>
+        <rect x="350" y="65" width="245" height="44" rx="6" fill="#ffffff" stroke="#eab308"/>
+        <text x="472" y="84" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" fill="#1e293b">site.com</text>
+        <text x="472" y="101" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="bold" fill="#b45309">?q=html&amp;lang=ar</text>
+        <text x="472" y="140" text-anchor="middle" font-size="12" fill="#713f12">مناسبة للبحث وليست لكلمات المرور</text>
+        <text x="472" y="165" text-anchor="middle" font-size="11.5" fill="#a16207">يمكن حفظ الرابط في المفضلة</text>
+
+        <!-- Left Box: POST -->
+        <rect x="30" y="18" width="275" height="180" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="167" y="45" text-anchor="middle" font-size="14" font-weight="bold" fill="#5b21b6">2. طريقة POST (مغلفة داخل الطلب)</text>
+        <rect x="45" y="65" width="245" height="44" rx="6" fill="#ffffff" stroke="#7c3aed"/>
+        <text x="167" y="84" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" fill="#1e293b">site.com</text>
+        <text x="167" y="101" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#6d28d9">[البيانات مخفية داخل جسم الطلب]</text>
+        <text x="167" y="140" text-anchor="middle" font-size="12" fill="#5b21b6">مثالية لتسجيل الدخول وكلمات المرور</text>
+        <text x="167" y="165" text-anchor="middle" font-size="11.5" fill="#7c3aed">تستوعب بيانات كبيرة وملفات</text>
+      </svg>
+      <div class="svg-caption">شكل 3: الفرق بين ظهور البيانات في الرابط (GET) وتغليفها داخل الطلب (POST)</div>
+    </div>
+
+    <h3>ثانياً : أهم أنواع حقل الإدخال <code class="ltr">&lt;input type="..."&gt;</code></h3>
+    <ul class="styled-list">
+      <li><code class="ltr">type="text"</code> : حقل نصي من سطر واحد (للاسم أو اللقب).</li>
+      <li><code class="ltr">type="password"</code> : حقل كلمة مرور يخفي الأحرف بنقاط أو نجوم.</li>
+      <li><code class="ltr">type="email"</code> : حقل بريد إلكتروني يتحقق تلقائياً من وجود رمز <code class="ltr">@</code>.</li>
+      <li><code class="ltr">type="number"</code> : حقل للأرقام فقط (يدعم <code class="ltr">min</code> و <code class="ltr">max</code>).</li>
+      <li><code class="ltr">type="radio"</code> : أزرار اختيار دائرية تسمح باختيار <strong>خيار واحد فقط</strong> من مجموعة (بشرط اشتراكها في نفس <code class="ltr">name</code>).</li>
+      <li><code class="ltr">type="checkbox"</code> : مربعات اختيار تسمح بتحديد <strong>أكثر من خيار</strong> في نفس الوقت.</li>
+    </ul>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="sec5" class="sec-teal">
+    <h2><span class="badge">5</span> مثال تطبيقي متكامل (نموذج تسجيل طالب)</h2>
+    <p>
+      لننشئ نموذجاً متكاملاً للتسجيل في دورة تدريبية يضم: الاسم، البريد الإلكتروني، كلمة المرور، الجنس (<code class="ltr">radio</code>)، المستوى الدراسي (<code class="ltr">select</code>)، ملاحظات (<code class="ltr">textarea</code>)، وزر الإرسال.
+    </p>
+
+    <h3>الكود المصدري للنموذج</h3>
+<pre><span class="tag">&lt;form</span> <span class="attr">action</span>=<span class="val">"register.php"</span> <span class="attr">method</span>=<span class="val">"POST"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"fullname"</span><span class="tag">&gt;</span>الاسم الكامل:<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"text"</span> <span class="attr">id</span>=<span class="val">"fullname"</span> <span class="attr">name</span>=<span class="val">"fullname"</span> <span class="attr">placeholder</span>=<span class="val">"أدخل اسمك"</span> <span class="attr">required</span><span class="tag">&gt;</span>
+
+  <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"mail"</span><span class="tag">&gt;</span>البريد الإلكتروني:<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"email"</span> <span class="attr">id</span>=<span class="val">"mail"</span> <span class="attr">name</span>=<span class="val">"email"</span> <span class="attr">required</span><span class="tag">&gt;</span>
+
+  <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"pass"</span><span class="tag">&gt;</span>كلمة المرور:<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"password"</span> <span class="attr">id</span>=<span class="val">"pass"</span> <span class="attr">name</span>=<span class="val">"password"</span> <span class="attr">required</span><span class="tag">&gt;</span>
+
+  <span class="tag">&lt;p&gt;</span>الجنس:<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"radio"</span> <span class="attr">id</span>=<span class="val">"m"</span> <span class="attr">name</span>=<span class="val">"gender"</span> <span class="attr">value</span>=<span class="val">"male"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"m"</span><span class="tag">&gt;</span>ذكر<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"radio"</span> <span class="attr">id</span>=<span class="val">"f"</span> <span class="attr">name</span>=<span class="val">"gender"</span> <span class="attr">value</span>=<span class="val">"female"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"f"</span><span class="tag">&gt;</span>أنثى<span class="tag">&lt;/label&gt;</span>
+
+  <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"level"</span><span class="tag">&gt;</span>المستوى:<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;select</span> <span class="attr">id</span>=<span class="val">"level"</span> <span class="attr">name</span>=<span class="val">"level"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;option</span> <span class="attr">value</span>=<span class="val">"beginner"</span><span class="tag">&gt;</span>مبتدئ<span class="tag">&lt;/option&gt;</span>
+    <span class="tag">&lt;option</span> <span class="attr">value</span>=<span class="val">"advanced"</span><span class="tag">&gt;</span>متقدم<span class="tag">&lt;/option&gt;</span>
+  <span class="tag">&lt;/select&gt;</span>
+
+  <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"msg"</span><span class="tag">&gt;</span>ملاحظات إضافية:<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;textarea</span> <span class="attr">id</span>=<span class="val">"msg"</span> <span class="attr">name</span>=<span class="val">"notes"</span> <span class="attr">rows</span>=<span class="val">"3"</span><span class="tag">&gt;&lt;/textarea&gt;</span>
+
+  <span class="tag">&lt;button</span> <span class="attr">type</span>=<span class="val">"submit"</span><span class="tag">&gt;</span>إرسال التسجيل<span class="tag">&lt;/button&gt;</span>
+<span class="tag">&lt;/form&gt;</span></pre>
+
+    <h3>معاينة حية لشكل النموذج</h3>
+    <div class="form-preview">
+      <form onsubmit="event.preventDefault(); alert('تمت محاكاة إرسال النموذج بنجاح!');">
+        <label for="demo_name">الاسم الكامل:</label>
+        <input type="text" id="demo_name" placeholder="أدخل اسمك">
+
+        <label for="demo_mail">البريد الإلكتروني:</label>
+        <input type="email" id="demo_mail" placeholder="example@mail.com">
+
+        <label for="demo_pass">كلمة المرور:</label>
+        <input type="password" id="demo_pass" placeholder="••••••••">
+
+        <div class="inline-group">
+          <strong>الجنس:</strong>
+          <input type="radio" id="demo_m" name="demo_g" checked> <label for="demo_m">ذكر</label>
+          <input type="radio" id="demo_f" name="demo_g"> <label for="demo_f">أنثى</label>
+        </div>
+
+        <label for="demo_lvl">المستوى:</label>
+        <select id="demo_lvl">
+          <option>مبتدئ</option>
+          <option>متقدم</option>
+        </select>
+
+        <label for="demo_msg">ملاحظات إضافية:</label>
+        <textarea id="demo_msg" rows="2" placeholder="اكتب ملاحظتك هنا..."></textarea>
+
+        <button type="submit">إرسال التسجيل</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="sec6" class="sec-red">
+    <h2><span class="badge">6</span> الأخطاء الشائعة للمبتدئين</h2>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الأول : نسيان الخاصية name في حقول الإدخال</span>
+      <strong>المشكلة :</strong> كتابة <code class="ltr">&lt;input type="text" id="user"&gt;</code> بدون <code class="ltr">name="user"</code>.<br>
+      <strong>الحل :</strong> الخاصية <code class="ltr">id</code> تُستخدم للتنسيق والربط مع <code class="ltr">&lt;label&gt;</code> فقط، أما الخادم فلا يتعرف على الحقل إلا عبر الخاصية <code class="ltr">name</code>.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثاني : إعطاء أسماء name مختلفة لأزرار radio في نفس المجموعة</span>
+      <strong>المشكلة :</strong> كتابة <code class="ltr">name="male"</code> للزر الأول و <code class="ltr">name="female"</code> للزر الثاني؛ فيتمكن المستخدم من تحديد الخيارين معاً!<br>
+      <strong>الحل :</strong> اجعل لهما نفس قيمة <code class="ltr">name</code> (مثلاً <code class="ltr">name="gender"</code>) وفرّق بينهما عبر خاصية <code class="ltr">value</code>.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثالث : استخدام طريقة GET لإرسال كلمات المرور</span>
+      <strong>المشكلة :</strong> كتابة <code class="ltr">&lt;form method="GET"&gt;</code> في نموذج تسجيل الدخول يؤدي لظهور كلمة المرور مكشوفة في شريط عنوان المتصفح.<br>
+      <strong>الحل :</strong> استخدم دائماً <code class="ltr">method="POST"</code> عند إرسال كلمات المرور أو البيانات الحساسة.
+    </div>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="sec7" class="sec-slate">
+    <h2><span class="badge">7</span> جدول ملخص شامل لعناصر وخصائص النماذج</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>العنصر / الخاصية</th>
+          <th>النوع</th>
+          <th>الوظيفة باختصار</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">&lt;form action="" method=""&gt;</code></td>
+          <td>حاوية مزدوجة</td>
+          <td>تغلف النموذج وتحدد وجهة الإرسال وطريقته (GET/POST)</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;label for=""&gt;</code></td>
+          <td>وسم مزدوج</td>
+          <td>عنوان وصفي يرتبط بالحقل عبر مطابقة <code class="ltr">for</code> مع <code class="ltr">id</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;input type="..."&gt;</code></td>
+          <td>وسم فردي</td>
+          <td>حقل إدخال متعدد الأنواع (text, password, email, radio, checkbox)</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;select&gt; + &lt;option&gt;</code></td>
+          <td>وسم مزدوج</td>
+          <td>إنشاء قائمة خيارات منسدلة</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;textarea&gt;...&lt;/textarea&gt;</code></td>
+          <td>وسم مزدوج</td>
+          <td>حقل نصي كبير متعدد الأسطر للرسائل والتعليقات</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;button type="submit"&gt;</code></td>
+          <td>وسم مزدوج</td>
+          <td>زر يقوم بإرسال بيانات النموذج إلى الخادم</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">required</code> / <code class="ltr">placeholder</code></td>
+          <td>خصائص مساعدة</td>
+          <td>جعل الحقل إجبارياً / عرض نص إرشادي مؤقت داخل الحقل</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 8 -->
+  <section id="sec8" class="sec-pink">
+    <h2><span class="badge">8</span> تمارين تطبيقية محلولة</h2>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 1 : اكتشاف الأخطاء وتصحيحها</div>
+      <p>يحتوي نموذج تسجيل الدخول التالي على <strong>3 أخطاء</strong> تقنية وأمنية. حددها وصححها:</p>
+<pre>&lt;form action="check.php" method="GET"&gt;
+  &lt;label for="u"&gt;اسم المستخدم:&lt;/label&gt;
+  &lt;input type="text" id="username"&gt;
+
+  &lt;label for="p"&gt;كلمة المرور:&lt;/label&gt;
+  &lt;input type="text" id="p" name="pass"&gt;
+
+  &lt;button type="submit"&gt;دخول&lt;/button&gt;
+&lt;/form&gt;</pre>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. <strong>خطأ أمني :</strong> استخدام <code class="ltr">method="GET"</code> مع كلمة المرور؛ يجب تغييرها إلى <code class="ltr">method="POST"</code>.<br>
+        2. <strong>خطأ في اسم المستخدم :</strong> عدم تطابق <code class="ltr">for="u"</code> مع <code class="ltr">id="username"</code>، بالإضافة إلى غياب خاصية <code class="ltr">name</code>.<br>
+        3. <strong>خطأ في حقل كلمة المرور :</strong> استخدام <code class="ltr">type="text"</code> مما يُظهر كلمة المرور؛ يجب استخدام <code class="ltr">type="password"</code>.<br>
+        <strong>التصحيح :</strong>
+<pre><span class="tag">&lt;form</span> <span class="attr">action</span>=<span class="val">"check.php"</span> <span class="attr">method</span>=<span class="val">"POST"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"username"</span><span class="tag">&gt;</span>اسم المستخدم:<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"text"</span> <span class="attr">id</span>=<span class="val">"username"</span> <span class="attr">name</span>=<span class="val">"username"</span><span class="tag">&gt;</span>
+
+  <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"p"</span><span class="tag">&gt;</span>كلمة المرور:<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"password"</span> <span class="attr">id</span>=<span class="val">"p"</span> <span class="attr">name</span>=<span class="val">"pass"</span><span class="tag">&gt;</span>
+
+  <span class="tag">&lt;button</span> <span class="attr">type</span>=<span class="val">"submit"</span><span class="tag">&gt;</span>دخول<span class="tag">&lt;/button&gt;</span>
+<span class="tag">&lt;/form&gt;</span></pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 2 : اختيار العنصر أو النوع المناسب</div>
+      <p>ما هو الوسم أو نوع <code class="ltr">type</code> الأنسب لكل حالة؟</p>
+      <ul class="styled-list">
+        <li>1. السماح للمستخدم باختيار أكثر من لغة برمجة يتقنها (HTML، Python، C++).</li>
+        <li>2. قائمة منسدلة لاختيار الولاية من بين 58 ولاية.</li>
+        <li>3. صندوق كتابة كبير لكتابة رسالة شكوى من 5 أسطر.</li>
+      </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. <code class="ltr">&lt;input type="checkbox"&gt;</code> (لأنها تسمح بتعدد الاختيارات).<br>
+        2. <code class="ltr">&lt;select&gt;</code> وبداخله وسوم <code class="ltr">&lt;option&gt;</code>.<br>
+        3. <code class="ltr">&lt;textarea&gt;&lt;/textarea&gt;</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 3 : تحليل رابط الإرسال (GET)</div>
+      <p>عند إرسال نموذج بحث باستخدام <code class="ltr">method="GET"</code>، ظهر في شريط المتصفح الرابط التالي: <code class="ltr">https://shop.dz</code>. استخرج:</p>
+      <ul class="styled-list">
+        <li>1. قيمة الخاصية <code class="ltr">action</code> في النموذج.</li>
+        <li>2. أسماء الحقول (<code class="ltr">name</code>) والقيم التي أدخلها المستخدم.</li>
+      </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. <code class="ltr">action="find.php"</code> (أو الرابط الكامل).<br>
+        2. الحقل الأول : <code class="ltr">name="item"</code> وقيمته <code class="ltr">laptop</code>.<br>
+        3. الحقل الثاني : <code class="ltr">name="max_price"</code> وقيمته <code class="ltr">80000</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 4 : كتابة كود نموذج استطلاع رأي</div>
+      <p>اكتب كود نموذج يُرسل إلى <code class="ltr">vote.php</code> بطريقة <code class="ltr">POST</code>، يسأل الزائر: "هل أعجبك الدرس؟" بخيارين (<code class="ltr">radio</code>): <strong>نعم</strong> أو <strong>لا</strong>، مع زر إرسال.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+<pre><span class="tag">&lt;form</span> <span class="attr">action</span>=<span class="val">"vote.php"</span> <span class="attr">method</span>=<span class="val">"POST"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;p&gt;</span>هل أعجبك الدرس؟<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"radio"</span> <span class="attr">id</span>=<span class="val">"yes"</span> <span class="attr">name</span>=<span class="val">"opinion"</span> <span class="attr">value</span>=<span class="val">"yes"</span> <span class="attr">required</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"yes"</span><span class="tag">&gt;</span>نعم<span class="tag">&lt;/label&gt;</span>
+
+  <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"radio"</span> <span class="attr">id</span>=<span class="val">"no"</span> <span class="attr">name</span>=<span class="val">"opinion"</span> <span class="attr">value</span>=<span class="val">"no"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"no"</span><span class="tag">&gt;</span>لا<span class="tag">&lt;/label&gt;</span>
+
+  <span class="tag">&lt;button</span> <span class="attr">type</span>=<span class="val">"submit"</span><span class="tag">&gt;</span>تصويت<span class="tag">&lt;/button&gt;</span>
+<span class="tag">&lt;/form&gt;</span></pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">تمرين إضافي (Bonus) : صح أم خطأ؟</div>
+      <ul class="styled-list">
+        <li>1. الوسم <code class="ltr">&lt;textarea&gt;</code> هو وسم فردي (فارغ) مثل <code class="ltr">&lt;input&gt;</code>.</li>
+        <li>2. إضافة الخاصية <code class="ltr">required</code> تمنع إرسال النموذج إذا تُرك الحقل فارغاً.</li>
+        <li>3. الزر <code class="ltr">&lt;button type="reset"&gt;</code> يقوم بإرسال البيانات إلى الخادم.</li>
+      </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. <strong>خطأ :</strong> <code class="ltr">&lt;textarea&gt;</code> وسم مزدوج يُفتح ويُغلق بـ <code class="ltr">&lt;/textarea&gt;</code>.<br>
+        2. <strong>صح :</strong> تُلزم المستخدم بملء الحقل قبل الإرسال.<br>
+        3. <strong>خطأ :</strong> <code class="ltr">type="reset"</code> يقوم بمسح وإعادة ضبط الحقول إلى حالتها الابتدائية، بينما <code class="ltr">type="submit"</code> هو المسؤول عن الإرسال.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    مذكرة تعليمية في مادة المعلوماتية — صفحة منسقة وجاهزة للطباعة أو الحفظ بصيغة PDF
+  </footer>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درس CSS : التصميم المتجاوب (Responsive Design)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --c-blue: #2563eb;
+    --c-green: #16a34a;
+    --c-orange: #ea580c;
+    --c-purple: #7c3aed;
+    --c-red: #dc2626;
+    --c-teal: #0d9488;
+    --c-pink: #db2777;
+    --c-slate: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    padding: 20px;
+    font-size: 16px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--surface);
+    padding: 32px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.45);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes flowDash {
+    to { stroke-dashoffset: -24; }
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.85; }
+    100% { r: 22; opacity: 0; }
+  }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes shimmer {
+    0% { opacity: 0.75; }
+    50% { opacity: 1; }
+    100% { opacity: 0.75; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 6 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+
+  .flow-line.slow {
+    animation-duration: 2.2s;
+  }
+
+  .flow-line.fast {
+    animation-duration: 0.7s;
+  }
+
+  .live-dot {
+    animation: pulseDot 1.5s infinite ease-in-out;
+  }
+
+  .radar-ring {
+    animation: ringExpand 2s infinite ease-out;
+  }
+
+  .float-elem {
+    animation: floatY 3s infinite ease-in-out;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #1e3a8a, #2563eb, #0284c7, #1d4ed8);
+    background-size: 200% 200%;
+    animation: heroShift 8s ease infinite, fadeInUp 0.6s ease-out;
+    color: #ffffff;
+    padding: 36px 28px;
+    border-radius: 14px;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-size: 2.15rem;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    margin-bottom: 20px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .chip {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    direction: ltr;
+  }
+
+  /* TOC */
+  .toc {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    animation: fadeInUp 0.7s ease-out;
+  }
+
+  .toc-title {
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: var(--c-slate);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 18px;
+  }
+
+  .toc a {
+    text-decoration: none;
+    color: #1e40af;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+
+  .toc a:hover {
+    background: #e0e7ff;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 38px;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-size: 1.18rem;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid currentColor;
+  }
+
+  /* Section Colors */
+  .sec-blue h2, .sec-blue h3 { color: var(--c-blue); }
+  .sec-blue .badge { background: var(--c-blue); }
+
+  .sec-green h2, .sec-green h3 { color: var(--c-green); }
+  .sec-green .badge { background: var(--c-green); }
+
+  .sec-orange h2, .sec-orange h3 { color: var(--c-orange); }
+  .sec-orange .badge { background: var(--c-orange); }
+
+  .sec-purple h2, .sec-purple h3 { color: var(--c-purple); }
+  .sec-purple .badge { background: var(--c-purple); }
+
+  .sec-teal h2, .sec-teal h3 { color: var(--c-teal); }
+  .sec-teal .badge { background: var(--c-teal); }
+
+  .sec-red h2, .sec-red h3 { color: var(--c-red); }
+  .sec-red .badge { background: var(--c-red); }
+
+  .sec-pink h2, .sec-pink h3 { color: var(--c-pink); }
+  .sec-pink .badge { background: var(--c-pink); }
+
+  .sec-slate h2, .sec-slate h3 { color: var(--c-slate); }
+  .sec-slate .badge { background: var(--c-slate); }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul.styled-list {
+    margin: 10px 24px 16px 0;
+  }
+
+  ul.styled-list li {
+    margin-bottom: 6px;
+  }
+
+  /* LTR Code & Math */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #f1f5f9;
+    color: #be123c;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92em;
+    border: 1px solid #e2e8f0;
+  }
+
+  .math-ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    font-family: "Consolas", "Courier New", monospace;
+    font-weight: bold;
+    color: #0f172a;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+
+  .sel { color: #38bdf8; }
+  .prop { color: #a7f3d0; }
+  .val { color: #fde047; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.95rem;
+    text-align: center;
+  }
+
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+  }
+
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 14px 0;
+    border-right: 5px solid;
+  }
+
+  .box {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+
+  .warn {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #713f12;
+  }
+
+  .ok {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+
+  .box-title {
+    font-weight: bold;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 18px 0;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  }
+
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: var(--muted);
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 2px solid #cbd5e1;
+    border-right: 6px solid var(--c-pink);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+    background: #fff;
+  }
+
+  .exo-header {
+    font-weight: bold;
+    font-size: 1.08rem;
+    color: var(--c-pink);
+    margin-bottom: 8px;
+  }
+
+  .sol {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #f0fdf4;
+    border: 1px dashed #16a34a;
+    border-radius: 8px;
+    color: #14532d;
+  }
+
+  .sol-title {
+    font-weight: bold;
+    color: #15803d;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 680px) {
+    body { padding: 10px; }
+    .container { padding: 18px; }
+    .hero h1 { font-size: 1.65rem; }
+    .print-btn {
+      position: static;
+      display: block;
+      width: 100%;
+      margin-bottom: 14px;
+      border-radius: 10px;
+    }
+  }
+
+  /* Print Styles */
+  @page {
+    margin: 1.4cm;
+  }
+
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    body {
+      background: #fff;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .container {
+      box-shadow: none;
+      padding: 0;
+      max-width: 100%;
+    }
+
+    .print-btn {
+      display: none !important;
+    }
+
+    .hero {
+      background: #1d4ed8 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .badge, th, pre, .box, .warn, .ok, .exo-card, svg {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table { font-size: 11px; }
+    pre { font-size: 11px; padding: 10px 14px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; padding: 10px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>لغة CSS : التصميم المتجاوب (Responsive Design)</h1>
+    <p>اجعل مواقعك تتكيف بذكاء ومرونة مع شاشات الهواتف الذكية والأجهزة اللوحية والحواسيب</p>
+    <div class="chips">
+      <span class="chip">viewport</span>
+      <span class="chip">@media</span>
+      <span class="chip">Breakpoints</span>
+      <span class="chip">%, vw, vh, rem</span>
+      <span class="chip">max-width: 100%</span>
+      <span class="chip">Mobile-First</span>
+    </div>
+  </header>
+
+  <!-- TABLE OF CONTENTS -->
+  <nav class="toc" aria-label="فهرس الدرس">
+    <div class="toc-title">📑 فهرس محتويات الدرس</div>
+    <ul>
+      <li><a href="#sec1">1. مفاهيم ومصطلحات التصميم المتجاوب</a></li>
+      <li><a href="#sec2">2. المخطط العام لتكيف الصفحة مع أحجام الشاشات</a></li>
+      <li><a href="#sec3">3. حساب الوحدات النسبية (%, vw, rem) خطوة بخطوة</a></li>
+      <li><a href="#sec4">4. مقارنة: منهجية Mobile-First مقابل Desktop-First</a></li>
+      <li><a href="#sec5">5. مثال تطبيقي متكامل (شبكة بطاقات متجاوبة)</a></li>
+      <li><a href="#sec6">6. الأخطاء الشائعة للمبتدئين</a></li>
+      <li><a href="#sec7">7. جدول ملخص لأشهر نقاط التوقف (Breakpoints)</a></li>
+      <li><a href="#sec8">8. تمارين تطبيقية محلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="sec1" class="sec-blue">
+    <h2><span class="badge">1</span> مفاهيم ومصطلحات التصميم المتجاوب</h2>
+    <p>
+      <strong>التصميم المتجاوب (Responsive Web Design - RWD)</strong> هو أسلوب تصميم وتطوير يجعل صفحة الويب تعرض محتواها بشكل مريح ومنظم على جميع مقاسات الشاشات دون الحاجة للتكبير اليدوي أو التمرير الأفقي المزعج.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>المصطلح / الأداة</th>
+          <th>الاسم بالإنجليزية</th>
+          <th>الوظيفة والشرح المبسط</th>
+          <th>مثال عملي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>إطار العرض</td>
+          <td><code class="ltr">Viewport</code></td>
+          <td>المساحة المرئية من الصفحة على شاشة الجهاز، ويجب ضبطها في <code class="ltr">&lt;head&gt;</code>.</td>
+          <td><code class="ltr">&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</code></td>
+        </tr>
+        <tr>
+          <td>استعلامات الوسائط</td>
+          <td><code class="ltr">Media Queries</code></td>
+          <td>قواعد شرطية في CSS تُطبق فقط عندما يتحقق شرط عرض الشاشة.</td>
+          <td><code class="ltr">@media (max-width: 768px) { ... }</code></td>
+        </tr>
+        <tr>
+          <td>نقاط التوقف</td>
+          <td><code class="ltr">Breakpoints</code></td>
+          <td>قيم العرض (بالبكسل) التي يتغير عندها تخطيط الصفحة (هاتف، لوحي، حاسوب).</td>
+          <td><code class="ltr">576px</code>, <code class="ltr">768px</code>, <code class="ltr">992px</code></td>
+        </tr>
+        <tr>
+          <td>التخطيط المرن</td>
+          <td><code class="ltr">Fluid Layout</code></td>
+          <td>استخدام وحدات نسبية (<code class="ltr">%</code>, <code class="ltr">fr</code>, <code class="ltr">vw</code>) بدل الوحدات الثابتة (<code class="ltr">px</code>).</td>
+          <td><code class="ltr">width: 90%; max-width: 1200px;</code></td>
+        </tr>
+        <tr>
+          <td>الوسائط المرنة</td>
+          <td><code class="ltr">Responsive Media</code></td>
+          <td>منع الصور والفيديوهات من الخروج عن حدود حاويتها في الشاشات الصغيرة.</td>
+          <td><code class="ltr">img { max-width: 100%; height: auto; }</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box">
+      <span class="box-title">💡 الخطوة الإلزامية الأولى في كل صفحة HTML :</span>
+      بدون وسم <code class="ltr">&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</code> داخل <code class="ltr">&lt;head&gt;</code>، ستقوم الهواتف الذكية بتصغير الصفحة وكأنها شاشة حاسوب عريضة ولن تعمل استعلامات <code class="ltr">@media</code> بشكل صحيح!
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="sec2" class="sec-green">
+    <h2><span class="badge">2</span> المخطط العام لتكيف الصفحة مع أحجام الشاشات</h2>
+    <p>
+      يستشعر المتصفح عرض شاشة الجهاز أولاً، ثم يمر عبر <strong>استعلامات الوسائط (<code class="ltr">@media</code>)</strong> لاختيار عدد الأعمدة المناسب لكل جهاز:
+    </p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 275" role="img" aria-label="مخطط يوضح تكيف تخطيط الصفحة بين الحاسوب والجهاز اللوحي والهاتف">
+        <!-- Top Source: Single HTML/CSS Codebase -->
+        <rect x="200" y="12" width="240" height="40" rx="9" fill="#16a34a"/>
+        <text x="320" y="37" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">ملف HTML + CSS واحد متجاوب</text>
+        <circle cx="425" cy="24" r="4" fill="#fde047" class="live-dot"/>
+
+        <!-- Branches to 3 devices -->
+        <path d="M 380 52 L 525 100" stroke="#2563eb" stroke-width="2.5" fill="none" class="flow-line"/>
+        <path d="M 320 52 L 320 100" stroke="#0d9488" stroke-width="2.5" fill="none" class="flow-line"/>
+        <path d="M 260 52 L 115 100" stroke="#ea580c" stroke-width="2.5" fill="none" class="flow-line"/>
+
+        <!-- Moving Packets -->
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 380 52 L 525 100"/>
+        </circle>
+        <circle r="5" fill="#0d9488">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M 320 52 L 320 100"/>
+        </circle>
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M 260 52 L 115 100"/>
+        </circle>
+
+        <!-- Device 1: Desktop (Right) -->
+        <rect x="440" y="100" width="175" height="155" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="527" y="124" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#1e3a8a">حاسوب (&gt; 992px)</text>
+        <!-- 3 columns inside desktop -->
+        <rect x="558" y="138" width="42" height="75" rx="4" fill="#2563eb"/>
+        <rect x="506" y="138" width="42" height="75" rx="4" fill="#3b82f6"/>
+        <rect x="454" y="138" width="42" height="75" rx="4" fill="#60a5fa"/>
+        <text x="527" y="236" text-anchor="middle" font-size="11.5" fill="#1e40af">3 أعمدة جنباً إلى جنب</text>
+
+        <!-- Device 2: Tablet (Center) -->
+        <rect x="242" y="100" width="156" height="155" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="320" y="124" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#115e59">لوحي (768px)</text>
+        <!-- 2 columns + 1 bottom -->
+        <rect x="325" y="138" width="55" height="42" rx="4" fill="#0d9488"/>
+        <rect x="260" y="138" width="55" height="42" rx="4" fill="#14b8a6"/>
+        <rect x="260" y="186" width="120" height="27" rx="4" fill="#2dd4bf"/>
+        <text x="320" y="236" text-anchor="middle" font-size="11.5" fill="#0f766e">عمودان (2 Columns)</text>
+
+        <!-- Device 3: Mobile (Left) -->
+        <rect x="35" y="100" width="160" height="155" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2" class="float-elem"/>
+        <text x="115" y="124" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#9a3412">هاتف (&lt; 600px)</text>
+        <!-- 1 stacked column -->
+        <rect x="65" y="136" width="100" height="22" rx="4" fill="#ea580c"/>
+        <rect x="65" y="163" width="100" height="22" rx="4" fill="#f97316"/>
+        <rect x="65" y="190" width="100" height="22" rx="4" fill="#fb923c"/>
+        <text x="115" y="236" text-anchor="middle" font-size="11.5" fill="#c2410c">عمود واحد متراص (1 Col)</text>
+      </svg>
+      <div class="svg-caption">شكل 1: كيف يتغير توزيع الأعمدة تلقائياً حسب عرض شاشة الجهاز</div>
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="sec3" class="sec-orange">
+    <h2><span class="badge">3</span> حساب الوحدات النسبية (%, vw, rem) خطوة بخطوة</h2>
+    <p>
+      في التصميم المتجاوب، نستبدل الوحدات الثابتة (<code class="ltr">px</code>) بوحدات مرنة تتناسب مع حجم الشاشة أو حجم الخط الأساسي:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>الوحدة</th>
+          <th>المرجع الذي تُحسب منه</th>
+          <th>المعادلة الحسابية</th>
+          <th>مثال تطبيقي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">%</code> (النسبة المئوية)</td>
+          <td>عرض العنصر <strong>الأب</strong> (<span class="math-ltr">W_parent</span>)</td>
+          <td><span class="math-ltr">Value = (P ÷ 100) × W_parent</span></td>
+          <td>إذا كان الأب <span class="math-ltr">800px</span>، فإن <code class="ltr">50%</code> تساوي <span class="math-ltr">400px</span>.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">vw</code> (Viewport Width)</td>
+          <td>عرض <strong>نافذة الشاشة</strong> (<span class="math-ltr">W_screen</span>)</td>
+          <td><span class="math-ltr">1vw = 1%</span> من عرض الشاشة</td>
+          <td>على شاشة <span class="math-ltr">1200px</span>، فإن <code class="ltr">10vw</code> تساوي <span class="math-ltr">120px</span>.</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">rem</code> (Root EM)</td>
+          <td>حجم خط العنصر الجذري <code class="ltr">&lt;html&gt;</code> (افتراضياً <span class="math-ltr">16px</span>)</td>
+          <td><span class="math-ltr">Value = N × Font_html</span></td>
+          <td>إذا كان <code class="ltr">html { font-size: 16px; }</code>، فإن <code class="ltr">1.5rem</code> = <span class="math-ltr">24px</span>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>مثال حسابي مفصل :</h3>
+    <p>لدينا هاتف عرض شاشته <span class="math-ltr">360 px</span>، وحاوية داخلية عرضها <code class="ltr">width: 90%;</code>، وبداخلها عنوان بحجم خط <code class="ltr">1.5rem</code> (حيث <code class="ltr">html { font-size: 16px; }</code>). احسب بالبكسل (<span class="math-ltr">px</span>) عرض الحاوية وحجم خط العنوان:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>العنصر</th>
+          <th>القاعدة في CSS</th>
+          <th>العملية الحسابية المفصلة</th>
+          <th>النتيجة بالبكسل</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>عرض الحاوية (<code class="ltr">90%</code>)</td>
+          <td>نسبة من عرض شاشة الهاتف (<span class="math-ltr">360px</span>)</td>
+          <td><span class="math-ltr">360 × (90 ÷ 100) = 360 × 0.9</span></td>
+          <td><strong><span class="math-ltr">324 px</span></strong></td>
+        </tr>
+        <tr>
+          <td>حجم خط العنوان (<code class="ltr">1.5rem</code>)</td>
+          <td>مضاعف لحجم خط <code class="ltr">&lt;html&gt;</code> (<span class="math-ltr">16px</span>)</td>
+          <td><span class="math-ltr">1.5 × 16</span></td>
+          <td><strong><span class="math-ltr">24 px</span></strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 195" role="img" aria-label="رسم متحرك يوضح حساب الأبعاد النسبية عند تغير حجم الشاشة">
+        <!-- Step 1 -->
+        <rect x="440" y="42" width="170" height="100" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+        <text x="525" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">1. قياس الشاشة</text>
+        <text x="525" y="98" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#ea580c">Viewport = 360px</text>
+        <text x="525" y="120" text-anchor="middle" font-size="12" fill="#475569">هاتف ذكي صغير</text>
+
+        <!-- Step 2 -->
+        <rect x="235" y="42" width="170" height="100" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="320" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">2. حساب النسبة</text>
+        <text x="320" y="98" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#2563eb">360 × 90% = 324px</text>
+        <circle cx="320" cy="122" r="5" fill="#16a34a" class="live-dot"/>
+        <circle cx="320" cy="122" r="6" fill="none" stroke="#16a34a" stroke-width="2" class="radar-ring"/>
+
+        <!-- Step 3 -->
+        <rect x="30" y="42" width="170" height="100" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5" class="float-elem"/>
+        <text x="115" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">3. عرض متوازن</text>
+        <text x="115" y="98" text-anchor="middle" font-size="12" fill="#16a34a">هوامش جانبية 18px</text>
+        <text x="115" y="120" text-anchor="middle" font-size="12" fill="#475569">بدون تمرير أفقي</text>
+
+        <!-- Flow Lines -->
+        <line x1="440" y1="92" x2="405" y2="92" stroke="#ea580c" stroke-width="3" class="flow-line"/>
+        <line x1="235" y1="92" x2="200" y2="92" stroke="#2563eb" stroke-width="3" class="flow-line"/>
+
+        <!-- Moving Packets -->
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 440 92 L 405 92"/>
+        </circle>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M 235 92 L 200 92"/>
+        </circle>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M 440 92 L 405 92"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: كيف يحسب المتصفح الوحدات النسبية تلقائياً لتلائم عرض كل جهاز</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="sec4" class="sec-purple">
+    <h2><span class="badge">4</span> مقارنة: منهجية Mobile-First مقابل Desktop-First</h2>
+    <p>
+      هناك أسلوبان لكتابة استعلامات الوسائط (<code class="ltr">@media</code>) في CSS:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>وجه المقارنة</th>
+          <th>منهجية Mobile-First (الهاتف أولاً)</th>
+          <th>منهجية Desktop-First (الحاسوب أولاً)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>التصميم الافتراضي</td>
+          <td>نكتب التنسيق الأساسي <strong>للهواتف</strong> (عمود واحد) خارج <code class="ltr">@media</code>.</td>
+          <td>نكتب التنسيق الأساسي <strong>للحواسيب</strong> (عدة أعمدة) خارج <code class="ltr">@media</code>.</td>
+        </tr>
+        <tr>
+          <td>الشرط المستخدم في <code class="ltr">@media</code></td>
+          <td><code class="ltr">@media (min-width: 768px)</code> (كلما كبرت الشاشة).</td>
+          <td><code class="ltr">@media (max-width: 768px)</code> (كلما صغرت الشاشة).</td>
+        </tr>
+        <tr>
+          <td>الأداء والمميزات</td>
+          <td><strong>الأفضل والأسرع على الهواتف</strong> (تُحمل الهواتف كوداً خفيفاً دون تعقيد).</td>
+          <td>أسهل للمبتدئين عند تحويل موقع قديم مصمم للحاسوب.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 215" role="img" aria-label="مقارنة بصرية بين اتجاه التطوير في Mobile-First و Desktop-First">
+        <!-- Right: Mobile-First -->
+        <rect x="335" y="18" width="275" height="180" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="472" y="44" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">1. Mobile-First (min-width)</text>
+        <rect x="530" y="75" width="45" height="75" rx="6" fill="#16a34a"/>
+        <text x="552" y="116" text-anchor="middle" font-size="11" fill="#fff">هاتف</text>
+        <line x1="525" y1="112" x2="465" y2="112" stroke="#16a34a" stroke-width="2.5" class="flow-line"/>
+        <rect x="365" y="65" width="95" height="85" rx="6" fill="#22c55e"/>
+        <text x="412" y="112" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">حاسوب</text>
+        <text x="472" y="176" text-anchor="middle" font-size="12" fill="#166534">نبدأ من الأصغر ونتوسع للأكبر</text>
+
+        <!-- Left: Desktop-First -->
+        <rect x="30" y="18" width="275" height="180" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="167" y="44" text-anchor="middle" font-size="14" font-weight="bold" fill="#5b21b6">2. Desktop-First (max-width)</text>
+        <rect x="180" y="65" width="95" height="85" rx="6" fill="#7c3aed"/>
+        <text x="227" y="112" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">حاسوب</text>
+        <line x1="175" y1="112" x2="115" y2="112" stroke="#7c3aed" stroke-width="2.5" class="flow-line"/>
+        <rect x="60" y="75" width="45" height="75" rx="6" fill="#9333ea"/>
+        <text x="82" y="116" text-anchor="middle" font-size="11" fill="#fff">هاتف</text>
+        <text x="167" y="176" text-anchor="middle" font-size="12" fill="#5b21b6">نبدأ من الأكبر ونكيّف للأصغر</text>
+      </svg>
+      <div class="svg-caption">شكل 3: مقارنة اتجاه التصميم بين منهجية الهاتف أولاً (min-width) والحاسوب أولاً (max-width)</div>
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="sec5" class="sec-teal">
+    <h2><span class="badge">5</span> مثال تطبيقي متكامل (شبكة بطاقات متجاوبة)</h2>
+    <p>
+      سنطبق منهجية <strong>Mobile-First</strong> لإنشاء شبكة خدمات تعرض عموداً واحداً على الهاتف، وعمودين على الجهاز اللوحي (<span class="math-ltr">≥ 600px</span>)، و 3 أعمدة على الحاسوب (<span class="math-ltr">≥ 992px</span>):
+    </p>
+
+<pre><span class="cmt">/* 1. الحالة الافتراضية: للهواتف الذكية (عمود واحد) */</span>
+<span class="sel">.services-grid</span> {
+  <span class="prop">display</span>: <span class="val">grid</span>;
+  <span class="prop">grid-template-columns</span>: <span class="val">1fr</span>;
+  <span class="prop">gap</span>: <span class="val">16px</span>;
+}
+
+<span class="cmt">/* 2. الأجهزة اللوحية: من 600px فأكثر (عمودان) */</span>
+<span class="sel">@media (min-width: 600px)</span> {
+  <span class="sel">.services-grid</span> {
+    <span class="prop">grid-template-columns</span>: <span class="val">repeat(2, 1fr)</span>;
+  }
+}
+
+<span class="cmt">/* 3. الحواسيب: من 992px فأكثر (ثلاثة أعمدة) */</span>
+<span class="sel">@media (min-width: 992px)</span> {
+  <span class="sel">.services-grid</span> {
+    <span class="prop">grid-template-columns</span>: <span class="val">repeat(3, 1fr)</span>;
+  }
+}</pre>
+
+    <div class="ok">
+      <span class="box-title">✅ التحقق من سلوك الكود عند تغيير العرض :</span>
+      • على شاشة هاتف (<span class="math-ltr">375px</span>): لا يتحقق أي شرط <code class="ltr">@media</code>، فتظهر البطاقات في <strong>عمود واحد</strong>.<br>
+      • على شاشة لوحي (<span class="math-ltr">768px</span>): يتحقق الشرط الأول (<span class="math-ltr">768 ≥ 600</span>)، فتتحول إلى <strong>عمودين</strong>.<br>
+      • على شاشة حاسوب (<span class="math-ltr">1280px</span>): يتحقق الشرطان معاً ويفوز الأخير، فتظهر في <strong>3 أعمدة</strong>.
+    </div>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="sec6" class="sec-red">
+    <h2><span class="badge">6</span> الأخطاء الشائعة للمبتدئين</h2>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الأول : إعطاء الصور عرضاً ثابتاً كبيراً مثل width: 800px</span>
+      <strong>المشكلة :</strong> على شاشة هاتف عرضها <span class="math-ltr">360px</span>، ستخرج الصورة خارج الشاشة وتُحدث شريط تمرير أفقي مزعج!<br>
+      <strong>الحل :</strong> أضف دائماً قاعدة الصور المرنة: <code class="ltr">img { max-width: 100%; height: auto; }</code>.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثاني : عكس ترتيب استعلامات @media في Mobile-First</span>
+      <strong>المشكلة :</strong> وضع <code class="ltr">@media (min-width: 992px)</code> <strong>قبل</strong> <code class="ltr">@media (min-width: 600px)</code>؛ فعلى شاشة <span class="math-ltr">1200px</span> سيتحقق الشرطان معاً، ويلغي الثاني (600px) تنسيق الأول (992px) بسبب ترتيب الكود!<br>
+      <strong>الحل :</strong> في <code class="ltr">min-width</code> رتب الشروط تصاعدياً (من الأصغر إلى الأكبر)، وفي <code class="ltr">max-width</code> رتبها تنازلياً (من الأكبر إلى الأصغر).
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثالث : نسيان مسافة بعد كلمة and في @media</span>
+      <strong>المشكلة :</strong> كتابة <code class="ltr">@media screen and(max-width: 600px)</code> بدون مسافة بين <code class="ltr">and</code> والقوس <code class="ltr">(</code>؛ فيتعطل الاستعلام بالكامل!<br>
+      <strong>الحل :</strong> اترك مسافة دائماً: <code class="ltr">@media screen and (max-width: 600px)</code> أو اكتب <code class="ltr">@media (max-width: 600px)</code> مباشرة.
+    </div>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="sec7" class="sec-slate">
+    <h2><span class="badge">7</span> جدول ملخص لأشهر نقاط التوقف (Breakpoints)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>نوع الجهاز</th>
+          <th>نطاق عرض الشاشة</th>
+          <th>شرط Mobile-First</th>
+          <th>شرط Desktop-First</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>الهواتف الذكية الصغيرة</td>
+          <td>أقل من <span class="math-ltr">576 px</span></td>
+          <td>التنسيق الافتراضي (بدون <code class="ltr">@media</code>)</td>
+          <td><code class="ltr">@media (max-width: 575px)</code></td>
+        </tr>
+        <tr>
+          <td>الهواتف الكبيرة والأفقية</td>
+          <td>من <span class="math-ltr">576 px</span> إلى <span class="math-ltr">767 px</span></td>
+          <td><code class="ltr">@media (min-width: 576px)</code></td>
+          <td><code class="ltr">@media (max-width: 767px)</code></td>
+        </tr>
+        <tr>
+          <td>الأجهزة اللوحية (Tablets)</td>
+          <td>من <span class="math-ltr">768 px</span> إلى <span class="math-ltr">991 px</span></td>
+          <td><code class="ltr">@media (min-width: 768px)</code></td>
+          <td><code class="ltr">@media (max-width: 991px)</code></td>
+        </tr>
+        <tr>
+          <td>الحواسيب المحمولة والمكتبية</td>
+          <td>من <span class="math-ltr">992 px</span> فأكثر</td>
+          <td><code class="ltr">@media (min-width: 992px)</code></td>
+          <td>التنسيق الافتراضي (بدون <code class="ltr">@media</code>)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 8 -->
+  <section id="sec8" class="sec-pink">
+    <h2><span class="badge">8</span> تمارين تطبيقية محلولة</h2>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 1 : حساب الأبعاد النسبية (%, vw, rem)</div>
+      <p>إذا كان عرض شاشة الجهاز <span class="math-ltr">1000 px</span>، وحجم خط العنصر الجذري <code class="ltr">html { font-size: 16px; }</code>، احسب القيمة الفعلية بالبكسل (<span class="math-ltr">px</span>) لكل من:</p>
+      <ul class="styled-list">
+        <li>1. صندوق عرضه <code class="ltr">width: 80vw;</code></li>
+        <li>2. عنوان حجم خطه <code class="ltr">font-size: 2.25rem;</code></li>
+        <li>3. حاوية فرعية عرضها <code class="ltr">width: 50%;</code> داخل الصندوق الأول.</li>
+      </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. عرض الصندوق الأول = <span class="math-ltr">1000 × (80 ÷ 100) = 800 px</span>.<br>
+        2. حجم خط العنوان = <span class="math-ltr">2.25 × 16 = 36 px</span>.<br>
+        3. عرض الحاوية الفرعية (<span class="math-ltr">50%</span> من الصندوق الأب الذي عرضه <span class="math-ltr">800px</span>) = <span class="math-ltr">800 × 0.5 = 400 px</span>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 2 : كتابة استعلام وسائط (Media Query)</div>
+      <p>اكتب قاعدة CSS تجعل لون خلفية <code class="ltr">body</code> يتحول إلى اللون الأزرق الفاتح (<code class="ltr">#e0f2fe</code>) وحجم الخط <span class="math-ltr">14px</span> فقط عندما يكون عرض الشاشة <strong>أقل من أو يساوي <span class="math-ltr">600px</span></strong>.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+<pre><span class="sel">@media (max-width: 600px)</span> {
+  <span class="sel">body</span> {
+    <span class="prop">background-color</span>: <span class="val">#e0f2fe</span>;
+    <span class="prop">font-size</span>: <span class="val">14px</span>;
+  }
+}</pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 3 : اكتشاف خطأ ترتيب Media Queries</div>
+      <p>لماذا لا يظهر اللون الأخضر على شاشة عرضها <span class="math-ltr">1100px</span> في الكود التالي؟ وكيف نصلحه؟</p>
+<pre>.box { background: gray; }
+
+@media (min-width: 900px) {
+  .box { background: green; }
+}
+
+@media (min-width: 600px) {
+  .box { background: orange; }
+}</pre>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        <strong>السبب :</strong> على شاشة <span class="math-ltr">1100px</span> يتحقق الشرطان (<span class="math-ltr">≥ 900</span> و <span class="math-ltr">≥ 600</span>)، وبما أن قاعدة <code class="ltr">600px</code> مكتوبة في الأسفل فإنها تطغى على قاعدة <code class="ltr">900px</code> فيظهر اللون البرتقالي.<br>
+        <strong>التصحيح :</strong> عكس الترتيب بوضع <code class="ltr">@media (min-width: 600px)</code> أولاً، ثم <code class="ltr">@media (min-width: 900px)</code> ثانياً.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 4 : إخفاء قائمة جانبية في الهواتف</div>
+      <p>اكتب كود CSS يُخفي الشريط الجانبي <code class="ltr">.sidebar</code> (<code class="ltr">display: none;</code>) على الشاشات التي يقل عرضها عن أو يساوي <span class="math-ltr">768px</span>.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+<pre><span class="sel">@media (max-width: 768px)</span> {
+  <span class="sel">.sidebar</span> {
+    <span class="prop">display</span>: <span class="val">none</span>;
+  }
+}</pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">تمرين إضافي (Bonus) : صح أم خطأ؟</div>
+      <ul class="styled-list">
+        <li>1. الوحدة <code class="ltr">1vw</code> تعادل <span class="math-ltr">1%</span> من ارتفاع شاشة الجهاز.</li>
+        <li>2. قاعدة <code class="ltr">img { max-width: 100%; height: auto; }</code> تمنع الصور من تجاوز عرض الشاشات الصغيرة.</li>
+        <li>3. في منهجية Mobile-First نستخدم الشرط <code class="ltr">min-width</code> داخل <code class="ltr">@media</code>.</li>
+      </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. <strong>خطأ :</strong> <code class="ltr">1vw</code> (Viewport Width) تعادل <span class="math-ltr">1%</span> من <strong>عرض</strong> الشاشة، بينما <code class="ltr">1vh</code> هي التي تمثل الارتفاع.<br>
+        2. <strong>صح :</strong> وتُعد قاعدة أساسية في كل موقع متجاوب.<br>
+        3. <strong>صح :</strong> لأننا نبدأ بتصميم الهاتف ثم نضيف شروطاً للشاشات الأكبر (<code class="ltr">min-width</code>).
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    مذكرة تعليمية في مادة المعلوماتية — صفحة منسقة وجاهزة للطباعة أو الحفظ بصيغة PDF
+  </footer>
+
+</div>
+
+</body>
+</html>

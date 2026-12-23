@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درس HTML : وسوم لغة HTML الأساسية</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --c-blue: #2563eb;
+    --c-green: #16a34a;
+    --c-orange: #ea580c;
+    --c-purple: #7c3aed;
+    --c-red: #dc2626;
+    --c-teal: #0d9488;
+    --c-pink: #db2777;
+    --c-slate: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    padding: 20px;
+    font-size: 16px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--surface);
+    padding: 32px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.45);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes flowDash {
+    to { stroke-dashoffset: -24; }
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.85; }
+    100% { r: 22; opacity: 0; }
+  }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes shimmer {
+    0% { opacity: 0.7; }
+    50% { opacity: 1; }
+    100% { opacity: 0.7; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 6 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+
+  .flow-line.slow {
+    animation-duration: 2.2s;
+  }
+
+  .flow-line.fast {
+    animation-duration: 0.7s;
+  }
+
+  .live-dot {
+    animation: pulseDot 1.5s infinite ease-in-out;
+  }
+
+  .radar-ring {
+    animation: ringExpand 2s infinite ease-out;
+  }
+
+  .float-elem {
+    animation: floatY 3s infinite ease-in-out;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #1e3a8a, #2563eb, #0284c7, #1d4ed8);
+    background-size: 200% 200%;
+    animation: heroShift 8s ease infinite, fadeInUp 0.6s ease-out;
+    color: #ffffff;
+    padding: 36px 28px;
+    border-radius: 14px;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-size: 2.15rem;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    margin-bottom: 20px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .chip {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    direction: ltr;
+  }
+
+  /* TOC */
+  .toc {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    animation: fadeInUp 0.7s ease-out;
+  }
+
+  .toc-title {
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: var(--c-slate);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 18px;
+  }
+
+  .toc a {
+    text-decoration: none;
+    color: #1e40af;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+
+  .toc a:hover {
+    background: #e0e7ff;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 38px;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-size: 1.18rem;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid currentColor;
+  }
+
+  /* Section Colors */
+  .sec-blue h2, .sec-blue h3 { color: var(--c-blue); }
+  .sec-blue .badge { background: var(--c-blue); }
+
+  .sec-green h2, .sec-green h3 { color: var(--c-green); }
+  .sec-green .badge { background: var(--c-green); }
+
+  .sec-orange h2, .sec-orange h3 { color: var(--c-orange); }
+  .sec-orange .badge { background: var(--c-orange); }
+
+  .sec-purple h2, .sec-purple h3 { color: var(--c-purple); }
+  .sec-purple .badge { background: var(--c-purple); }
+
+  .sec-teal h2, .sec-teal h3 { color: var(--c-teal); }
+  .sec-teal .badge { background: var(--c-teal); }
+
+  .sec-red h2, .sec-red h3 { color: var(--c-red); }
+  .sec-red .badge { background: var(--c-red); }
+
+  .sec-pink h2, .sec-pink h3 { color: var(--c-pink); }
+  .sec-pink .badge { background: var(--c-pink); }
+
+  .sec-slate h2, .sec-slate h3 { color: var(--c-slate); }
+  .sec-slate .badge { background: var(--c-slate); }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul.styled-list {
+    margin: 10px 24px 16px 0;
+  }
+
+  ul.styled-list li {
+    margin-bottom: 6px;
+  }
+
+  /* LTR Code & Math */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #f1f5f9;
+    color: #be123c;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92em;
+    border: 1px solid #e2e8f0;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+
+  .tag { color: #38bdf8; }
+  .attr { color: #a7f3d0; }
+  .val { color: #fde047; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.95rem;
+    text-align: center;
+  }
+
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+  }
+
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 14px 0;
+    border-right: 5px solid;
+  }
+
+  .box {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+
+  .warn {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #713f12;
+  }
+
+  .ok {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+
+  .box-title {
+    font-weight: bold;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 18px 0;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  }
+
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: var(--muted);
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 2px solid #cbd5e1;
+    border-right: 6px solid var(--c-pink);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+    background: #fff;
+  }
+
+  .exo-header {
+    font-weight: bold;
+    font-size: 1.08rem;
+    color: var(--c-pink);
+    margin-bottom: 8px;
+  }
+
+  .sol {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #f0fdf4;
+    border: 1px dashed #16a34a;
+    border-radius: 8px;
+    color: #14532d;
+  }
+
+  .sol-title {
+    font-weight: bold;
+    color: #15803d;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 680px) {
+    body { padding: 10px; }
+    .container { padding: 18px; }
+    .hero h1 { font-size: 1.65rem; }
+    .print-btn {
+      position: static;
+      display: block;
+      width: 100%;
+      margin-bottom: 14px;
+      border-radius: 10px;
+    }
+  }
+
+  /* Print Styles */
+  @page {
+    margin: 1.4cm;
+  }
+
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    body {
+      background: #fff;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .container {
+      box-shadow: none;
+      padding: 0;
+      max-width: 100%;
+    }
+
+    .print-btn {
+      display: none !important;
+    }
+
+    .hero {
+      background: #1d4ed8 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .badge, th, pre, .box, .warn, .ok, .exo-card, svg {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table { font-size: 11px; }
+    pre { font-size: 11px; padding: 10px 14px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; padding: 10px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>لغة HTML : وسوم لغة HTML الأساسية</h1>
+    <p>دليل عملي مبسط للتعرف على تشريح الوسوم، أنواعها، وأهم وسوم النصوص والروابط والصور والقوائم</p>
+    <div class="chips">
+      <span class="chip">&lt;h1&gt; - &lt;h6&gt;</span>
+      <span class="chip">&lt;p&gt;</span>
+      <span class="chip">&lt;a href=""&gt;</span>
+      <span class="chip">&lt;img src=""&gt;</span>
+      <span class="chip">&lt;ul&gt; / &lt;ol&gt;</span>
+      <span class="chip">&lt;br&gt; / &lt;hr&gt;</span>
+    </div>
+  </header>
+
+  <!-- TABLE OF CONTENTS -->
+  <nav class="toc" aria-label="فهرس الدرس">
+    <div class="toc-title">📑 فهرس محتويات الدرس</div>
+    <ul>
+      <li><a href="#sec1">1. تشريح الوسم والعنصر في HTML</a></li>
+      <li><a href="#sec2">2. تصنيف وسوم HTML (مزدوجة وفردية)</a></li>
+      <li><a href="#sec3">3. رحلة تفسير الوسم في المتصفح</a></li>
+      <li><a href="#sec4">4. وسوم المحتوى الأساسية (عناوين، روابط، صور، قوائم)</a></li>
+      <li><a href="#sec5">5. مثال تطبيقي شامل يجمع الوسوم</a></li>
+      <li><a href="#sec6">6. الأخطاء الشائعة للمبتدئين</a></li>
+      <li><a href="#sec7">7. جدول ملخص لأهم وسوم HTML</a></li>
+      <li><a href="#sec8">8. تمارين تطبيقية محلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="sec1" class="sec-blue">
+    <h2><span class="badge">1</span> تشريح الوسم والعنصر في HTML</h2>
+    <p>
+      تعتمد لغة <strong>HTML</strong> على <strong>الوسوم (Tags / Balises)</strong> لتحديد دور كل جزء من المحتوى. يتكون العنصر الكامل في الغالب من ثلاثة أجزاء مترابطة، وقد يضم داخل وسم البداية <strong>خصائص (Attributes)</strong> لتزويده بمعلومات إضافية.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>المكون</th>
+          <th>المصطلح التقني</th>
+          <th>الوظيفة</th>
+          <th>مثال توضيحي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>وسم البداية</td>
+          <td><code class="ltr">Opening Tag</code></td>
+          <td>يعلن عن بداية العنصر ويحدد نوعه بين قوسين زاويين.</td>
+          <td><code class="ltr">&lt;a href="index.html"&gt;</code></td>
+        </tr>
+        <tr>
+          <td>الخاصية وقيمتها</td>
+          <td><code class="ltr">Attribute = "Value"</code></td>
+          <td>تُكتب داخل وسم البداية لتحديد مسار، رابط، أو وصف.</td>
+          <td><code class="ltr">href="index.html"</code></td>
+        </tr>
+        <tr>
+          <td>المحتوى</td>
+          <td><code class="ltr">Content</code></td>
+          <td>النص أو الوسم الفرعي الذي يظهر للمستخدم.</td>
+          <td>الصفحة الرئيسية</td>
+        </tr>
+        <tr>
+          <td>وسم الإغلاق</td>
+          <td><code class="ltr">Closing Tag</code></td>
+          <td>يعلن عن نهاية العنصر ويسبق اسمه شرطة مائلة <code class="ltr">/</code>.</td>
+          <td><code class="ltr">&lt;/a&gt;</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 210" role="img" aria-label="تشريح عنصر HTML كامل من وسم البداية والخاصية والمحتوى ووسم الإغلاق">
+        <!-- Main Element Box -->
+        <rect x="30" y="25" width="580" height="65" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="320" y="64" text-anchor="middle" font-family="Consolas, monospace" font-size="18" font-weight="bold">
+          <tspan fill="#2563eb">&lt;a </tspan>
+          <tspan fill="#16a34a">href=</tspan>
+          <tspan fill="#ea580c">"https://site.com"</tspan>
+          <tspan fill="#2563eb">&gt;</tspan>
+          <tspan fill="#1e293b">اضغط هنا</tspan>
+          <tspan fill="#7c3aed">&lt;/a&gt;</tspan>
+        </text>
+
+        <!-- Pointers & Labels -->
+        <!-- Opening Tag -->
+        <line x1="95" y1="90" x2="95" y2="145" stroke="#2563eb" stroke-width="2" class="flow-line"/>
+        <rect x="35" y="145" width="120" height="42" rx="7" fill="#2563eb"/>
+        <text x="95" y="164" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">وسم البداية</text>
+        <text x="95" y="180" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#dbeafe">Opening Tag</text>
+
+        <!-- Attribute -->
+        <line x1="255" y1="90" x2="255" y2="145" stroke="#16a34a" stroke-width="2" class="flow-line"/>
+        <rect x="175" y="145" width="160" height="42" rx="7" fill="#16a34a"/>
+        <text x="255" y="164" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">الخاصية + القيمة</text>
+        <text x="255" y="180" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#dcfce7">Attribute="Value"</text>
+
+        <!-- Content -->
+        <line x1="415" y1="90" x2="415" y2="145" stroke="#334155" stroke-width="2" class="flow-line"/>
+        <rect x="355" y="145" width="120" height="42" rx="7" fill="#334155"/>
+        <text x="415" y="164" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">المحتوى</text>
+        <text x="415" y="180" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#e2e8f0">Content</text>
+
+        <!-- Closing Tag -->
+        <line x1="540" y1="90" x2="540" y2="145" stroke="#7c3aed" stroke-width="2" class="flow-line"/>
+        <rect x="490" y="145" width="115" height="42" rx="7" fill="#7c3aed"/>
+        <text x="547" y="164" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">وسم الإغلاق</text>
+        <text x="547" y="180" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#ede9fe">Closing Tag</text>
+      </svg>
+      <div class="svg-caption">شكل 1: التشريح التفصيلي لعنصر HTML ومكوناته الأربعة</div>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="sec2" class="sec-green">
+    <h2><span class="badge">2</span> تصنيف وسوم HTML (مزدوجة وفردية)</h2>
+    <p>
+      تنقسم وسوم HTML من حيث طريقة كتابتها إلى نوعين رئيسيين:
+    </p>
+    <ul class="styled-list">
+      <li><strong>الوسوم المزدوجة (Paired / Container Tags) :</strong> تمتلك وسم فتح ووسم إغلاق وتحيط بمحتوى معين، مثل <code class="ltr">&lt;p&gt;نص&lt;/p&gt;</code> و <code class="ltr">&lt;h1&gt;عنوان&lt;/h1&gt;</code>.</li>
+      <li><strong>الوسوم الفردية / الفارغة (Void / Self-closing Tags) :</strong> تؤدي وظيفتها بذاتها ولا تحتوي على نص بداخلها، لذلك <strong>لا تملك وسم إغلاق</strong>، مثل <code class="ltr">&lt;br&gt;</code> (سطر جديد)، <code class="ltr">&lt;hr&gt;</code> (خط فاصل)، و <code class="ltr">&lt;img&gt;</code> (صورة).</li>
+    </ul>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 215" role="img" aria-label="مقارنة بين الوسوم المزدوجة والوسوم الفردية الفارغة في HTML">
+        <!-- Paired Tags Card (Right) -->
+        <rect x="335" y="18" width="275" height="180" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+        <text x="472" y="45" text-anchor="middle" font-size="15" font-weight="bold" fill="#14532d">1. الوسوم المزدوجة (Paired)</text>
+        <text x="472" y="68" text-anchor="middle" font-size="12" fill="#166534">تفتح وتُغلق وتغلف محتوى</text>
+        <rect x="355" y="85" width="235" height="36" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+        <text x="472" y="108" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#14532d">&lt;p&gt;هذه فقرة نصية&lt;/p&gt;</text>
+        <rect x="355" y="132" width="235" height="36" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+        <text x="472" y="155" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#14532d">&lt;strong&gt;نص عريض&lt;/strong&gt;</text>
+
+        <!-- Void Tags Card (Left) -->
+        <rect x="30" y="18" width="275" height="180" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+        <text x="167" y="45" text-anchor="middle" font-size="15" font-weight="bold" fill="#9a3412">2. الوسوم الفردية (Void)</text>
+        <text x="167" y="68" text-anchor="middle" font-size="12" fill="#c2410c">لا تحتوي نصاً ولا تُغلق</text>
+        <rect x="50" y="85" width="235" height="36" rx="6" fill="#ffedd5" stroke="#ea580c"/>
+        <text x="167" y="108" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#7c2d12">&lt;br&gt; (الرجوع للسطر)</text>
+        <rect x="50" y="132" width="235" height="36" rx="6" fill="#ffedd5" stroke="#ea580c"/>
+        <text x="167" y="155" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#7c2d12">&lt;img src="pic.png" alt="وصف"&gt;</text>
+      </svg>
+      <div class="svg-caption">شكل 2: الفرق البنيوي بين الوسوم المزدوجة والوسوم الفردية (الفارغة)</div>
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="sec3" class="sec-orange">
+    <h2><span class="badge">3</span> رحلة تفسير الوسم في المتصفح</h2>
+    <p>
+      عندما يقرأ المتصفح وسماً مثل <code class="ltr">&lt;img src="logo.png" alt="شعار"&gt;</code> أو <code class="ltr">&lt;a href="..."&gt;</code>، فإنه ينفذ ثلاث عمليات متتالية:
+    </p>
+    <ul class="styled-list">
+      <li><strong>1. قراءة اسم الوسم :</strong> يحدد نوع العنصر (هل هو رابط تشعبي، صورة، عنوان، أم قائمة؟).</li>
+      <li><strong>2. استخراج الخصائص (Attributes) :</strong> يقرأ المسار <code class="ltr">src</code> لجلب الصورة أو <code class="ltr">href</code> لمعرفة الوجهة.</li>
+      <li><strong>3. العرض التفاعلي :</strong> يرسم العنصر على الشاشة ويحوله إلى رابط قابل للنقر أو صورة مرئية.</li>
+    </ul>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 195" role="img" aria-label="رسم متحرك يوضح كيفية معالجة المتصفح للوسوم والخصائص">
+        <!-- Box 1: Raw Tag -->
+        <rect x="440" y="42" width="170" height="100" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5"/>
+        <text x="525" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">1. الوسم في الكود</text>
+        <text x="525" y="98" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#ea580c">&lt;img src="a.png"&gt;</text>
+        <text x="525" y="120" text-anchor="middle" font-size="12" fill="#475569">وسم + خاصية المسار</text>
+
+        <!-- Box 2: Browser Engine -->
+        <rect x="235" y="42" width="170" height="100" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="320" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">2. محرك العرض</text>
+        <text x="320" y="98" text-anchor="middle" font-size="12" fill="#2563eb">جلب الملف وتفسيره</text>
+        <circle cx="320" cy="122" r="5" fill="#16a34a" class="live-dot"/>
+        <circle cx="320" cy="122" r="6" fill="none" stroke="#16a34a" stroke-width="2" class="radar-ring"/>
+
+        <!-- Box 3: Visual Output -->
+        <rect x="30" y="42" width="170" height="100" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5" class="float-elem"/>
+        <text x="115" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">3. النتيجة على الشاشة</text>
+        <text x="115" y="98" text-anchor="middle" font-size="12" fill="#16a34a">ظهور الصورة للمستخدم</text>
+        <text x="115" y="120" text-anchor="middle" font-size="12" fill="#475569">عنصر مرئي متكامل</text>
+
+        <!-- Flow Lines -->
+        <line x1="440" y1="92" x2="405" y2="92" stroke="#ea580c" stroke-width="3" class="flow-line"/>
+        <line x1="235" y1="92" x2="200" y2="92" stroke="#2563eb" stroke-width="3" class="flow-line"/>
+
+        <!-- Animated Packets -->
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 440 92 L 405 92"/>
+        </circle>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M 235 92 L 200 92"/>
+        </circle>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M 440 92 L 405 92"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 3: خطوات ترجمة الوسوم وخصائصها إلى عناصر مرئية داخل المتصفح</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="sec4" class="sec-purple">
+    <h2><span class="badge">4</span> وسوم المحتوى الأساسية (عناوين، روابط، صور، قوائم)</h2>
+
+    <h3>أولاً : وسوم العناوين والفقرات وتنسيق النصوص</h3>
+    <ul class="styled-list">
+      <li><strong>العناوين <code class="ltr">&lt;h1&gt;</code> إلى <code class="ltr">&lt;h6&gt;</code> :</strong> 6 مستويات للعناوين؛ <code class="ltr">&lt;h1&gt;</code> هو الأكبر والأهم (لعنوان الصفحة الرئيسي) و <code class="ltr">&lt;h6&gt;</code> هو الأصغر.</li>
+      <li><strong>الفقرة <code class="ltr">&lt;p&gt;</code> :</strong> تُستخدم لكتابة الفقرات النصية العادية، ويضيف المتصفح مسافة قبلها وبعدها تلقائياً.</li>
+      <li><strong>التمييز النصي :</strong> <code class="ltr">&lt;strong&gt;</code> لجعل النص عريضاً ومهماً، و <code class="ltr">&lt;em&gt;</code> لجعل النص مائلاً للتأكيد.</li>
+    </ul>
+
+    <h3>ثانياً : الروابط التشعبية <code class="ltr">&lt;a&gt;</code> والصور <code class="ltr">&lt;img&gt;</code></h3>
+    <ul class="styled-list">
+      <li><strong>الرابط <code class="ltr">&lt;a href="URL"&gt;النص&lt;/a&gt;</code> :</strong> ينقل الزائر إلى صفحة أخرى. نضيف <code class="ltr">target="_blank"</code> لفتح الرابط في تبويب جديد.</li>
+      <li><strong>الصورة <code class="ltr">&lt;img src="path" alt="وصف"&gt;</code> :</strong> وسم فردي يعرض صورة. الخاصية <code class="ltr">src</code> تحدد مسار الصورة، و <code class="ltr">alt</code> تضع نصاً بديلاً يظهر إذا تعذر تحميل الصورة.</li>
+    </ul>
+
+    <h3>ثالثاً : القوائم غير المرتبة <code class="ltr">&lt;ul&gt;</code> والمرتبة <code class="ltr">&lt;ol&gt;</code></h3>
+    <ul class="styled-list">
+      <li><strong>قائمة نقطية <code class="ltr">&lt;ul&gt;</code> (Unordered List) :</strong> تعرض العناصر برموز نقطية، وكل عنصر بداخلها يوضع في <code class="ltr">&lt;li&gt;</code>.</li>
+      <li><strong>قائمة مرقمة <code class="ltr">&lt;ol&gt;</code> (Ordered List) :</strong> تعرض العناصر مرقمة تلقائياً (1، 2، 3...)، وكل عنصر بداخلها يوضع في <code class="ltr">&lt;li&gt;</code>.</li>
+    </ul>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="sec5" class="sec-teal">
+    <h2><span class="badge">5</span> مثال تطبيقي شامل يجمع الوسوم</h2>
+    <p>
+      فيما يلي كود صفحة تعريفية لدورة تدريبية تستخدم العناوين، الفقرات، التنسيق، الروابط، الصور، والقوائم:
+    </p>
+
+<pre><span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="val">"ar"</span> <span class="attr">dir</span>=<span class="val">"rtl"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;head&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">charset</span>=<span class="val">"UTF-8"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;title&gt;</span>دورة أساسيات الويب<span class="tag">&lt;/title&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+<span class="tag">&lt;body&gt;</span>
+
+  <span class="tag">&lt;h1&gt;</span>مقدمة في تطوير مواقع الإنترنت<span class="tag">&lt;/h1&gt;</span>
+  <span class="tag">&lt;p&gt;</span>مرحباً بكم في <span class="tag">&lt;strong&gt;</span>المستوى الأول<span class="tag">&lt;/strong&gt;</span> لتعلم بناء الصفحات.<span class="tag">&lt;/p&gt;</span>
+
+  <span class="tag">&lt;hr&gt;</span>
+
+  <span class="tag">&lt;h2&gt;</span>محاور الدورة (قائمة مرقمة)<span class="tag">&lt;/h2&gt;</span>
+  <span class="tag">&lt;ol&gt;</span>
+    <span class="tag">&lt;li&gt;</span>أساسيات لغة HTML<span class="tag">&lt;/li&gt;</span>
+    <span class="tag">&lt;li&gt;</span>التنسيق باستخدام CSS<span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;/ol&gt;</span>
+
+  <span class="tag">&lt;h2&gt;</span>الأدوات المطلوبة (قائمة نقطية)<span class="tag">&lt;/h2&gt;</span>
+  <span class="tag">&lt;ul&gt;</span>
+    <span class="tag">&lt;li&gt;</span>متصفح ويب حديث<span class="tag">&lt;/li&gt;</span>
+    <span class="tag">&lt;li&gt;</span>محرر أكواد مثل VS Code<span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;/ul&gt;</span>
+
+  <span class="tag">&lt;img</span> <span class="attr">src</span>=<span class="val">"web-course.jpg"</span> <span class="attr">alt</span>=<span class="val">"صورة توضيحية للدورة"</span> <span class="attr">width</span>=<span class="val">"300"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;br&gt;</span>
+  <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"https://w3.org"</span> <span class="attr">target</span>=<span class="val">"_blank"</span><span class="tag">&gt;</span>زيارة الموقع الرسمي للمعايير<span class="tag">&lt;/a&gt;</span>
+
+<span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></pre>
+
+    <div class="ok">
+      <span class="box-title">✅ التحقق من النتيجة :</span>
+      عند فتح الصفحة، يظهر عنوان كبير <code class="ltr">&lt;h1&gt;</code>، تحته فقرة بكلمة عريضة، ثم خط أفقي <code class="ltr">&lt;hr&gt;</code>، تليه قائمة مرقمة (1، 2) ثم قائمة بنقاط سوداء، ثم الصورة وتحتها في سطر جديد (<code class="ltr">&lt;br&gt;</code>) رابط يفتح في تبويب مستقل.
+    </div>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="sec6" class="sec-red">
+    <h2><span class="badge">6</span> الأخطاء الشائعة للمبتدئين</h2>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الأول : نسيان الخاصية alt في وسم الصورة &lt;img&gt;</span>
+      <strong>المشكلة :</strong> كتابة <code class="ltr">&lt;img src="photo.jpg"&gt;</code> بدون <code class="ltr">alt</code> يضر بإمكانية الوصول للمكفوفين ولا يوضح محتوى الصورة إذا انقطع الإنترنت.<br>
+      <strong>الحل :</strong> أضف دائماً وصفاً معبراً: <code class="ltr">&lt;img src="photo.jpg" alt="صورة حاسوب محمول"&gt;</code>.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثاني : كتابة نص مباشر داخل &lt;ul&gt; أو &lt;ol&gt; بدون &lt;li&gt;</span>
+      <strong>المشكلة :</strong> كتابة <code class="ltr">&lt;ul&gt;عنصر أول&lt;/ul&gt;</code> تُعد بنية خاطئة.<br>
+      <strong>الحل :</strong> كل عنصر داخل أي قائمة يجب أن يُغلف بوسم <code class="ltr">&lt;li&gt;...&lt;/li&gt;</code>.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثالث : استخدام &lt;h1&gt; لمجرد تكبير خط فقرة عادية</span>
+      <strong>المشكلة :</strong> استخدام وسوم العناوين لتكبير الخط فقط يشوّش بنية الصفحة.<br>
+      <strong>الحل :</strong> استخدم <code class="ltr">&lt;h1&gt;-&lt;h6&gt;</code> للعناوين الحقيقية فقط، واستخدم CSS لتكبير حجم خط الفقرات.
+    </div>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="sec7" class="sec-slate">
+    <h2><span class="badge">7</span> جدول ملخص لأهم وسوم HTML</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>الوسم</th>
+          <th>النوع</th>
+          <th>أهم الخصائص (Attributes)</th>
+          <th>الوظيفة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">&lt;h1&gt;..&lt;h6&gt;</code></td>
+          <td>مزدوج</td>
+          <td><code class="ltr">id</code>, <code class="ltr">class</code></td>
+          <td>كتابة العناوين الرئيسية والفرعية</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;p&gt;</code></td>
+          <td>مزدوج</td>
+          <td><code class="ltr">id</code>, <code class="ltr">class</code></td>
+          <td>إنشاء فقرة نصية</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;a&gt;</code></td>
+          <td>مزدوج</td>
+          <td><code class="ltr">href</code>, <code class="ltr">target</code></td>
+          <td>إنشاء رابط تشعبي لصفحة أو موقع</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;img&gt;</code></td>
+          <td>فردي</td>
+          <td><code class="ltr">src</code>, <code class="ltr">alt</code>, <code class="ltr">width</code></td>
+          <td>إدراج صورة في الصفحة</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;ul&gt;</code> / <code class="ltr">&lt;ol&gt;</code></td>
+          <td>مزدوج</td>
+          <td><code class="ltr">type</code>, <code class="ltr">start</code></td>
+          <td>إنشاء قائمة نقطية أو مرقمة</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;li&gt;</code></td>
+          <td>مزدوج</td>
+          <td>—</td>
+          <td>تعريف عنصر واحد داخل القائمة</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">&lt;br&gt;</code> / <code class="ltr">&lt;hr&gt;</code></td>
+          <td>فردي</td>
+          <td>—</td>
+          <td>الرجوع للسطر / رسم خط أفقي فاصل</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 8 -->
+  <section id="sec8" class="sec-pink">
+    <h2><span class="badge">8</span> تمارين تطبيقية محلولة</h2>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 1 : تصحيح الأخطاء البرمجية</div>
+      <p>يحتوي الكود التالي على <strong>4 أخطاء</strong> في كتابة الوسوم والخصائص. صححها:</p>
+<pre>&lt;h1&gt;قائمة المشتريات&lt;h1&gt;
+&lt;ul&gt;
+  &lt;li&gt;خبز&lt;/li&gt;
+  حليب
+&lt;/ul&gt;
+&lt;img href="bread.png"&gt;&lt;/img&gt;
+&lt;a src="shop.html"&gt;اذهب للمتجر&lt;/a&gt;</pre>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. وسم إغلاق العنوان ينقصه <code class="ltr">/</code> فيصبح <code class="ltr">&lt;/h1&gt;</code>.<br>
+        2. كلمة "حليب" يجب أن توضع داخل <code class="ltr">&lt;li&gt;حليب&lt;/li&gt;</code>.<br>
+        3. الصورة تستخدم خاصية <code class="ltr">src</code> وليس <code class="ltr">href</code>، وهي وسم فردي لا يُغلق، مع إضافة <code class="ltr">alt</code>.<br>
+        4. الرابط يستخدم خاصية <code class="ltr">href</code> وليس <code class="ltr">src</code>.<br>
+        <strong>الكود الصحيح :</strong>
+<pre><span class="tag">&lt;h1&gt;</span>قائمة المشتريات<span class="tag">&lt;/h1&gt;</span>
+<span class="tag">&lt;ul&gt;</span>
+  <span class="tag">&lt;li&gt;</span>خبز<span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span>حليب<span class="tag">&lt;/li&gt;</span>
+<span class="tag">&lt;/ul&gt;</span>
+<span class="tag">&lt;img</span> <span class="attr">src</span>=<span class="val">"bread.png"</span> <span class="attr">alt</span>=<span class="val">"صورة خبز"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"shop.html"</span><span class="tag">&gt;</span>اذهب للمتجر<span class="tag">&lt;/a&gt;</span></pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 2 : الربط بين الوسم ووظيفته</div>
+      <p>ما هو الوسم المناسب لكل مما يلي؟</p>
+      <ul class="styled-list">
+        <li>1. إنشاء قائمة خطوات مرتبة بالأرقام (1، 2، 3) لتحضير وصفة طعام.</li>
+        <li>2. رسم خط أفقي لفصل فقرتين مختلفتين.</li>
+        <li>3. جعل كلمة واحدة داخل الفقرة مكتوبة بخط عريض للدلالة على أهميتها.</li>
+      </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. <code class="ltr">&lt;ol&gt;</code> وبداخلها <code class="ltr">&lt;li&gt;</code>.<br>
+        2. <code class="ltr">&lt;hr&gt;</code>.<br>
+        3. <code class="ltr">&lt;strong&gt;</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 3 : كتابة كود رابط تشعبي متقدم</div>
+      <p>اكتب سطر كود HTML ينشئ رابطاً بعنوان <strong>"محرك البحث جوجل"</strong> يوجه المستخدم إلى <code class="ltr">https://google.com</code> ويفتح الصفحة في نافذة أو تبويب جديد.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+<pre><span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"https://google.com"</span> <span class="attr">target</span>=<span class="val">"_blank"</span><span class="tag">&gt;</span>محرك البحث جوجل<span class="tag">&lt;/a&gt;</span></pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 4 : بناء بطاقة تعريف لكتاب</div>
+      <p>اكتب كود HTML (داخل <code class="ltr">&lt;body&gt;</code>) يعرض: عنوان الكتاب (عنوان رئيسي)، صورة غلافه <code class="ltr">book.jpg</code>، وقائمة نقطية تضم ميزتين للكتاب.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+<pre><span class="tag">&lt;h1&gt;</span>كتاب تعلم البرمجة للمبتدئين<span class="tag">&lt;/h1&gt;</span>
+<span class="tag">&lt;img</span> <span class="attr">src</span>=<span class="val">"book.jpg"</span> <span class="attr">alt</span>=<span class="val">"غلاف كتاب تعلم البرمجة"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;ul&gt;</span>
+  <span class="tag">&lt;li&gt;</span>شرح مبسط باللغة العربية<span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span>يحتوي على تمارين تطبيقية محلولة<span class="tag">&lt;/li&gt;</span>
+<span class="tag">&lt;/ul&gt;</span></pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">تمرين إضافي (Bonus) : صح أم خطأ؟</div>
+      <ul class="styled-list">
+        <li>1. الوسم <code class="ltr">&lt;h6&gt;</code> أكبر حجماً من الوسم <code class="ltr">&lt;h1&gt;</code>.</li>
+        <li>2. الوسم <code class="ltr">&lt;br&gt;</code> هو وسم فردي يُستخدم للانتقال إلى سطر جديد.</li>
+        <li>3. تُكتب الخصائص (Attributes) دائماً داخل وسم الإغلاق.</li>
+      </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. <strong>خطأ :</strong> <code class="ltr">&lt;h1&gt;</code> هو الأكبر حجماً وأهمية، و <code class="ltr">&lt;h6&gt;</code> هو الأصغر.<br>
+        2. <strong>صح :</strong> <code class="ltr">&lt;br&gt;</code> (اختصار Break) يكسر السطر دون الحاجة لوسم إغلاق.<br>
+        3. <strong>خطأ :</strong> تُكتب الخصائص دائماً داخل <strong>وسم البداية</strong> فقط.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    مذكرة تعليمية في مادة المعلوماتية — صفحة منسقة وجاهزة للطباعة أو الحفظ بصيغة PDF
+  </footer>
+
+</div>
+
+</body>
+</html>

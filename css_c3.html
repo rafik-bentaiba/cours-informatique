@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درس CSS : نموذج الصندوق (Box Model)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --c-blue: #2563eb;
+    --c-green: #16a34a;
+    --c-orange: #ea580c;
+    --c-purple: #7c3aed;
+    --c-red: #dc2626;
+    --c-teal: #0d9488;
+    --c-pink: #db2777;
+    --c-slate: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    padding: 20px;
+    font-size: 16px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--surface);
+    padding: 32px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.45);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes flowDash {
+    to { stroke-dashoffset: -24; }
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.85; }
+    100% { r: 22; opacity: 0; }
+  }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes shimmer {
+    0% { opacity: 0.75; }
+    50% { opacity: 1; }
+    100% { opacity: 0.75; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 6 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+
+  .flow-line.slow {
+    animation-duration: 2.2s;
+  }
+
+  .flow-line.fast {
+    animation-duration: 0.7s;
+  }
+
+  .live-dot {
+    animation: pulseDot 1.5s infinite ease-in-out;
+  }
+
+  .radar-ring {
+    animation: ringExpand 2s infinite ease-out;
+  }
+
+  .float-elem {
+    animation: floatY 3s infinite ease-in-out;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #1e3a8a, #2563eb, #0284c7, #1d4ed8);
+    background-size: 200% 200%;
+    animation: heroShift 8s ease infinite, fadeInUp 0.6s ease-out;
+    color: #ffffff;
+    padding: 36px 28px;
+    border-radius: 14px;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-size: 2.15rem;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    margin-bottom: 20px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .chip {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    direction: ltr;
+  }
+
+  /* TOC */
+  .toc {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    animation: fadeInUp 0.7s ease-out;
+  }
+
+  .toc-title {
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: var(--c-slate);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 18px;
+  }
+
+  .toc a {
+    text-decoration: none;
+    color: #1e40af;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+
+  .toc a:hover {
+    background: #e0e7ff;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 38px;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-size: 1.18rem;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid currentColor;
+  }
+
+  /* Section Colors */
+  .sec-blue h2, .sec-blue h3 { color: var(--c-blue); }
+  .sec-blue .badge { background: var(--c-blue); }
+
+  .sec-green h2, .sec-green h3 { color: var(--c-green); }
+  .sec-green .badge { background: var(--c-green); }
+
+  .sec-orange h2, .sec-orange h3 { color: var(--c-orange); }
+  .sec-orange .badge { background: var(--c-orange); }
+
+  .sec-purple h2, .sec-purple h3 { color: var(--c-purple); }
+  .sec-purple .badge { background: var(--c-purple); }
+
+  .sec-teal h2, .sec-teal h3 { color: var(--c-teal); }
+  .sec-teal .badge { background: var(--c-teal); }
+
+  .sec-red h2, .sec-red h3 { color: var(--c-red); }
+  .sec-red .badge { background: var(--c-red); }
+
+  .sec-pink h2, .sec-pink h3 { color: var(--c-pink); }
+  .sec-pink .badge { background: var(--c-pink); }
+
+  .sec-slate h2, .sec-slate h3 { color: var(--c-slate); }
+  .sec-slate .badge { background: var(--c-slate); }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul.styled-list {
+    margin: 10px 24px 16px 0;
+  }
+
+  ul.styled-list li {
+    margin-bottom: 6px;
+  }
+
+  /* LTR Code & Math */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #f1f5f9;
+    color: #be123c;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92em;
+    border: 1px solid #e2e8f0;
+  }
+
+  .math-ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    font-family: "Consolas", "Courier New", monospace;
+    font-weight: bold;
+    color: #0f172a;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+
+  .sel { color: #38bdf8; }
+  .prop { color: #a7f3d0; }
+  .val { color: #fde047; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.95rem;
+    text-align: center;
+  }
+
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+  }
+
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 14px 0;
+    border-right: 5px solid;
+  }
+
+  .box {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+
+  .warn {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #713f12;
+  }
+
+  .ok {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+
+  .box-title {
+    font-weight: bold;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 18px 0;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  }
+
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: var(--muted);
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 2px solid #cbd5e1;
+    border-right: 6px solid var(--c-pink);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+    background: #fff;
+  }
+
+  .exo-header {
+    font-weight: bold;
+    font-size: 1.08rem;
+    color: var(--c-pink);
+    margin-bottom: 8px;
+  }
+
+  .sol {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #f0fdf4;
+    border: 1px dashed #16a34a;
+    border-radius: 8px;
+    color: #14532d;
+  }
+
+  .sol-title {
+    font-weight: bold;
+    color: #15803d;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 680px) {
+    body { padding: 10px; }
+    .container { padding: 18px; }
+    .hero h1 { font-size: 1.65rem; }
+    .print-btn {
+      position: static;
+      display: block;
+      width: 100%;
+      margin-bottom: 14px;
+      border-radius: 10px;
+    }
+  }
+
+  /* Print Styles */
+  @page {
+    margin: 1.4cm;
+  }
+
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    body {
+      background: #fff;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .container {
+      box-shadow: none;
+      padding: 0;
+      max-width: 100%;
+    }
+
+    .print-btn {
+      display: none !important;
+    }
+
+    .hero {
+      background: #1d4ed8 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .badge, th, pre, .box, .warn, .ok, .exo-card, svg {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table { font-size: 11px; }
+    pre { font-size: 11px; padding: 10px 14px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; padding: 10px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>لغة CSS : نموذج الصندوق (Box Model)</h1>
+    <p>افهم كيف يرى المتصفح كل عنصر HTML كصندوق من أربع طبقات وكيف تحسب أبعاده بدقة</p>
+    <div class="chips">
+      <span class="chip">Content</span>
+      <span class="chip">padding</span>
+      <span class="chip">border</span>
+      <span class="chip">margin</span>
+      <span class="chip">box-sizing</span>
+      <span class="chip">border-box</span>
+    </div>
+  </header>
+
+  <!-- TABLE OF CONTENTS -->
+  <nav class="toc" aria-label="فهرس الدرس">
+    <div class="toc-title">📑 فهرس محتويات الدرس</div>
+    <ul>
+      <li><a href="#sec1">1. مفاهيم ومصطلحات نموذج الصندوق</a></li>
+      <li><a href="#sec2">2. المخطط الهندسي لطبقات الصندوق الأربع</a></li>
+      <li><a href="#sec3">3. حساب الأبعاد الكلية للصندوق خطوة بخطوة</a></li>
+      <li><a href="#sec4">4. مقارنة: content-box مقابل border-box</a></li>
+      <li><a href="#sec5">5. مثال تطبيقي متكامل (تنسيق بطاقة بـ CSS)</a></li>
+      <li><a href="#sec6">6. الأخطاء الشائعة للمبتدئين</a></li>
+      <li><a href="#sec7">7. جدول ملخص شامل لخصائص Box Model</a></li>
+      <li><a href="#sec8">8. تمارين تطبيقية محلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="sec1" class="sec-blue">
+    <h2><span class="badge">1</span> مفاهيم ومصطلحات نموذج الصندوق</h2>
+    <p>
+      في لغة <strong>CSS</strong>، يُعامل كل عنصر HTML (سواء كان فقرة <code class="ltr">&lt;p&gt;</code>، أو عنواناً <code class="ltr">&lt;h1&gt;</code>، أو حاوية <code class="ltr">&lt;div&gt;</code>) على أنه <strong>صندوق مستطيل الشكل (Box)</strong> يتكون من أربع طبقات متداخلة من الداخل إلى الخارج.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>الطبقة</th>
+          <th>الاسم بالإنجليزية</th>
+          <th>الترتيب</th>
+          <th>الوظيفة والشرح المبسط</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. المحتوى</td>
+          <td><code class="ltr">Content</code></td>
+          <td>المركز (الداخل)</td>
+          <td>المساحة التي يظهر فيها النص أو الصورة، وتُحدد بأبعاد <code class="ltr">width</code> و <code class="ltr">height</code>.</td>
+        </tr>
+        <tr>
+          <td>2. الحشوة الداخلية</td>
+          <td><code class="ltr">Padding</code></td>
+          <td>حول المحتوى</td>
+          <td>مسافة فارغة <strong>داخلية</strong> تفصل المحتوى عن الإطار (تأخذ لون خلفية العنصر).</td>
+        </tr>
+        <tr>
+          <td>3. الإطار / الحدود</td>
+          <td><code class="ltr">Border</code></td>
+          <td>حول الحشوة</td>
+          <td>خط مرئي يحيط بالحشوة والمحتوى، وله سُمك ونمط ولون.</td>
+        </tr>
+        <tr>
+          <td>4. الهامش الخارجي</td>
+          <td><code class="ltr">Margin</code></td>
+          <td>الخارج تماماً</td>
+          <td>مسافة فارغة <strong>خارجية شفافة</strong> تفصل الصندوق عن العناصر المجاورة له.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box">
+      <span class="box-title">💡 اختصار كتابة القيم للأطراف الأربعة (Top, Right, Bottom, Left) :</span>
+      • قيمة واحدة <code class="ltr">padding: 20px;</code> ⬅ تُطبق على الجهات الأربع بالتساوي.<br>
+      • قيمتان <code class="ltr">padding: 10px 20px;</code> ⬅ الأولى (<span class="math-ltr">10px</span>) للأعلى والأسفل، والثانية (<span class="math-ltr">20px</span>) لليمين واليسار.<br>
+      • أربع قيم <code class="ltr">padding: 10px 15px 20px 25px;</code> ⬅ بالترتيب مع عقارب الساعة: <strong>أعلى ⬅ يمين ⬅ أسفل ⬅ يسار</strong>.
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="sec2" class="sec-green">
+    <h2><span class="badge">2</span> المخطط الهندسي لطبقات الصندوق الأربع</h2>
+    <p>
+      يوضح الرسم التخطيطي التالي كيف تلتف الطبقات الأربع حول المحتوى، مع حركة تدفق الإشارات من المركز نحو الخارج:
+    </p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 310" role="img" aria-label="رسم هندسي لطبقات نموذج الصندوق في CSS">
+        <!-- Layer 4: Margin (Outermost) -->
+        <rect x="40" y="15" width="560" height="280" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="8 4"/>
+        <text x="320" y="38" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#9a3412">Margin (الهامش الخارجي الشفاف)</text>
+
+        <!-- Layer 3: Border -->
+        <rect x="95" y="50" width="450" height="210" rx="11" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/>
+        <text x="320" y="72" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#854d0e">Border (الإطار المحيط)</text>
+
+        <!-- Layer 2: Padding -->
+        <rect x="145" y="84" width="350" height="142" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="320" y="106" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#14532d">Padding (الحشوة الداخلية)</text>
+
+        <!-- Layer 1: Content (Center) -->
+        <rect x="200" y="118" width="240" height="74" rx="7" fill="#2563eb"/>
+        <text x="320" y="150" text-anchor="middle" font-family="Consolas, monospace" font-size="15" font-weight="bold" fill="#ffffff">Content (المحتوى)</text>
+        <text x="320" y="172" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#dbeafe">width × height</text>
+
+        <!-- Flow Lines from Center to Right Edge -->
+        <line x1="440" y1="155" x2="600" y2="155" stroke="#dc2626" stroke-width="2.5" class="flow-line"/>
+        <line x1="200" y1="155" x2="40" y2="155" stroke="#dc2626" stroke-width="2.5" class="flow-line"/>
+
+        <!-- Animated Packets -->
+        <circle r="5" fill="#dc2626">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 440 155 L 600 155"/>
+        </circle>
+        <circle r="5" fill="#dc2626">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M 200 155 L 40 155"/>
+        </circle>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M 440 155 L 600 155"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 1: الطبقات الأربع المتداخلة لنموذج الصندوق (Box Model) من الداخل إلى الخارج</div>
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="sec3" class="sec-orange">
+    <h2><span class="badge">3</span> حساب الأبعاد الكلية للصندوق خطوة بخطوة</h2>
+    <p>
+      في الوضع الافتراضي للمتصفح (<code class="ltr">box-sizing: content-box</code>)، الخاصية <code class="ltr">width</code> تحدد عرض <strong>المحتوى فقط</strong>. لذا لحساب <strong>العرض المرئي الكلي للصندوق (Total Width)</strong> يجب جمع الحشوة اليمنى واليسرى والإطار الأيمن والأيسر:
+    </p>
+
+    <div class="box">
+      <span class="box-title">📐 معادلة حساب العرض والارتفاع الكلي (في الوضع الافتراضي) :</span>
+      <span class="math-ltr">Total Width = width + padding-left + padding-right + border-left + border-right</span><br>
+      <span class="math-ltr">Total Height = height + padding-top + padding-bottom + border-top + border-bottom</span>
+    </div>
+
+    <h3>مثال حسابي مفصل :</h3>
+    <p>لدينا صندوق يحمل الخصائص التالية: <code class="ltr">width: 300px;</code> ، <code class="ltr">padding: 20px;</code> ، <code class="ltr">border: 5px solid black;</code> ، <code class="ltr">margin: 15px;</code>. احسب عرضه المرئي الكلي:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>المرحلة</th>
+          <th>العنصر المضاف</th>
+          <th>العملية الحسابية</th>
+          <th>المجموع الجزئي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>عرض المحتوى (<code class="ltr">width</code>)</td>
+          <td><span class="math-ltr">300 px</span></td>
+          <td><span class="math-ltr">300 px</span></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>إضافة الحشوة يميناً ويساراً (<code class="ltr">padding</code>)</td>
+          <td><span class="math-ltr">300 + 20 + 20</span></td>
+          <td><span class="math-ltr">340 px</span></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>إضافة الإطار يميناً ويساراً (<code class="ltr">border</code>)</td>
+          <td><span class="math-ltr">340 + 5 + 5</span></td>
+          <td><strong><span class="math-ltr">350 px</span></strong></td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>ملاحظة حول الهامش (<code class="ltr">margin</code>)</td>
+          <td>لا يُحسب ضمن حجم الصندوق نفسه، بل يضيف <span class="math-ltr">15 + 15 = 30px</span> كمسافة خارجية.</td>
+          <td>الحيز الكلي بالصفحة: <span class="math-ltr">380 px</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="ok">
+      <span class="box-title">✅ التحقق بالعملية المجمعة :</span>
+      <span class="math-ltr">Total Width = 300 + (2 × 20) + (2 × 5) = 300 + 40 + 10 = 350 px</span>.
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 195" role="img" aria-label="رسم متحرك يوضح تجميع عرض الصندوق من المحتوى والحشوة والإطار">
+        <!-- Step 1: Content -->
+        <rect x="440" y="42" width="170" height="100" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="525" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">1. المحتوى (width)</text>
+        <text x="525" y="98" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#2563eb">300 px</text>
+        <text x="525" y="120" text-anchor="middle" font-size="12" fill="#475569">نقطة البداية</text>
+
+        <!-- Step 2: + Padding -->
+        <rect x="235" y="42" width="170" height="100" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+        <text x="320" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">2. + الحشوة (×2)</text>
+        <text x="320" y="98" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#16a34a">300 + 40 = 340 px</text>
+        <circle cx="320" cy="122" r="5" fill="#16a34a" class="live-dot"/>
+        <circle cx="320" cy="122" r="6" fill="none" stroke="#16a34a" stroke-width="2" class="radar-ring"/>
+
+        <!-- Step 3: + Border -->
+        <rect x="30" y="42" width="170" height="100" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2.5" class="float-elem"/>
+        <text x="115" y="74" text-anchor="middle" font-size="14" font-weight="bold" fill="#9a3412">3. + الإطار (×2)</text>
+        <text x="115" y="98" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#ea580c">340 + 10 = 350 px</text>
+        <text x="115" y="120" text-anchor="middle" font-size="12" fill="#475569">العرض المرئي النهائي</text>
+
+        <!-- Flow Lines -->
+        <line x1="440" y1="92" x2="405" y2="92" stroke="#2563eb" stroke-width="3" class="flow-line"/>
+        <line x1="235" y1="92" x2="200" y2="92" stroke="#16a34a" stroke-width="3" class="flow-line"/>
+
+        <!-- Moving Packets -->
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 440 92 L 405 92"/>
+        </circle>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M 235 92 L 200 92"/>
+        </circle>
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M 440 92 L 405 92"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: تسلسل تراكم الأبعاد في الوضع الافتراضي (content-box)</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="sec4" class="sec-purple">
+    <h2><span class="badge">4</span> مقارنة: content-box مقابل border-box</h2>
+    <p>
+      زيادة عرض الصندوق تلقائياً عند إضافة <code class="ltr">padding</code> أو <code class="ltr">border</code> قد تفسد تخطيط الصفحة. لحل هذه المشكلة، نستخدم الخاصية <code class="ltr">box-sizing: border-box;</code>.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>وجه المقارنة</th>
+          <th><code class="ltr">box-sizing: content-box</code> (الافتراضي)</th>
+          <th><code class="ltr">box-sizing: border-box</code> (الموصى به)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ماذا تعني قيمة <code class="ltr">width</code>؟</td>
+          <td>عرض <strong>المحتوى فقط</strong>.</td>
+          <td>العرض <strong>الكلي النهائي</strong> (يشمل المحتوى + الحشوة + الإطار).</td>
+        </tr>
+        <tr>
+          <td>تأثير إضافة <code class="ltr">padding</code></td>
+          <td>يتمدد الصندوق ويكبر حجمه الكلي.</td>
+          <td>يبقى الحجم الكلي ثابتاً، ويتقلص المحتوى داخلياً ليتسع للحشوة.</td>
+        </tr>
+        <tr>
+          <td>مثال: <code class="ltr">width: 200px</code> مع <code class="ltr">padding: 20px</code></td>
+          <td>العرض الكلي يصبح <span class="math-ltr">240 px</span>.</td>
+          <td>العرض الكلي يبقى <strong><span class="math-ltr">200 px</span></strong> بالضبط!</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 225" role="img" aria-label="مقارنة بصرية بين content-box و border-box">
+        <!-- Right: content-box -->
+        <rect x="335" y="18" width="275" height="190" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="472" y="44" text-anchor="middle" font-family="Consolas, monospace" font-size="13.5" font-weight="bold" fill="#991b1b">1. content-box (يتمدد)</text>
+        <!-- Outer expanded box -->
+        <rect x="362" y="65" width="220" height="75" rx="6" fill="#fecaca" stroke="#dc2626" stroke-width="2"/>
+        <!-- Inner 200px content -->
+        <rect x="382" y="80" width="180" height="45" rx="4" fill="#dc2626"/>
+        <text x="472" y="107" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#ffffff">content: 200px</text>
+        <text x="472" y="165" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">العرض الكلي = 240px (تجاوز المطلوب!)</text>
+
+        <!-- Left: border-box -->
+        <rect x="30" y="18" width="275" height="190" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="167" y="44" text-anchor="middle" font-family="Consolas, monospace" font-size="13.5" font-weight="bold" fill="#14532d">2. border-box (ثابت)</text>
+        <!-- Outer exact 200px box -->
+        <rect x="67" y="65" width="200" height="75" rx="6" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>
+        <!-- Inner shrunk content -->
+        <rect x="87" y="80" width="160" height="45" rx="4" fill="#16a34a"/>
+        <text x="167" y="107" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#ffffff">content: 160px</text>
+        <text x="167" y="165" text-anchor="middle" font-size="12" font-weight="bold" fill="#14532d">العرض الكلي = 200px (منضبط تماماً!)</text>
+      </svg>
+      <div class="svg-caption">شكل 3: الفرق العملي بين تمدد الصندوق في content-box وثباته في border-box</div>
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="sec5" class="sec-teal">
+    <h2><span class="badge">5</span> مثال تطبيقي متكامل (تنسيق بطاقة بـ CSS)</h2>
+    <p>
+      يُطبق المحترفون قاعدة <code class="ltr">box-sizing: border-box;</code> على جميع عناصر الصفحة في بداية ملف CSS لضمان سهولة التحكم في المقاسات:
+    </p>
+
+<pre><span class="cmt">/* 1. ضبط نموذج الصندوق الحديث لجميع العناصر */</span>
+<span class="sel">*</span> {
+  <span class="prop">box-sizing</span>: <span class="val">border-box</span>;
+}
+
+<span class="cmt">/* 2. تنسيق بطاقة بعرض كلي ثابت 320px */</span>
+<span class="sel">.profile-card</span> {
+  <span class="prop">width</span>: <span class="val">320px</span>;
+  <span class="prop">padding</span>: <span class="val">20px</span>;
+  <span class="prop">border</span>: <span class="val">3px solid #0d9488</span>;
+  <span class="prop">margin</span>: <span class="val">15px auto</span>; <span class="cmt">/* auto يميناً ويساراً لتوسيط الصندوق أفقياً */</span>
+  <span class="prop">background-color</span>: <span class="val">#f0fdfa</span>;
+}</pre>
+
+    <div class="ok">
+      <span class="box-title">✅ التحقق من أبعاد البطاقة :</span>
+      بفضل <code class="ltr">box-sizing: border-box</code>، يظل العرض المرئي للبطاقة <strong><span class="math-ltr">320 px</span></strong>، بينما تُخصم الحشوة (<span class="math-ltr">40px</span>) والإطار (<span class="math-ltr">6px</span>) من الداخل ليبقى للمحتوى النصي عرض صافٍ قدره: <span class="math-ltr">320 - 40 - 6 = 274 px</span>.
+    </div>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="sec6" class="sec-red">
+    <h2><span class="badge">6</span> الأخطاء الشائعة للمبتدئين</h2>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الأول : نسيان كتابة border-style عند تعريف الإطار</span>
+      <strong>المشكلة :</strong> كتابة <code class="ltr">border-width: 2px; border-color: red;</code> دون تحديد نوع الخط (<code class="ltr">solid</code> أو <code class="ltr">dashed</code>)، فلا يظهر الإطار إطلاقاً!<br>
+      <strong>الحل :</strong> استخدم الصيغة المختصرة الكاملة: <code class="ltr">border: 2px solid red;</code>.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثاني : الخلط بين padding و margin عند وضع خلفية ملونة</span>
+      <strong>المشكلة :</strong> استخدام <code class="ltr">margin: 20px;</code> لتوسيع المساحة الملونة داخل زر؛ فتظهر المسافة بيضاء خارج الزر!<br>
+      <strong>الحل :</strong> لتكبير المساحة <strong>الداخلية الملونة</strong> للزر استخدم <code class="ltr">padding</code>، ولإبعاد الزر عن العناصر المجاورة استخدم <code class="ltr">margin</code>.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثالث : انهيار الهوامش العمودية (Margin Collapse)</span>
+      <strong>المشكلة :</strong> وضع فقرة لها <code class="ltr">margin-bottom: 30px;</code> وتحتها فقرة لها <code class="ltr">margin-top: 20px;</code>؛ يتوقع المبتدئ أن تصبح المسافة بينهما <span class="math-ltr">50px</span>، لكن المتصفح يدمجهما ويأخذ القيمة الأكبر فقط (<span class="math-ltr">30px</span>)!<br>
+      <strong>الحل :</strong> هذا سلوك طبيعي في CSS للهوامش العمودية المتلاصقة؛ اعتمد على هامش في اتجاه واحد (مثلاً <code class="ltr">margin-bottom</code> فقط) لتنظيم المسافات بدقة.
+    </div>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="sec7" class="sec-slate">
+    <h2><span class="badge">7</span> جدول ملخص شامل لخصائص Box Model</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>الخاصية</th>
+          <th>الوظيفة</th>
+          <th>هل تتأثر بلون الخلفية؟</th>
+          <th>أمثلة القيم</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">width</code> / <code class="ltr">height</code></td>
+          <td>تحديد أبعاد المحتوى (أو الصندوق ككل)</td>
+          <td>نعم</td>
+          <td><code class="ltr">250px</code>, <code class="ltr">50%</code>, <code class="ltr">auto</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">padding</code></td>
+          <td>المسافة الداخلية بين المحتوى والإطار</td>
+          <td><strong>نعم</strong></td>
+          <td><code class="ltr">10px</code>, <code class="ltr">10px 20px</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">border</code></td>
+          <td>الإطار المرئي المحيط بالصندوق</td>
+          <td>له لونه الخاص</td>
+          <td><code class="ltr">2px solid #000</code>, <code class="ltr">1px dashed red</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">margin</code></td>
+          <td>المسافة الخارجية الفاصلة بين الصناديق</td>
+          <td><strong>لا (شفاف دائماً)</strong></td>
+          <td><code class="ltr">15px</code>, <code class="ltr">0 auto</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">box-sizing</code></td>
+          <td>تحديد طريقة حساب العرض والارتفاع الكلي</td>
+          <td>—</td>
+          <td><code class="ltr">content-box</code>, <code class="ltr">border-box</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 8 -->
+  <section id="sec8" class="sec-pink">
+    <h2><span class="badge">8</span> تمارين تطبيقية محلولة</h2>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 1 : حساب الأبعاد في الوضع الافتراضي (content-box)</div>
+      <p>صندوق CSS له الخصائص التالية: <code class="ltr">box-sizing: content-box;</code> ، <code class="ltr">width: 400px;</code> ، <code class="ltr">height: 150px;</code> ، <code class="ltr">padding: 15px 25px;</code> ، <code class="ltr">border: 4px solid blue;</code>. احسب:</p>
+      <ul class="styled-list">
+        <li>1. العرض المرئي الكلي (<span class="math-ltr">Total Width</span>).</li>
+        <li>2. الارتفاع المرئي الكلي (<span class="math-ltr">Total Height</span>).</li>
+      </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        نلاحظ أن <code class="ltr">padding: 15px 25px</code> تعني <span class="math-ltr">15px</span> أعلى/أسفل، و <span class="math-ltr">25px</span> يمين/يسار:<br>
+        1. <span class="math-ltr">Total Width = 400 + (25 × 2) + (4 × 2) = 400 + 50 + 8 = 458 px</span>.<br>
+        2. <span class="math-ltr">Total Height = 150 + (15 × 2) + (4 × 2) = 150 + 30 + 8 = 188 px</span>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 2 : الحساب مع خاصية border-box</div>
+      <p>في التمرين السابق، لو قمنا بتغيير الخاصية الأولى فقط إلى <code class="ltr">box-sizing: border-box;</code>، فكم يصبح العرض المرئي الكلي؟ وكم يتبقى لعرض المحتوى الداخلي الصافي؟</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. العرض المرئي الكلي يبقى ثابتاً يساوي قيمة <code class="ltr">width</code> أي <strong><span class="math-ltr">400 px</span></strong>.<br>
+        2. عرض المحتوى الصافي = <span class="math-ltr">400 - (25 × 2) - (4 × 2) = 400 - 50 - 8 = 342 px</span>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 3 : تفكيك الاختصار الرباعي للهامش</div>
+      <p>إذا كتبنا <code class="ltr">margin: 5px 10px 15px 20px;</code>، ما هي قيمة الهامش لكل جهة من الجهات الأربع؟</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        حسب قاعدة عقارب الساعة (أعلى ⬅ يمين ⬅ أسفل ⬅ يسار):<br>
+        • الأعلى (<code class="ltr">margin-top</code>) = <span class="math-ltr">5px</span><br>
+        • اليمين (<code class="ltr">margin-right</code>) = <span class="math-ltr">10px</span><br>
+        • الأسفل (<code class="ltr">margin-bottom</code>) = <span class="math-ltr">15px</span><br>
+        • اليسار (<code class="ltr">margin-left</code>) = <span class="math-ltr">20px</span>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 4 : كتابة كود CSS لتوسيط صندوق</div>
+      <p>اكتب قاعدة CSS لصندوق يحمل <code class="ltr">class="container-box"</code> بحيث يكون عرضه <span class="math-ltr">600px</span>، وله حشوة داخلية <span class="math-ltr">25px</span> من كل الجهات، وإطار رمادي منقط بسُمك <span class="math-ltr">2px</span>، ويتوسط الصفحة أفقياً.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+<pre><span class="sel">.container-box</span> {
+  <span class="prop">box-sizing</span>: <span class="val">border-box</span>;
+  <span class="prop">width</span>: <span class="val">600px</span>;
+  <span class="prop">padding</span>: <span class="val">25px</span>;
+  <span class="prop">border</span>: <span class="val">2px dashed gray</span>;
+  <span class="prop">margin</span>: <span class="val">0 auto</span>;
+}</pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">تمرين إضافي (Bonus) : صح أم خطأ؟</div>
+      <ul class="styled-list">
+        <li>1. الخاصية <code class="ltr">margin</code> تأخذ نفس لون خلفية العنصر (<code class="ltr">background-color</code>).</li>
+        <li>2. ترتيب طبقات نموذج الصندوق من الداخل إلى الخارج هو: Content ⬅ Padding ⬅ Border ⬅ Margin.</li>
+        <li>3. القيمة <code class="ltr">box-sizing: border-box</code> تمنع تمدد الصندوق عند إضافة حشوة داخلية.</li>
+      </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. <strong>خطأ :</strong> <code class="ltr">margin</code> شفاف دائماً ولا يتلون بلون الخلفية، بينما <code class="ltr">padding</code> هو الذي يتلون بالخلفية.<br>
+        2. <strong>صح :</strong> هذا هو الترتيب الهندسي الدقيق من المركز نحو الخارج.<br>
+        3. <strong>صح :</strong> لأن الحشوة والإطار يُحتسبان ضمن العرض الكلي المحدد في <code class="ltr">width</code>.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    مذكرة تعليمية في مادة المعلوماتية — صفحة منسقة وجاهزة للطباعة أو الحفظ بصيغة PDF
+  </footer>
+
+</div>
+
+</body>
+</html>

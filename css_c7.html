@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درس CSS : التحريك والانتقالات (Animations CSS)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --c-blue: #2563eb;
+    --c-green: #16a34a;
+    --c-orange: #ea580c;
+    --c-purple: #7c3aed;
+    --c-red: #dc2626;
+    --c-teal: #0d9488;
+    --c-pink: #db2777;
+    --c-slate: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    padding: 20px;
+    font-size: 16px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--surface);
+    padding: 32px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.45);
+  }
+
+  /* Mandatory CSS Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes flowDash {
+    to { stroke-dashoffset: -24; }
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.85; }
+    100% { r: 22; opacity: 0; }
+  }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  @keyframes shimmer {
+    0% { opacity: 0.7; }
+    50% { opacity: 1; }
+    100% { opacity: 0.7; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 6 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+
+  .flow-line.slow {
+    animation-duration: 2.2s;
+  }
+
+  .flow-line.fast {
+    animation-duration: 0.7s;
+  }
+
+  .live-dot {
+    animation: pulseDot 1.5s infinite ease-in-out;
+  }
+
+  .radar-ring {
+    animation: ringExpand 2s infinite ease-out;
+  }
+
+  .float-elem {
+    animation: floatY 2.8s infinite ease-in-out;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #1e3a8a, #2563eb, #0284c7, #1d4ed8);
+    background-size: 200% 200%;
+    animation: heroShift 8s ease infinite, fadeInUp 0.6s ease-out;
+    color: #ffffff;
+    padding: 36px 28px;
+    border-radius: 14px;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-size: 2.15rem;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    margin-bottom: 20px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .chip {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    direction: ltr;
+  }
+
+  /* TOC */
+  .toc {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    animation: fadeInUp 0.7s ease-out;
+  }
+
+  .toc-title {
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: var(--c-slate);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 8px 18px;
+  }
+
+  .toc a {
+    text-decoration: none;
+    color: #1e40af;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+
+  .toc a:hover {
+    background: #e0e7ff;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 38px;
+    animation: fadeInUp 0.8s ease-out;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-size: 1.18rem;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid currentColor;
+  }
+
+  /* Section Colors */
+  .sec-blue h2, .sec-blue h3 { color: var(--c-blue); }
+  .sec-blue .badge { background: var(--c-blue); }
+
+  .sec-green h2, .sec-green h3 { color: var(--c-green); }
+  .sec-green .badge { background: var(--c-green); }
+
+  .sec-orange h2, .sec-orange h3 { color: var(--c-orange); }
+  .sec-orange .badge { background: var(--c-orange); }
+
+  .sec-purple h2, .sec-purple h3 { color: var(--c-purple); }
+  .sec-purple .badge { background: var(--c-purple); }
+
+  .sec-teal h2, .sec-teal h3 { color: var(--c-teal); }
+  .sec-teal .badge { background: var(--c-teal); }
+
+  .sec-red h2, .sec-red h3 { color: var(--c-red); }
+  .sec-red .badge { background: var(--c-red); }
+
+  .sec-pink h2, .sec-pink h3 { color: var(--c-pink); }
+  .sec-pink .badge { background: var(--c-pink); }
+
+  .sec-slate h2, .sec-slate h3 { color: var(--c-slate); }
+  .sec-slate .badge { background: var(--c-slate); }
+
+  p {
+    margin-bottom: 12px;
+  }
+
+  ul.styled-list {
+    margin: 10px 24px 16px 0;
+  }
+
+  ul.styled-list li {
+    margin-bottom: 6px;
+  }
+
+  /* LTR Code & Math */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #f1f5f9;
+    color: #be123c;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92em;
+    border: 1px solid #e2e8f0;
+  }
+
+  .math-ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    font-family: "Consolas", "Courier New", monospace;
+    font-weight: bold;
+    color: #0f172a;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+
+  .sel { color: #38bdf8; }
+  .prop { color: #a7f3d0; }
+  .val { color: #fde047; }
+  .cmt { color: #94a3b8; font-style: italic; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.95rem;
+    text-align: center;
+  }
+
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+  }
+
+  th {
+    background: #1e293b;
+    color: #ffffff;
+    font-weight: bold;
+  }
+
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* Info Boxes */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 14px 0;
+    border-right: 5px solid;
+  }
+
+  .box {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+
+  .warn {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #713f12;
+  }
+
+  .ok {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+
+  .box-title {
+    font-weight: bold;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* Live Animation Demo Box */
+  .anim-demo-box {
+    border: 2px dashed #0d9488;
+    background: #f0fdfa;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 14px 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .demo-btn {
+    background: #0d9488;
+    color: #ffffff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.3s ease, background-color 0.3s ease;
+  }
+
+  .demo-btn:hover {
+    background-color: #0f766e;
+    transform: scale(1.08);
+  }
+
+  .demo-ball {
+    background: #2563eb;
+    color: #ffffff;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-weight: bold;
+    animation: floatY 2s infinite ease-in-out;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 18px 0;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  }
+
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: var(--muted);
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 2px solid #cbd5e1;
+    border-right: 6px solid var(--c-pink);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+    background: #fff;
+  }
+
+  .exo-header {
+    font-weight: bold;
+    font-size: 1.08rem;
+    color: var(--c-pink);
+    margin-bottom: 8px;
+  }
+
+  .sol {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #f0fdf4;
+    border: 1px dashed #16a34a;
+    border-radius: 8px;
+    color: #14532d;
+  }
+
+  .sol-title {
+    font-weight: bold;
+    color: #15803d;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 680px) {
+    body { padding: 10px; }
+    .container { padding: 18px; }
+    .hero h1 { font-size: 1.65rem; }
+    .print-btn {
+      position: static;
+      display: block;
+      width: 100%;
+      margin-bottom: 14px;
+      border-radius: 10px;
+    }
+  }
+
+  /* Print Styles */
+  @page {
+    margin: 1.4cm;
+  }
+
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    body {
+      background: #fff;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .container {
+      box-shadow: none;
+      padding: 0;
+      max-width: 100%;
+    }
+
+    .print-btn {
+      display: none !important;
+    }
+
+    .hero {
+      background: #1d4ed8 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .badge, th, pre, .box, .warn, .ok, .exo-card, svg, .demo-btn, .demo-ball {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap, .anim-demo-box {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table { font-size: 11px; }
+    pre { font-size: 11px; padding: 10px 14px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; padding: 10px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>لغة CSS : التحريك والانتقالات (Animations CSS)</h1>
+    <p>أضف الحيوية والتفاعل إلى صفحات الويب باستخدام الانتقالات السلسة والإطارات المفتاحية بدون JavaScript</p>
+    <div class="chips">
+      <span class="chip">transition</span>
+      <span class="chip">@keyframes</span>
+      <span class="chip">animation</span>
+      <span class="chip">transform</span>
+      <span class="chip">duration / delay</span>
+      <span class="chip">infinite / alternate</span>
+    </div>
+  </header>
+
+  <!-- TABLE OF CONTENTS -->
+  <nav class="toc" aria-label="فهرس الدرس">
+    <div class="toc-title">📑 فهرس محتويات الدرس</div>
+    <ul>
+      <li><a href="#sec1">1. مفاهيم ومصطلحات التحريك الأساسية</a></li>
+      <li><a href="#sec2">2. المخطط الهيكلي لقاعدة @keyframes وخصائص animation</a></li>
+      <li><a href="#sec3">3. حساب التوقيت الزمني والخط الزمني للحركة خطوة بخطوة</a></li>
+      <li><a href="#sec4">4. مقارنة: الانتقالات (transition) مقابل التحريك (animation)</a></li>
+      <li><a href="#sec5">5. مثال تطبيقي متكامل (زر تفاعلي وعنصر عائم)</a></li>
+      <li><a href="#sec6">6. الأخطاء الشائعة للمبتدئين</a></li>
+      <li><a href="#sec7">7. جدول ملخص شامل لخصائص التحريك</a></li>
+      <li><a href="#sec8">8. تمارين تطبيقية محلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="sec1" class="sec-blue">
+    <h2><span class="badge">1</span> مفاهيم ومصطلحات التحريك الأساسية</h2>
+    <p>
+      تسمح <strong>حركات CSS (CSS Animations &amp; Transitions)</strong> بتغيير خصائص العنصر (مثل اللون، الحجم، الموقع، الشفافية، أو الدوران) تدريجياً عبر الزمن بدلاً من تغيرها المفاجئ، مما يمنح المستخدم تجربة بصرية سلسة وجذابة.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>المصطلح / الخاصية</th>
+          <th>المعنى بالعربية</th>
+          <th>الوظيفة والشرح المبسط</th>
+          <th>مثال عملي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">transition</code></td>
+          <td>الانتقال السلس</td>
+          <td>ينقل العنصر بسلاسة من حالة إلى أخرى عند حدوث فعل (مثل <code class="ltr">:hover</code>).</td>
+          <td><code class="ltr">transition: all 0.3s ease;</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">@keyframes</code></td>
+          <td>الإطارات المفتاحية</td>
+          <td>قاعدة تُعرّف مراحل الحركة ونسبها المئوية من البداية (<code class="ltr">0%</code>) للنهاية (<code class="ltr">100%</code>).</td>
+          <td><code class="ltr">@keyframes slide { ... }</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">animation-name</code></td>
+          <td>اسم الحركة</td>
+          <td>يربط العنصر بالاسم الذي اخترناه في قاعدة <code class="ltr">@keyframes</code>.</td>
+          <td><code class="ltr">animation-name: slide;</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">animation-duration</code></td>
+          <td>مدة الدورة الواحدة</td>
+          <td>تحدد الزمن اللازم لإكمال دورة حركة واحدة بالثواني (<code class="ltr">s</code>) أو المللي ثانية (<code class="ltr">ms</code>).</td>
+          <td><code class="ltr">animation-duration: 2s;</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">animation-delay</code></td>
+          <td>تأخير البداية</td>
+          <td>المدة التي ينتظرها المتصفح قبل بدء تشغيل الحركة.</td>
+          <td><code class="ltr">animation-delay: 0.5s;</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">animation-iteration-count</code></td>
+          <td>عدد التكرارات</td>
+          <td>عدد مرات إعادة الحركة (رقم صحيح مثل <code class="ltr">3</code> أو لا نهائي <code class="ltr">infinite</code>).</td>
+          <td><code class="ltr">animation-iteration-count: infinite;</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">transform</code></td>
+          <td>التحويل الهندسي</td>
+          <td>خاصية مثالية للتحريك: الإزاحة (<code class="ltr">translate</code>)، التكبير (<code class="ltr">scale</code>)، الدوران (<code class="ltr">rotate</code>).</td>
+          <td><code class="ltr">transform: translateY(-10px);</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box">
+      <span class="box-title">💡 قاعدة الأداء الذهبية :</span>
+      للحصول على حركة ناعمة وسريعة (<span class="math-ltr">60 FPS</span>) دون إبطاء المتصفح، اعتمد في التحريك على خاصيتي <code class="ltr">transform</code> و <code class="ltr">opacity</code> بدلاً من تحريك <code class="ltr">margin</code> أو <code class="ltr">top/left</code>.
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="sec2" class="sec-green">
+    <h2><span class="badge">2</span> المخطط الهيكلي لقاعدة @keyframes وخصائص animation</h2>
+    <p>
+      تعمل الحركة المتقدمة في CSS عبر خطوتين متكاملتين: <strong>أولاً</strong> نكتب السيناريو داخل <code class="ltr">@keyframes</code>، و<strong>ثانياً</strong> نربط هذا السيناريو بالعنصر عبر خاصية <code class="ltr">animation</code>:
+    </p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 280" role="img" aria-label="المخطط الهيكلي لربط قاعدة keyframes بالعنصر المستهدف">
+        <!-- Step 1: @keyframes definition (Right) -->
+        <rect x="360" y="25" width="250" height="225" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+        <text x="485" y="52" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#14532d">1. تعريف السيناريو (@keyframes)</text>
+
+        <rect x="380" y="68" width="210" height="42" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+        <text x="485" y="94" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="bold" fill="#14532d">0% (from) : البداية</text>
+
+        <rect x="380" y="122" width="210" height="42" rx="6" fill="#bbf7d0" stroke="#16a34a"/>
+        <text x="485" y="148" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="bold" fill="#14532d">50% : منتصف الحركة</text>
+
+        <rect x="380" y="176" width="210" height="42" rx="6" fill="#86efac" stroke="#15803d"/>
+        <text x="485" y="202" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="bold" fill="#14532d">100% (to) : النهاية</text>
+
+        <!-- Bridge Line from @keyframes to Element -->
+        <line x1="360" y1="138" x2="280" y2="138" stroke="#2563eb" stroke-width="3" class="flow-line"/>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M 360 138 L 280 138"/>
+        </circle>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" begin="1s" repeatCount="indefinite" path="M 360 138 L 280 138"/>
+        </circle>
+
+        <!-- Step 2: Target Element (Left) -->
+        <rect x="30" y="45" width="250" height="185" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5" class="float-elem"/>
+        <text x="155" y="75" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">2. ربط الحركة بالعنصر (.box)</text>
+        <text x="155" y="105" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#2563eb">animation-name: bounce;</text>
+        <text x="155" y="130" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#2563eb">animation-duration: 2s;</text>
+        <text x="155" y="155" text-anchor="middle" font-family="Consolas, monospace" font-size="12" fill="#2563eb">iteration-count: infinite;</text>
+        <circle cx="155" cy="195" r="5" fill="#16a34a" class="live-dot"/>
+        <circle cx="155" cy="195" r="6" fill="none" stroke="#16a34a" stroke-width="2" class="radar-ring"/>
+      </svg>
+      <div class="svg-caption">شكل 1: آلية ربط مراحل الحركة (@keyframes) بالعنصر المستهدف وتوقيت التشغيل</div>
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="sec3" class="sec-orange">
+    <h2><span class="badge">3</span> حساب التوقيت الزمني والخط الزمني للحركة خطوة بخطوة</h2>
+    <p>
+      عندما نحدد مدة الحركة <code class="ltr">duration</code> ونكتب نسباً مئوية داخل <code class="ltr">@keyframes</code>، يحسب المتصفح اللحظة الزمنية الدقيقة لكل إطار بالمعادلة التالية:
+    </p>
+
+    <div class="box">
+      <span class="box-title">⏱️ معادلة حساب اللحظة الزمنية للإطار والزمن الكلي :</span>
+      • لحظة حدوث الإطار = <span class="math-ltr">Time = (Percentage ÷ 100) × duration</span><br>
+      • الزمن الكلي للحركة = <span class="math-ltr">Total Time = delay + (duration × iteration-count)</span>
+    </div>
+
+    <h3>مثال حسابي مفصل :</h3>
+    <p>لدينا حركة مدتها <code class="ltr">animation-duration: 4s;</code> وتأخير بدايتها <code class="ltr">animation-delay: 1s;</code> وتتكرر <code class="ltr">animation-iteration-count: 3;</code>. احسب توقيت الإطارات (<span class="math-ltr">0%, 25%, 50%, 100%</span>) والزمن الكلي:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>الإطار / المرحلة</th>
+          <th>العملية الحسابية</th>
+          <th>اللحظة الزمنية (بالثواني)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>فترة الانتظار (<code class="ltr">delay</code>)</td>
+          <td>من <span class="math-ltr">0s</span> إلى <span class="math-ltr">1s</span></td>
+          <td>تبدأ الحركة عند <span class="math-ltr">t = 1.0 s</span></td>
+        </tr>
+        <tr>
+          <td>إطار <span class="math-ltr">0%</span> (داخل الدورة الأولى)</td>
+          <td><span class="math-ltr">(0 ÷ 100) × 4s = 0s</span> (مع التأخير: <span class="math-ltr">1 + 0</span>)</td>
+          <td><span class="math-ltr">1.0 s</span></td>
+        </tr>
+        <tr>
+          <td>إطار <span class="math-ltr">25%</span></td>
+          <td><span class="math-ltr">(25 ÷ 100) × 4s = 1s</span> (مع التأخير: <span class="math-ltr">1 + 1</span>)</td>
+          <td><span class="math-ltr">2.0 s</span></td>
+        </tr>
+        <tr>
+          <td>إطار <span class="math-ltr">50%</span></td>
+          <td><span class="math-ltr">(50 ÷ 100) × 4s = 2s</span> (مع التأخير: <span class="math-ltr">1 + 2</span>)</td>
+          <td><span class="math-ltr">3.0 s</span></td>
+        </tr>
+        <tr>
+          <td>إطار <span class="math-ltr">100%</span> (نهاية الدورة 1)</td>
+          <td><span class="math-ltr">(100 ÷ 100) × 4s = 4s</span> (مع التأخير: <span class="math-ltr">1 + 4</span>)</td>
+          <td><span class="math-ltr">5.0 s</span></td>
+        </tr>
+        <tr>
+          <td><strong>الزمن الكلي لـ 3 دورات</strong></td>
+          <td><span class="math-ltr">1s + (4s × 3) = 1 + 12</span></td>
+          <td><strong><span class="math-ltr">13.0 s</span></strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 190" role="img" aria-label="خط زمني متحرك يوضح تطور الإطارات المفتاحية من 0% إلى 100%">
+        <!-- Timeline Base Line -->
+        <line x1="570" y1="85" x2="70" y2="85" stroke="#ea580c" stroke-width="4" class="flow-line"/>
+
+        <!-- Keyframe Nodes (RTL: Right to Left) -->
+        <!-- 0% -->
+        <circle cx="570" cy="85" r="10" fill="#ea580c"/>
+        <text x="570" y="60" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#9a3412">0% (0s)</text>
+        <text x="570" y="118" text-anchor="middle" font-size="11.5" fill="#475569">البداية</text>
+
+        <!-- 25% -->
+        <circle cx="403" cy="85" r="10" fill="#f97316"/>
+        <text x="403" y="60" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#9a3412">25% (1s)</text>
+        <text x="403" y="118" text-anchor="middle" font-size="11.5" fill="#475569">الربع الأول</text>
+
+        <!-- 50% -->
+        <circle cx="236" cy="85" r="10" fill="#2563eb"/>
+        <text x="236" y="60" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#1e3a8a">50% (2s)</text>
+        <text x="236" y="118" text-anchor="middle" font-size="11.5" fill="#475569">الذروة</text>
+
+        <!-- 100% -->
+        <circle cx="70" cy="85" r="10" fill="#16a34a"/>
+        <text x="70" y="60" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="bold" fill="#14532d">100% (4s)</text>
+        <text x="70" y="118" text-anchor="middle" font-size="11.5" fill="#475569">النهاية</text>
+
+        <!-- Moving Playhead Packet -->
+        <circle r="6" fill="#dc2626">
+          <animateMotion dur="3s" begin="0s" repeatCount="indefinite" path="M 570 85 L 70 85"/>
+        </circle>
+        <circle r="6" fill="#7c3aed">
+          <animateMotion dur="3s" begin="1.5s" repeatCount="indefinite" path="M 570 85 L 70 85"/>
+        </circle>
+
+        <text x="320" y="160" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">مؤشر التشغيل (Playhead) ينتقل بسلاسة بين الإطارات المفتاحية حسب الزمن</text>
+      </svg>
+      <div class="svg-caption">شكل 2: الخط الزمني لحركة مدتها 4 ثوانٍ وتوزيع النسب المئوية للإطارات المفتاحية</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="sec4" class="sec-purple">
+    <h2><span class="badge">4</span> مقارنة: الانتقالات (transition) مقابل التحريك (animation)</h2>
+    <p>
+      متى نستخدم <code class="ltr">transition</code> ومتى نستخدم <code class="ltr">animation</code>؟ الجدول والمخطط التاليان يوضحان الفرق بدقة:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>وجه المقارنة</th>
+          <th>الانتقالات (<code class="ltr">transition</code>)</th>
+          <th>التحريك المتقدم (<code class="ltr">animation</code>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>التشغيل التلقائي</td>
+          <td><strong>لا؛</strong> ينتظر محفزاً خارجياً مثل <code class="ltr">:hover</code> أو <code class="ltr">:focus</code>.</td>
+          <td><strong>نعم؛</strong> يعمل تلقائياً بمجرد تحميل الصفحة.</td>
+        </tr>
+        <tr>
+          <td>التكرار اللانهائي</td>
+          <td>يحدث مرة واحدة ذهاباً ومرة إياباً عند زوال المؤشر.</td>
+          <td>يدعم التكرار اللانهائي (<code class="ltr">infinite</code>) والانعكاس (<code class="ltr">alternate</code>).</td>
+        </tr>
+        <tr>
+          <td>عدد المراحل</td>
+          <td>مرحلتان فقط: نقطة البداية ونقطة النهاية (<span class="math-ltr">A ➡ B</span>).</td>
+          <td>مراحل متعددة غير محدودة (<span class="math-ltr">0% ➡ 25% ➡ 50% ➡ 100%</span>).</td>
+        </tr>
+        <tr>
+          <td>أفضل استخدام</td>
+          <td>الأزرار، الروابط، القوائم المنسدلة، بطاقات التفاعل.</td>
+          <td>أيقونات التحميل (Loaders)، النبض، الشعارات العائمة، التنبيهات.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 210" role="img" aria-label="مقارنة بصرية بين آلية عمل transition و animation">
+        <!-- Right: Transition (A <-> B on Hover) -->
+        <rect x="335" y="18" width="275" height="175" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="472" y="44" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#1e3a8a">1. transition (حالتان فقط)</text>
+        <rect x="515" y="75" width="75" height="55" rx="8" fill="#60a5fa"/>
+        <text x="552" y="107" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">الحالة A</text>
+        <line x1="510" y1="102" x2="440" y2="102" stroke="#2563eb" stroke-width="2.5" class="flow-line"/>
+        <rect x="360" y="75" width="75" height="55" rx="8" fill="#1d4ed8"/>
+        <text x="397" y="107" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">الحالة B</text>
+        <text x="472" y="165" text-anchor="middle" font-size="12" fill="#1e40af">يتطلب تفاعلاً مثل :hover</text>
+
+        <!-- Left: Animation (Multi-step Loop) -->
+        <rect x="30" y="18" width="275" height="175" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="167" y="44" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#5b21b6">2. animation (مراحل متعددة)</text>
+        <rect x="235" y="75" width="52" height="55" rx="6" fill="#a855f7"/>
+        <text x="261" y="107" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">0%</text>
+        <rect x="141" y="75" width="52" height="55" rx="6" fill="#7c3aed"/>
+        <text x="167" y="107" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">50%</text>
+        <rect x="47" y="75" width="52" height="55" rx="6" fill="#5b21b6"/>
+        <text x="73" y="107" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">100%</text>
+        <line x1="235" y1="102" x2="193" y2="102" stroke="#7c3aed" stroke-width="2"/>
+        <line x1="141" y1="102" x2="99" y2="102" stroke="#7c3aed" stroke-width="2"/>
+        <text x="167" y="165" text-anchor="middle" font-size="12" fill="#5b21b6">يعمل تلقائياً ويدعم التكرار infinite</text>
+      </svg>
+      <div class="svg-caption">شكل 3: مقارنة بين الانتقال الثنائي في transition ودورة الإطارات المتعددة في animation</div>
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="sec5" class="sec-teal">
+    <h2><span class="badge">5</span> مثال تطبيقي متكامل (زر تفاعلي وعنصر عائم)</h2>
+    <p>
+      إليك مثالاً عملياً يجمع بين <code class="ltr">transition</code> لزر تفاعلي عند التحويم، و <code class="ltr">@keyframes</code> لشارة تطفو عمودياً باستمرار:
+    </p>
+
+<pre><span class="cmt">/* 1. زر تفاعلي باستخدام transition */</span>
+<span class="sel">.btn-animate</span> {
+  <span class="prop">background-color</span>: <span class="val">#0d9488</span>;
+  <span class="prop">color</span>: <span class="val">#ffffff</span>;
+  <span class="prop">transition</span>: <span class="val">transform 0.3s ease, background-color 0.3s ease</span>;
+}
+
+<span class="sel">.btn-animate:hover</span> {
+  <span class="prop">background-color</span>: <span class="val">#0f766e</span>;
+  <span class="prop">transform</span>: <span class="val">scale(1.08)</span>; <span class="cmt">/* تكبير بنسبة 8% بسلاسة */</span>
+}
+
+<span class="cmt">/* 2. حركة طفو مستمرة باستخدام @keyframes */</span>
+<span class="sel">@keyframes floatBadge</span> {
+  <span class="sel">0%, 100%</span> { <span class="prop">transform</span>: <span class="val">translateY(0px)</span>; }
+  <span class="sel">50%</span>      { <span class="prop">transform</span>: <span class="val">translateY(-6px)</span>; }
+}
+
+<span class="sel">.floating-badge</span> {
+  <span class="prop">animation</span>: <span class="val">floatBadge 2s infinite ease-in-out</span>;
+}</pre>
+
+    <h3>تجربة حية للكود أعلاه (مرر الفأرة فوق الزر!)</h3>
+    <div class="anim-demo-box">
+      <button type="button" class="demo-btn">مرر مؤشر الفأرة هنا (Transition)</button>
+      <div class="demo-ball">عنصر يطفو تلقائياً (Animation)</div>
+    </div>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="sec6" class="sec-red">
+    <h2><span class="badge">6</span> الأخطاء الشائعة للمبتدئين</h2>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الأول : وضع خاصية transition داخل حالة :hover بدلاً من العنصر الأصلي</span>
+      <strong>المشكلة :</strong> كتابة <code class="ltr">.btn:hover { transition: 0.3s; }</code>؛ فتعمل الحركة بسلاسة عند دخول الفأرة، ولكن عند إبعاد الفأرة يعود الزر فجأة وبشكل جاف!<br>
+      <strong>الحل :</strong> ضع <code class="ltr">transition</code> دائماً داخل <strong>المحدد الأصلي</strong> للعنصر (<code class="ltr">.btn</code>) لتعمل الحركة ذهاباً وإياباً.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثاني : نسيان كتابة animation-duration عند استدعاء @keyframes</span>
+      <strong>المشكلة :</strong> كتابة <code class="ltr">animation-name: spin;</code> فقط؛ القيمة الافتراضية للمدة هي <code class="ltr">0s</code>، لذا لن ترى أي حركة!<br>
+      <strong>الحل :</strong> حدد دائماً المدة الزمنية مثل <code class="ltr">animation: spin 2s linear infinite;</code>.
+    </div>
+
+    <div class="warn">
+      <span class="box-title">⚠️ الفخ الثالث : عدم تطابق الاسم في animation-name مع @keyframes</span>
+      <strong>المشكلة :</strong> تعريف <code class="ltr">@keyframes FadeIn</code> (بحروف كبيرة) واستدعاؤها بـ <code class="ltr">animation-name: fadein;</code> (بحروف صغيرة).<br>
+      <strong>الحل :</strong> أسماء الحركات حساسة لحالة الأحرف (Case-sensitive)؛ تأكد من تطابق التهجئة تماماً.
+    </div>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="sec7" class="sec-slate">
+    <h2><span class="badge">7</span> جدول ملخص شامل لخصائص التحريك</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>الخاصية</th>
+          <th>أشهر القيم</th>
+          <th>الوظيفة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">transition</code></td>
+          <td><code class="ltr">all 0.3s ease</code></td>
+          <td>صيغة مختصرة للانتقال السلس بين حالتين</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">animation-name</code></td>
+          <td>اسم مخصص (مثل <code class="ltr">pulse</code>)</td>
+          <td>يربط العنصر بقاعدة <code class="ltr">@keyframes</code></td>
+        </tr>
+        <tr>
+          <td><code class="ltr">animation-duration</code></td>
+          <td><code class="ltr">0.5s</code>, <code class="ltr">2s</code>, <code class="ltr">500ms</code></td>
+          <td>تحديد مدة دورة الحركة الواحدة</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">animation-timing-function</code></td>
+          <td><code class="ltr">ease</code>, <code class="ltr">linear</code>, <code class="ltr">ease-in-out</code></td>
+          <td>منحنى تسارع الحركة (ثابت أو متدرج)</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">animation-delay</code></td>
+          <td><code class="ltr">0s</code>, <code class="ltr">1s</code>, <code class="ltr">200ms</code></td>
+          <td>تأخير انطلاق الحركة لفترة زمنية</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">animation-iteration-count</code></td>
+          <td><code class="ltr">1</code>, <code class="ltr">3</code>, <code class="ltr">infinite</code></td>
+          <td>عدد مرات تكرار الحركة</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">animation-direction</code></td>
+          <td><code class="ltr">normal</code>, <code class="ltr">reverse</code>, <code class="ltr">alternate</code></td>
+          <td>اتجاه تشغيل الحركة (عادي، عكسي، أو ذهاباً وإياباً)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 8 -->
+  <section id="sec8" class="sec-pink">
+    <h2><span class="badge">8</span> تمارين تطبيقية محلولة</h2>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 1 : حساب التوقيت الزمني للحركة</div>
+      <p>حركة CSS لها الخصائص التالية: <code class="ltr">animation-duration: 6s;</code> ، <code class="ltr">animation-delay: 2s;</code> ، <code class="ltr">animation-iteration-count: 4;</code>. احسب:</p>
+      <ul class="styled-list">
+        <li>1. عند أي ثانية يقع إطار <code class="ltr">50%</code> في الدورة الأولى؟</li>
+        <li>2. ما هو الزمن الكلي الإجمالي منذ تحميل الصفحة حتى انتهاء الدورات الأربع؟</li>
+      </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. إطار <span class="math-ltr">50%</span> داخل الدورة = <span class="math-ltr">0.5 × 6s = 3s</span>، وبإضافة التأخير (<span class="math-ltr">2s</span>) يقع عند الثانية: <span class="math-ltr">2 + 3 = </span><strong><span class="math-ltr">5 s</span></strong>.<br>
+        2. الزمن الكلي = <span class="math-ltr">2s + (6s × 4) = 2 + 24 = </span><strong><span class="math-ltr">26 s</span></strong>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 2 : كتابة حركة دوران مستمرة (Loader)</div>
+      <p>اكتب كود CSS كامل (قاعدة <code class="ltr">@keyframes</code> + كلاس <code class="ltr">.spinner</code>) يجعل أيقونة تحميل تدور <span class="math-ltr">360</span> درجة (<code class="ltr">rotate(360deg)</code>) بسرعة ثابتة (<code class="ltr">linear</code>) خلال ثانية واحدة وبشكل لا نهائي.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+<pre><span class="sel">@keyframes spin360</span> {
+  <span class="sel">from</span> { <span class="prop">transform</span>: <span class="val">rotate(0deg)</span>; }
+  <span class="sel">to</span>   { <span class="prop">transform</span>: <span class="val">rotate(360deg)</span>; }
+}
+
+<span class="sel">.spinner</span> {
+  <span class="prop">animation</span>: <span class="val">spin360 1s linear infinite</span>;
+}</pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 3 : اكتشاف الخطأ في كود الانتقال</div>
+      <p>لماذا لا يعمل الانتقال السلس في الكود التالي عند تمرير الفأرة فوق البطاقة؟</p>
+<pre>.card {
+  background: white;
+}
+.card:hover {
+  background: lightblue;
+  transition: background 0.4s;
+}</pre>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        <strong>الخطأ :</strong> تم وضع <code class="ltr">transition</code> داخل <code class="ltr">.card:hover</code> مما يجعل العودة غير سلسة، والأفضل وضع <code class="ltr">transition: background 0.4s ease;</code> داخل المحدد الأساسي <code class="ltr">.card</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">التمرين 4 : إنشاء حركة ظهور تدريجي (Fade In)</div>
+      <p>اكتب قاعدة <code class="ltr">@keyframes fadeIn</code> تنقل شفافية العنصر (<code class="ltr">opacity</code>) من <span class="math-ltr">0</span> إلى <span class="math-ltr">1</span>، ثم طبقها على عنصر <code class="ltr">.welcome-text</code> لمدة <span class="math-ltr">1.5s</span>.</p>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+<pre><span class="sel">@keyframes fadeIn</span> {
+  <span class="sel">0%</span>   { <span class="prop">opacity</span>: <span class="val">0</span>; }
+  <span class="sel">100%</span> { <span class="prop">opacity</span>: <span class="val">1</span>; }
+}
+
+<span class="sel">.welcome-text</span> {
+  <span class="prop">animation</span>: <span class="val">fadeIn 1.5s ease-out</span>;
+}</pre>
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-header">تمرين إضافي (Bonus) : صح أم خطأ؟</div>
+      <ul class="styled-list">
+        <li>1. يمكن تشغيل حركة <code class="ltr">animation</code> تلقائياً عند فتح الصفحة دون تدخل من المستخدم.</li>
+        <li>2. القيمة <code class="ltr">alternate</code> في <code class="ltr">animation-direction</code> تجعل الحركة تسير للأمام ثم تعود للخلف بالتناوب.</li>
+        <li>3. نحتاج دائماً إلى لغة JavaScript لإنشاء حركة دوران أو نبض بسيطة في الويب.</li>
+      </ul>
+      <div class="sol">
+        <span class="sol-title">الحل النموذجي :</span>
+        1. <strong>صح :</strong> على عكس <code class="ltr">transition</code> الذي يحتاج إلى محفز مثل <code class="ltr">:hover</code>.<br>
+        2. <strong>صح :</strong> تعطي حركة ذهاب وإياب ناعمة دون قفزة مفاجئة.<br>
+        3. <strong>خطأ :</strong> يمكن تنفيذ أغلب الحركات والتأثيرات البصرية بلغة CSS وحدها وبأداء أسرع.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    مذكرة تعليمية في مادة المعلوماتية — صفحة منسقة وجاهزة للطباعة أو الحفظ بصيغة PDF
+  </footer>
+
+</div>
+
+</body>
+</html>
