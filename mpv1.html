@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التنظيف المادي لمحطات العمل - درس شامل</title>
+<style>
+  :root {
+    --font-main: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    --bg-body: #f4f7fb;
+    --text-main: #1e293b;
+    --text-muted: #475569;
+    --c-blue: #2563eb;
+    --c-green: #16a34a;
+    --c-orange: #ea580c;
+    --c-purple: #7c3aed;
+    --c-red: #dc2626;
+    --c-teal: #0d9488;
+    --c-pink: #db2777;
+    --c-slate: #334155;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-main);
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    line-height: 1.75;
+    font-size: 16px;
+  }
+
+  /* Animations CSS */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -40; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.85); }
+  }
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.9; stroke-width: 2.5; }
+    100% { r: 22; opacity: 0; stroke-width: 0.5; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* Bouton d'impression fixe en haut à gauche */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 9999;
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-family: var(--font-main);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.45);
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #0f172a, #1d4ed8, #0284c7, #1e3a8a);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.7s ease both;
+    color: #fff;
+    border-radius: 18px;
+    padding: 36px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+    text-align: center;
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+    line-height: 1.3;
+  }
+  .hero p {
+    margin: 0 auto 18px;
+    max-width: 720px;
+    font-size: 1.05rem;
+    opacity: 0.95;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  /* Table des matières */
+  .toc {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 26px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    animation: fadeInUp 0.8s ease both;
+  }
+  .toc h2 {
+    margin: 0 0 12px;
+    font-size: 1.2rem;
+    color: var(--c-slate);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    padding: 0;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px 16px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .toc-grid a {
+    display: block;
+    text-decoration: none;
+    color: var(--c-blue);
+    background: #f8fafc;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    font-weight: 600;
+    font-size: 0.94rem;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .toc-grid a:hover {
+    background: #eff6ff;
+    transform: translateX(-3px);
+  }
+
+  /* Sections */
+  section.card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px 26px;
+    margin-bottom: 24px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    animation: fadeInUp 0.8s ease both;
+  }
+
+  h2.sec-title {
+    margin: 0 0 16px;
+    font-size: 1.38rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .badge {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1rem;
+  }
+
+  /* Couleurs par section */
+  .s-blue h2.sec-title { color: var(--c-blue); border-bottom-color: #bfdbfe; }
+  .s-blue .badge { background: var(--c-blue); }
+  .s-blue h3 { border-right-color: var(--c-blue); color: #1e40af; }
+
+  .s-green h2.sec-title { color: var(--c-green); border-bottom-color: #bbf7d0; }
+  .s-green .badge { background: var(--c-green); }
+  .s-green h3 { border-right-color: var(--c-green); color: #166534; }
+
+  .s-orange h2.sec-title { color: var(--c-orange); border-bottom-color: #fed7aa; }
+  .s-orange .badge { background: var(--c-orange); }
+  .s-orange h3 { border-right-color: var(--c-orange); color: #9a3412; }
+
+  .s-purple h2.sec-title { color: var(--c-purple); border-bottom-color: #ddd6fe; }
+  .s-purple .badge { background: var(--c-purple); }
+  .s-purple h3 { border-right-color: var(--c-purple); color: #5b21b6; }
+
+  .s-red h2.sec-title { color: var(--c-red); border-bottom-color: #fecaca; }
+  .s-red .badge { background: var(--c-red); }
+  .s-red h3 { border-right-color: var(--c-red); color: #991b1b; }
+
+  .s-teal h2.sec-title { color: var(--c-teal); border-bottom-color: #99f6e4; }
+  .s-teal .badge { background: var(--c-teal); }
+  .s-teal h3 { border-right-color: var(--c-teal); color: #115e59; }
+
+  .s-pink h2.sec-title { color: var(--c-pink); border-bottom-color: #fbcfe8; }
+  .s-pink .badge { background: var(--c-pink); }
+  .s-pink h3 { border-right-color: var(--c-pink); color: #9d174d; }
+
+  .s-slate h2.sec-title { color: var(--c-slate); border-bottom-color: #cbd5e1; }
+  .s-slate .badge { background: var(--c-slate); }
+  .s-slate h3 { border-right-color: var(--c-slate); color: #1e293b; }
+
+  h3 {
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--c-blue);
+    font-size: 1.12rem;
+  }
+
+  /* Tableaux */
+  .table-wrap { overflow-x: auto; margin: 14px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 0.94rem;
+    background: #fff;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 9px 11px;
+    vertical-align: middle;
+  }
+  th {
+    background: #1e293b;
+    color: #fff;
+    font-weight: 700;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  /* Boîtes */
+  .box, .warn, .ok {
+    padding: 13px 16px;
+    border-radius: 10px;
+    margin: 14px 0;
+    border-right: 5px solid;
+    font-size: 0.96rem;
+  }
+  .box {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1e3a8a;
+  }
+  .warn {
+    background: #fefce8;
+    border-color: #ca8a04;
+    color: #713f12;
+  }
+  .ok {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+
+  /* Code LTR */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9em;
+  }
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    margin: 14px 0;
+  }
+
+  /* SVG */
+  .svg-wrap {
+    margin: 18px auto;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 8px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.4s linear infinite;
+  }
+  .flow-line.slow {
+    animation-duration: 2.6s;
+  }
+  .flow-line.fast {
+    animation-duration: 0.9s;
+  }
+  .pulse-dot {
+    animation: pulseDot 1.6s ease-in-out infinite;
+    transform-origin: center;
+  }
+  .ring-expand {
+    animation: ringExpand 2.2s ease-out infinite;
+    transform-origin: center;
+  }
+  .float-y {
+    animation: floatY 3s ease-in-out infinite;
+  }
+
+  /* Exercices */
+  .exo-card {
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    border-right: 6px solid var(--c-purple);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 14px 0;
+  }
+  .exo-card h4 {
+    margin: 0 0 8px;
+    color: var(--c-purple);
+    font-size: 1.04rem;
+  }
+  .sol {
+    background: #f0fdf4;
+    border: 1px dashed #16a34a;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    color: #14532d;
+    font-size: 0.94rem;
+  }
+
+  /* Pied de page */
+  footer {
+    text-align: center;
+    padding: 18px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    border-top: 1px solid #cbd5e1;
+    margin-top: 24px;
+  }
+
+  /* Impression PDF */
+  @page { margin: 1.4cm; }
+  @media print {
+    * { animation: none !important; transition: none !important; }
+    .print-btn { display: none !important; }
+    body {
+      background: #fff !important;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .container { max-width: 100%; padding: 0; }
+    .hero {
+      background: #1d4ed8 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding: 20px;
+      box-shadow: none;
+    }
+    h2.sec-title, h3, th, .badge, .box, .warn, .ok, pre, .exo-card, .sol, svg, .chip {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    table { font-size: 11px; }
+    pre { font-size: 11px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; }
+    h2, h3 { page-break-after: avoid; break-after: avoid; }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    section.card { box-shadow: none; border: 1px solid #cbd5e1; padding: 16px; }
+  }
+
+  @media (max-width: 600px) {
+    .hero { padding: 24px 16px; }
+    section.card { padding: 18px 14px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 12px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- Hero -->
+  <header class="hero">
+    <h1>التنظيف المادي لمحطات العمل</h1>
+    <p>Nettoyage physique des postes de travail — دليل تعليمي تطبيقي مبسّط للصيانة الوقائية، أدوات التنظيف، وإجراءات الفك والصيانة الآمنة للأجهزة والملحقات.</p>
+    <div class="chips">
+      <span class="chip">الصيانة الوقائية (Maintenance préventive)</span>
+      <span class="chip">أدوات ومواد التنظيف</span>
+      <span class="chip">الفك وإعادة التجميع</span>
+      <span class="chip">السلامة والوقاية (ESD)</span>
+      <span class="chip">تمارين محلولة</span>
+    </div>
+  </header>
+
+  <!-- Table des matières -->
+  <nav class="toc" aria-label="فهرس المحتويات">
+    <h2>📑 فهرس الدرس</h2>
+    <ul class="toc-grid">
+      <li><a href="#sec-intro">1. أهداف الأداء وتذكير بالمفاهيم الأساسية</a></li>
+      <li><a href="#sec-1">2. مفاهيم الصيانة (1.1)</a></li>
+      <li><a href="#sec-2">3. أدوات ومواد الصيانة (1.2)</a></li>
+      <li><a href="#sec-3">4. إجراءات الفك والتنظيف (1.3)</a></li>
+      <li><a href="#sec-calc">5. أمثلة عملية وجدولة زمنية (حسابات)</a></li>
+      <li><a href="#sec-errors">6. الأخطاء الشائعة</a></li>
+      <li><a href="#sec-summary">7. جدول المراجعة الشامل</a></li>
+      <li><a href="#sec-exo">8. تمارين محلولة + تمرين إضافي</a></li>
+    </ul>
+  </nav>
+
+  <!-- Section 1: Objectifs & Rappel -->
+  <section id="sec-intro" class="card s-blue">
+    <h2 class="sec-title"><span class="badge">1</span>أهداف الأداء وتذكير بالمفاهيم الأساسية</h2>
+    <div class="box">
+      <strong>أهداف الأداء (Objectifs de performance):</strong>
+      <ul>
+        <li>الاستعمال الصحيح لأدوات ومواد التنظيف المخصصة للأجهزة الإلكترونية.</li>
+        <li>احترام قواعد النظافة والسلامة المهنية (الوقاية من الكهرباء الساكنة وتيار التغذية).</li>
+        <li>ضمان السير الحسن للحاسوب وإطالة عمره الافتراضي.</li>
+      </ul>
+    </div>
+
+    <h3>قاموس المصطلحات الأساسية</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح بالعربية</th>
+            <th>المصطلح بالفرنسية / الإنجليزية</th>
+            <th>التعريف المبسّط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>الصيانة الوقائية</td>
+            <td>Maintenance préventive</td>
+            <td>تدخلات دورية مبرمجة لمنع الأعطال قبل حدوثها.</td>
+          </tr>
+          <tr>
+            <td>الملف التقني</td>
+            <td>Dossier technique</td>
+            <td>سجل يوثق مواصفات كل جهاز وتدخلات الصيانة وتواريخها.</td>
+          </tr>
+          <tr>
+            <td>الكهرباء الساكنة</td>
+            <td>ESD (Electrostatic Discharge)</td>
+            <td>شحنة كهربائية في جسم الإنسان قد تتلف الدارات الإلكترونية عند اللمس.</td>
+          </tr>
+          <tr>
+            <td>الغاز المضغوط</td>
+            <td>Gaz comprimé (air sec)</td>
+            <td>هواء جاف مضغوط يُستعمل لإزالة الغبار من الأماكن الدقيقة دون لمس.</td>
+          </tr>
+          <tr>
+            <td>الموصّلات والتلامسات</td>
+            <td>Connecteurs et contacts</td>
+            <td>الأجزاء المعدنية التي تنقل الإشارات والكهرباء بين البطاقات والأجهزة.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 2: 1.1 Notions de maintenance -->
+  <section id="sec-1" class="card s-green">
+    <h2 class="sec-title"><span class="badge">2</span>مفاهيم الصيانة (1.1 Notions de maintenance)</h2>
+
+    <h3>تعريف الصيانة الوقائية</h3>
+    <p><strong>الصيانة الوقائية (Maintenance préventive)</strong> هي مجموعة من العمليات الدورية (تنظيف، فحص، تشحيم، تحديث) تُجرى على الحاسوب وملحقاته <strong>قبل</strong> وقوع العطل، بهدف الحفاظ على الأداء وتقليل التكاليف.</p>
+
+    <h3>أدوار مسؤول قاعة الأجهزة (Rôles du responsable)</h3>
+    <ul>
+      <li><strong>التخطيط:</strong> وضع جدول زمني دوري لتنظيف محطات العمل.</li>
+      <li><strong>التنفيذ والمراقبة:</strong> التأكد من احترام قواعد السلامة الكهربائية والنظافة.</li>
+      <li><strong>التوثيق:</strong> تحديث الملف التقني بعد كل عملية صيانة.</li>
+      <li><strong>التوجيه:</strong> توعية المستخدمين بضرورة إبعاد السوائل والأطعمة عن الأجهزة.</li>
+    </ul>
+
+    <h3>تسيير الملف التقني (Gestion du dossier technique)</h3>
+    <p>يتضمن الملف التقني لكل جهاز: رقم الجرد، تاريخ الشراء، المكونات الداخلية، سجل الأعطال، وتواريخ التنظيف. مثال لبنية سجل تقني:</p>
+<pre>ID_POSTE: PC-LAB-04
+DATE_MAINTENANCE: 2026-12-24
+ACTION: Nettoyage physique + Air comprime + Contact cleaner
+TECHNICIEN: Ahmed B.
+STATUT: OK (Temperature CPU: 42°C -> 34°C)</pre>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 210" role="img" aria-label="دورة الصيانة الوقائية في قاعة الأجهزة">
+        <defs>
+          <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a"/>
+          </marker>
+        </defs>
+        <!-- Nodes -->
+        <rect x="20" y="70" width="120" height="60" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="80" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">1. التخطيط</text>
+        <text x="80" y="116" text-anchor="middle" font-size="11" fill="#166534">جدول دوري</text>
+
+        <rect x="180" y="70" width="120" height="60" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="240" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">2. الفحص</text>
+        <text x="240" y="116" text-anchor="middle" font-size="11" fill="#1d4ed8">غبار وحرارة</text>
+
+        <rect x="340" y="70" width="120" height="60" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="400" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#78350f">3. التنظيف</text>
+        <text x="400" y="116" text-anchor="middle" font-size="11" fill="#b45309">أدوات مخصصة</text>
+
+        <rect x="500" y="70" width="120" height="60" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="560" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#4c1d95">4. التوثيق</text>
+        <text x="560" y="116" text-anchor="middle" font-size="11" fill="#6d28d9">الملف التقني</text>
+
+        <!-- Flow Lines -->
+        <line x1="140" y1="100" x2="176" y2="100" stroke="#16a34a" stroke-width="2.5" class="flow-line" marker-end="url(#arrowGreen)"/>
+        <line x1="300" y1="100" x2="336" y2="100" stroke="#16a34a" stroke-width="2.5" class="flow-line" marker-end="url(#arrowGreen)"/>
+        <line x1="460" y1="100" x2="496" y2="100" stroke="#16a34a" stroke-width="2.5" class="flow-line" marker-end="url(#arrowGreen)"/>
+        <path d="M 560 130 Q 560 185 320 185 Q 80 185 80 134" fill="none" stroke="#16a34a" stroke-width="2" class="flow-line slow" marker-end="url(#arrowGreen)"/>
+
+        <!-- Animated packets -->
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="3.6s" begin="0s" repeatCount="indefinite" path="M140,100 L180,100 L300,100 L340,100 L460,100 L500,100"/>
+        </circle>
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="3.6s" begin="1.2s" repeatCount="indefinite" path="M140,100 L180,100 L300,100 L340,100 L460,100 L500,100"/>
+        </circle>
+        <circle r="5" fill="#7c3aed">
+          <animateMotion dur="3.6s" begin="2.4s" repeatCount="indefinite" path="M140,100 L180,100 L300,100 L340,100 L460,100 L500,100"/>
+        </circle>
+
+        <!-- Pulse status dot -->
+        <circle cx="560" cy="40" r="6" fill="#16a34a" class="pulse-dot"/>
+        <circle cx="560" cy="40" r="6" fill="none" stroke="#16a34a" class="ring-expand"/>
+        <text x="545" y="44" text-anchor="end" font-size="11" fill="#166534">دورة مستمرة</text>
+      </svg>
+      <div class="svg-caption">شكل 1: مخطط شامل لدورة الصيانة الوقائية وتحديث الملف التقني.</div>
+    </div>
+  </section>
+
+  <!-- Section 3: 1.2 Outils et produits -->
+  <section id="sec-2" class="card s-orange">
+    <h2 class="sec-title"><span class="badge">3</span>أدوات ومواد الصيانة (1.2 Outils et produits)</h2>
+    <p>لا يجوز استعمال الماء أو المنظفات المنزلية داخل الحاسوب؛ بل تُستخدم مواد متخصصة تحمي المكونات الإلكترونية:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الأداة / المادة</th>
+            <th>الوظيفة الأساسية</th>
+            <th>ملاحظات الاستعمال الآمن</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>منظف ومزلّق التلامسات</strong><br>(Nettoyant de contacts)</td>
+            <td>إزالة الأكسدة والزيوت من الموصلات والبطاقات.</td>
+            <td>يرش بكمية قليلة وبعد فصل الكهرباء تماماً.</td>
+          </tr>
+          <tr>
+            <td><strong>الغاز المضغوط</strong><br>(Gaz comprimé / Air sec)</td>
+            <td>نفخ الغبار من المراوح، لوحة المفاتيح والشقوق الدقيقة.</td>
+            <td>تُمسك العبوة عمودياً وتُثبّت المروحة باليد كي لا تدور بعنف.</td>
+          </tr>
+          <tr>
+            <td><strong>الفرش والأقمشة</strong><br>(Pinceaux et chiffons)</td>
+            <td>فرش ناعمة ضد الكهرباء الساكنة وأقمشة ميكروفايبر.</td>
+            <td>لا تترك وبرًا ولا تسبب شحنات <code class="ltr">ESD</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>مزلّق السيليكون</strong><br>(Lubrifiant à la silicone)</td>
+            <td>تزييت الأجزاء الميكانيكية البلاستيكية والسكك المنزلقة.</td>
+            <td>مثالي لماسحات الصور وأجزاء الطابعات المتحركة.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 200" role="img" aria-label="مقارنة بين طرق التنظيف الجاف والمواد المخصصة">
+        <!-- Left Box: Air & Brush -->
+        <rect x="25" y="25" width="265" height="150" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+        <text x="157" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#9a3412">التنظيف الجاف (الأتربة)</text>
+        <text x="157" y="85" text-anchor="middle" font-size="12" fill="#431407">• الغاز المضغوط (Air sec)</text>
+        <text x="157" y="108" text-anchor="middle" font-size="12" fill="#431407">• فرش مضادة للشحنات (Antistatique)</text>
+        <text x="157" y="131" text-anchor="middle" font-size="12" fill="#431407">• قماش ميكروفايبر جاف</text>
+        <circle cx="157" cy="155" r="5" fill="#ea580c" class="float-y"/>
+
+        <!-- Right Box: Chemical & Lube -->
+        <rect x="350" y="25" width="265" height="150" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="482" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">التنظيف الكيميائي والتشحيم</text>
+        <text x="482" y="85" text-anchor="middle" font-size="12" fill="#172554">• منظف التلامسات (Contact cleaner)</text>
+        <text x="482" y="108" text-anchor="middle" font-size="12" fill="#172554">• كحول إيزوبروبيلي (90%+)</text>
+        <text x="482" y="131" text-anchor="middle" font-size="12" fill="#172554">• مزلّق السيليكون (للأجزاء المتحركة)</text>
+        <circle cx="482" cy="155" r="5" fill="#2563eb" class="float-y"/>
+
+        <!-- Center Comparison Arrow -->
+        <line x1="295" y1="100" x2="345" y2="100" stroke="#475569" stroke-width="2.5" class="flow-line fast"/>
+        <circle r="4" fill="#16a34a">
+          <animateMotion dur="1.8s" repeatCount="indefinite" path="M295,100 L345,100"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: مخطط مقارن بين أدوات التنظيف الجاف ومواد التنظيف والتشحيم المتخصصة.</div>
+    </div>
+  </section>
+
+  <!-- Section 4: 1.3 Procédures -->
+  <section id="sec-3" class="card s-purple">
+    <h2 class="sec-title"><span class="badge">4</span>إجراءات الفك والتنظيف (1.3 Procédures)</h2>
+
+    <h3>أ. تعديل وتثبيت الرقائق المركّبة في القواعد (Ajustement des puces)</h3>
+    <p>بسبب تغيرات الحرارة قد ترتخي بعض الرقائق (<code class="ltr">Chip/BIOS</code>) أو بطاقات الذاكرة (<code class="ltr">RAM</code>). نضغط عليها برفق وبشكل عمودي متوازن بعد تفريغ الكهرباء الساكنة من اليدين (أو ارتداء سوار <code class="ltr">ESD</code>).</p>
+
+    <h3>ب. تنظيف البطاقات الإلكترونية والموصّلات والتلامسات</h3>
+    <ol>
+      <li>فصل كابل الكهرباء والضغط على زر التشغيل لمدة 5 ثوانٍ لتفريغ الشحنات.</li>
+      <li>فتح الهيكل ونفخ الغبار بالغاز المضغوط على مسافة 15 سم.</li>
+      <li>تنظيف الموصّلات النحاسية (<code class="ltr">RAM / PCIe</code>) بممحاة بيضاء ناعمة أو بمنظف التلامسات.</li>
+    </ol>
+
+    <h3>ج. تنظيف الملحقات (Périphériques)</h3>
+    <ul>
+      <li><strong>لوحة المفاتيح (Clavier):</strong> قلبها وهزها برفق، ثم استعمال الغاز المضغوط ومسح الأزرار بقماش مبلل قليلاً بالكحول.</li>
+      <li><strong>الفأرة (Souris):</strong> تنظيف العدسة الضوئية والوسادات السفلية بقطعة قطن جافة.</li>
+      <li><strong>الماسح الضوئي (Scanner):</strong> مسح الزجاج بقماش ميكروفايبر بدون خدوش، وتزييت السكة المنزلقة بمزلّق السيليكون عند الحاجة.</li>
+      <li><strong>رؤوس الطابعات (Têtes d'imprimantes):</strong> استخدام دورة التنظيف البرمجية أولاً، ثم المسح اللطيف بقماش لا يترك وبرًا.</li>
+    </ul>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 160" role="img" aria-label="خطوات تنظيف محطة العمل من البداية للنهاية">
+        <defs>
+          <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c3aed"/>
+          </marker>
+        </defs>
+        <rect x="10" y="45" width="110" height="65" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="65" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">فصل الكهرباء</text>
+        <text x="65" y="94" text-anchor="middle" font-size="10" fill="#b91c1c">إلزامي للأمان</text>
+
+        <rect x="145" y="45" width="110" height="65" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+        <text x="200" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">فتح وتفريغ</text>
+        <text x="200" y="94" text-anchor="middle" font-size="10" fill="#c2410c">سوار ESD</text>
+
+        <rect x="280" y="45" width="110" height="65" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+        <text x="335" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#075985">نفخ الغبار</text>
+        <text x="335" y="94" text-anchor="middle" font-size="10" fill="#0369a1">غاز مضغوط</text>
+
+        <rect x="415" y="45" width="110" height="65" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="470" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">التلامسات</text>
+        <text x="470" y="94" text-anchor="middle" font-size="10" fill="#6d28d9">فحص وتثبيت</text>
+
+        <rect x="550" y="45" width="80" height="65" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="590" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">اختبار</text>
+        <text x="590" y="94" text-anchor="middle" font-size="10" fill="#15803d">تشغيل آمن</text>
+
+        <line x1="120" y1="77" x2="142" y2="77" stroke="#7c3aed" stroke-width="2" class="flow-line" marker-end="url(#arrowPurple)"/>
+        <line x1="255" y1="77" x2="277" y2="77" stroke="#7c3aed" stroke-width="2" class="flow-line" marker-end="url(#arrowPurple)"/>
+        <line x1="390" y1="77" x2="412" y2="77" stroke="#7c3aed" stroke-width="2" class="flow-line" marker-end="url(#arrowPurple)"/>
+        <line x1="525" y1="77" x2="547" y2="77" stroke="#7c3aed" stroke-width="2" class="flow-line" marker-end="url(#arrowPurple)"/>
+
+        <circle r="4.5" fill="#7c3aed">
+          <animateMotion dur="3s" begin="0s" repeatCount="indefinite" path="M120,77 L547,77"/>
+        </circle>
+        <circle r="4.5" fill="#16a34a">
+          <animateMotion dur="3s" begin="1s" repeatCount="indefinite" path="M120,77 L547,77"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 3: تسلسل خطوات التنظيف المادي الآمن لمحطة العمل خطوة بخطوة.</div>
+    </div>
+  </section>
+
+  <!-- Section 5: Calcul concret -->
+  <section id="sec-calc" class="card s-teal">
+    <h2 class="sec-title"><span class="badge">5</span>مثال عملي وحساب زمن الصيانة لقاعة أجهزة</h2>
+    <p>لنفترض أن لدينا قاعة إعلام آلي تحتوي على <strong>20 حاسوباً</strong>، وكل حاسوب يحتاج إلى <strong>15 دقيقة</strong> للتنظيف المادي، بالإضافة إلى <strong>5 دقائق</strong> لتحديث الملف التقني.</p>
+
+    <pre>العملية الحسابية (المجموع بالدقائق ثم الساعات):
+  (15 + 5) = 20 دقيقة للحاسوب الواحد
+  20 دقيقة × 20 حاسوباً = 400 دقيقة
+  400 ÷ 60 = 6 ساعات و 40 دقيقة (6.67 ساعة)</pre>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الخطوة</th>
+            <th>الحساب</th>
+            <th>النتيجة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>الزمن للجهاز الواحد</td><td><code class="ltr">15 + 5</code></td><td>20 دقيقة</td></tr>
+          <tr><td>الزمن الكلي للقاعة</td><td><code class="ltr">20 × 20</code></td><td>400 دقيقة</td></tr>
+          <tr><td>التحويل إلى ساعات</td><td><code class="ltr">400 ÷ 60</code></td><td>6 ساعات و40 دقيقة</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ok"><strong>التحقق:</strong> <code class="ltr">(6 × 60) + 40 = 360 + 40 = 400</code> دقيقة ✅. النتيجة صحيحة.</div>
+  </section>
+
+  <!-- Section 6: Erreurs fréquentes -->
+  <section id="sec-errors" class="card s-red">
+    <h2 class="sec-title"><span class="badge">6</span>الأخطاء الشائعة (Les erreurs fréquentes)</h2>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ 1: نفخ المراوح بالغاز المضغوط دون تثبيتها.</strong><br>
+      يؤدي دوران المروحة السريع بفعل الهواء إلى توليد تيار كهربائي عكسي قد يتلف اللوحة الأم. يجب تثبيت ريش المروحة بإصبعك أثناء التنظيف.
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ 2: استعمال المكنسة الكهربائية المنزلية داخل الحاسوب.</strong><br>
+      فوهة المكنسة البلاستيكية تولّد كهرباء ساكنة عالية (<code class="ltr">ESD</code>) وتكوّن خطراً على الرقائق والبطاقات الإلكترونية، كما قد تشفط القطع الصغيرة.
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ 3: رش المنظفات السائلة مباشرة على البطاقة الأم.</strong><br>
+      يجب دائماً رش المنظف على قطعة قماش أو فرشاة أولاً أو استعمال منظف التلامسات المخصص فقط وبعد فصل الطاقة كلياً.
+    </div>
+  </section>
+
+  <!-- Section 7: Résumé -->
+  <section id="sec-summary" class="card s-slate">
+    <h2 class="sec-title"><span class="badge">7</span>جدول المراجعة الشامل</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>العنصر</th>
+            <th>الأداة المناسبة</th>
+            <th>التكرار المقترح</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>هيكل الحاسوب والمراوح</td><td>غاز مضغوط + فرشاة ضد الشحنات</td><td>كل 3 إلى 6 أشهر</td></tr>
+          <tr><td>البطاقات والموصّلات</td><td>منظف التلامسات + تثبيت الرقائق</td><td>كل 6 أشهر</td></tr>
+          <tr><td>لوحة المفاتيح والفأرة</td><td>قماش ميكروفايبر + كحول مخفف</td><td>أسبوعياً</td></tr>
+          <tr><td>الماسح الضوئي ورأس الطابعة</td><td>ميكروفايبر + مزلّق سيليكون للسكك</td><td>شهرياً</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 8: Exercices -->
+  <section id="sec-exo" class="card s-pink">
+    <h2 class="sec-title"><span class="badge">8</span>تمارين محلولة + تمرين إضافي</h2>
+
+    <div class="exo-card">
+      <h4>تمرين 1: تعريف الصيانة الوقائية</h4>
+      <p>ما الفرق بين الصيانة الوقائية والصيانة العلاجية؟</p>
+      <div class="sol"><strong>الحل:</strong> الصيانة الوقائية تُجرى بشكل دوري <strong>قبل</strong> حدوث العطل لمنعه، أما الصيانة العلاجية فتتم <strong>بعد</strong> وقوع العطل لإصلاحه.</div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 2: اختيار الأداة المناسبة</h4>
+      <p>أي أداة تُستعمل لتنظيف الغبار من فتحات التهوية دون لمس المكونات؟</p>
+      <div class="sol"><strong>الحل:</strong> الغاز المضغوط (الهواء الجاف <code class="ltr">Air sec</code>).</div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 3: الملف التقني</h4>
+      <p>اذكر عنصرين أساسيين يجب تسجيلهما في الملف التقني بعد عملية تنظيف.</p>
+      <div class="sol"><strong>الحل:</strong> تاريخ التدخل، نوع العملية المنجزة، واسم التقني المسؤول.</div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 4: حساب زمني</h4>
+      <p>إذا استغرق تنظيف جهاز واحد 12 دقيقة، فكم يحتاج تنظيف 10 أجهزة بالساعات؟</p>
+      <div class="sol"><strong>الحل:</strong> <code class="ltr">12 × 10 = 120</code> دقيقة = <strong>ساعتان (2h)</strong>.</div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين إضافي (صحيح أم خطأ)</h4>
+      <p>يمكن استعمال الماء والصابون لتنظيف البطاقة الأم ما دامت مفصولة عن الكهرباء.</p>
+      <div class="sol"><strong>الحل:</strong> <strong>خطأ ❌</strong> — الماء والصابون يسببان الأكسدة والتآكل وإتلاف الدارات الإلكترونية عند التشغيل.</div>
+    </div>
+  </section>
+
+  <footer>
+    درس « التنظيف المادي لمحطات العمل » — نسخة كاملة جاهزة للطباعة وحفظ PDF (Ctrl+P).
+  </footer>
+
+</div>
+</body>
+</html>

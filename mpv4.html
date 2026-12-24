@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>درس: تحديث الأنظمة والبرمجيات (Mise à jour des systèmes et logiciels)</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #cbd5e1;
+
+    --c-green: #16a34a;
+    --c-orange: #ea580c;
+    --c-purple: #7c3aed;
+    --c-blue: #2563eb;
+    --c-red: #dc2626;
+    --c-teal: #0d9488;
+    --c-pink: #db2777;
+    --c-slate: #334155;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 15px;
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 9999;
+    background: #0f172a;
+    color: #fff;
+    border: 2px solid #38bdf8;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+    transition: transform 0.2s, background 0.2s;
+  }
+  .print-btn:hover {
+    background: #1e3a8a;
+    transform: translateY(-2px);
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -36; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @keyframes ringExpand {
+    0% { transform: scale(0.8); opacity: 0.85; }
+    100% { transform: scale(1.9); opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(125deg, #0f172a, #1d4ed8, #0284c7, #1e3a8a);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.6s ease both;
+    color: #fff;
+    border-radius: 18px;
+    padding: 36px 28px;
+    margin-bottom: 22px;
+    box-shadow: 0 14px 30px rgba(29, 78, 216, 0.22);
+    text-align: center;
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: 2rem;
+    line-height: 1.3;
+  }
+  .hero .subtitle {
+    margin: 0 auto 18px;
+    max-width: 720px;
+    font-size: 1.05rem;
+    color: #e0f2fe;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+    animation: floatY 3.5s ease-in-out infinite;
+  }
+  .chip:nth-child(2) { animation-delay: 0.4s; }
+  .chip:nth-child(3) { animation-delay: 0.8s; }
+  .chip:nth-child(4) { animation-delay: 1.2s; }
+
+  /* TOC */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-right: 6px solid var(--c-blue);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    animation: fadeInUp 0.65s ease 0.1s both;
+  }
+  .toc h2.toc-title {
+    margin: 0 0 10px;
+    font-size: 1.15rem;
+    color: var(--c-blue);
+    border: none;
+    padding: 0;
+  }
+  .toc ol {
+    margin: 0;
+    padding-right: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 6px 20px;
+  }
+  .toc a {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .toc a:hover {
+    color: var(--c-blue);
+    text-decoration: underline;
+  }
+
+  /* Sections */
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    animation: fadeInUp 0.7s ease both;
+  }
+
+  h2.sec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+    font-size: 1.38rem;
+  }
+  .badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* Distinct Section Colors */
+  .sec-green h2.sec-title { color: var(--c-green); border-bottom-color: #bbf7d0; }
+  .sec-green .badge { background: var(--c-green); }
+  .sec-green h3 { border-right-color: var(--c-green); color: #166534; }
+
+  .sec-orange h2.sec-title { color: var(--c-orange); border-bottom-color: #fed7aa; }
+  .sec-orange .badge { background: var(--c-orange); }
+  .sec-orange h3 { border-right-color: var(--c-orange); color: #9a3412; }
+
+  .sec-purple h2.sec-title { color: var(--c-purple); border-bottom-color: #ddd6fe; }
+  .sec-purple .badge { background: var(--c-purple); }
+  .sec-purple h3 { border-right-color: var(--c-purple); color: #5b21b6; }
+
+  .sec-blue h2.sec-title { color: var(--c-blue); border-bottom-color: #bfdbfe; }
+  .sec-blue .badge { background: var(--c-blue); }
+  .sec-blue h3 { border-right-color: var(--c-blue); color: #1e40af; }
+
+  .sec-red h2.sec-title { color: var(--c-red); border-bottom-color: #fecaca; }
+  .sec-red .badge { background: var(--c-red); }
+  .sec-red h3 { border-right-color: var(--c-red); color: #991b1b; }
+
+  .sec-teal h2.sec-title { color: var(--c-teal); border-bottom-color: #99f6e4; }
+  .sec-teal .badge { background: var(--c-teal); }
+  .sec-teal h3 { border-right-color: var(--c-teal); color: #115e59; }
+
+  .sec-pink h2.sec-title { color: var(--c-pink); border-bottom-color: #fbcfe8; }
+  .sec-pink .badge { background: var(--c-pink); }
+  .sec-pink h3 { border-right-color: var(--c-pink); color: #9d174d; }
+
+  .sec-slate h2.sec-title { color: var(--c-slate); border-bottom-color: #cbd5e1; }
+  .sec-slate .badge { background: var(--c-slate); }
+  .sec-slate h3 { border-right-color: var(--c-slate); color: #0f172a; }
+
+  h3 {
+    margin: 20px 0 10px;
+    padding: 4px 12px 4px 0;
+    border-right: 4px solid var(--c-blue);
+    font-size: 1.12rem;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.94rem;
+    text-align: center;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 9px 10px;
+    vertical-align: middle;
+  }
+  th {
+    background: #1e293b;
+    color: #fff;
+    font-weight: 700;
+  }
+  .sec-green th { background: var(--c-green); }
+  .sec-orange th { background: var(--c-orange); }
+  .sec-purple th { background: var(--c-purple); }
+  .sec-blue th { background: var(--c-blue); }
+  .sec-teal th { background: var(--c-teal); }
+  .sec-slate th { background: var(--c-slate); }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  /* Boxes */
+  .box, .warn, .ok {
+    padding: 13px 16px;
+    border-radius: 10px;
+    margin: 14px 0;
+    border-right: 5px solid;
+    font-size: 0.95rem;
+  }
+  .box {
+    background: #eff6ff;
+    border-right-color: #2563eb;
+    color: #1e3a8a;
+  }
+  .warn {
+    background: #fefce8;
+    border-right-color: #ca8a04;
+    color: #713f12;
+  }
+  .ok {
+    background: #f0fdf4;
+    border-right-color: #16a34a;
+    color: #14532d;
+  }
+
+  /* Code */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9em;
+    font-weight: 600;
+  }
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    margin: 14px 0;
+  }
+
+  /* SVG */
+  .svg-wrap {
+    margin: 18px auto;
+    padding: 14px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 8px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.4s linear infinite;
+  }
+  .flow-line.slow { animation-duration: 2.2s; }
+  .flow-line.fast { animation-duration: 0.9s; }
+  .live-dot {
+    animation: pulseDot 1.4s ease-in-out infinite;
+  }
+  .radar-ring {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: ringExpand 2.2s ease-out infinite;
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 1.5px solid #cbd5e1;
+    border-right: 6px solid var(--c-pink);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    background: #fff;
+  }
+  .exo-card h4 {
+    margin: 0 0 8px;
+    color: #9d174d;
+    font-size: 1.02rem;
+  }
+  .sol {
+    margin-top: 10px;
+    background: #fdf2f8;
+    border-right: 4px solid #ec4899;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.93rem;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-top: 28px;
+    padding: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 640px) {
+    .hero { padding: 26px 16px; }
+    .hero h1 { font-size: 1.45rem; }
+    section.card { padding: 18px 14px; }
+    .print-btn { padding: 8px 12px; font-size: 12px; }
+  }
+
+  /* Print Styles */
+  @page { margin: 1.4cm; }
+  @media print {
+    .print-btn { display: none !important; }
+    body {
+      background: #fff !important;
+      font-size: 12px !important;
+      line-height: 1.5 !important;
+    }
+    .container { max-width: 100%; padding: 0; }
+    .hero {
+      background: #1e3a8a !important;
+      box-shadow: none !important;
+      padding: 20px !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+    table { font-size: 11px !important; }
+    pre { font-size: 11px !important; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px !important; }
+    h2, h3 { page-break-after: avoid; }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+    }
+    h2.sec-title, .badge, th, .box, .warn, .ok, pre, .svg-wrap, svg {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <h1>تحديث الأنظمة والبرمجيات</h1>
+    <p class="subtitle">Mise à jour des systèmes et logiciels — دليل تطبيقي شامل ومبسط لتحديث أنظمة التشغيل (Windows و Linux) والتطبيقات بطريقة آمنة وصحيحة</p>
+    <div class="chips">
+      <span class="chip">الأمن السيبراني</span>
+      <span class="chip">Windows Update</span>
+      <span class="chip">Linux APT</span>
+      <span class="chip">تحديث التطبيقات</span>
+    </div>
+  </header>
+
+  <!-- TOC -->
+  <nav class="toc" aria-label="فهرس المحتويات">
+    <h2 class="toc-title">📑 فهرس المحتويات</h2>
+    <ol>
+      <li><a href="#sec1">الأهداف التعليمية والمفاهيم الأساسية</a></li>
+      <li><a href="#sec2">4.1 تحديث نظام التشغيل Windows</a></li>
+      <li><a href="#sec3">4.1 تحديث نظام التشغيل Linux</a></li>
+      <li><a href="#sec4">4.2 تحديث التطبيقات والبرامج المختلفة</a></li>
+      <li><a href="#sec5">مقارنة بين طرق التحديث وحساب حجم التحديث</a></li>
+      <li><a href="#sec6">الأخطاء الشائعة أثناء التحديث</a></li>
+      <li><a href="#sec7">جدول المراجعة الشامل</a></li>
+      <li><a href="#sec8">تمارين تطبيقية محلولة + تمرين إضافي</a></li>
+    </ol>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="sec1" class="card sec-green">
+    <h2 class="sec-title"><span class="badge">1</span>الأهداف التعليمية والمفاهيم الأساسية</h2>
+
+    <div class="ok">
+      <strong>هدف الأداء (Objectif de performance):</strong> أن يتمكن المتعلم من تنفيذ عمليات تحديث أنظمة التشغيل والتطبيقات بشكل صحيح وآمن، مع احترام تسلسل المراحل والتحقق من نجاح التحديث.
+    </div>
+
+    <p>تُعد التحديثات (Updates / Mises à jour) بمثابة صيانة دورية ضرورية لكل جهاز حاسوب. فهي لا تضيف ميزات جديدة فحسب، بل تُصلح الأخطاء البرمجية (Bugs) وتُغلق الثغرات الأمنية (Failles de sécurité) التي قد يستغلها المخترقون.</p>
+
+    <h3>المصطلحات الأساسية</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>المصطلح بالعربية</th>
+          <th>المصطلح بالفرنسية / الإنجليزية</th>
+          <th>التعريف المبسط</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>التحديث</td>
+          <td>Mise à jour (Update)</td>
+          <td>حزمة ملفات تُصلح أخطاء أو تضيف ميزات أو تحمي النظام.</td>
+        </tr>
+        <tr>
+          <td>الترقية</td>
+          <td>Mise à niveau (Upgrade)</td>
+          <td>الانتقال إلى إصدار رئيسي جديد (مثل الانتقال من Windows 10 إلى 11).</td>
+        </tr>
+        <tr>
+          <td>الرقعة الأمنية</td>
+          <td>Correctif de sécurité (Patch)</td>
+          <td>تحديث صغير وعاجل لسد ثغرة أمنية خطيرة.</td>
+        </tr>
+        <tr>
+          <td>إدارة الحزم</td>
+          <td>Gestionnaire de paquets (Package Manager)</td>
+          <td>أداة تُستخدم في Linux لتثبيت البرامج وتحديثها وإزالتها تلقائياً.</td>
+        </tr>
+        <tr>
+          <td>إصدار البرنامج</td>
+          <td>Version (<code class="ltr">vX.Y.Z</code>)</td>
+          <td>رقم يحدد مرحلة تطور البرنامج (رئيسي، فرعي، إصلاح).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 200" role="img" aria-label="دورة حياة التحديث من الخادم إلى الحاسوب">
+        <rect x="20" y="60" width="130" height="80" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+        <text x="85" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">خادم التحديث</text>
+        <text x="85" y="118" text-anchor="middle" font-size="11" fill="#166534">Serveur Officiel</text>
+
+        <circle cx="85" cy="60" r="7" fill="none" stroke="#16a34a" stroke-width="2" class="radar-ring"/>
+        <circle cx="85" cy="60" r="4" fill="#16a34a" class="live-dot"/>
+
+        <rect x="255" y="60" width="130" height="80" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="320" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">التحقق والتنزيل</text>
+        <text x="320" y="118" text-anchor="middle" font-size="11" fill="#1d4ed8">Téléchargement</text>
+
+        <rect x="490" y="60" width="130" height="80" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2.5"/>
+        <text x="555" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#4c1d95">التثبيت والتشغيل</text>
+        <text x="555" y="118" text-anchor="middle" font-size="11" fill="#6d28d9">Installation</text>
+
+        <path d="M150 100 L255 100" stroke="#16a34a" stroke-width="3" fill="none" class="flow-line"/>
+        <path d="M385 100 L490 100" stroke="#2563eb" stroke-width="3" fill="none" class="flow-line slow"/>
+
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M150 100 L255 100"/>
+        </circle>
+        <circle r="5" fill="#22c55e">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M150 100 L255 100"/>
+        </circle>
+        <circle r="5" fill="#15803d">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M150 100 L255 100"/>
+        </circle>
+
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0.3s" repeatCount="indefinite" path="M385 100 L490 100"/>
+        </circle>
+        <circle r="5" fill="#60a5fa">
+          <animateMotion dur="2s" begin="1s" repeatCount="indefinite" path="M385 100 L490 100"/>
+        </circle>
+
+        <text x="320" y="175" text-anchor="middle" font-size="12" fill="#475569">تدفق مستمر وآمن لحزم التحديث (Paquets)</text>
+      </svg>
+      <div class="svg-caption">شكل 1: المخطط العام لدورة حياة التحديث من الخادم الرسمي إلى الحاسوب</div>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="sec2" class="card sec-orange">
+    <h2 class="sec-title"><span class="badge">2</span>4.1. تحديث نظام التشغيل Windows</h2>
+
+    <p>يُوفّر نظام <strong>Windows</strong> أداة مدمجة تُسمى <strong>Windows Update</strong> للبحث التلقائي أو اليدوي عن التحديثات الأمنية، تحديثات الجودة، وتعريفات العتاد (Pilotes / Drivers).</p>
+
+    <h3>القاعدة المبسطة والخطوات التطبيقية</h3>
+    <ol>
+      <li>افتح قائمة ابدأ (Démarrer) ثم اضغط على <strong>الإعدادات (Paramètres)</strong> أو استخدم الاختصار <code class="ltr">Win + I</code>.</li>
+      <li>اختر <strong>Windows Update</strong> (في Windows 11) أو <strong>Mise à jour et sécurité</strong> ثم <strong>Windows Update</strong> (في Windows 10).</li>
+      <li>اضغط على زر <strong>التحقق من وجود تحديثات (Rechercher des mises à jour)</strong>.</li>
+      <li>انتظر اكتمال التنزيل والتثبيت، ولا تُطفئ الحاسوب أبداً أثناء هذه المرحلة.</li>
+      <li>أعد تشغيل الحاسوب (Redémarrer) إذا طلب النظام ذلك لتطبيق التعديلات.</li>
+    </ol>
+
+    <div class="box">
+      <strong>مثال تطبيقي:</strong> عند ظهور رسالة <em>« Redémarrage requis »</em> بعد تحديث Windows، يجب حفظ جميع الملفات المفتوحة ثم الضغط على <strong>Redémarrer maintenant</strong>، ثم العودة إلى <strong>Windows Update</strong> للتأكد من ظهور عبارة <em>« Vous êtes à jour »</em>.
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 150" role="img" aria-label="خطوات تحديث ويندوز خطوة بخطوة">
+        <rect x="15" y="40" width="110" height="65" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+        <text x="70" y="68" text-anchor="middle" font-size="12" font-weight="bold" fill="#9a3412">1. الإعدادات</text>
+        <text x="70" y="88" text-anchor="middle" font-size="11" fill="#c2410c">Win + I</text>
+
+        <rect x="180" y="40" width="115" height="65" rx="10" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+        <text x="237" y="68" text-anchor="middle" font-size="12" font-weight="bold" fill="#9a3412">2. التحقق</text>
+        <text x="237" y="88" text-anchor="middle" font-size="10" fill="#c2410c">Rechercher</text>
+
+        <rect x="350" y="40" width="115" height="65" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+        <text x="407" y="68" text-anchor="middle" font-size="12" font-weight="bold" fill="#9a3412">3. التثبيت</text>
+        <text x="407" y="88" text-anchor="middle" font-size="10" fill="#c2410c">Installation</text>
+
+        <rect x="520" y="40" width="105" height="65" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="572" y="68" text-anchor="middle" font-size="12" font-weight="bold" fill="#166534">4. إعادة تشغيل</text>
+        <text x="572" y="88" text-anchor="middle" font-size="10" fill="#15803d">Redémarrer</text>
+
+        <path d="M125 72 L180 72" stroke="#ea580c" stroke-width="2.5" class="flow-line fast"/>
+        <path d="M295 72 L350 72" stroke="#ea580c" stroke-width="2.5" class="flow-line fast"/>
+        <path d="M465 72 L520 72" stroke="#16a34a" stroke-width="2.5" class="flow-line fast"/>
+
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M125 72 L180 72"/>
+        </circle>
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M295 72 L350 72"/>
+        </circle>
+        <circle r="5" fill="#16a34a">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M465 72 L520 72"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: مراحل تحديث نظام التشغيل Windows خطوة بخطوة</div>
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="sec3" class="card sec-purple">
+    <h2 class="sec-title"><span class="badge">3</span>4.1. تحديث نظام التشغيل Linux</h2>
+
+    <p>في توزيعات <strong>Linux</strong> المبنية على Debian (مثل <strong>Ubuntu</strong> و<strong>Linux Mint</strong>)، نستخدم سطر الأوامر (Terminal) وأداة إدارة الحزم <strong>APT</strong> لتحديث قائمة البرامج ثم تثبيت الإصدارات الجديدة.</p>
+
+    <h3>الأوامر الأساسية في الطرفية (Terminal)</h3>
+    <pre><code># 1. تحديث قائمة الحزم المتوفرة من المستودعات الرسمية
+sudo apt update
+
+# 2. تنزيل وتثبيت جميع التحديثات المتوفرة
+sudo apt upgrade -y
+
+# 3. (اختياري) حذف الحزم القديمة غير الضرورية
+sudo apt autoremove</code></pre>
+
+    <div class="box">
+      <strong>الفرق المهم:</strong> الأمر <code class="ltr">apt update</code> <em>لا يثبت</em> التحديثات، بل يقوم فقط بجلب أحدث قائمة بالإصدارات المتوفرة. أما الأمر <code class="ltr">apt upgrade</code> فهو الذي يقوم <em>بتنزيل وتثبيت</em> التحديثات فعلياً.
+    </div>
+
+    <div class="ok">
+      <strong>التحقق بعد التحديث:</strong> يمكنك تشغيل <code class="ltr">sudo apt update</code> مرة أخرى. إذا ظهرت رسالة <code class="ltr">All packages are up to date</code> فهذا يعني أن نظامك محدّث بالكامل.
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="sec4" class="card sec-blue">
+    <h2 class="sec-title"><span class="badge">4</span>4.2. تحديث التطبيقات والبرامج المختلفة</h2>
+
+    <p>تحديث نظام التشغيل وحده لا يكفي؛ فالتطبيقات (المتصفحات، برامج الأوفيس، مضادات الفيروسات، إلخ) تحتوي أيضاً على ثغرات ويجب تحديثها بانتظام.</p>
+
+    <h3>طرق تحديث التطبيقات</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>الطريقة</th>
+          <th>مثال تطبيقي</th>
+          <th>المميزات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>التحديث التلقائي الداخلي</td>
+          <td>متصفح Chrome أو Firefox: <code class="ltr">Aide → À propos</code></td>
+          <td>سهل وسريع ويتم دون تدخل كبير.</td>
+        </tr>
+        <tr>
+          <td>متجر التطبيقات الرسمي</td>
+          <td>Microsoft Store / Ubuntu Software</td>
+          <td>آمن وموثوق ويجمع عدة تحديثات معاً.</td>
+        </tr>
+        <tr>
+          <td>مدير الحزم عبر الطرفية</td>
+          <td>في Windows: <code class="ltr">winget upgrade --all</code></td>
+          <td>يُحدّث جميع البرامج دفعة واحدة بسرعة.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <pre><code># مثال في Windows (PowerShell / CMD) لتحديث جميع التطبيقات دفعة واحدة:
+winget upgrade --all</code></pre>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="sec5" class="card sec-teal">
+    <h2 class="sec-title"><span class="badge">5</span>مقارنة بين طرق التحديث وحساب حجم التحديث</h2>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 190" role="img" aria-label="مقارنة بصرية بين تحديث ويندوز وتحديث لينكس">
+        <rect x="25" y="25" width="270" height="140" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+        <text x="160" y="55" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e3a8a">Windows (واجهة رسومية)</text>
+        <text x="160" y="88" text-anchor="middle" font-size="12" fill="#1e40af">• Windows Update</text>
+        <text x="160" y="112" text-anchor="middle" font-size="12" fill="#1e40af">• إعادة تشغيل متكررة</text>
+        <text x="160" y="136" text-anchor="middle" font-size="12" fill="#1e40af">• مناسب للمبتدئين</text>
+
+        <rect x="345" y="25" width="270" height="140" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.5"/>
+        <text x="480" y="55" text-anchor="middle" font-size="15" font-weight="bold" fill="#115e59">Linux (سطر الأوامر APT)</text>
+        <text x="480" y="88" text-anchor="middle" font-size="12" fill="#0f766e">• sudo apt update &amp;&amp; upgrade</text>
+        <text x="480" y="112" text-anchor="middle" font-size="12" fill="#0f766e">• نادراً ما يطلب إعادة تشغيل</text>
+        <text x="480" y="136" text-anchor="middle" font-size="12" fill="#0f766e">• سريع ويتحكم بكل الحزم</text>
+
+        <path d="M295 95 L345 95" stroke="#0d9488" stroke-width="2.5" class="flow-line"/>
+        <circle r="5" fill="#0d9488">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M295 95 L345 95"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 3: مقارنة بين آلية التحديث في نظام Windows ونظام Linux</div>
+    </div>
+
+    <h3>مثال حسابي عملي: تقدير وقت تنزيل التحديث</h3>
+    <p>لنفترض أن لدينا تحديثاً لنظام التشغيل بحجم <code class="ltr">1200 Mo</code> (ميغابايت)، وسرعة التحميل الفعلية للإنترنت هي <code class="ltr">5 Mo/s</code>. نريد حساب الزمن المستغرق بالثواني ثم بالدقائق.</p>
+
+    <pre><code>العملية الموضوعة (Calcul posé):
+الزمن (بالثواني) = الحجم ÷ السرعة
+t = 1200 ÷ 5 = 240 ثانية
+
+التحويل إلى الدقائق:
+240 ÷ 60 = 4 دقائق بالضبط</code></pre>
+
+    <table>
+      <thead>
+        <tr>
+          <th>المرحلة</th>
+          <th>العملية الحسابية</th>
+          <th>النتيجة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. حساب الزمن بالثواني</td>
+          <td><code class="ltr">1200 Mo / 5 Mo/s</code></td>
+          <td><code class="ltr">240 s</code></td>
+        </tr>
+        <tr>
+          <td>2. التحويل إلى الدقائق</td>
+          <td><code class="ltr">240 / 60</code></td>
+          <td><strong>4 دقائق</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="sec6" class="card sec-red">
+    <h2 class="sec-title"><span class="badge">6</span>الأخطاء الشائعة (الأفخاخ التي يجب تجنبها)</h2>
+
+    <div class="warn">
+      <strong>خطأ 1: إطفاء الحاسوب أو فصل الكهرباء أثناء التثبيت!</strong><br>
+      قطع التيار أثناء تثبيت تحديثات النظام قد يُتلف ملفات التشغيل ويمنع الحاسوب من الإقلاع مجدداً.
+    </div>
+
+    <div class="warn">
+      <strong>خطأ 2: تنزيل التحديثات من مواقع غير رسمية.</strong><br>
+      الروابط المشبوهة أو النوافذ المنبثقة التي تدّعي أن "برنامجك قديم" غالباً ما تحتوي على برمجيات خبيثة (Malware). استعمل دائماً القنوات الرسمية فقط.
+    </div>
+
+    <div class="warn">
+      <strong>خطأ 3: الاكتفاء بالأمر <code class="ltr">sudo apt update</code> في Linux.</strong><br>
+      كثير من المبتدئين يظنون أن هذا الأمر يثبت التحديثات، لكنه يحدّث القائمة فقط. لا تنسَ متابعته بالأمر <code class="ltr">sudo apt upgrade</code>.
+    </div>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="sec7" class="card sec-slate">
+    <h2 class="sec-title"><span class="badge">7</span>جدول المراجعة الشامل</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>العنصر</th>
+          <th>الأداة / الأمر</th>
+          <th>الهدف الرئيسي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>تحديث Windows</td>
+          <td><code class="ltr">Win + I → Windows Update</code></td>
+          <td>تحديث النظام والتعريفات وسد الثغرات</td>
+        </tr>
+        <tr>
+          <td>تحديث قائمة Linux</td>
+          <td><code class="ltr">sudo apt update</code></td>
+          <td>جلب قائمة أحدث الحزم المتوفرة</td>
+        </tr>
+        <tr>
+          <td>تثبيت تحديثات Linux</td>
+          <td><code class="ltr">sudo apt upgrade</code></td>
+          <td>تنزيل وتثبيت التحديثات فعلياً</td>
+        </tr>
+        <tr>
+          <td>تحديث برامج Windows</td>
+          <td><code class="ltr">winget upgrade --all</code></td>
+          <td>تحديث جميع التطبيقات دفعة واحدة</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 8 -->
+  <section id="sec8" class="card sec-pink">
+    <h2 class="sec-title"><span class="badge">8</span>تمارين تطبيقية محلولة</h2>
+
+    <div class="exo-card">
+      <h4>التمرين 1: ترتيب خطوات تحديث Linux</h4>
+      <p>رتّب الأوامر التالية لتحديث نظام Ubuntu وتنظيفه بشكل صحيح: <code class="ltr">sudo apt autoremove</code> — <code class="ltr">sudo apt upgrade</code> — <code class="ltr">sudo apt update</code>.</p>
+      <div class="sol">
+        <strong>الحل:</strong> الترتيب الصحيح هو: 1) <code class="ltr">sudo apt update</code> ثم 2) <code class="ltr">sudo apt upgrade</code> ثم 3) <code class="ltr">sudo apt autoremove</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>التمرين 2: الفرق بين التحديث والترقية</h4>
+      <p>الانتقال من Windows 10 إلى Windows 11 يُسمى تحديثاً أم ترقية؟</p>
+      <div class="sol">
+        <strong>الحل:</strong> يُسمى <strong>ترقية (Mise à niveau / Upgrade)</strong> لأنه انتقال إلى إصدار رئيسي جديد من النظام.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>التمرين 3: مسألة حسابية</h4>
+      <p>حجم تحديث متصفح هو <code class="ltr">180 Mo</code> وسرعة التنزيل هي <code class="ltr">3 Mo/s</code>. احسب الزمن اللازم بالثواني ثم بالدقائق.</p>
+      <div class="sol">
+        <strong>الحل:</strong> الزمن بالثواني: <code class="ltr">180 ÷ 3 = 60 s</code>. التحويل إلى الدقائق: <code class="ltr">60 ÷ 60 = 1 دقيقة</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>التمرين 4: أداة Windows Update</h4>
+      <p>ما هو اختصار لوحة المفاتيح الذي يفتح الإعدادات مباشرة في Windows للوصول إلى التحديثات؟</p>
+      <div class="sol">
+        <strong>الحل:</strong> الاختصار هو <code class="ltr">Win + I</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين إضافي (صحيح أم خطأ؟)</h4>
+      <p>1. الأمر <code class="ltr">sudo apt update</code> يقوم بتثبيت التحديثات تلقائياً. ( ... )<br>
+      2. يجب إبقاء الحاسوب متصلاً بالكهرباء أثناء تثبيت تحديثات النظام. ( ... )</p>
+      <div class="sol">
+        <strong>الحل:</strong> 1. <strong>خطأ</strong> (يحدّث القائمة فقط). &nbsp;|&nbsp; 2. <strong>صحيح</strong> (لتجنب تلف ملفات النظام).
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    درس تعليمي متكامل في الإعلام الآلي — صفحة جاهزة للطباعة أو الحفظ بصيغة PDF (prête à imprimer en PDF)
+  </footer>
+
+</div>
+</body>
+</html>

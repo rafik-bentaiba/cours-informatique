@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استغلال سجل الأحداث (Exploitation du journal d'événements)</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #dbe3ef;
+    --green: #0f766e;
+    --orange: #c2410c;
+    --purple: #6d28d9;
+    --blue: #1d4ed8;
+    --red: #b91c1c;
+    --teal: #0e7490;
+    --pink: #be185d;
+    --slate: #334155;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* Animations CSS */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -40; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.85); }
+  }
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.9; }
+    100% { r: 22; opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes shimmer {
+    0% { opacity: 0.75; }
+    50% { opacity: 1; }
+    100% { opacity: 0.75; }
+  }
+
+  /* Bouton d'impression fixe en haut à gauche */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 9999;
+    background: linear-gradient(135deg, #0f172a, #1d4ed8);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(29, 78, 216, 0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(29, 78, 216, 0.4);
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 20px 16px 50px;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a, #0284c7, #1d4ed8);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.6s ease both;
+    color: #fff;
+    border-radius: 18px;
+    padding: 36px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 13px;
+    margin-bottom: 12px;
+    animation: shimmer 3s ease infinite;
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: 2.1rem;
+    line-height: 1.3;
+  }
+  .hero p {
+    margin: 0 0 18px;
+    font-size: 1.05rem;
+    opacity: 0.94;
+    max-width: 780px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* Table des matières */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    animation: fadeInUp 0.7s ease both;
+  }
+  .toc h2 {
+    margin: 0 0 12px;
+    font-size: 1.2rem;
+    color: var(--slate);
+    border: none;
+    padding: 0;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 8px 16px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .toc a {
+    display: block;
+    text-decoration: none;
+    color: #1e3a8a;
+    background: #eff6ff;
+    border-right: 4px solid #2563eb;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .toc a:hover {
+    background: #dbeafe;
+    transform: translateX(-3px);
+  }
+
+  /* Sections */
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    animation: fadeInUp 0.75s ease both;
+  }
+  h2.sec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    font-size: 1.45rem;
+  }
+  .badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .sec-green h2.sec-title { color: var(--green); border-color: #ccfbf1; }
+  .sec-green .badge { background: var(--green); }
+  .sec-orange h2.sec-title { color: var(--orange); border-color: #ffedd5; }
+  .sec-orange .badge { background: var(--orange); }
+  .sec-purple h2.sec-title { color: var(--purple); border-color: #ede9fe; }
+  .sec-purple .badge { background: var(--purple); }
+  .sec-blue h2.sec-title { color: var(--blue); border-color: #dbeafe; }
+  .sec-blue .badge { background: var(--blue); }
+  .sec-red h2.sec-title { color: var(--red); border-color: #fee2e2; }
+  .sec-red .badge { background: var(--red); }
+  .sec-teal h2.sec-title { color: var(--teal); border-color: #cffafe; }
+  .sec-teal .badge { background: var(--teal); }
+  .sec-pink h2.sec-title { color: var(--pink); border-color: #fce7f3; }
+  .sec-pink .badge { background: var(--pink); }
+  .sec-slate h2.sec-title { color: var(--slate); border-color: #e2e8f0; }
+  .sec-slate .badge { background: var(--slate); }
+
+  h3 {
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--blue);
+    font-size: 1.15rem;
+    color: #0f172a;
+  }
+  .sec-green h3 { border-color: var(--green); }
+  .sec-orange h3 { border-color: var(--orange); }
+  .sec-purple h3 { border-color: var(--purple); }
+  .sec-red h3 { border-color: var(--red); }
+  .sec-teal h3 { border-color: var(--teal); }
+  .sec-pink h3 { border-color: var(--pink); }
+  .sec-slate h3 { border-color: var(--slate); }
+
+  /* Boîtes d'information */
+  .box, .warn, .ok {
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin: 14px 0;
+    font-size: 14.5px;
+  }
+  .box {
+    background: #eff6ff;
+    border-right: 5px solid #2563eb;
+    color: #1e3a8a;
+  }
+  .warn {
+    background: #fefce8;
+    border-right: 5px solid #ca8a04;
+    color: #713f12;
+  }
+  .ok {
+    background: #ecfdf5;
+    border-right: 5px solid #059669;
+    color: #064e3b;
+  }
+
+  /* Code / LTR */
+  .ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    font-family: "Consolas", "Courier New", monospace;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.92em;
+  }
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    border-right: 5px solid #38bdf8;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 12px 0;
+  }
+  .kw { color: #93c5fd; font-weight: bold; }
+  .st { color: #86efac; }
+  .err { color: #fca5a5; font-weight: bold; }
+  .wrn { color: #fde047; font-weight: bold; }
+  .cm { color: #94a3b8; }
+
+  /* Tableaux */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14px;
+    text-align: center;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 10px;
+    vertical-align: middle;
+  }
+  th {
+    background: #1e3a8a;
+    color: #fff;
+    font-weight: 700;
+  }
+  .tbl-green th { background: var(--green); }
+  .tbl-orange th { background: var(--orange); }
+  .tbl-purple th { background: var(--purple); }
+  .tbl-teal th { background: var(--teal); }
+  .tbl-slate th { background: var(--slate); }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  td.right { text-align: right; }
+
+  /* SVG */
+  .svg-wrap {
+    margin: 18px auto;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.4s linear infinite;
+  }
+  .flow-line.slow { animation-duration: 2.6s; }
+  .flow-line.fast { animation-duration: 0.9s; }
+  .pulse-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulseDot 1.6s ease-in-out infinite;
+  }
+  .ring-pulse {
+    animation: ringExpand 2.2s ease-out infinite;
+  }
+  .float-box {
+    animation: floatY 3.2s ease-in-out infinite;
+  }
+
+  /* Exercices */
+  .exo-card {
+    border: 2px solid #dbeafe;
+    border-right: 6px solid var(--pink);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 14px 0;
+    background: #fff;
+  }
+  .exo-title {
+    font-weight: 800;
+    color: var(--pink);
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+  .sol {
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: #f0fdf4;
+    border: 1px dashed #16a34a;
+    border-radius: 8px;
+    color: #14532d;
+    font-size: 14px;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 18px 10px 6px;
+    border-top: 1px solid var(--border);
+    margin-top: 24px;
+  }
+
+  @media (max-width: 640px) {
+    .hero { padding: 26px 18px; }
+    .hero h1 { font-size: 1.55rem; }
+    section { padding: 16px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 12px; font-size: 12px; }
+    table { font-size: 12.5px; }
+    th, td { padding: 6px 5px; }
+  }
+
+  /* Impression PDF */
+  @page { margin: 1.4cm; }
+  @media print {
+    .print-btn { display: none !important; }
+    body {
+      background: #fff;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .container {
+      max-width: 100%;
+      padding: 0;
+    }
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+    .hero {
+      background: #1e3a8a !important;
+      box-shadow: none;
+      padding: 20px;
+      margin-bottom: 14px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    h2.sec-title, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    table { font-size: 11px; }
+    pre { font-size: 11px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; }
+    h2.sec-title, .badge, th, .box, .warn, .ok, pre, .svg-wrap svg, .hero, .chip {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-badge">المعلوماتية وأنظمة التشغيل • مستوى مبتدئ / تكويني</div>
+    <h1>استغلال سجل الأحداث<br><span style="font-size:1.1rem;font-weight:500;opacity:0.9;">Exploitation du journal d'événements</span></h1>
+    <p>درس تطبيقي شامل ومبسّط لتعلّم كيفية <strong>إنشاء سجل الأحداث</strong> (Log)، و<strong>قراءته وتحليله</strong> بذكاء لاكتشاف الأعطال ومراقبة أداء الأنظمة والتطبيقات.</p>
+    <div class="chips">
+      <span class="chip">أهداف الأداء</span>
+      <span class="chip">6.1. إدارة السجلات</span>
+      <span class="chip">إنشاء السجل</span>
+      <span class="chip">قراءة وتحليل السجل</span>
+      <span class="chip">حسابات إحصائية</span>
+      <span class="chip">تمارين محلولة</span>
+    </div>
+  </header>
+
+  <!-- TOC -->
+  <nav class="toc" aria-label="فهرس المحتويات">
+    <h2>فهرس المحتويات</h2>
+    <ul class="toc-grid">
+      <li><a href="#sec1">1. أهداف الأداء وتذكير بالمفاهيم الأساسية</a></li>
+      <li><a href="#sec2">2. إدارة السجلات: إنشاء سجل الأحداث</a></li>
+      <li><a href="#sec3">3. استخدام وقراءة سجل الأحداث</a></li>
+      <li><a href="#sec4">4. الحسابات والتحليل الإحصائي للسجل</a></li>
+      <li><a href="#sec5">5. الأخطاء الشائعة في استغلال السجلات</a></li>
+      <li><a href="#sec6">6. جدول ملخّص نهائي</a></li>
+      <li><a href="#sec7">7. تمارين تطبيقية محلولة + تمرين إضافي</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="sec1" class="sec-green">
+    <h2 class="sec-title"><span class="badge">1</span>أهداف الأداء وتذكير بالمفاهيم الأساسية</h2>
+
+    <div class="box">
+      <strong>هدف الأداء (Objectif de performance):</strong> أن يكون المتعلّم قادرًا على <strong>إنشاء سجل الأحداث</strong> (Journal d'événements) وفق معايير واضحة، ثم <strong>تحليله بعقلانية</strong> لاستخراج الأخطاء والتحذيرات ومؤشرات الأداء بدقّة.
+    </div>
+
+    <h3>المفردات والقواعد الأساسية</h3>
+    <table class="tbl-green">
+      <thead>
+        <tr>
+          <th>المصطلح العربي</th>
+          <th>المصطلح التقني (FR / EN)</th>
+          <th>التعريف المبسّط</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>سجل الأحداث</strong></td>
+          <td><span class="ltr">Journal d'événements / Log</span></td>
+          <td class="right">ملف أو قاعدة بيانات تسجّل تلقائيًا كل ما يحدث داخل النظام أو التطبيق مع التاريخ والوقت.</td>
+        </tr>
+        <tr>
+          <td><strong>الحدث</strong></td>
+          <td><span class="ltr">Événement / Event</span></td>
+          <td class="right">واقعة محدّدة مثل: تسجيل دخول مستخدم، فتح ملف، فشل اتصال، أو توقّف خدمة.</td>
+        </tr>
+        <tr>
+          <td><strong>الطابع الزمني</strong></td>
+          <td><span class="ltr">Horodatage / Timestamp</span></td>
+          <td class="right">تاريخ وتوقيت حدوث الواقعة بدقّة (مثال: <span class="ltr">2026-12-24 14:05:12</span>).</td>
+        </tr>
+        <tr>
+          <td><strong>مستوى الخطورة</strong></td>
+          <td><span class="ltr">Niveau de gravité / Severity</span></td>
+          <td class="right">تصنيف يبيّن أهمية الحدث: معلومات (<span class="ltr">INFO</span>)، تحذير (<span class="ltr">WARN</span>)، خطأ (<span class="ltr">ERROR</span>)، حرج (<span class="ltr">CRITICAL</span>).</td>
+        </tr>
+        <tr>
+          <td><strong>تدوير السجلات</strong></td>
+          <td><span class="ltr">Rotation des logs</span></td>
+          <td class="right">آلية لأرشفة الملف القديم وإنشاء ملف جديد عند بلوغه حجمًا معينًا حتى لا يمتلئ القرص.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 210" role="img" aria-label="شكل 1: دورة حياة سجل الأحداث من التوليد إلى التحليل والأرشفة">
+        <defs>
+          <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
+          </marker>
+        </defs>
+        <rect x="20" y="65" width="120" height="72" rx="12" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+        <text x="80" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#134e4a">1. مصادر الأحداث</text>
+        <text x="80" y="116" text-anchor="middle" font-size="11" fill="#0f766e">نظام / تطبيق / شبكة</text>
+
+        <rect x="190" y="65" width="120" height="72" rx="12" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="250" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">2. التسجيل</text>
+        <text x="250" y="116" text-anchor="middle" font-size="11" fill="#1d4ed8">طابع زمني + مستوى</text>
+
+        <rect x="360" y="65" width="120" height="72" rx="12" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+        <text x="420" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">3. التخزين</text>
+        <text x="420" y="116" text-anchor="middle" font-size="11" fill="#6d28d9">ملف .log / قاعدة بيانات</text>
+
+        <rect x="520" y="65" width="100" height="72" rx="12" fill="#ffedd5" stroke="#c2410c" stroke-width="2" class="float-box"/>
+        <text x="570" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#7c2d12">4. التحليل</text>
+        <text x="570" y="116" text-anchor="middle" font-size="11" fill="#c2410c">تصفية وتنبيه</text>
+
+        <line x1="140" y1="101" x2="188" y2="101" stroke="#0f766e" stroke-width="2.5" class="flow-line" marker-end="url(#arrG)"/>
+        <line x1="310" y1="101" x2="358" y2="101" stroke="#0f766e" stroke-width="2.5" class="flow-line slow" marker-end="url(#arrG)"/>
+        <line x1="480" y1="101" x2="518" y2="101" stroke="#0f766e" stroke-width="2.5" class="flow-line fast" marker-end="url(#arrG)"/>
+
+        <circle r="5" fill="#0f766e">
+          <animateMotion dur="2.2s" begin="0s" repeatCount="indefinite" path="M140,101 L190,101"/>
+        </circle>
+        <circle r="5" fill="#1d4ed8">
+          <animateMotion dur="2.2s" begin="0.7s" repeatCount="indefinite" path="M310,101 L360,101"/>
+        </circle>
+        <circle r="5" fill="#c2410c">
+          <animateMotion dur="2.2s" begin="1.4s" repeatCount="indefinite" path="M480,101 L520,101"/>
+        </circle>
+
+        <circle cx="80" cy="48" r="5" fill="#16a34a" class="pulse-dot"/>
+        <circle cx="80" cy="48" r="6" fill="none" stroke="#16a34a" stroke-width="2" class="ring-pulse"/>
+        <text x="115" y="52" font-size="11" fill="#15803d" font-weight="700">تدفق مباشر</text>
+      </svg>
+      <div class="svg-caption">شكل 1: دورة حياة سجل الأحداث من توليد الواقعة حتى تحليلها واستخراج القرارات.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="sec2" class="sec-orange">
+    <h2 class="sec-title"><span class="badge">2</span>6.1. إدارة السجلات: إنشاء سجل الأحداث</h2>
+
+    <h3>القاعدة المبسّطة لإنشاء سجل فعّال</h3>
+    <p>لإنشاء سجل أحداث سهل القراءة والتحليل، يجب أن يحتوي كل سطر على <strong>4 عناصر أساسية</strong> على الأقل: الطابع الزمني (<span class="ltr">Timestamp</span>)، مستوى الخطورة (<span class="ltr">Level</span>)، مصدر الحدث (<span class="ltr">Source</span>)، ورسالة واضحة (<span class="ltr">Message</span>).</p>
+
+    <h3>مثال عملي خطوة بخطوة: إنشاء سجل في ملف نصي</h3>
+    <p>تريد مؤسسة تسجيل عمليات الدخول على تطبيق الويب الخاص بها في ملف باسم <code class="ltr">app.log</code>:</p>
+    <ol>
+      <li>تحديد مكان الحفظ (مجلد مخصّص مثل <code class="ltr">/var/log/myapp/</code>).</li>
+      <li>اختيار صيغة موحّدة لكل سطر: <code class="ltr">[YYYY-MM-DD HH:MM:SS] [LEVEL] [SOURCE] Message</code>.</li>
+      <li>تحديد قاعدة تدوير السجلات (مثلاً: أرشفة الملف عند بلوغ <code class="ltr">10 MB</code>).</li>
+      <li>إضافة الصلاحيات المناسبة لحماية السجل من التعديل أو الحذف غير المصرّح به.</li>
+    </ol>
+
+    <pre><span class="cm"># نموذج لملف سجل أحداث تم إنشاؤه بصيغة موحّدة (app.log)</span>
+[2026-12-24 09:00:12] [<span class="st">INFO</span>]  [Auth]   User 'ahmed' logged in successfully (IP: 192.168.1.10)
+[2026-12-24 09:02:45] [<span class="wrn">WARN</span>]  [Disk]   Free space dropped below 15% on /data
+[2026-12-24 09:04:03] [<span class="err">ERROR</span>] [DB]     Connection timeout after 5000 ms
+[2026-12-24 09:04:10] [<span class="st">INFO</span>]  [DB]     Reconnected successfully on attempt 2</pre>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 200" role="img" aria-label="شكل 2: خطوات إنشاء سجل أحداث وتدفق البيانات إلى الملف">
+        <defs>
+          <marker id="arrO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/>
+          </marker>
+        </defs>
+        <rect x="20" y="30" width="145" height="58" rx="10" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+        <text x="92" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#7c2d12">الخطوة 1: تعريف الصيغة</text>
+        <text x="92" y="73" text-anchor="middle" font-size="10.5" fill="#9a3412">الوقت + المستوى + الرسالة</text>
+
+        <rect x="235" y="30" width="150" height="58" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+        <text x="310" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#78350f">الخطوة 2: التقاط الحدث</text>
+        <text x="310" y="73" text-anchor="middle" font-size="10.5" fill="#92400e">تنفيذ العملية داخل البرنامج</text>
+
+        <rect x="455" y="30" width="160" height="58" rx="10" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+        <text x="535" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#7f1d1d">الخطوة 3: الكتابة في السجل</text>
+        <text x="535" y="73" text-anchor="middle" font-size="10.5" fill="#991b1b">إضافة سطر جديد في app.log</text>
+
+        <line x1="165" y1="59" x2="233" y2="59" stroke="#c2410c" stroke-width="2.5" class="flow-line" marker-end="url(#arrO)"/>
+        <line x1="385" y1="59" x2="453" y2="59" stroke="#c2410c" stroke-width="2.5" class="flow-line" marker-end="url(#arrO)"/>
+
+        <rect x="190" y="128" width="260" height="46" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="320" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">الخطوة 4: تدوير وأرشفة الملف تلقائيًا</text>
+
+        <path d="M535,88 L535,151 L452,151" fill="none" stroke="#059669" stroke-width="2.5" class="flow-line slow"/>
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M165,59 L235,59"/>
+        </circle>
+        <circle r="5" fill="#d97706">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M385,59 L455,59"/>
+        </circle>
+        <circle r="5" fill="#059669">
+          <animateMotion dur="2.6s" begin="1.2s" repeatCount="indefinite" path="M535,88 L535,151 L452,151"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 2: تسلسل الخطوات الأربع لإنشاء سجل أحداث منظم ومستدام.</div>
+    </div>
+
+    <div class="ok">
+      <strong>التحقق السريع:</strong> إذا فتحت الملف ووجدت التاريخ والوقت ومستوى الخطورة ومصدر الحدث وسبب العملية في كل سطر، فإن سجلّك مهيّأ بشكل صحيح.
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="sec3" class="sec-purple">
+    <h2 class="sec-title"><span class="badge">3</span>استخدام وقراءة سجل الأحداث</h2>
+
+    <h3>كيف نقرأ سطر السجل بذكاء؟</h3>
+    <p>لا نقرأ ملف السجل كاملًا بالعين المجرّدة عندما يحتوي على آلاف الأسطر؛ بل نعتمد على <strong>التصفية</strong> (<span class="ltr">Filtrage</span>) حسب:</p>
+    <ul>
+      <li><strong>مستوى الخطورة:</strong> إظهار <code class="ltr">ERROR</code> و<code class="ltr">CRITICAL</code> فقط عند وقوع عطل.</li>
+      <li><strong>الفترة الزمنية:</strong> حصر البحث في الساعة أو الدقيقة التي ظهر فيها المشكل.</li>
+      <li><strong>مصدر الحدث أو المستخدم:</strong> تتبّع خدمة معيّنة مثل <code class="ltr">[DB]</code> أو عنوان <code class="ltr">IP</code> محدّد.</li>
+    </ul>
+
+    <pre><span class="cm"># مثال لأمر تصفية بسيط في Linux لعرض الأخطاء فقط:</span>
+<span class="kw">grep</span> <span class="st">"ERROR"</span> /var/log/myapp/app.log
+
+<span class="cm"># النتيجة المتوقعة:</span>
+[2026-12-24 09:04:03] [<span class="err">ERROR</span>] [DB] Connection timeout after 5000 ms</pre>
+
+    <h3>مقارنة بين طرق عرض وقراءة السجلات</h3>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 205" role="img" aria-label="شكل 3: مقارنة بين القراءة اليدوية وأدوات التحليل الآلي">
+        <rect x="25" y="25" width="270" height="150" rx="14" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2"/>
+        <text x="160" y="55" text-anchor="middle" font-size="14" font-weight="800" fill="#581c87">القراءة اليدوية (ملف نصي)</text>
+        <text x="160" y="85" text-anchor="middle" font-size="12" fill="#6b21a8">✔ مناسبة للملفات الصغيرة</text>
+        <text x="160" y="110" text-anchor="middle" font-size="12" fill="#6b21a8">✔ لا تحتاج أدوات معقّدة</text>
+        <text x="160" y="135" text-anchor="middle" font-size="12" fill="#991b1b">✖ بطيئة مع آلاف الأسطر</text>
+        <text x="160" y="158" text-anchor="middle" font-size="11" fill="#7e22ce">مثال: محرّر نصوص أو cat</text>
+
+        <rect x="345" y="25" width="270" height="150" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="480" y="55" text-anchor="middle" font-size="14" font-weight="800" fill="#1e3a8a">القراءة الآلية (تصفية / برامج)</text>
+        <text x="480" y="85" text-anchor="middle" font-size="12" fill="#1e40af">✔ سريعة جدًا مع ملايين الأسطر</text>
+        <text x="480" y="110" text-anchor="middle" font-size="12" fill="#1e40af">✔ تنبيهات وإحصائيات فورية</text>
+        <text x="480" y="135" text-anchor="middle" font-size="12" fill="#1e40af">✔ بحث بالكلمات والتواريخ</text>
+        <text x="480" y="158" text-anchor="middle" font-size="11" fill="#1d4ed8">مثال: Event Viewer / grep</text>
+
+        <line x1="295" y1="100" x2="345" y2="100" stroke="#6d28d9" stroke-width="2.5" class="flow-line"/>
+        <circle r="5" fill="#6d28d9">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M295,100 L345,100"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 3: مقارنة بين القراءة اليدوية لملف السجل واستخدام أدوات التصفية والتحليل الآلي.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="sec4" class="sec-blue">
+    <h2 class="sec-title"><span class="badge">4</span>الحسابات والتحليل الإحصائي للسجل</h2>
+
+    <p>لنفترض أننا فحصنا سجل أحداث يومي يحتوي على <strong>200</strong> سطر، وجاء توزيعها كما يلي: <strong>140</strong> سطر <code class="ltr">INFO</code>، و<strong>36</strong> سطر <code class="ltr">WARN</code>، و<strong>24</strong> سطر <code class="ltr">ERROR</code>. نحسب الآن <strong>نسبة الأخطاء</strong> (<span class="ltr">Taux d'erreur</span>) خطوة بخطوة.</p>
+
+    <h3>الحساب الموضوع (Calcul posé)</h3>
+    <pre>العدد الكلي للأحداث = 140 + 36 + 24 = 200 حدث
+نسبة الأخطاء (%) = (عدد الأخطاء ÷ العدد الكلي) × 100
+نسبة الأخطاء (%) = (24 ÷ 200) × 100
+                 = 0.12 × 100
+                 = 12%</pre>
+
+    <h3>جدول التحليل خطوة بخطوة</h3>
+    <table class="tbl-purple">
+      <thead>
+        <tr>
+          <th>مستوى الخطورة</th>
+          <th>العدد</th>
+          <th>العملية الحسابية</th>
+          <th>النسبة العشرية</th>
+          <th>النسبة المئوية</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="ltr">INFO</span></td>
+          <td>140</td>
+          <td><span class="ltr">140 ÷ 200</span></td>
+          <td><span class="ltr">0.70</span></td>
+          <td><span class="ltr">70%</span></td>
+        </tr>
+        <tr>
+          <td><span class="ltr">WARN</span></td>
+          <td>36</td>
+          <td><span class="ltr">36 ÷ 200</span></td>
+          <td><span class="ltr">0.18</span></td>
+          <td><span class="ltr">18%</span></td>
+        </tr>
+        <tr>
+          <td><span class="ltr">ERROR</span></td>
+          <td>24</td>
+          <td><span class="ltr">24 ÷ 200</span></td>
+          <td><span class="ltr">0.12</span></td>
+          <td><span class="ltr">12%</span></td>
+        </tr>
+        <tr>
+          <th>المجموع</th>
+          <th>200</th>
+          <th><span class="ltr">200 ÷ 200</span></th>
+          <th><span class="ltr">1.00</span></th>
+          <th><span class="ltr">100%</span></th>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="ok">
+      <strong>التحقق من النتيجة:</strong> مجموع النسب المئوية يساوي <code class="ltr">70% + 18% + 12% = 100%</code>، ومجموع الأعداد يساوي <code class="ltr">200</code>. إذن التحليل الإحصائي صحيح.
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="sec5" class="sec-red">
+    <h2 class="sec-title"><span class="badge">5</span>الأخطاء الشائعة في استغلال السجلات</h2>
+
+    <div class="warn">
+      <strong>الخطأ 1 — إهمال الطابع الزمني الموحّد:</strong> تسجيل أحداث بدون تاريخ أو بتوقيت مختلف بين الخوادم يجعل من المستحيل ترتيب الوقائع بدقّة ومعرفة السبب الأول للعطل.
+    </div>
+    <div class="warn">
+      <strong>الخطأ 2 — تسجيل كلمات المرور أو البيانات الحساسة:</strong> كتابة كلمات المرور أو أرقام البطاقات داخل ملف السجل يعرّض أمن النظام للاختراق عند قراءة الملف من طرف غير مصرّح له.
+    </div>
+    <div class="warn">
+      <strong>الخطأ 3 — ترك الملف يكبر بلا حدود (دون تدوير):</strong> عدم تفعيل آلية <span class="ltr">Rotation</span> قد يؤدي إلى امتلاء القرص الصلب وتوقّف النظام عن العمل بالكامل.
+    </div>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="sec6" class="sec-teal">
+    <h2 class="sec-title"><span class="badge">6</span>جدول ملخّص نهائي</h2>
+
+    <table class="tbl-teal">
+      <thead>
+        <tr>
+          <th>المرحلة</th>
+          <th>الهدف الأساسي</th>
+          <th>أفضل ممارسة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>إنشاء السجل</strong></td>
+          <td class="right">توثيق كل حدث بمعلومات واضحة</td>
+          <td class="right">صيغة موحّدة: وقت + مستوى + مصدر + رسالة</td>
+        </tr>
+        <tr>
+          <td><strong>إدارة الملف</strong></td>
+          <td class="right">الحفاظ على مساحة القرص والأمان</td>
+          <td class="right">تدوير دوري (<span class="ltr">Rotation</span>) + حماية الصلاحيات</td>
+        </tr>
+        <tr>
+          <td><strong>قراءة وتحليل السجل</strong></td>
+          <td class="right">تشخيص الأعطال ومراقبة الأداء</td>
+          <td class="right">التصفية حسب المستوى والوقت والمصدر</td>
+        </tr>
+        <tr>
+          <td><strong>التحقق الإحصائي</strong></td>
+          <td class="right">قياس جودة واستقرار النظام</td>
+          <td class="right">حساب نسبة الأخطاء ومقارنتها بالعتبة المسموح بها</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="sec7" class="sec-pink">
+    <h2 class="sec-title"><span class="badge">7</span>تمارين تطبيقية محلولة</h2>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 1: تحديد عناصر سطر السجل</div>
+      <p>إليك السطر التالي: <code class="ltr">[2026-12-24 11:20:05] [ERROR] [Network] Failed to reach gateway</code>. استخرج: الطابع الزمني، مستوى الخطورة، المصدر، والرسالة.</p>
+      <div class="sol">
+        <strong>الحل:</strong> الطابع الزمني: <code class="ltr">2026-12-24 11:20:05</code> | المستوى: <code class="ltr">ERROR</code> | المصدر: <code class="ltr">Network</code> | الرسالة: <code class="ltr">Failed to reach gateway</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 2: حساب نسبة التحذيرات</div>
+      <p>سجّل خادم <strong>500</strong> حدث خلال ساعة واحدة، من بينها <strong>45</strong> تحذيرًا (<code class="ltr">WARN</code>). احسب نسبة التحذيرات المئوية.</p>
+      <div class="sol">
+        <strong>الحل:</strong> النسبة = <code class="ltr">(45 ÷ 500) × 100 = 0.09 × 100 = 9%</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 3: اختيار أمر التصفية</div>
+      <p>لديك ملف <code class="ltr">system.log</code> في نظام Linux وتريد استخراج الأسطر الخاصة بقاعدة البيانات <code class="ltr">[DB]</code> فقط. ما الأمر المناسب؟</p>
+      <div class="sol">
+        <strong>الحل:</strong> نستخدم الأمر: <code class="ltr">grep "[DB]" system.log</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 4: تقدير حجم التخزين</div>
+      <p>إذا كان التطبيق ينشئ ملف سجل بحجم <strong>2 MB</strong> يوميًا، فكم سيكون حجم السجلات المتراكمة بعد <strong>30</strong> يومًا بدون تدوير أو حذف؟</p>
+      <div class="sol">
+        <strong>الحل:</strong> الحجم الكلي = <code class="ltr">2 MB × 30 = 60 MB</code>.
+      </div>
+    </div>
+
+    <div class="exo-card" style="border-right-color:#334155;">
+      <div class="exo-title" style="color:#334155;">تمرين إضافي (صحيح / خطأ)</div>
+      <p>1) يُنصح بكتابة كلمات المرور داخل سجل الأحداث لتسهيل المراقبة. &nbsp; 2) تدوير السجلات يمنع امتلاء القرص الصلب.</p>
+      <div class="sol">
+        <strong>الحل:</strong> 1) <strong>خطأ</strong> (خطر أمني كبير). &nbsp; 2) <strong>صحيح</strong> (يؤرشف الملف القديم ويبدأ ملفًا جديدًا).
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    صفحة تعليمية مستقلة — <strong>جاهزة للطباعة أو الحفظ بصيغة PDF</strong> (prête à imprimer en PDF).
+  </footer>
+
+</div>
+</body>
+</html>

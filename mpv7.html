@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تحرير تقارير الأنشطة — Rédaction des rapports d'activités</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --green: #15803d;
+      --orange: #c2410c;
+      --purple: #6d28d9;
+      --blue: #1d4ed8;
+      --red: #b91c1c;
+      --teal: #0f766e;
+      --pink: #be185d;
+      --slate: #334155;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+      font-size: 16px;
+      line-height: 1.75;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    /* Animations CSS obligatoires */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes heroShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes flowDash {
+      from { stroke-dashoffset: 36; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    @keyframes ringExpand {
+      0% {
+        r: 7;
+        opacity: 0.85;
+      }
+      100% {
+        r: 22;
+        opacity: 0;
+      }
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(220%); }
+    }
+
+    /* Bouton fixe d'impression */
+    .print-btn {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      z-index: 999;
+      background: #0f172a;
+      color: #ffffff;
+      border: 2px solid #38bdf8;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .print-btn:hover {
+      background: #1d4ed8;
+      transform: translateY(-2px);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0f172a, #1d4ed8, #0284c7, #1e3a8a);
+      background-size: 200% 200%;
+      animation: heroShift 10s ease infinite, fadeInUp 0.7s ease both;
+      color: #ffffff;
+      padding: 58px 24px 48px;
+      text-align: center;
+      border-bottom: 5px solid #38bdf8;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+      animation: shimmer 5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      animation: floatY 3.6s ease-in-out infinite;
+    }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 4.2vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .hero .subtitle {
+      margin: 0 auto 24px;
+      max-width: 740px;
+      font-size: 1.15rem;
+      color: #e0f2fe;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .chip {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      color: #f0f9ff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1020px;
+      margin: 28px auto 48px;
+      padding: 0 18px;
+    }
+
+    /* TOC */
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 30px;
+      animation: fadeInUp 0.75s ease both;
+    }
+
+    .toc-title {
+      margin: 0 0 14px;
+      font-size: 1.25rem;
+      color: var(--blue);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px 18px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .toc-grid a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .toc-grid a:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      transform: translateX(-3px);
+    }
+
+    .toc-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    /* Sections */
+    section.lesson-sec {
+      --sec-color: var(--blue);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+      animation: fadeInUp 0.8s ease both;
+    }
+
+    section.sec-green  { --sec-color: var(--green); }
+    section.sec-orange { --sec-color: var(--orange); }
+    section.sec-purple { --sec-color: var(--purple); }
+    section.sec-blue   { --sec-color: var(--blue); }
+    section.sec-red    { --sec-color: var(--red); }
+    section.sec-teal   { --sec-color: var(--teal); }
+    section.sec-pink   { --sec-color: var(--pink); }
+    section.sec-slate  { --sec-color: var(--slate); }
+
+    section.lesson-sec h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 18px;
+      padding-bottom: 12px;
+      font-size: 1.55rem;
+      color: var(--sec-color);
+      border-bottom: 3px solid var(--sec-color);
+    }
+
+    .sec-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--sec-color);
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    section.lesson-sec h3 {
+      margin: 22px 0 10px;
+      padding-right: 12px;
+      border-right: 5px solid var(--sec-color);
+      color: #0f172a;
+      font-size: 1.22rem;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 auto;
+      font-size: 0.96rem;
+      text-align: center;
+    }
+
+    thead th {
+      background: var(--sec-color);
+      color: #ffffff;
+      padding: 11px 12px;
+      border: 1px solid var(--sec-color);
+      font-weight: 700;
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    /* Callout boxes */
+    .box, .warn, .ok {
+      border-radius: 12px;
+      padding: 15px 18px;
+      margin: 16px 0;
+      border-right: 6px solid;
+    }
+
+    .box {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1e3a8a;
+    }
+
+    .warn {
+      background: #fefce8;
+      border-color: #eab308;
+      color: #713f12;
+    }
+
+    .ok {
+      background: #f0fdf4;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .box strong, .warn strong, .ok strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1.03rem;
+    }
+
+    /* LTR code */
+    code.ltr {
+      direction: ltr;
+      unicode-bidi: embed;
+      display: inline-block;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.9em;
+    }
+
+    pre {
+      direction: ltr;
+      unicode-bidi: embed;
+      text-align: left;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: 16px 18px;
+      border-radius: 12px;
+      border-right: 6px solid var(--sec-color);
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      margin: 16px 0;
+    }
+
+    /* SVG containers */
+    .svg-wrap {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 18px 0;
+      text-align: center;
+    }
+
+    .svg-wrap svg {
+      max-width: 640px;
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .svg-caption {
+      margin-top: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .flow-line {
+      stroke-dasharray: 10 8;
+      animation: flowDash 1.4s linear infinite;
+    }
+
+    .flow-line.slow {
+      animation-duration: 2.6s;
+    }
+
+    .flow-line.fast {
+      animation-duration: 0.85s;
+    }
+
+    .pulse-node {
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    .radar-ring {
+      animation: ringExpand 2.2s ease-out infinite;
+    }
+
+    /* Exercises */
+    .exo-card {
+      background: #ffffff;
+      border: 2px solid var(--sec-color);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+
+    .exo-title {
+      font-weight: 800;
+      color: var(--sec-color);
+      margin-bottom: 8px;
+      font-size: 1.08rem;
+    }
+
+    .sol {
+      background: #f0fdf4;
+      border: 1px dashed #16a34a;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-top: 12px;
+      color: #14532d;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 24px 16px 40px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Responsive Mobile */
+    @media (max-width: 640px) {
+      body { font-size: 15px; }
+      section.lesson-sec { padding: 20px 16px; }
+      .print-btn {
+        top: 10px;
+        left: 10px;
+        padding: 8px 13px;
+        font-size: 0.85rem;
+      }
+      section.lesson-sec h2 { font-size: 1.28rem; }
+    }
+
+    /* Impression / PDF */
+    @page {
+      margin: 1.4cm;
+      size: A4 portrait;
+    }
+
+    @media print {
+      .print-btn {
+        display: none !important;
+      }
+
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        font-size: 12px !important;
+        line-height: 1.55 !important;
+      }
+
+      .hero {
+        background: #1d4ed8 !important;
+        background-image: none !important;
+        padding: 26px 18px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .hero::after {
+        display: none !important;
+      }
+
+      .container {
+        margin: 14px auto !important;
+        padding: 0 !important;
+      }
+
+      section.lesson-sec {
+        box-shadow: none !important;
+        padding: 16px 18px !important;
+        margin-bottom: 16px !important;
+      }
+
+      h2, h3 {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      table { font-size: 11px !important; }
+      pre { font-size: 11px !important; }
+      .box, .warn, .ok { font-size: 11.5px !important; }
+      .exo-card { font-size: 11.5px !important; }
+
+      h2, thead th, .sec-badge, .box, .warn, .ok, pre, svg, .table-wrap, .svg-wrap {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button type="button" class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">
+        <span class="live-dot"></span>
+        <span>درس تطبيقي في الصيانة والدعم التقني — المحور 7.1</span>
+      </div>
+      <h1>تحرير تقارير الأنشطة</h1>
+      <p class="subtitle">Rédaction des rapports d'activités — صياغة وثائق المتابعة التقنية بدقة وربطها بسجل الأحداث وتحديث سجل التدخلات</p>
+      <div class="chips">
+        <span class="chip">الأهداف الأدائية</span>
+        <span class="chip">سجل الأحداث (Journal d'événements)</span>
+        <span class="chip">تقرير النشاط (Rapport d'activité)</span>
+        <span class="chip">سجل التدخلات (Journal d'interventions)</span>
+        <span class="chip">جاهز للطباعة PDF</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="toc" aria-label="فهرس الدرس">
+      <h2 class="toc-title">📑 جدول المحتويات (Table des matières)</h2>
+      <ul class="toc-grid">
+        <li><a href="#sec-bases"><span class="toc-num">1</span> تذكير بالمفاهيم والمصطلحات الأساسية</a></li>
+        <li><a href="#sec-architecture"><span class="toc-num">2</span> البنية العامة لمنظومة التوثيق التقني</a></li>
+        <li><a href="#sec-rapport"><span class="toc-num">3</span> تحرير تقرير نشاط مرتبط بسجل الأحداث</a></li>
+        <li><a href="#sec-flux"><span class="toc-num">4</span> تدفق المعالجة خطوة بخطوة (من الحدث إلى التقرير)</a></li>
+        <li><a href="#sec-journal-int"><span class="toc-num">5</span> تحديث سجل التدخلات وحساب المؤشرات</a></li>
+        <li><a href="#sec-comparatif"><span class="toc-num">6</span> مقارنة بين وثائق المتابعة التقنية</a></li>
+        <li><a href="#sec-erreurs"><span class="toc-num">7</span> الأخطاء الشائعة وفخاخ التوثيق</a></li>
+        <li><a href="#sec-recap"><span class="toc-num">8</span> الجدول التلخيصي والتمارين المصححة</a></li>
+      </ul>
+    </nav>
+
+    <!-- Section 1: Vert -->
+    <section id="sec-bases" class="lesson-sec sec-green">
+      <h2><span class="sec-badge">1</span> تذكير بالمفاهيم والمصطلحات الأساسية</h2>
+      <p>الهدف الأدائي (Objectif de performance) الأساسي في هذا الدرس هو <strong>تحرير وثائق المتابعة التقنية بدقة</strong> بحيث يمكن لأي مهندس أو تقني فهم ما حدث، ومتى حدث، وكيف تم حله، دون غموض أو تأويل.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المصطلح العربي</th>
+              <th>المقابل الفرنسي / الإنجليزي</th>
+              <th>التعريف المختصر</th>
+              <th>الدور في المتابعة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>سجل الأحداث</td>
+              <td><code class="ltr">Journal d'événements / Event Log</code></td>
+              <td>ملف يسجل تلقائياً أو يدوياً الوقائع والرسائل والرموز في النظام.</td>
+              <td>مصدر الأدلة الزمنية والأرقام المرجعية.</td>
+            </tr>
+            <tr>
+              <td>تقرير النشاط</td>
+              <td><code class="ltr">Rapport d'activité</code></td>
+              <td>وثيقة تحليلية تلخص العمليات المنجزة خلال فترة محددة.</td>
+              <td>أداة تواصل مع الإدارة والفريق التقني.</td>
+            </tr>
+            <tr>
+              <td>سجل التدخلات</td>
+              <td><code class="ltr">Journal d'interventions</code></td>
+              <td>جدول متابعة يوثق كل عملية صيانة أو إصلاح وتكلفتها ومدتها.</td>
+              <td>إثبات الإنجاز وحساب مؤشرات الأداء.</td>
+            </tr>
+            <tr>
+              <td>معرّف الحدث</td>
+              <td><code class="ltr">Event ID / Code d'erreur</code></td>
+              <td>رمز عددي أو نصي يميز نوع الخلل أو التنبيه بدقة.</td>
+              <td>تسريع البحث والمقارنة بين الأعطال.</td>
+            </tr>
+            <tr>
+              <td>الزمن الكلي للتوقف</td>
+              <td><code class="ltr">Downtime / MTTR</code></td>
+              <td>المدة الفاصلة بين اكتشاف العطل واستعادة الخدمة.</td>
+              <td>قياس سرعة الاستجابة وجودة الخدمة.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <strong>قاعدة ذهبية (Règle d'or):</strong>
+        لا يُكتب تقرير نشاط من الذاكرة فقط؛ يجب أن يستند كل رقم أو توقيت أو رمز خطأ إلى قيد فعلي في <code class="ltr">Event Log</code> أو تذكرة دعم (<code class="ltr">Ticket</code>).
+      </div>
+    </section>
+
+    <!-- Section 2: Bleu -->
+    <section id="sec-architecture" class="lesson-sec sec-blue">
+      <h2><span class="sec-badge">2</span> البنية العامة لمنظومة التوثيق التقني</h2>
+      <p>تعمل وثائق المتابعة التقنية ضمن دورة متكاملة: يلتقط النظام <strong>الأحداث</strong>، ويستخرج التقني <strong>تقرير النشاط</strong>، ثم يحدّث <strong>سجل التدخلات</strong> لضمان قابلية التدقيق (<code class="ltr">Auditability</code>).</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 250" role="img" aria-label="مخطط عام لمنظومة التوثيق التقني يربط سجل الأحداث بتقرير النشاط وسجل التدخلات">
+          <defs>
+            <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+            </marker>
+          </defs>
+
+          <!-- Zone 1: Event Log -->
+          <rect x="25" y="45" width="175" height="110" rx="14" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>
+          <text x="112" y="82" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e3a8a">سجل الأحداث</text>
+          <text x="112" y="106" text-anchor="middle" font-size="12" fill="#334155">Event Log (ID 1001)</text>
+          <circle cx="52" cy="134" r="6" fill="#22c55e" class="pulse-node"/>
+          <circle cx="52" cy="134" r="7" fill="none" stroke="#22c55e" stroke-width="2" class="radar-ring"/>
+          <text x="120" y="139" text-anchor="middle" font-size="11" fill="#0f172a">التقاط مباشر</text>
+
+          <!-- Liaison 1 -> 2 -->
+          <line x1="200" y1="100" x2="255" y2="100" stroke="#1d4ed8" stroke-width="3" class="flow-line" marker-end="url(#arrowBlue)"/>
+          <circle r="5" fill="#f97316">
+            <animateMotion dur="2s" repeatCount="indefinite" begin="0s" path="M 200 100 L 255 100"/>
+          </circle>
+          <circle r="5" fill="#f97316">
+            <animateMotion dur="2s" repeatCount="indefinite" begin="0.6s" path="M 200 100 L 255 100"/>
+          </circle>
+
+          <!-- Zone 2: Rapport d'activité -->
+          <rect x="258" y="45" width="180" height="110" rx="14" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5"/>
+          <text x="348" y="82" text-anchor="middle" font-size="15" font-weight="bold" fill="#14532d">تقرير النشاط</text>
+          <text x="348" y="106" text-anchor="middle" font-size="12" fill="#334155">Rapport d'activité</text>
+          <text x="348" y="134" text-anchor="middle" font-size="11" fill="#15803d">تحليل + أسباب + توصيات</text>
+
+          <!-- Liaison 2 -> 3 -->
+          <line x1="438" y1="100" x2="492" y2="100" stroke="#0f766e" stroke-width="3" class="flow-line fast" marker-end="url(#arrowBlue)"/>
+          <circle r="5" fill="#10b981">
+            <animateMotion dur="2s" repeatCount="indefinite" begin="0.2s" path="M 438 100 L 492 100"/>
+          </circle>
+          <circle r="5" fill="#10b981">
+            <animateMotion dur="2s" repeatCount="indefinite" begin="1.2s" path="M 438 100 L 492 100"/>
+          </circle>
+
+          <!-- Zone 3: Journal d'interventions -->
+          <rect x="495" y="45" width="125" height="110" rx="14" fill="#faf5ff" stroke="#6d28d9" stroke-width="2.5"/>
+          <text x="557" y="82" text-anchor="middle" font-size="14" font-weight="bold" fill="#4c1d95">سجل التدخلات</text>
+          <text x="557" y="106" text-anchor="middle" font-size="11" fill="#334155">Interventions</text>
+          <text x="557" y="134" text-anchor="middle" font-size="11" fill="#6d28d9">المدة + الحالة</text>
+
+          <!-- Boucle retour -->
+          <path d="M 557 155 L 557 205 L 112 205 L 112 162" fill="none" stroke="#64748b" stroke-width="2.2" class="flow-line slow" marker-end="url(#arrowBlue)"/>
+          <text x="335" y="226" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">مراجعة دورية وتدقيق الأرشيف (Archive &amp; Audit)</text>
+        </svg>
+        <div class="svg-caption">شكل 1: البنية العامة لمنظومة التوثيق التقني والترابط بين السجلات الثلاثة</div>
+      </div>
+    </section>
+
+    <!-- Section 3: Violet -->
+    <section id="sec-rapport" class="lesson-sec sec-purple">
+      <h2><span class="sec-badge">3</span> تحرير تقرير نشاط مرتبط بسجل الأحداث</h2>
+
+      <h3>القاعدة المنهجية</h3>
+      <p>لربط تقرير النشاط بسجل الأحداث بدقة، يجب تضمين <strong>الختم الزمني</strong> (<code class="ltr">Timestamp</code>)، و<strong>معرّف الحدث</strong> (<code class="ltr">Event ID</code>)، و<strong>المصدر</strong> (<code class="ltr">Source</code>)، ثم ربطها بالإجراء المتخذ والنتيجة النهائية.</p>
+
+      <h3>مثال تطبيقي مفصل</h3>
+      <p>خلال يوم <strong>2026-12-24</strong>، ظهرت رسائل انقطاع خدمة الطباعة الشبكية على الخادم <code class="ltr">SRV-PRINT-01</code> وفق القيود التالية في سجل الأحداث:</p>
+
+      <pre>[2026-12-24 08:15:00] ID=4012 | Source=PrintService | Level=ERROR | Spooler stopped unexpectedly
+[2026-12-24 08:22:00] ID=1001 | Source=ServiceControl | Level=INFO  | Service PrintService restarted
+[2026-12-24 08:25:00] ID=4015 | Source=PrintService | Level=WARN  | Queue cleared (3 stuck jobs)</pre>
+
+      <h3>التحقق وحساب المدة (حساب موضوعي + جدول خطوة بخطوة)</h3>
+      <p>الحساب الموضوعي لمدة التوقف: <code class="ltr">08:25 - 08:15 = 10 minutes</code> (أي <code class="ltr">0.167 h</code> تقريباً، أو <code class="ltr">10</code> دقائق فعلية).</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الخطوة</th>
+              <th>التوقيت</th>
+              <th>الحدث المرجعي</th>
+              <th>العملية المنفذة</th>
+              <th>المدة التراكمية</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><code class="ltr">08:15</code></td>
+              <td><code class="ltr">ID 4012</code></td>
+              <td>توقف خدمة الطباعة وتسجيل الخطأ.</td>
+              <td>0 دقيقة</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><code class="ltr">08:22</code></td>
+              <td><code class="ltr">ID 1001</code></td>
+              <td>إعادة تشغيل الخدمة بعد 7 دقائق.</td>
+              <td>7 دقائق</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><code class="ltr">08:25</code></td>
+              <td><code class="ltr">ID 4015</code></td>
+              <td>تفريغ 3 مهام عالقة والتحقق من الطباعة.</td>
+              <td>10 دقائق</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ok">
+        <strong>نتيجة التحقق:</strong>
+        تم ربط التقرير بـ 3 أحداث موثقة، والمدة الإجمالية للتوقف تساوي <strong>10 دقائق</strong> (عشرياً: <code class="ltr">0.17</code> ساعة)، والحالة النهائية: <strong>مُحلول ومُتحقق منه</strong>.
+      </div>
+    </section>
+
+    <!-- Section 4: Orange -->
+    <section id="sec-flux" class="lesson-sec sec-orange">
+      <h2><span class="sec-badge">4</span> تدفق المعالجة خطوة بخطوة (من الحدث إلى التقرير)</h2>
+      <p>يمر كل حدث تقني بأربع مراحل متسلسلة قبل أن يصبح فقرة معتمدة في تقرير النشاط الرسمي.</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 210" role="img" aria-label="مخطط تدفق المعالجة خطوة بخطوة من اكتشاف الحدث إلى اعتماد التقرير">
+          <defs>
+            <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#c2410c"/>
+            </marker>
+          </defs>
+
+          <!-- Step 1 -->
+          <rect x="18" y="55" width="130" height="80" rx="12" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+          <text x="83" y="88" text-anchor="middle" font-size="13" font-weight="bold" fill="#9a3412">1. التصدير</text>
+          <text x="83" y="112" text-anchor="middle" font-size="11" fill="#431407">CSV / Evtx</text>
+
+          <!-- Step 2 -->
+          <rect x="182" y="55" width="130" height="80" rx="12" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+          <text x="247" y="88" text-anchor="middle" font-size="13" font-weight="bold" fill="#9a3412">2. التصفية</text>
+          <text x="247" y="112" text-anchor="middle" font-size="11" fill="#431407">Error / Warn</text>
+
+          <!-- Step 3 -->
+          <rect x="346" y="55" width="130" height="80" rx="12" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+          <text x="411" y="88" text-anchor="middle" font-size="13" font-weight="bold" fill="#9a3412">3. الربط</text>
+          <text x="411" y="112" text-anchor="middle" font-size="11" fill="#431407">ID + Ticket</text>
+
+          <!-- Step 4 -->
+          <rect x="510" y="55" width="112" height="80" rx="12" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
+          <text x="566" y="88" text-anchor="middle" font-size="13" font-weight="bold" fill="#78350f">4. الاعتماد</text>
+          <text x="566" y="112" text-anchor="middle" font-size="11" fill="#78350f">PDF / سجل</text>
+
+          <!-- Flow lines + animated packets -->
+          <line x1="148" y1="95" x2="180" y2="95" stroke="#c2410c" stroke-width="2.5" class="flow-line" marker-end="url(#arrowOrange)"/>
+          <line x1="312" y1="95" x2="344" y2="95" stroke="#c2410c" stroke-width="2.5" class="flow-line" marker-end="url(#arrowOrange)"/>
+          <line x1="476" y1="95" x2="508" y2="95" stroke="#c2410c" stroke-width="2.5" class="flow-line" marker-end="url(#arrowOrange)"/>
+
+          <circle r="5" fill="#ea580c">
+            <animateMotion dur="2s" repeatCount="indefinite" begin="0s" path="M 148 95 L 180 95"/>
+          </circle>
+          <circle r="5" fill="#ea580c">
+            <animateMotion dur="2s" repeatCount="indefinite" begin="0.6s" path="M 312 95 L 344 95"/>
+          </circle>
+          <circle r="5" fill="#ea580c">
+            <animateMotion dur="2s" repeatCount="indefinite" begin="1.2s" path="M 476 95 L 508 95"/>
+          </circle>
+
+          <text x="320" y="178" text-anchor="middle" font-size="12" fill="#7c2d12">كل حزمة تمثل قيداً موثقاً ينتقل من الخام إلى التقرير النهائي</text>
+        </svg>
+        <div class="svg-caption">شكل 2: تدفق معالجة سجلات الأحداث وتحويلها إلى تقرير نشاط معتمد</div>
+      </div>
+    </section>
+
+    <!-- Section 5: Teal -->
+    <section id="sec-journal-int" class="lesson-sec sec-teal">
+      <h2><span class="sec-badge">5</span> تحديث سجل التدخلات وحساب المؤشرات</h2>
+
+      <h3>قاعدة التحديث</h3>
+      <p>عند إغلاق أي تدخل تقني، يُضاف سطر جديد في <strong>سجل التدخلات</strong> يتضمن: التاريخ، رقم التذكرة، الجهاز، المرجع في سجل الأحداث، الوصف، المدة بالدقائق، والحالة.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>التذكرة</th>
+              <th>المعدات</th>
+              <th>مرجع الحدث</th>
+              <th>المدة (دقيقة)</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="ltr">2026-12-24</code></td>
+              <td><code class="ltr">TCK-901</code></td>
+              <td><code class="ltr">SRV-PRINT-01</code></td>
+              <td><code class="ltr">ID 4012</code></td>
+              <td>10</td>
+              <td>مغلق</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">2026-12-24</code></td>
+              <td><code class="ltr">TCK-902</code></td>
+              <td><code class="ltr">SW-CORE-02</code></td>
+              <td><code class="ltr">ID 2104</code></td>
+              <td>20</td>
+              <td>مغلق</td>
+            </tr>
+            <tr>
+              <td><code class="ltr">2026-12-24</code></td>
+              <td><code class="ltr">TCK-903</code></td>
+              <td><code class="ltr">PC-COMPTA-04</code></td>
+              <td><code class="ltr">ID 7001</code></td>
+              <td>15</td>
+              <td>مغلق</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>حساب متوسط زمن الإصلاح (<code class="ltr">MTTR</code>)</h3>
+      <pre>Total_Duration = 10 + 20 + 15 = 45 minutes
+MTTR = 45 / 3 = 15 minutes (0.25 h)</pre>
+
+      <div class="ok">
+        <strong>التحقق العددي:</strong>
+        مجموع الدقائق هو <strong>45 دقيقة</strong> على 3 تدخلات، إذن <code class="ltr">MTTR = 15</code> دقيقة (أي ربع ساعة <code class="ltr">0.25</code> بالعشري).
+      </div>
+    </section>
+
+    <!-- Section 6: Pink -->
+    <section id="sec-comparatif" class="lesson-sec sec-pink">
+      <h2><span class="sec-badge">6</span> مقارنة بين وثائق المتابعة التقنية</h2>
+      <p>يوضح المخطط والجدول أدناه الفروق الجوهرية بين سجل الأحداث وتقرير النشاط وسجل التدخلات لتفادي الخلط بينها.</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 220" role="img" aria-label="مخطط مقارن بين سجل الأحداث وتقرير النشاط وسجل التدخلات">
+          <!-- Column 1 -->
+          <rect x="25" y="25" width="180" height="165" rx="12" fill="#fdf2f8" stroke="#be185d" stroke-width="2"/>
+          <text x="115" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#831843">سجل الأحداث</text>
+          <text x="115" y="85" text-anchor="middle" font-size="12" fill="#334155">آلي / تفصيلي جداً</text>
+          <text x="115" y="112" text-anchor="middle" font-size="12" fill="#334155">حجم بيانات مرتفع</text>
+          <text x="115" y="139" text-anchor="middle" font-size="12" fill="#334155">أدلة خام + رموز</text>
+          <circle cx="115" cy="168" r="6" fill="#be185d" class="pulse-node"/>
+
+          <!-- Column 2 -->
+          <rect x="230" y="25" width="180" height="165" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="320" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">تقرير النشاط</text>
+          <text x="320" y="85" text-anchor="middle" font-size="12" fill="#334155">تحليلي / دوري</text>
+          <text x="320" y="112" text-anchor="middle" font-size="12" fill="#334155">ملخص موجز وواضح</text>
+          <text x="320" y="139" text-anchor="middle" font-size="12" fill="#334155">أسباب + توصيات</text>
+          <circle cx="320" cy="168" r="6" fill="#1d4ed8" class="pulse-node"/>
+
+          <!-- Column 3 -->
+          <rect x="435" y="25" width="180" height="165" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+          <text x="525" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">سجل التدخلات</text>
+          <text x="525" y="85" text-anchor="middle" font-size="12" fill="#334155">يدوي / إجرائي</text>
+          <text x="525" y="112" text-anchor="middle" font-size="12" fill="#334155">جدول تتبع مستمر</text>
+          <text x="525" y="139" text-anchor="middle" font-size="12" fill="#334155">مدد + حالة الإغلاق</text>
+          <circle cx="525" cy="168" r="6" fill="#15803d" class="pulse-node"/>
+        </svg>
+        <div class="svg-caption">شكل 3: مقارنة بصرية بين خصائص وثائق المتابعة التقنية الثلاث</div>
+      </div>
+    </section>
+
+    <!-- Section 7: Red -->
+    <section id="sec-erreurs" class="lesson-sec sec-red">
+      <h2><span class="sec-badge">7</span> الأخطاء الشائعة</h2>
+
+      <div class="warn">
+        <strong>الفخ 1: كتابة التقرير دون رقم الحدث (<code class="ltr">Event ID</code>) أو التوقيت</strong>
+        عبارة مثل «تعطلت الشبكة صباحاً» لا تسمح بالتحقق. يجب دائماً ذكر التاريخ والساعة والرمز المرجعي.
+      </div>
+
+      <div class="warn">
+        <strong>الفخ 2: الخلط بين الدقائق والساعات العشرية في الحساب</strong>
+        30 دقيقة تساوي <code class="ltr">0.5</code> ساعة وليس <code class="ltr">0.3</code> ساعة. احسب أولاً بالدقائق ثم حوّل إلى ساعات عند الحاجة.
+      </div>
+
+      <div class="warn">
+        <strong>الفخ 3: إغلاق التدخل في السجل دون تحديث حالة التذكرة</strong>
+        ترك التذكرة مفتوحة رغم تسجيل «مغلق» في سجل التدخلات يسبب تناقضاً أثناء التدقيق التقني.
+      </div>
+    </section>
+
+    <!-- Section 8: Slate -->
+    <section id="sec-recap" class="lesson-sec sec-slate">
+      <h2><span class="sec-badge">8</span> الجدول التلخيصي والتمارين المصححة</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>العنصر</th>
+              <th>المعيار المطلوب</th>
+              <th>مثال عملي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>الربط بسجل الأحداث</td>
+              <td>ذكر <code class="ltr">ID</code> + الزمن + المصدر</td>
+              <td><code class="ltr">[08:15] ID 4012 PrintService</code></td>
+            </tr>
+            <tr>
+              <td>تحديث سجل التدخلات</td>
+              <td>إضافة سطر كامل عند الإغلاق</td>
+              <td><code class="ltr">TCK-901 | 10 min | Fermé</code></td>
+            </tr>
+            <tr>
+              <td>المؤشر الأساسي</td>
+              <td>حساب <code class="ltr">MTTR</code> بدقة</td>
+              <td><code class="ltr">45 / 3 = 15 min</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">تمرين 1: ربط حدث بتقرير</div>
+        <p>سجل النظام <code class="ltr">ID 2104</code> عند <code class="ltr">14:00</code> وتمت الاستعادة عند <code class="ltr">14:20</code>. ما مدة التوقف بالدقائق وبالساعات العشرية؟</p>
+        <div class="sol"><strong>الحل:</strong> المدة = <strong>20 دقيقة</strong>، وبالساعات العشرية: <code class="ltr">20 / 60 = 0.33 h</code>.</div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">تمرين 2: حساب <code class="ltr">MTTR</code></div>
+        <p>أربع تدخلات استغرقت: 12، 18، 24، و6 دقائق. احسب المتوسط.</p>
+        <div class="sol"><strong>الحل:</strong> المجموع = 60 دقيقة، إذن <code class="ltr">MTTR = 60 / 4 = 15 minutes</code> (0.25 ساعة).</div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">تمرين 3: صياغة سطر في سجل التدخلات</div>
+        <p>اكتب سطراً مختصراً لتدخل <code class="ltr">TCK-505</code> على الخادم <code class="ltr">SRV-DB</code> مرتبط بالحدث <code class="ltr">ID 1209</code> لمدة 30 دقيقة.</p>
+        <div class="sol"><strong>الحل:</strong> <code class="ltr">2026-12-24 | TCK-505 | SRV-DB | ID 1209 | 30 min | Fermé</code>.</div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">تمرين 4: اختيار الوثيقة المناسبة</div>
+        <p>أي وثيقة تُستخدم لحساب عدد الأعطال الشهرية وتقديم توصيات للإدارة؟</p>
+        <div class="sol"><strong>الحل:</strong> <strong>تقرير النشاط</strong> (<code class="ltr">Rapport d'activité</code>) المدعوم ببيانات السجلين.</div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">تمرين إضافي (صح / خطأ):</div>
+        <p>يمكن حذف سجل الأحداث الخام فور كتابة تقرير النشاط لأن التقرير يغني عنه.</p>
+        <div class="sol"><strong>الحل:</strong> <strong>خطأ</strong> — يجب حفظ السجل الخام وفق سياسة الأرشفة والتدقيق.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    صفحة تعليمية مستقلة جاهزة للطباعة وحفظ PDF — درس «تحرير تقارير الأنشطة» (7.1).
+  </footer>
+
+</body>
+</html>

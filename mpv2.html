@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التنظيف المنطقي وتحسين أداء النظام - درس معلوماتي شامل</title>
+<style>
+  :root {
+    --c-blue: #1d4ed8;
+    --c-green: #059669;
+    --c-orange: #ea580c;
+    --c-purple: #7c3aed;
+    --c-red: #dc2626;
+    --c-teal: #0d9488;
+    --c-pink: #db2777;
+    --c-slate: #334155;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #0f172a);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(29, 78, 216, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(29, 78, 216, 0.45);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -36; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.9; }
+    100% { r: 22; opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+  .flow-line.slow { animation-duration: 2.2s; }
+  .flow-line.fast { animation-duration: 0.7s; }
+  .pulse-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+  .ring-expand { animation: ringExpand 2s ease-out infinite; }
+  .float-y { animation: floatY 3s ease-in-out infinite; }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #0f172a, #1d4ed8, #0284c7, #1e3a8a);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.6s ease both;
+    color: #fff;
+    padding: 42px 32px;
+    text-align: center;
+    position: relative;
+  }
+  .hero h1 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    letter-spacing: 0.3px;
+  }
+  .hero .subtitle {
+    font-size: 1.05rem;
+    opacity: 0.92;
+    max-width: 720px;
+    margin: 0 auto 20px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  /* Main Content */
+  .content {
+    padding: 28px 34px 40px;
+  }
+
+  /* TOC */
+  .toc {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-right: 5px solid var(--c-blue);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 28px;
+    animation: fadeInUp 0.7s ease both;
+  }
+  .toc-title {
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: var(--c-blue);
+    margin-bottom: 10px;
+  }
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 8px 18px;
+  }
+  .toc a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .toc a:hover {
+    color: var(--c-blue);
+    text-decoration: underline;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 34px;
+    animation: fadeInUp 0.7s ease both;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.4rem;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  h3 {
+    font-size: 1.12rem;
+    margin: 20px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--c-blue);
+    color: #0f172a;
+  }
+
+  /* Section Colors */
+  .s-blue h2 { color: var(--c-blue); border-bottom-color: #bfdbfe; }
+  .s-blue .badge { background: var(--c-blue); }
+  .s-blue h3 { border-right-color: var(--c-blue); }
+
+  .s-green h2 { color: var(--c-green); border-bottom-color: #a7f3d0; }
+  .s-green .badge { background: var(--c-green); }
+  .s-green h3 { border-right-color: var(--c-green); }
+
+  .s-orange h2 { color: var(--c-orange); border-bottom-color: #fed7aa; }
+  .s-orange .badge { background: var(--c-orange); }
+  .s-orange h3 { border-right-color: var(--c-orange); }
+
+  .s-purple h2 { color: var(--c-purple); border-bottom-color: #ddd6fe; }
+  .s-purple .badge { background: var(--c-purple); }
+  .s-purple h3 { border-right-color: var(--c-purple); }
+
+  .s-teal h2 { color: var(--c-teal); border-bottom-color: #99f6e4; }
+  .s-teal .badge { background: var(--c-teal); }
+  .s-teal h3 { border-right-color: var(--c-teal); }
+
+  .s-red h2 { color: var(--c-red); border-bottom-color: #fecaca; }
+  .s-red .badge { background: var(--c-red); }
+  .s-red h3 { border-right-color: var(--c-red); }
+
+  .s-pink h2 { color: var(--c-pink); border-bottom-color: #fbcfe8; }
+  .s-pink .badge { background: var(--c-pink); }
+  .s-pink h3 { border-right-color: var(--c-pink); }
+
+  .s-slate h2 { color: var(--c-slate); border-bottom-color: #cbd5e1; }
+  .s-slate .badge { background: var(--c-slate); }
+  .s-slate h3 { border-right-color: var(--c-slate); }
+
+  p { margin-bottom: 10px; }
+  ul.clean { margin: 8px 22px 12px 0; }
+  ul.clean li { margin-bottom: 5px; }
+
+  /* LTR Code & Math */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9em;
+  }
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 8px;
+    border-right: 5px solid #38bdf8;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    margin: 12px 0;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 0.94rem;
+    text-align: center;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+  }
+  th {
+    background: #1e293b;
+    color: #fff;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  /* Callout Boxes */
+  .box, .warn, .ok {
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-size: 0.95rem;
+  }
+  .box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-right: 5px solid var(--c-blue);
+  }
+  .warn {
+    background: #fefce8;
+    border: 1px solid #fde047;
+    border-right: 5px solid #ca8a04;
+  }
+  .ok {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-right: 5px solid var(--c-green);
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 12px 12px;
+    margin: 18px 0;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 8px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* Exercises */
+  .exo-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-right: 5px solid var(--c-purple);
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 14px 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  }
+  .exo-title {
+    font-weight: bold;
+    color: var(--c-purple);
+    margin-bottom: 6px;
+  }
+  .sol {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 6px;
+    font-size: 0.93rem;
+  }
+  .sol strong { color: var(--c-green); }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 16px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 8px; }
+    .content { padding: 18px 16px 28px; }
+    .hero { padding: 30px 16px; }
+    .hero h1 { font-size: 1.5rem; }
+  }
+
+  /* Print Rules */
+  @page { margin: 1.4cm; }
+  @media print {
+    body {
+      background: #fff;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .container {
+      box-shadow: none;
+      border-radius: 0;
+      max-width: 100%;
+    }
+    .print-btn { display: none !important; }
+    * {
+      animation: none !important;
+      transition: none !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .hero {
+      background: #1d4ed8 !important;
+      padding: 22px 18px;
+    }
+    table { font-size: 11px; }
+    pre { font-size: 11px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; }
+    h2, h3 { page-break-after: avoid; break-after: avoid; }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+  <!-- HERO -->
+  <header class="hero">
+    <h1>التنظيف المنطقي وتحسين أداء النظام</h1>
+    <p class="subtitle">Nettoyage logique et optimisation du système — دليل تطبيقي مبسط للمبتدئين لصيانة الحاسوب برمجياً ورفع كفاءة القرص الصلب والذاكرة</p>
+    <div class="chips">
+      <span class="chip">التهيئة (Formatage)</span>
+      <span class="chip">فحص القرص (Scandisk)</span>
+      <span class="chip">إلغاء التجزئة (Défragmentation)</span>
+      <span class="chip">الذاكرة الافتراضية والمخبئية</span>
+      <span class="chip">التقسيم والاستنساخ</span>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- TOC -->
+    <nav class="toc">
+      <div class="toc-title">📑 فهرس المحتويات</div>
+      <ul>
+        <li><a href="#sec-intro">1. قواعد أساسية وأهداف الأداء</a></li>
+        <li><a href="#sec-tools">2. استخدام أدوات النظام (2.1)</a></li>
+        <li><a href="#sec-memory">3. تحسين الذاكرات (2.2)</a></li>
+        <li><a href="#sec-disk">4. تحسين أداء القرص الصلب (2.3)</a></li>
+        <li><a href="#sec-errors">5. الأخطاء الشائعة والتنبيهات</a></li>
+        <li><a href="#sec-summary">6. جدول التلخيص الشامل</a></li>
+        <li><a href="#sec-exos">7. تمارين تطبيقية مع الحلول</a></li>
+      </ul>
+    </nav>
+
+    <!-- SECTION 1 -->
+    <section id="sec-intro" class="s-blue">
+      <h2><span class="badge">1</span>قواعد أساسية وأهداف الأداء</h2>
+      <p>يهدف <strong>التنظيف المنطقي (Nettoyage logique)</strong> إلى احترام خطوات الصيانة البرمجية للحصول على حاسوب نظيف، مستقر، وسريع الأداء دون الحاجة لتغيير القطع المادية. قبل البدء، إليك أهم المصطلحات الأساسية:</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح</th>
+            <th>المرادف الفرنسي / الإنجليزي</th>
+            <th>التعريف المبسط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>القطاع</td>
+            <td>Secteur (Sector)</td>
+            <td>أصغر وحدة تخزين فيزيائية على سطح القرص الصلب (غالباً <code class="ltr">512 Bytes</code> أو <code class="ltr">4 KB</code>).</td>
+          </tr>
+          <tr>
+            <td>النظام الملفّي</td>
+            <td>Système de fichiers (File System)</td>
+            <td>الطريقة التي ينظم بها النظام الملفات على القرص مثل <code class="ltr">NTFS</code> و <code class="ltr">FAT32</code>.</td>
+          </tr>
+          <tr>
+            <td>التجزئة</td>
+            <td>Fragmentation</td>
+            <td>تشتّت أجزاء ملف واحد في أماكن متفرقة من القرص الصلب مما يبطئ القراءة.</td>
+          </tr>
+          <tr>
+            <td>الذاكرة الافتراضية</td>
+            <td>Mémoire virtuelle (Swap / Pagefile)</td>
+            <td>مساحة من القرص الصلب تُستعمل كامتداد مؤقت للذاكرة العشوائية <code class="ltr">RAM</code>.</td>
+          </tr>
+          <tr>
+            <td>الذاكرة المخبئية</td>
+            <td>Mémoire cache</td>
+            <td>ذاكرة فائقة السرعة تخزن البيانات كثيرة الاستخدام لتسريع الوصول إليها.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 200" role="img" aria-label="مخطط دورة التنظيف المنطقي وتحسين أداء النظام">
+          <defs>
+            <marker id="arrBlue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#1d4ed8"/>
+            </marker>
+          </defs>
+          <!-- Nodes -->
+          <rect x="20" y="65" width="120" height="70" rx="12" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="80" y="95" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">1. الفحص</text>
+          <text x="80" y="115" text-anchor="middle" font-size="11" fill="#1e40af">Scandisk / CHKDSK</text>
+
+          <rect x="180" y="65" width="120" height="70" rx="12" fill="#dcfce7" stroke="#059669" stroke-width="2"/>
+          <text x="240" y="95" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">2. التنظيف</text>
+          <text x="240" y="115" text-anchor="middle" font-size="11" fill="#047857">إزالة الملفات المؤقتة</text>
+
+          <rect x="340" y="65" width="120" height="70" rx="12" fill="#fef3c7" stroke="#ea580c" stroke-width="2"/>
+          <text x="400" y="95" text-anchor="middle" font-size="13" font-weight="bold" fill="#9a3412">3. الترتيب</text>
+          <text x="400" y="115" text-anchor="middle" font-size="11" fill="#c2410c">Défragmentation</text>
+
+          <rect x="500" y="65" width="120" height="70" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+          <text x="560" y="95" text-anchor="middle" font-size="13" font-weight="bold" fill="#5b21b6">4. الأداء الأمثل</text>
+          <text x="560" y="115" text-anchor="middle" font-size="11" fill="#6d28d9">RAM + Cache + HDD</text>
+
+          <!-- Animated Links -->
+          <line x1="140" y1="100" x2="178" y2="100" stroke="#1d4ed8" stroke-width="2.5" class="flow-line" marker-end="url(#arrBlue)"/>
+          <line x1="300" y1="100" x2="338" y2="100" stroke="#059669" stroke-width="2.5" class="flow-line" marker-end="url(#arrBlue)"/>
+          <line x1="460" y1="100" x2="498" y2="100" stroke="#ea580c" stroke-width="2.5" class="flow-line" marker-end="url(#arrBlue)"/>
+
+          <!-- Moving packets -->
+          <circle r="5" fill="#1d4ed8">
+            <animateMotion dur="3.6s" begin="0s" repeatCount="indefinite" path="M140,100 L500,100"/>
+          </circle>
+          <circle r="5" fill="#059669">
+            <animateMotion dur="3.6s" begin="1.2s" repeatCount="indefinite" path="M140,100 L500,100"/>
+          </circle>
+          <circle r="5" fill="#ea580c">
+            <animateMotion dur="3.6s" begin="2.4s" repeatCount="indefinite" path="M140,100 L500,100"/>
+          </circle>
+
+          <!-- Live radar dot -->
+          <circle cx="560" cy="40" r="6" fill="#059669" class="pulse-dot"/>
+          <circle cx="560" cy="40" r="6" fill="none" stroke="#059669" stroke-width="2" class="ring-expand"/>
+          <text x="545" y="44" text-anchor="end" font-size="11" fill="#059669" font-weight="bold">حالة النظام: مستقر</text>
+        </svg>
+        <div class="svg-caption">شكل 1: دورة مراحل التنظيف المنطقي وتحسين أداء الحاسوب.</div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="sec-tools" class="s-green">
+      <h2><span class="badge">2</span>استخدام أدوات النظام (2.1)</h2>
+
+      <h3>أ. تهيئة وسيط التخزين (Formatage d'un support)</h3>
+      <p><strong>القاعدة:</strong> التهيئة هي تجهيز قرص أو مفتاح <code class="ltr">USB</code> لنظام ملفات معين (مثل <code class="ltr">NTFS</code> أو <code class="ltr">FAT32</code> أو <code class="ltr">exFAT</code>). <strong>التهيئة السريعة</strong> تحذف جدول الفهرسة فقط، بينما <strong>التهيئة الكاملة</strong> تفحص القطاعات التالفة وتمسح الفهرسة معاً.</p>
+      <div class="box">
+        <strong>مثال تطبيقي (خطوة بخطوة):</strong> لتهيئة مفتاح USB بسعة <code class="ltr">16 GB</code>:
+        <ol style="margin:6px 20px 0 0;">
+          <li>نفتح مستكشف الملفات ثم نضغط بالزر الأيمن على القرص.</li>
+          <li>نختار <code class="ltr">Formater...</code> (تهيئة).</li>
+          <li>نختار نظام الملفات <code class="ltr">FAT32</code> (للتوافق العام) أو <code class="ltr">NTFS</code> (للملفات الأكبر من <code class="ltr">4 GB</code>).</li>
+          <li>نضغط <code class="ltr">Démarrer</code> (بدء) ونؤكد المسح.</li>
+        </ol>
+      </div>
+
+      <h3>ب. الفحص باستخدام Scandisk / CHKDSK</h3>
+      <p><strong>القاعدة:</strong> أداة <code class="ltr">Scandisk</code> (وتُعرف في أنظمة ويندوز الحديثة بالأمر <code class="ltr">chkdsk</code>) تفحص سلامة نظام الملفات وتكتشف القطاعات التالفة (<code class="ltr">Bad Sectors</code>) وتصلح الأخطاء المنطقية الناتجة عن الانقطاع المفاجئ للكهرباء.</p>
+<pre>C:\&gt; chkdsk C: /f /r
+# /f : إصلاح أخطاء نظام الملفات تلقائياً
+# /r : البحث عن القطاعات التالفة واسترجاع البيانات القابلة للقراءة</pre>
+
+      <h3>ج. إلغاء تجزئة القرص (Défragmentation)</h3>
+      <p><strong>القاعدة:</strong> عندما تتكرر عمليات الحفظ والحذف على القرص الصلب الميكانيكي (<code class="ltr">HDD</code>)، تنقسم الملفات إلى شظايا مبعثرة. تقوم أداة <strong>إلغاء التجزئة</strong> بإعادة تجميع أجزاء كل ملف بشكل متجاور لتقليل زمن حركة رأس القراءة.</p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 190" role="img" aria-label="رسم توضيحي لتحول القرص من حالة التجزئة إلى حالة الترتيب">
+          <!-- Before -->
+          <text x="150" y="28" text-anchor="middle" font-size="13" font-weight="bold" fill="#dc2626">قبل إلغاء التجزئة (مبعثر)</text>
+          <rect x="30" y="42" width="240" height="90" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+          <rect x="45" y="60" width="35" height="22" rx="4" fill="#ef4444"/><text x="62" y="75" text-anchor="middle" font-size="10" fill="#fff">A1</text>
+          <rect x="90" y="60" width="35" height="22" rx="4" fill="#3b82f6"/><text x="107" y="75" text-anchor="middle" font-size="10" fill="#fff">B1</text>
+          <rect x="135" y="60" width="35" height="22" rx="4" fill="#e2e8f0"/><text x="152" y="75" text-anchor="middle" font-size="10" fill="#64748b">فارغ</text>
+          <rect x="180" y="60" width="35" height="22" rx="4" fill="#ef4444"/><text x="197" y="75" text-anchor="middle" font-size="10" fill="#fff">A2</text>
+          <rect x="225" y="60" width="35" height="22" rx="4" fill="#10b981"/><text x="242" y="75" text-anchor="middle" font-size="10" fill="#fff">C1</text>
+          <rect x="45" y="92" width="35" height="22" rx="4" fill="#3b82f6"/><text x="62" y="107" text-anchor="middle" font-size="10" fill="#fff">B2</text>
+          <rect x="90" y="92" width="35" height="22" rx="4" fill="#e2e8f0"/><text x="107" y="107" text-anchor="middle" font-size="10" fill="#64748b">فارغ</text>
+          <rect x="135" y="92" width="35" height="22" rx="4" fill="#10b981"/><text x="152" y="107" text-anchor="middle" font-size="10" fill="#fff">C2</text>
+          <rect x="180" y="92" width="35" height="22" rx="4" fill="#ef4444"/><text x="197" y="107" text-anchor="middle" font-size="10" fill="#fff">A3</text>
+
+          <!-- Flow arrow -->
+          <line x1="278" y1="88" x2="360" y2="88" stroke="#059669" stroke-width="3" class="flow-line fast"/>
+          <circle r="5" fill="#059669">
+            <animateMotion dur="1.4s" begin="0s" repeatCount="indefinite" path="M278,88 L360,88"/>
+          </circle>
+          <circle r="5" fill="#059669">
+            <animateMotion dur="1.4s" begin="0.7s" repeatCount="indefinite" path="M278,88 L360,88"/>
+          </circle>
+          <text x="320" y="76" text-anchor="middle" font-size="11" font-weight="bold" fill="#059669">تجميع</text>
+
+          <!-- After -->
+          <text x="490" y="28" text-anchor="middle" font-size="13" font-weight="bold" fill="#059669">بعد إلغاء التجزئة (متجاور)</text>
+          <rect x="370" y="42" width="240" height="90" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+          <rect x="385" y="60" width="35" height="22" rx="4" fill="#ef4444"/><text x="402" y="75" text-anchor="middle" font-size="10" fill="#fff">A1</text>
+          <rect x="425" y="60" width="35" height="22" rx="4" fill="#ef4444"/><text x="442" y="75" text-anchor="middle" font-size="10" fill="#fff">A2</text>
+          <rect x="465" y="60" width="35" height="22" rx="4" fill="#ef4444"/><text x="482" y="75" text-anchor="middle" font-size="10" fill="#fff">A3</text>
+          <rect x="510" y="60" width="35" height="22" rx="4" fill="#3b82f6"/><text x="527" y="75" text-anchor="middle" font-size="10" fill="#fff">B1</text>
+          <rect x="550" y="60" width="35" height="22" rx="4" fill="#3b82f6"/><text x="567" y="75" text-anchor="middle" font-size="10" fill="#fff">B2</text>
+          <rect x="385" y="92" width="35" height="22" rx="4" fill="#10b981"/><text x="402" y="107" text-anchor="middle" font-size="10" fill="#fff">C1</text>
+          <rect x="425" y="92" width="35" height="22" rx="4" fill="#10b981"/><text x="442" y="107" text-anchor="middle" font-size="10" fill="#fff">C2</text>
+          <rect x="465" y="92" width="120" height="22" rx="4" fill="#e2e8f0"/><text x="525" y="107" text-anchor="middle" font-size="10" fill="#475569">مساحة حرة متصلة</text>
+
+          <text x="320" y="165" text-anchor="middle" font-size="11.5" fill="#475569">النتيجة: قراءة أسرع وزمن وصول أقل لرأس القرص الصلب (HDD).</text>
+        </svg>
+        <div class="svg-caption">شكل 2: مقارنة حالة قطاعات القرص الصلب قبل إلغاء التجزئة وبعدها.</div>
+      </div>
+
+      <div class="ok">
+        <strong>تحقق حسابي مبسط (أثر التجزئة):</strong> إذا كان القرص يحتاج <code class="ltr">10 ms</code> لقراءة كل جزء، والملف <code class="ltr">A</code> مجزأ إلى <code class="ltr">3</code> أجزاء بينها قفزتان زمن كل منهما <code class="ltr">15 ms</code>:<br>
+        • قبل الترتيب: <code class="ltr">3 × 10 + 2 × 15 = 30 + 30 = 60 ms</code>.<br>
+        • بعد الترتيب (متجاور بدون قفزات): <code class="ltr">3 × 10 = 30 ms</code> (تسريع بمقدار الضعف <strong>2×</strong>).
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="sec-memory" class="s-orange">
+      <h2><span class="badge">3</span>تحسين الذاكرات (2.2)</h2>
+      <p>تعتمد سرعة النظام على التوازن بين <strong>الذاكرة المخبئية (Cache)</strong>، و<strong>الذاكرة العشوائية (RAM)</strong>، و<strong>الذاكرة الافتراضية (Mémoire virtuelle)</strong> الموجودة على القرص الصلب.</p>
+
+      <h3>حساب حجم الذاكرة الافتراضية الموصى به</h3>
+      <p><strong>القاعدة التقليدية:</strong> يُنصح بضبط الحجم الابتدائي للذاكرة الافتراضية (<code class="ltr">Pagefile</code>) ليكون <code class="ltr">1.5 × RAM</code> والحد الأقصى <code class="ltr">3 × RAM</code> (أو أقل في الأجهزة ذات الذاكرة العالية جداً).</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>سعة الذاكرة RAM</th>
+            <th>العملية (الحجم الابتدائي 1.5×)</th>
+            <th>النتيجة بـ MB</th>
+            <th>الحد الأقصى (3×) بـ MB</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="ltr">4 GB (4096 MB)</code></td>
+            <td><code class="ltr">4096 × 1.5</code></td>
+            <td><code class="ltr">6144 MB</code></td>
+            <td><code class="ltr">12288 MB</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">8 GB (8192 MB)</code></td>
+            <td><code class="ltr">8192 × 1.5</code></td>
+            <td><code class="ltr">12288 MB</code></td>
+            <td><code class="ltr">24576 MB</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 165" role="img" aria-label="هرم مقارنة السرعة بين المعالج والذاكرة المخبئية وRAM والذاكرة الافتراضية">
+          <rect x="20" y="50" width="120" height="65" rx="10" fill="#fef3c7" stroke="#ea580c" stroke-width="2" class="float-y"/>
+          <text x="80" y="78" text-anchor="middle" font-size="13" font-weight="bold" fill="#9a3412">المعالج CPU</text>
+          <text x="80" y="98" text-anchor="middle" font-size="11" fill="#c2410c">الأسرع</text>
+
+          <rect x="180" y="50" width="120" height="65" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+          <text x="240" y="78" text-anchor="middle" font-size="13" font-weight="bold" fill="#9a3412">Cache</text>
+          <text x="240" y="98" text-anchor="middle" font-size="11" fill="#c2410c">سعة صغيرة جداً</text>
+
+          <rect x="340" y="50" width="120" height="65" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="400" y="78" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">RAM</text>
+          <text x="400" y="98" text-anchor="middle" font-size="11" fill="#1d4ed8">سعة متوسطة</text>
+
+          <rect x="500" y="50" width="120" height="65" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+          <text x="560" y="78" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Pagefile</text>
+          <text x="560" y="98" text-anchor="middle" font-size="11" fill="#475569">على القرص (أبطأ)</text>
+
+          <line x1="140" y1="82" x2="180" y2="82" stroke="#ea580c" stroke-width="2.5" class="flow-line fast"/>
+          <line x1="300" y1="82" x2="340" y2="82" stroke="#1d4ed8" stroke-width="2.5" class="flow-line"/>
+          <line x1="460" y1="82" x2="500" y2="82" stroke="#334155" stroke-width="2.5" class="flow-line slow"/>
+
+          <circle r="5" fill="#ea580c">
+            <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M140,82 L500,82"/>
+          </circle>
+          <circle r="5" fill="#1d4ed8">
+            <animateMotion dur="2s" begin="0.7s" repeatCount="indefinite" path="M500,82 L140,82"/>
+          </circle>
+        </svg>
+        <div class="svg-caption">شكل 3: تدفق البيانات بين المعالج والذاكرة المخبئية وRAM والذاكرة الافتراضية.</div>
+      </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="sec-disk" class="s-purple">
+      <h2><span class="badge">4</span>تحسين أداء القرص الصلب (2.3)</h2>
+      <ul class="clean">
+        <li><strong>تنظيم القرص:</strong> فصل قسم النظام (<code class="ltr">C:</code>) عن قسم البيانات الشخصية (<code class="ltr">D:</code>) يسهل الصيانة وإعادة التثبيت دون فقدان الملفات.</li>
+        <li><strong>التقسيم «آلةً في وقت التشغيل» (Partitionnement à la volée):</strong> تعديل حجم الأقسام أو دمجها أو تقسيمها دون مسح البيانات الموجودة بفضل أدوات متخصصة (مثل إدارة الأقراص أو برامج التقسيم الآمنة).</li>
+        <li><strong>الاستنساخ (Clonage des partitions):</strong> إنشاء نسخة مطابقة تماماً من قسم النظام (برامجه وإعداداته) لنقلها إلى قرص آخر أو لاسترجاعها بسرعة عند حدوث عطل.</li>
+        <li><strong>القضاء على التجزئة:</strong> تشغيل أدوات التحسين الدورية (مثل <code class="ltr">Défragmentation</code> لأقراص <code class="ltr">HDD</code> وخاصية <code class="ltr">TRIM</code> لأقراص <code class="ltr">SSD</code>).</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="sec-errors" class="s-red">
+      <h2><span class="badge">5</span>الأخطاء الشائعة والتنبيهات</h2>
+      <div class="warn">
+        <strong>خطأ 1:</strong> إلغاء تجزئة أقراص الحالة الصلبة (<code class="ltr">SSD</code>) بالطريقة التقليدية. <em>التصحيح:</em> أقراص SSD لا تحتوي على أجزاء ميكانيكية؛ تكفي خاصية <code class="ltr">TRIM</code> لأن إلغاء التجزئة يستهلك عمر خلايا التخزين دون فائدة.
+      </div>
+      <div class="warn">
+        <strong>خطأ 2:</strong> تنفيذ التهيئة (<code class="ltr">Formatage</code>) دون أخذ نسخة احتياطية (<code class="ltr">Backup</code>). <em>التصحيح:</em> تأكد دائماً من نسخ ملفاتك المهمة قبل أي تهيئة أو تقسيم.
+      </div>
+      <div class="warn">
+        <strong>خطأ 3:</strong> تعطيل الذاكرة الافتراضية (<code class="ltr">Pagefile</code>) بالكامل على حاسوب ذي ذاكرة <code class="ltr">RAM</code> محدودة. <em>التصحيح:</em> يؤدي ذلك إلى انهيار البرامج الثقيلة عند امتلاء الذاكرة العشوائية.
+      </div>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section id="sec-summary" class="s-teal">
+      <h2><span class="badge">6</span>جدول التلخيص الشامل</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>الأداة / العملية</th>
+            <th>الوظيفة الأساسية</th>
+            <th>النتيجة المنتظرة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>التهيئة (<code class="ltr">Formatage</code>)</td>
+            <td>إنشاء نظام ملفات جديد ومسح الفهرسة</td>
+            <td>وسيط تخزين جاهز للاستخدام</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">Scandisk / CHKDSK</code></td>
+            <td>فحص نظام الملفات والقطاعات التالفة</td>
+            <td>إصلاح الأخطاء المنطقية واستقرار القرص</td>
+          </tr>
+          <tr>
+            <td>إلغاء التجزئة</td>
+            <td>تجميع أجزاء الملفات المتناثرة في HDD</td>
+            <td>تسريع القراءة والكتابة وتقليل الضجيج</td>
+          </tr>
+          <tr>
+            <td>الذاكرة الافتراضية والمخبئية</td>
+            <td>توزيع الحمل بين القرص وRAM وCache</td>
+            <td>استجابة أسرع وعدم توقف البرامج</td>
+          </tr>
+          <tr>
+            <td>التقسيم والاستنساخ</td>
+            <td>إعادة تنظيم الأقسام ونسخها احتياطياً</td>
+            <td>حماية البيانات وسرعة الاستعادة</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 7 -->
+    <section id="sec-exos" class="s-pink">
+      <h2><span class="badge">7</span>تمارين تطبيقية مع الحلول</h2>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 1: اختيار نظام الملفات</div>
+        <p>تريد نسخ ملف فيديو حجمه <code class="ltr">6.5 GB</code> إلى مفتاح USB سعته <code class="ltr">16 GB</code> مهيأ بنظام <code class="ltr">FAT32</code>، لكن النظام يرفض النسخ. ما السبب وما الحل؟</p>
+        <div class="sol"><strong>الحل:</strong> نظام <code class="ltr">FAT32</code> لا يقبل ملفاً واحداً يتجاوز حجمه <code class="ltr">4 GB</code>. الحل هو تهيئة المفتاح بنظام <code class="ltr">NTFS</code> أو <code class="ltr">exFAT</code>.</div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 2: حساب الذاكرة الافتراضية</div>
+        <p>حاسوب يحتوي على ذاكرة عشوائية سعتها <code class="ltr">4 GB</code> (<code class="ltr">4096 MB</code>). احسب الحجم الابتدائي والحد الأقصى الموصى بهما للذاكرة الافتراضية.</p>
+        <div class="sol"><strong>الحل:</strong> الحجم الابتدائي = <code class="ltr">4096 × 1.5 = 6144 MB</code>، والحد الأقصى = <code class="ltr">4096 × 3 = 12288 MB</code>.</div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 3: أمر الفحص والإصلاح</div>
+        <p>اكتب الأمر المناسب لفحص القرص <code class="ltr">D:</code> وإصلاح أخطاء نظام الملفات والبحث عن القطاعات التالفة.</p>
+        <div class="sol"><strong>الحل:</strong> <code class="ltr">chkdsk D: /f /r</code></div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">التمرين 4: ترتيب الأقسام</div>
+        <p>لماذا يُفضل تقسيم القرص الصلب إلى قسمين <code class="ltr">C:</code> و <code class="ltr">D:</code> بدلاً من تركه قسماً واحداً؟</p>
+        <div class="sol"><strong>الحل:</strong> لفصل نظام التشغيل والبرامج عن الملفات الشخصية، مما يسهل الاستنساخ والصيانة ويحمي البيانات عند إعادة تثبيت النظام.</div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">تمرين إضافي (صحيح أم خطأ)</div>
+        <p>1. التهيئة السريعة تفحص جميع القطاعات التالفة وتصلحها. ( )<br>2. خاصية <code class="ltr">TRIM</code> هي البديل المناسب لإلغاء التجزئة في أقراص <code class="ltr">SSD</code>. ( )</p>
+        <div class="sol"><strong>الحل:</strong> 1. خطأ (التهيئة الكاملة هي التي تفحص القطاعات) — 2. صحيح.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    درس: التنظيف المنطقي وتحسين أداء النظام • صفحة تعليمية تفاعلية جاهزة للطباعة وحفظها بصيغة PDF (prête à imprimer en PDF)
+  </footer>
+</div>
+
+</body>
+</html>
