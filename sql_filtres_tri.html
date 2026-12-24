@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Animé : filtres et tri</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
+main { max-width: 1200px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; grid-template-columns: minmax(0,5fr) minmax(0,6fr); align-items: start; }
+.panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; min-width: 0; overflow-x: auto; }
+.top { grid-column: 1 / -1; position: sticky; top: 0; z-index: 5; box-shadow: 0 8px 20px rgba(0,0,0,.45); }
+h1 { font-size: 20px; margin: 0 0 12px; }
+h3 { color: #38bdf8; font-size: 14px; margin: 16px 0 8px; }
+.tabs, .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, select, input { font: inherit; background: #273449; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 8px 12px; }
+button { cursor: pointer; }
+button.on { background: #38bdf8; color: #0f172a; font-weight: 700; }
+input[type=text], input[type=number] { width: 120px; }
+#sql { display: block; background: #0b1120; border-radius: 8px; padding: 14px; margin-top: 12px; font: 16px Consolas, monospace; overflow-wrap: anywhere; }
+.kw { color: #c084fc; font-weight: 700; }
+.str { color: #86efac; }
+#info { margin-top: 8px; color: #4ade80; font-weight: 600; }
+.help { background: #0b1120; border-left: 3px solid #38bdf8; border-radius: 6px; padding: 10px 12px; font-size: 14px; line-height: 1.5; margin-top: 14px; }
+.hidden { display: none; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { color: #38bdf8; background: #273449; text-align: left; padding: 9px; }
+td { padding: 9px; border-bottom: 1px solid #334155; }
+tr.match { background: rgba(22,163,74,.3); }
+tr.out { opacity: .3; }
+@media (max-width: 800px) { main { grid-template-columns: minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <section class="panel top">
+    <h1>🎓 SQL Animé : filtres et tri</h1>
+    <div class="tabs">
+      <button data-tab="1" class="on">1. WHERE, AND / OR</button>
+      <button data-tab="2">2. IN, BETWEEN, LIKE</button>
+      <button data-tab="3">3. ORDER BY, LIMIT</button>
+    </div>
+    <code id="sql"></code>
+    <div id="info"></div>
+  </section>
+
+  <section class="panel">
+    <div id="tab1">
+      <h3>Condition A</h3>
+      <div class="row">
+        <select id="c1" class="col"></select><select id="o1" class="op"></select><input type="text" id="v1" value="Paris">
+      </div>
+      <h3>Liaison</h3>
+      <select id="link">
+        <option value="">aucune (une seule condition)</option>
+        <option value="AND" selected>AND</option>
+        <option value="OR">OR</option>
+      </select>
+      <div id="condB">
+        <h3>Condition B</h3>
+        <div class="row">
+          <select id="c2" class="col"></select><select id="o2" class="op"></select><input type="text" id="v2" value="15">
+        </div>
+      </div>
+      <div class="help"><b>AND</b> : la ligne doit vérifier les <b>deux</b> conditions.<br><b>OR</b> : <b>une seule</b> suffit.<br>Les colonnes A et B du tableau montrent ✅ ou ❌ pour chaque ligne.</div>
+    </div>
+
+    <div id="tab2" class="hidden">
+      <h3>Opérateur</h3>
+      <select id="mode"><option>IN</option><option>BETWEEN</option><option>LIKE</option></select>
+      <div id="boxIN">
+        <h3>ville IN (…)</h3>
+        <div class="row" id="villes"></div>
+        <div class="help"><b>IN</b> : la valeur fait partie d'une liste. C'est un raccourci pour plusieurs <b>OR</b>.</div>
+      </div>
+      <div id="boxBETWEEN">
+        <h3>Intervalle</h3>
+        <div class="row">
+          <select id="bcol"><option>age</option><option>note</option></select>
+          <span>entre</span><input type="number" id="min" value="21">
+          <span>et</span><input type="number" id="max" value="28">
+        </div>
+        <div class="help"><b>BETWEEN</b> : les deux bornes sont <b>incluses</b>. La petite valeur s'écrit en premier.</div>
+      </div>
+      <div id="boxLIKE">
+        <h3>Motif</h3>
+        <div class="row">
+          <select id="lcol"><option>nom</option><option>ville</option></select>
+          <span>LIKE</span><input type="text" id="motif" value="%a%">
+        </div>
+        <div class="help"><b>%</b> remplace zéro, un ou plusieurs caractères.<br><b>_</b> remplace exactement un caractère.<br>Essayez : <b>A%</b> (commence par A), <b>%e</b> (finit par e), <b>_o_</b> (3 lettres avec o au milieu).</div>
+      </div>
+    </div>
+
+    <div id="tab3" class="hidden">
+      <h3>ORDER BY</h3>
+      <div class="row">
+        <select id="sort"></select>
+        <select id="dir"><option>ASC</option><option>DESC</option></select>
+      </div>
+      <h3>LIMIT : <span id="lval"></span></h3>
+      <input type="range" id="limit" min="0" max="9" value="9">
+      <div class="help"><b>ORDER BY</b> trie le résultat : <b>ASC</b> croissant, <b>DESC</b> décroissant. La table enregistrée ne change pas.<br><b>LIMIT n</b> garde les n premières lignes <b>après</b> le tri.<br>Astuce : <b>note DESC</b> + <b>LIMIT 3</b> donne les 3 meilleurs.</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <table><thead id="head"></thead><tbody id="body"></tbody></table>
+  </section>
+</main>
+
+<script>
+const COLS = ["id","nom","age","ville","note"];
+const DATA = [[1,"Alice",22,"Paris",15],[2,"Bob",31,"Lyon",12],[3,"Chloé",27,"Paris",18],[4,"David",19,"Marseille",9],
+  [5,"Emma",24,"Lyon",14],[6,"Farid",35,"Paris",16],[7,"Grace",28,"Marseille",11],[8,"Hugo",21,"Lyon",13]]
+  .map(a => Object.fromEntries(COLS.map((c,i) => [c,a[i]])));
+const $ = id => document.getElementById(id);
+const isNum = c => ["id","age","note"].includes(c);
+let tab = "1";
+
+document.querySelectorAll(".col, #sort").forEach(s => COLS.forEach(c => s.add(new Option(c))));
+document.querySelectorAll(".op").forEach(s => ["=","<>",">","<",">=","<="].forEach(o => s.add(new Option(o))));
+$("c1").value = "ville"; $("c2").value = "note"; $("o2").value = ">"; $("sort").value = "note";
+["Paris","Lyon","Marseille"].forEach((v,i) => {
+  const l = document.createElement("label");
+  l.innerHTML = `<input type="checkbox" value="${v}" ${i < 2 ? "checked" : ""}> ${v}`;
+  $("villes").appendChild(l);
+});
+
+const quote = v => `'${v.replace(/'/g,"''")}'`;
+
+// Une condition : texte SQL + test (null si incomplète)
+function cond(n) {
+  const col = $("c"+n).value, op = $("o"+n).value, v = $("v"+n).value.trim();
+  if (v === "" || (isNum(col) && !Number.isFinite(Number(v)))) return null;
+  const b = isNum(col) ? Number(v) : v.toLowerCase();
+  const tests = { "=": a => a === b, "<>": a => a !== b, ">": a => a > b, "<": a => a < b, ">=": a => a >= b, "<=": a => a <= b };
+  return {
+    sql: `${col} ${op} ${isNum(col) ? Number(v) : quote(v)}`,
+    test: r => tests[op](isNum(col) ? r[col] : r[col].toLowerCase())
+  };
+}
+
+function query() {
+  const q = { where: "", tail: "", test: () => true, error: "", conds: [] };
+  if (tab === "1") {
+    const link = $("link").value;
+    const list = link ? [cond(1), cond(2)] : [cond(1)];
+    if (list.includes(null)) { q.error = "Complétez la condition avec une valeur valide"; return q; }
+    q.conds = list;
+    q.where = list.map(c => c.sql).join(` ${link} `);
+    q.test = r => link === "OR" ? list.some(c => c.test(r)) : list.every(c => c.test(r));
+  } else if (tab === "2") {
+    const mode = $("mode").value;
+    if (mode === "IN") {
+      const l = [...document.querySelectorAll("#villes input:checked")].map(i => i.value);
+      if (!l.length) q.error = "Cochez au moins une ville";
+      q.where = `ville IN (${l.map(quote).join(", ")})`;
+      q.test = r => l.includes(r.ville);
+    } else if (mode === "BETWEEN") {
+      const c = $("bcol").value, a = $("min").value, b = $("max").value;
+      if (a === "" || b === "") q.error = "Saisissez les deux bornes";
+      q.where = `${c} BETWEEN ${a} AND ${b}`;
+      q.test = r => r[c] >= Number(a) && r[c] <= Number(b);
+    } else {
+      const c = $("lcol").value, m = $("motif").value;
+      const re = new RegExp("^" + m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*").replace(/_/g, ".") + "$", "i");
+      q.where = `${c} LIKE ${quote(m)}`;
+      q.test = r => re.test(r[c]);
+    }
+  } else {
+    const n = Number($("limit").value);
+    q.tail = ` ORDER BY ${$("sort").value} ${$("dir").value}` + (n < 9 ? ` LIMIT ${n}` : "");
+  }
+  return q;
+}
+
+function render() {
+  $("condB").classList.toggle("hidden", !$("link").value);
+  ["IN","BETWEEN","LIKE"].forEach(m => $("box"+m).classList.toggle("hidden", $("mode").value !== m));
+  const limit = Number($("limit").value);
+  $("lval").textContent = limit < 9 ? limit : "aucune limite";
+
+  const q = query();
+  const sql = `SELECT * FROM stagiaires${q.where ? " WHERE " + q.where : ""}${q.tail};`;
+  $("sql").innerHTML = q.error ? "…" : sql
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/('(?:[^']|'')*')|\b(SELECT|FROM|WHERE|AND|OR|IN|BETWEEN|LIKE|ORDER BY|ASC|DESC|LIMIT)\b/g,
+      (m, s) => `<span class="${s ? "str" : "kw"}">${m}</span>`);
+
+  // positions avant le tri, pour animer le déplacement
+  const before = {};
+  [...$("body").rows].forEach(tr => before[tr.dataset.id] = tr.getBoundingClientRect().top);
+
+  let rows = [...DATA];
+  if (tab === "3") {
+    const c = $("sort").value, s = $("dir").value === "ASC" ? 1 : -1;
+    rows.sort((a,b) => s * (isNum(c) ? a[c] - b[c] : a[c].localeCompare(b[c])));
+  }
+
+  const extra = q.conds.map((c,i) => "AB"[i]);
+  $("head").innerHTML = "<tr>" + [...COLS, ...extra].map(c => `<th>${c}</th>`).join("") + "</tr>";
+  $("body").innerHTML = "";
+  let count = 0;
+  rows.forEach((r, i) => {
+    const ok = !q.error && q.test(r) && (tab !== "3" || limit === 9 || i < limit);
+    if (ok) count++;
+    const tr = $("body").insertRow();
+    tr.dataset.id = r.id;
+    tr.className = q.error ? "" : ok ? "match" : "out";
+    COLS.forEach(c => tr.insertCell().textContent = r[c]);
+    q.conds.forEach(c => tr.insertCell().textContent = c.test(r) ? "✅" : "❌");
+    const old = before[r.id];
+    if (old !== undefined) {
+      const d = old - tr.getBoundingClientRect().top;
+      if (d) tr.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 600, easing: "ease" });
+    }
+  });
+  $("info").textContent = q.error || `${count} ligne(s) retournée(s)`;
+}
+
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
+  [1,2,3].forEach(n => $("tab"+n).classList.toggle("hidden", String(n) !== tab));
+  render();
+});
+document.addEventListener("input", render);
+document.addEventListener("change", render);
+render();
+</script>
+</body>
+</html>
