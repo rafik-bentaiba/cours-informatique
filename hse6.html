@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معالجة النفايات المعلوماتية — درس مبسّط</title>
+<style>
+:root{
+  --blue:#2563eb; --blue2:#1e40af; --green:#16a34a; --orange:#ea580c;
+  --purple:#7c3aed; --red:#dc2626; --teal:#0d9488; --slate:#475569;
+  --pink:#db2777;
+  --bg:#f8fafc; --card:#ffffff; --text:#1e293b; --muted:#64748b;
+  --border:#e2e8f0; --radius:14px; --shadow:0 4px 14px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+  background:var(--bg); color:var(--text); font-size:16px; line-height:1.75;
+  overflow-x:hidden;
+}
+.ltr{direction:ltr; unicode-bidi:isolate; font-family:"Consolas","Courier New",monospace}
+bdi{font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+.print-btn{
+  position:fixed; top:14px; left:14px; z-index:100;
+  background:var(--blue); color:#fff; border:none;
+  padding:12px 18px; border-radius:999px; font-size:15px; font-weight:700;
+  cursor:pointer; box-shadow:0 6px 20px rgba(37,99,235,.35);
+  min-height:44px; transition:transform .2s;
+}
+.print-btn:hover{transform:translateY(-2px)}
+
+.hero{
+  background:linear-gradient(135deg,#1e3a8a,#2563eb,#0ea5e9,#2563eb);
+  background-size:300% 300%;
+  animation:heroShift 14s ease infinite;
+  color:#fff; padding:70px 20px 50px; text-align:center; position:relative; overflow:hidden;
+}
+.hero::after{
+  content:""; position:absolute; inset:0;
+  background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.15),transparent 55%);
+  pointer-events:none;
+}
+.hero h1{font-size:clamp(22px,4vw,36px); margin:0 0 12px; font-weight:800; letter-spacing:-.5px}
+.hero p{margin:0 auto 22px; max-width:640px; opacity:.95; font-size:clamp(15px,2vw,18px)}
+.chips{display:flex; flex-wrap:wrap; gap:8px; justify-content:center}
+.chip{
+  background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35);
+  padding:6px 14px; border-radius:999px; font-size:13.5px; backdrop-filter:blur(6px);
+}
+@keyframes heroShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes fadeInUp{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:translateY(0)}}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes ringExpand{0%{r:8; opacity:.9}100%{r:26; opacity:0}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes flowDash{to{stroke-dashoffset:-20}}
+
+main{max-width:900px; margin:0 auto; padding:0 16px 60px}
+section{margin:36px 0; animation:fadeInUp .5s ease both}
+
+h2{
+  display:flex; align-items:center; gap:12px;
+  font-size:clamp(19px,2.4vw,24px); margin:28px 0 16px;
+  color:var(--text); break-after:avoid;
+}
+h2 .num{
+  width:42px; height:42px; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:var(--c,var(--blue)); color:#fff; font-weight:800; font-size:18px;
+  box-shadow:0 4px 12px rgba(0,0,0,.12); flex-shrink:0;
+}
+h2.green{--c:var(--green)} h2.orange{--c:var(--orange)} h2.purple{--c:var(--purple)}
+h2.blue{--c:var(--blue)} h2.red{--c:var(--red)} h2.teal{--c:var(--teal)}
+h2.slate{--c:var(--slate)} h2.pink{--c:var(--pink)}
+
+h3{
+  position:relative; padding-right:14px; margin:22px 0 10px;
+  font-size:clamp(16px,2vw,19px); color:var(--text); break-after:avoid;
+}
+h3::before{
+  content:""; position:absolute; right:0; top:8px;
+  width:5px; height:1.1em; border-radius:4px; background:var(--c,var(--blue));
+}
+
+.toc{max-width:900px; margin:24px auto 0; padding:0 16px}
+.toc-card{
+  background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+  padding:18px 20px; border:1px solid var(--border);
+}
+.toc-card h4{margin:0 0 10px; font-size:16px; color:var(--muted)}
+.toc-card ol{list-style:none; padding:0; margin:0; display:grid; gap:6px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.toc-card a{
+  color:var(--text); text-decoration:none; padding:8px 10px;
+  border-radius:8px; display:block; transition:background .15s;
+}
+.toc-card a:hover{background:#eff6ff; color:var(--blue)}
+
+.table-wrap{
+  overflow-x:auto; margin:12px 0; border-radius:10px;
+  border:1px solid var(--border); background:#fff; break-inside:avoid;
+}
+table{width:100%; border-collapse:collapse; min-width:340px; font-size:15px}
+th,td{padding:10px 12px; text-align:center; border-bottom:1px solid var(--border)}
+th{background:var(--c,var(--blue)); color:#fff; font-weight:700}
+tr:nth-child(even) td{background:#f8fafc}
+table.green th{background:var(--green)} table.orange th{background:var(--orange)}
+table.purple th{background:var(--purple)} table.blue th{background:var(--blue)}
+table.red th{background:var(--red)} table.teal th{background:var(--teal)}
+
+.box,.warn,.ok{
+  padding:14px 16px; border-radius:10px; margin:14px 0;
+  border-right:5px solid; break-inside:avoid;
+}
+.box{background:#eff6ff; border-color:var(--blue)}
+.warn{background:#fef9c3; border-color:#ca8a04}
+.ok{background:#dcfce7; border-color:var(--green)}
+.box strong,.warn strong,.ok strong{display:block; margin-bottom:4px}
+
+pre{
+  background:#0f172a; color:#e2e8f0; padding:14px 16px; border-radius:10px;
+  overflow-x:auto; border-right:4px solid var(--blue); font-size:14px;
+  direction:ltr; text-align:left; unicode-bidi:isolate; break-inside:avoid;
+}
+
+.svg-wrap{
+  background:#fff; border:1px solid var(--border); border-radius:var(--radius);
+  padding:14px; margin:16px 0; overflow-x:auto; box-shadow:var(--shadow); break-inside:avoid;
+}
+.svg-wrap svg{display:block; margin:0 auto; max-width:100%; height:auto}
+.figcap{text-align:center; font-size:14px; color:var(--muted); margin-top:8px}
+.svg-h{display:block} .svg-v{display:none}
+@media (max-width:600px){ .svg-h{display:none} .svg-v{display:block} }
+
+.exo-card{
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px 18px; margin:14px 0; box-shadow:var(--shadow); break-inside:avoid;
+}
+.exo-card h4{margin:0 0 8px; color:var(--blue); font-size:16px}
+.sol{margin-top:12px}
+details{background:#f1f5f9; border-radius:8px; padding:10px 14px; border-right:4px solid var(--green)}
+details summary{
+  cursor:pointer; font-weight:700; color:var(--green);
+  min-height:44px; display:flex; align-items:center;
+}
+details[open] summary{margin-bottom:8px}
+
+.sim{
+  background:#fff; border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px; margin:18px 0; box-shadow:var(--shadow); break-inside:avoid;
+}
+.sim-controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px}
+.sim-btn{
+  min-width:44px; min-height:44px; border-radius:10px;
+  border:1px solid var(--border); background:#f8fafc; font-size:18px;
+  cursor:pointer; transition:background .15s;
+}
+.sim-btn:hover{background:#e2e8f0}
+.sim-btn.primary{background:var(--blue); color:#fff; border-color:var(--blue)}
+.sim-step-info{margin-right:auto; font-size:14px; color:var(--muted); font-weight:700}
+.sim-speed{display:flex; align-items:center; gap:6px; font-size:13px}
+.sim-speed input{width:90px}
+.sim-caption{
+  background:#eff6ff; border-radius:8px; padding:10px 14px; margin-top:12px;
+  border-right:4px solid var(--blue); min-height:60px; font-size:15px;
+}
+.sim-steps-print{display:none}
+.active-node{filter:drop-shadow(0 0 6px rgba(37,99,235,.9))}
+.active-node rect,.active-node circle,.active-node polygon{stroke-width:3}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+}
+@media (max-width:600px){
+  body{font-size:16px}
+  .hero{padding:60px 16px 40px}
+  .print-btn{top:auto; bottom:14px; left:14px; padding:12px 16px}
+}
+
+@page{size:A4; margin:1.4cm}
+@media print{
+  *{-webkit-print-color-adjust:exact !important; print-color-adjust:exact !important}
+  body{font-size:12px; background:#fff}
+  .print-btn,.sim-controls,.toc,.no-print{display:none !important}
+  .hero{background:#1e40af !important; animation:none !important; padding:20px}
+  .hero h1{font-size:20px}
+  section{animation:none !important}
+  h2,h3{break-after:avoid}
+  .box,.warn,.ok,.svg-wrap,.exo-card,.sim{break-inside:avoid}
+  table,pre,.box,.warn,.ok{font-size:11px}
+  .svg-v{display:none !important} .svg-h{display:block !important}
+  .sim-steps-print{display:block}
+  .sim-caption{display:none}
+  details{display:block} details > *{display:block !important}
+  .sim svg .packet{display:none !important}
+  *{animation:none !important}
+}
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<header class="hero">
+  <h1>معالجة النفايات المعلوماتية</h1>
+  <p>درس مبسّط للمبتدئين: كيف نتخلّص من الحواسيب القديمة بطريقة صحيحة، وما الفرق بين الجمع والفرز والتدوير.</p>
+  <div class="chips">
+    <span class="chip">طرق الجمع حسب تاريخ الطرح</span>
+    <span class="chip">إعادة التأهيل والتبرّع</span>
+    <span class="chip">الفرز</span>
+    <span class="chip">الاسترجاع</span>
+    <span class="chip">المعالجة</span>
+    <span class="chip">إعادة التدوير</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="toc-card">
+    <h4>📑 فهرس الدرس</h4>
+    <ol>
+      <li><a href="#objectifs">🎯 الأهداف</a></li>
+      <li><a href="#vocab">📚 المفردات الأساسية</a></li>
+      <li><a href="#collecte">1️⃣ طرق الجمع حسب تاريخ الطرح</a></li>
+      <li><a href="#recondition">2️⃣ إعادة التأهيل والتبرّع</a></li>
+      <li><a href="#tri">3️⃣ فرز النفايات</a></li>
+      <li><a href="#recup">4️⃣ استرجاع النفايات</a></li>
+      <li><a href="#traitement">5️⃣ معالجة النفايات</a></li>
+      <li><a href="#recyclage">6️⃣ إعادة التدوير</a></li>
+      <li><a href="#erreurs">⚠️ الأخطاء الشائعة</a></li>
+      <li><a href="#recap">📋 الجدول التلخيصي</a></li>
+      <li><a href="#exercices">✏️ تمارين محلولة</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main>
+
+<!-- ===== OBJECTIFS ===== -->
+<section id="objectifs">
+  <h2 class="green"><span class="num">🎯</span>الأهداف</h2>
+  <p>في نهاية هذا الدرس، ستكون قادراً على:</p>
+  <ol>
+    <li>تُميّز بين المعدات التي طُرحت في السوق قبل سنة 2005 وبعدها، وتعرف كيف تُجمع كلٌّ منها.</li>
+    <li>تشرح ما هو <bdi>إعادة التأهيل</bdi> (reconditionnement) ومتى نُفضّل التبرّع بالجهاز.</li>
+    <li>تفرز مكوّنات حاسوب قديم إلى فئات: معادن، بلاستيك، زجاج، ومواد خطرة.</li>
+    <li>ترتّب خطوات الاسترجاع ثم المعالجة ثم إعادة التدوير.</li>
+    <li>تحسب كمية معدن ثمين (مثل الذهب) يمكن استخراجها من مجموعة أجهزة قديمة.</li>
+  </ol>
+</section>
+
+<!-- ===== VOCABULAIRE ===== -->
+<section id="vocab">
+  <h2 class="blue"><span class="num">📚</span>المفردات الأساسية</h2>
+  <div class="table-wrap">
+    <table class="blue">
+      <thead>
+        <tr><th>المصطلح بالعربية</th><th>بالفرنسية / الإنجليزية</th><th>التعريف المبسّط</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>النفايات المعلوماتية</td><td><bdi>Déchets informatiques</bdi></td><td>كل جهاز حاسوب أو ملحق لم يعد يُستعمل (حاسوب، طابعة، شاشة، هاتف…).</td></tr>
+        <tr><td>النفايات الكهربائية والإلكترونية</td><td><bdi>DEEE</bdi></td><td>فئة أوسع تضم كل الأجهزة الكهربائية والإلكترونية. النفايات المعلوماتية جزء منها.</td></tr>
+        <tr><td>تاريخ الطرح في السوق</td><td><bdi>Date de mise sur le marché</bdi></td><td>تاريخ أول بيع للجهاز. يحدّد طريقة جمعه.</td></tr>
+        <tr><td>إعادة التأهيل</td><td><bdi>Reconditionnement</bdi></td><td>إصلاح الجهاز وتنظيفه ليُستعمل من جديد.</td></tr>
+        <tr><td>الفرز</td><td><bdi>Tri</bdi></td><td>فصل المكوّنات حسب نوعها (معدن، بلاستيك…).</td></tr>
+        <tr><td>الجمع / الاسترجاع</td><td><bdi>Collecte</bdi></td><td>نقل النفايات من المستعمل إلى مركز المعالجة.</td></tr>
+        <tr><td>المعالجة</td><td><bdi>Traitement</bdi></td><td>تحويل النفايات (سحق، صهر، إزالة التلوّث).</td></tr>
+        <tr><td>إعادة التدوير</td><td><bdi>Recyclage</bdi></td><td>استخراج مواد أولية ثانوية وإعادة استعمالها.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== SECTION 1 ===== -->
+<section id="collecte">
+  <h2 class="green"><span class="num">1</span>طرق الجمع حسب تاريخ الطرح في السوق</h2>
+
+  <h3>التشبيه من الحياة اليومية</h3>
+  <p>تخيّل أنك تشتري <bdi>بطارية</bdi> جديدة. البطارية القديمة التي بحوزتك منذ سنوات لها طريقة جمع خاصة، أمّا البطارية التي اشتريتها أمس فللبيع فيها «مساهمة بيئية» صغيرة تُدفع عند الشراء. الأمر نفسه ينطبق على الحواسيب: هناك نفايات «قديمة» ونفايات «جديدة».</p>
+
+  <h3>القاعدة البسيطة</h3>
+  <div class="box">
+    <strong>📌 القاعدة</strong>
+    الجهاز الذي <b>طُرح في السوق قبل سنة 2005</b> يُسمّى «نفاية تاريخية». الجهاز الذي <b>طُرح بعد 2005</b> يُسمّى «نفاية جديدة».
+  </div>
+
+  <div class="table-wrap">
+    <table class="green">
+      <thead>
+        <tr><th>الحالة</th><th>تاريخ الطرح</th><th>من يتحمّل الجمع؟</th><th>أين تجمع؟</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>نفاية تاريخية</td><td>قبل 2005</td><td>المنتِج (المصنع) أو الجهة المكلّفة</td><td>مراكز الجمع، المتاجر، الجمعيات</td></tr>
+        <tr><td>نفاية جديدة</td><td>بعد 2005</td><td>المستعمل (عبر المساهمة البيئية)</td><td>نقاط الجمع ومراكز إعادة البيع</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="svg-wrap">
+    <div class="svg-h">
+      <svg viewBox="0 0 760 200" role="img" aria-label="خط زمني يوضح طرق الجمع قبل 2005 وبعد 2005">
+        <line x1="40" y1="120" x2="720" y2="120" stroke="#94a3b8" stroke-width="3"/>
+        <line x1="380" y1="90" x2="380" y2="150" stroke="#ea580c" stroke-width="3"/>
+        <rect x="40" y="30" width="320" height="60" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="200" y="55" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#166534">قبل 2005 — نفايات تاريخية</text>
+        <text x="200" y="78" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#166534">المصنّع مسؤول عن الجمع</text>
+        <rect x="400" y="30" width="320" height="60" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="560" y="55" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#1e40af">بعد 2005 — نفايات جديدة</text>
+        <text x="560" y="78" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#1e40af">مساهمة بيئية عند الشراء</text>
+        <text x="380" y="175" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#ea580c">2005</text>
+        <text x="60" y="145" text-anchor="start" font-family="Segoe UI,Tahoma,Arial" font-size="12" fill="#475569">1990</text>
+        <text x="700" y="145" text-anchor="end" font-family="Segoe UI,Tahoma,Arial" font-size="12" fill="#475569">2020</text>
+      </svg>
+    </div>
+    <div class="svg-v">
+      <svg viewBox="0 0 360 320" role="img" aria-label="خط زمني عمودي لطرق الجمع">
+        <line x1="180" y1="20" x2="180" y2="300" stroke="#94a3b8" stroke-width="3"/>
+        <rect x="40" y="40" width="280" height="70" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="180" y="68" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#166534">قبل 2005</text>
+        <text x="180" y="92" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="12" fill="#166534">المصنّع مسؤول عن الجمع</text>
+        <rect x="40" y="170" width="280" height="70" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="180" y="198" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#1e40af">بعد 2005</text>
+        <text x="180" y="222" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="12" fill="#1e40af">مساهمة بيئية</text>
+        <circle cx="180" cy="150" r="6" fill="#ea580c"/>
+        <text x="180" y="285" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#ea580c">2005</text>
+      </svg>
+    </div>
+    <div class="figcap">شكل 1: الفرق بين النفايات التاريخية والجديدة.</div>
+  </div>
+
+  <h3>مثال مفصّل خطوة بخطوة</h3>
+  <p>عندك حاسوب محمول قديم. كيف تعرف بأي طريقة يجب أن تجمعه؟</p>
+  <ol>
+    <li><b>ابحث عن تاريخ الصنع</b> على الملصق الموجود أسفل الجهاز.</li>
+    <li>إذا كان التاريخ <b>قبل 2005</b> → فهو نفاية تاريخية، اذهب إلى نقطة جمع تابعة للمصنّع.</li>
+    <li>إذا كان التاريخ <b>بعد 2005</b> → فهو نفاية جديدة، اذهب إلى متجر بيع الإلكترونيات (الذي يلزمه استرجاعه).</li>
+    <li>في كل الحالتين: <b>لا ترمِه في القمامة العادية</b>.</li>
+  </ol>
+
+  <div class="ok">
+    <strong>✅ تحقّق</strong>
+    حاسوب اشترته أسرتك في 2003 → نفاية تاريخية → يُجمع في نقطة خاصة.
+  </div>
+
+  <h3>سؤال فهم</h3>
+  <p>حاسوب طُرح في السوق سنة 2010. هل هو نفاية تاريخية أم جديدة؟ ولماذا؟</p>
+  <details><summary>الإجابة</summary>نفاية جديدة، لأن تاريخ طرحه بعد 2005، ولذلك دفع المشتري مساهمة بيئية عند الشراء.</details>
+
+  <!-- Simulation 1 -->
+  <div class="sim" id="sim1">
+    <h3 style="margin-top:0">محاكاة: مسار الجهاز من الشراء إلى التدوير</h3>
+    <div class="svg-h">
+      <svg viewBox="0 0 760 200" role="img" aria-label="محاكاة مسار الجهاز">
+        <g class="sim-node" data-node="0">
+          <rect x="15" y="70" width="100" height="60" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <text x="65" y="105" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#1e3a8a">شراء</text>
+        </g>
+        <g class="sim-node" data-node="1">
+          <rect x="165" y="70" width="100" height="60" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+          <text x="215" y="105" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#9a3412">فحص</text>
+        </g>
+        <g class="sim-node" data-node="2">
+          <rect x="315" y="70" width="100" height="60" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+          <text x="365" y="105" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#5b21b6">جمع</text>
+        </g>
+        <g class="sim-node" data-node="3">
+          <rect x="465" y="70" width="100" height="60" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+          <text x="515" y="105" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#115e59">فرز</text>
+        </g>
+        <g class="sim-node" data-node="4">
+          <rect x="615" y="70" width="100" height="60" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+          <text x="665" y="105" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#166534">تدوير</text>
+        </g>
+        <line x1="115" y1="100" x2="165" y2="100" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="265" y1="100" x2="315" y2="100" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="415" y1="100" x2="465" y2="100" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="565" y1="100" x2="615" y2="100" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <circle class="packet" cx="65" cy="100" r="5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="svg-v">
+      <svg viewBox="0 0 360 520" role="img" aria-label="محاكاة مسار الجهاز عمودياً">
+        <g class="sim-node" data-node="0">
+          <rect x="80" y="30" width="200" height="60" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <text x="180" y="65" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#1e3a8a">شراء</text>
+        </g>
+        <g class="sim-node" data-node="1">
+          <rect x="80" y="130" width="200" height="60" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+          <text x="180" y="165" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#9a3412">فحص</text>
+        </g>
+        <g class="sim-node" data-node="2">
+          <rect x="80" y="230" width="200" height="60" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+          <text x="180" y="265" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#5b21b6">جمع</text>
+        </g>
+        <g class="sim-node" data-node="3">
+          <rect x="80" y="330" width="200" height="60" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+          <text x="180" y="365" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#115e59">فرز</text>
+        </g>
+        <g class="sim-node" data-node="4">
+          <rect x="80" y="430" width="200" height="60" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+          <text x="180" y="465" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#166534">تدوير</text>
+        </g>
+        <line x1="180" y1="90" x2="180" y2="130" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="180" y1="190" x2="180" y2="230" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="180" y1="290" x2="180" y2="330" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="180" y1="390" x2="180" y2="430" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <circle class="packet" cx="180" cy="60" r="5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="sim-controls">
+      <button class="sim-btn sim-reset" aria-label="إعادة">⏮</button>
+      <button class="sim-btn sim-play primary" aria-label="تشغيل">▶</button>
+      <button class="sim-btn sim-pause" aria-label="إيقاف">⏸</button>
+      <button class="sim-btn sim-next" aria-label="التالي">⏭</button>
+      <span class="sim-step-info">الخطوة 1/6</span>
+      <label class="sim-speed">السرعة <input type="range" min="1" max="10" value="5"></label>
+    </div>
+    <div class="sim-caption">اضغط ▶ لبدء المحاكاة.</div>
+  </div>
+</section>
+
+<!-- ===== SECTION 2 ===== -->
+<section id="recondition">
+  <h2 class="orange"><span class="num">2</span>إعادة التأهيل والتبرّع بالعتاد الصالح</h2>
+
+  <h3>التشبيه من الحياة اليومية</h3>
+  <p>عندك دراجة هوائية قديمة لكنها ما تزال تعمل. لن ترميها في القمامة! إمّا تبيعها، أو تعطيها لصديق، أو تصلحها. الأمر نفسه ينطبق على الحاسوب: إذا كان يعمل، فلا ترمِه.</p>
+
+  <h3>القاعدة البسيطة</h3>
+  <div class="box">
+    <strong>📌 القاعدة</strong>
+    قبل أن تُفكّر في رمي جهاز، اسأل: <b>هل يشتعل؟ هل يعمل؟</b> إذا كان الجواب نعم، فإعادة التأهيل أو التبرّع أفضل بيئياً واقتصادياً من التدوير.
+  </div>
+
+  <h3>خطوات إعادة التأهيل</h3>
+  <div class="svg-wrap">
+    <div class="svg-h">
+      <svg viewBox="0 0 760 200" role="img" aria-label="خطوات إعادة تأهيل حاسوب">
+        <rect x="15" y="70" width="130" height="60" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+        <text x="80" y="105" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#9a3412">1. تقييم</text>
+        <rect x="170" y="70" width="130" height="60" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+        <text x="235" y="105" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#9a3412">2. تنظيف</text>
+        <rect x="325" y="70" width="130" height="60" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+        <text x="390" y="105" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#9a3412">3. إصلاح</text>
+        <rect x="480" y="70" width="130" height="60" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+        <text x="545" y="105" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#9a3412">4. اختبار</text>
+        <rect x="630" y="70" width="110" height="60" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="685" y="105" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#166534">5. بيع/تبرّع</text>
+        <line x1="145" y1="100" x2="170" y2="100" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="300" y1="100" x2="325" y2="100" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="455" y1="100" x2="480" y2="100" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="610" y1="100" x2="630" y2="100" stroke="#94a3b8" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="svg-v">
+      <svg viewBox="0 0 360 520" role="img" aria-label="خطوات إعادة تأهيل حاسوب عمودياً">
+        <rect x="80" y="20" width="200" height="60" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+        <text x="180" y="55" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#9a3412">1. تقييم الحالة</text>
+        <rect x="80" y="110" width="200" height="60" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+        <text x="180" y="145" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#9a3412">2. تنظيف</text>
+        <rect x="80" y="200" width="200" height="60" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+        <text x="180" y="235" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#9a3412">3. إصلاح</text>
+        <rect x="80" y="290" width="200" height="60" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+        <text x="180" y="325" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#9a3412">4. اختبار</text>
+        <rect x="80" y="380" width="200" height="60" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="180" y="415" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#166534">5. بيع أو تبرّع</text>
+        <line x1="180" y1="80" x2="180" y2="110" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="180" y1="170" x2="180" y2="200" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="180" y1="260" x2="180" y2="290" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="180" y1="350" x2="180" y2="380" stroke="#94a3b8" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="figcap">شكل 2: خمس خطوات لإعادة تأهيل حاسوب قديم.</div>
+  </div>
+
+  <h3>مثال مفصّل</h3>
+  <p>وصلك حاسوب محمول عمره 5 سنوات:</p>
+  <ol>
+    <li><b>تقييم:</b> يعمل، لكن البطارية ضعيفة.</li>
+    <li><b>تنظيف:</b> إزالة الغبار وتنظيف الشاشة.</li>
+    <li><b>إصلاح:</b> تغيير البطارية وزيادة الذاكرة.</li>
+    <li><b>اختبار:</b> تشغيل نظام جديد والتأكّد من عمل كل شيء.</li>
+    <li><b>تبرّع:</b> إعطاؤه لجمعية خيرية أو بيعُه بسعر رمزي.</li>
+  </ol>
+
+  <div class="ok">
+    <strong>✅ النتيجة</strong>
+    حاسوب يعمل + استعمال إضافي لسنوات + تقليل النفايات = ربح للجميع.
+  </div>
+
+  <h3>سؤال فهم</h3>
+  <p>ما الفرق بين إعادة التأهيل وإعادة التدوير؟</p>
+  <details><summary>الإجابة</summary>إعادة التأهيل تُبقي الجهاز كما هو وتُصلحه ليُستعمل من جديد. أمّا إعادة التدوير فتُفكّكه وتستخرج مواده الأولية (معادن، بلاستيك) لتصنيع أشياء جديدة.</details>
+</section>
+
+<!-- ===== SECTION 3 ===== -->
+<section id="tri">
+  <h2 class="purple"><span class="num">3</span>فرز النفايات</h2>
+
+  <h3>التشبيه من الحياة اليومية</h3>
+  <p>في المنزل، تفرز القمامة: زجاج في سلّة، بلاستيك في سلّة، عضوي في سلّة. الحاسوب أيضاً يجب أن يُفرز: كل مكوّن له مصير مختلف.</p>
+
+  <h3>القاعدة البسيطة</h3>
+  <div class="box">
+    <strong>📌 القاعدة</strong>
+    الفرز هو فصل المكوّنات حسب <b>نوع المادة</b> (معدن، بلاستيك، زجاج، مواد خطرة). الفرز الجيد = تدوير أفضل.
+  </div>
+
+  <h3>الفئات الأربع الأساسية</h3>
+  <div class="svg-wrap">
+    <div class="svg-h">
+      <svg viewBox="0 0 760 320" role="img" aria-label="شجرة فرز مكوّنات الحاسوب">
+        <g>
+          <rect x="20" y="125" width="130" height="70" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <text x="85" y="155" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#1e3a8a">حاسوب قديم</text>
+          <text x="85" y="178" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="12" fill="#1e3a8a">يحتاج فرزاً</text>
+        </g>
+        <g>
+          <rect x="280" y="125" width="130" height="70" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+          <text x="345" y="155" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#5b21b6">طاولة الفرز</text>
+          <text x="345" y="178" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="12" fill="#5b21b6">تفكيك يدوي</text>
+        </g>
+        <g>
+          <rect x="560" y="15" width="180" height="55" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <text x="650" y="40" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#1e3a8a">معادن</text>
+          <text x="650" y="60" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#1e3a8a">حديد، نحاس، ألمنيوم</text>
+        </g>
+        <g>
+          <rect x="560" y="85" width="180" height="55" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+          <text x="650" y="110" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#9a3412">بلاستيك</text>
+          <text x="650" y="130" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#9a3412">هياكل، أسلاك</text>
+        </g>
+        <g>
+          <rect x="560" y="155" width="180" height="55" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+          <text x="650" y="180" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#115e59">زجاج</text>
+          <text x="650" y="200" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#115e59">شاشات، مصابيح</text>
+        </g>
+        <g>
+          <rect x="560" y="225" width="180" height="55" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+          <text x="650" y="250" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#991b1b">مواد خطرة</text>
+          <text x="650" y="270" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#991b1b">بطاريات، مكثّفات</text>
+        </g>
+        <line x1="150" y1="160" x2="280" y2="160" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="410" y1="160" x2="560" y2="45" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="410" y1="160" x2="560" y2="112" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="410" y1="160" x2="560" y2="182" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="410" y1="160" x2="560" y2="252" stroke="#94a3b8" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="svg-v">
+      <svg viewBox="0 0 360 560" role="img" aria-label="شجرة فرز مكوّنات الحاسوب عمودياً">
+        <g>
+          <rect x="120" y="20" width="120" height="60" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <text x="180" y="55" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#1e3a8a">حاسوب قديم</text>
+        </g>
+        <g>
+          <rect x="120" y="120" width="120" height="60" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+          <text x="180" y="155" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#5b21b6">طاولة الفرز</text>
+        </g>
+        <g>
+          <rect x="30" y="230" width="140" height="55" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <text x="100" y="255" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#1e3a8a">معادن</text>
+          <text x="100" y="275" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#1e3a8a">حديد، نحاس</text>
+        </g>
+        <g>
+          <rect x="190" y="230" width="140" height="55" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+          <text x="260" y="255" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#9a3412">بلاستيك</text>
+          <text x="260" y="275" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#9a3412">هياكل، أسلاك</text>
+        </g>
+        <g>
+          <rect x="30" y="320" width="140" height="55" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+          <text x="100" y="345" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#115e59">زجاج</text>
+          <text x="100" y="365" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#115e59">شاشات</text>
+        </g>
+        <g>
+          <rect x="190" y="320" width="140" height="55" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+          <text x="260" y="345" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#991b1b">مواد خطرة</text>
+          <text x="260" y="365" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#991b1b">بطاريات، مكثّفات</text>
+        </g>
+        <line x1="180" y1="80" x2="180" y2="120" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="180" y1="180" x2="100" y2="230" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="180" y1="180" x2="260" y2="230" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="180" y1="180" x2="100" y2="320" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="180" y1="180" x2="260" y2="320" stroke="#94a3b8" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="figcap">شكل 3: الفئات الأربع التي تُفرز إليها مكوّنات الحاسوب.</div>
+  </div>
+
+  <h3>مثال مفصّل</h3>
+  <p>فكّك حاسوب قديم ووجدت:</p>
+  <div class="table-wrap">
+    <table class="purple">
+      <thead><tr><th>المكوّن</th><th>المادة</th><th>الفئة</th></tr></thead>
+      <tbody>
+        <tr><td>الهيكل المعدني</td><td>حديد</td><td>معادن</td></tr>
+        <tr><td>الأسلاك</td><td>نحاس</td><td>معادن</td></tr>
+        <tr><td>لوحة المفاتيح</td><td>بلاستيك</td><td>بلاستيك</td></tr>
+        <tr><td>الشاشة</td><td>زجاج + مواد خطرة</td><td>زجاج + مواد خطرة</td></tr>
+        <tr><td>البطارية</td><td>ليثيوم + معادن ثقيلة</td><td>مواد خطرة</td></tr>
+        <tr><td>المكثّفات</td><td>مواد كيميائية</td><td>مواد خطرة</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn">
+    <strong>⚠️ انتبه</strong>
+    البطاريات والمكثّفات والشاشات القديمة (CRT) يجب أن تُعالج بشكل خاص، لأنها تحتوي مواد سامّة.
+  </div>
+
+  <h3>سؤال فهم</h3>
+  <p>إلى أي فئة تنتمي لوحة المفاتيح؟</p>
+  <details><summary>الإجابة</summary>فئة البلاستيك (لأن هيكلها بلاستيكي).</details>
+
+  <!-- Simulation 2 -->
+  <div class="sim" id="sim2">
+    <h3 style="margin-top:0">محاكاة: فرز حاسوب قديم</h3>
+    <div class="svg-h">
+      <svg viewBox="0 0 760 320" role="img" aria-label="محاكاة فرز الحاسوب القديم">
+        <g class="sim-node" data-node="0">
+          <rect x="20" y="125" width="130" height="70" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <text x="85" y="155" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#1e3a8a">حاسوب قديم</text>
+          <text x="85" y="178" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#1e3a8a">جاهز للفرز</text>
+        </g>
+        <g class="sim-node" data-node="1">
+          <rect x="280" y="125" width="130" height="70" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+          <text x="345" y="155" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#5b21b6">طاولة الفرز</text>
+          <text x="345" y="178" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#5b21b6">تفكيك</text>
+        </g>
+        <g class="sim-node" data-node="2">
+          <rect x="560" y="15" width="180" height="55" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <text x="650" y="40" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#1e3a8a">معادن</text>
+          <text x="650" y="60" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#1e3a8a">حديد، نحاس، ألمنيوم</text>
+        </g>
+        <g class="sim-node" data-node="3">
+          <rect x="560" y="85" width="180" height="55" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+          <text x="650" y="110" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#9a3412">بلاستيك</text>
+          <text x="650" y="130" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#9a3412">هياكل، أسلاك</text>
+        </g>
+        <g class="sim-node" data-node="4">
+          <rect x="560" y="155" width="180" height="55" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+          <text x="650" y="180" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#115e59">زجاج + مواد خطرة</text>
+          <text x="650" y="200" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#115e59">شاشات، بطاريات</text>
+        </g>
+        <line x1="150" y1="160" x2="280" y2="160" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="410" y1="160" x2="560" y2="45" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="410" y1="160" x2="560" y2="112" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="410" y1="160" x2="560" y2="182" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <circle class="packet" cx="85" cy="160" r="5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="svg-v">
+      <svg viewBox="0 0 360 560" role="img" aria-label="محاكاة فرز الحاسوب عمودياً">
+        <g class="sim-node" data-node="0">
+          <rect x="120" y="20" width="120" height="60" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <text x="180" y="55" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#1e3a8a">حاسوب قديم</text>
+        </g>
+        <g class="sim-node" data-node="1">
+          <rect x="120" y="120" width="120" height="60" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+          <text x="180" y="155" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#5b21b6">طاولة الفرز</text>
+        </g>
+        <g class="sim-node" data-node="2">
+          <rect x="30" y="230" width="140" height="55" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <text x="100" y="255" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#1e3a8a">معادن</text>
+          <text x="100" y="275" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#1e3a8a">حديد، نحاس</text>
+        </g>
+        <g class="sim-node" data-node="3">
+          <rect x="190" y="230" width="140" height="55" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+          <text x="260" y="255" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#9a3412">بلاستيك</text>
+          <text x="260" y="275" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#9a3412">هياكل، أسلاك</text>
+        </g>
+        <g class="sim-node" data-node="4">
+          <rect x="110" y="320" width="140" height="55" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+          <text x="180" y="345" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#115e59">زجاج + مواد خطرة</text>
+          <text x="180" y="365" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#115e59">شاشات، بطاريات</text>
+        </g>
+        <line x1="180" y1="80" x2="180" y2="120" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="180" y1="180" x2="100" y2="230" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="180" y1="180" x2="260" y2="230" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="180" y1="180" x2="180" y2="320" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+        <circle class="packet" cx="180" cy="50" r="5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="sim-controls">
+      <button class="sim-btn sim-reset" aria-label="إعادة">⏮</button>
+      <button class="sim-btn sim-play primary" aria-label="تشغيل">▶</button>
+      <button class="sim-btn sim-pause" aria-label="إيقاف">⏸</button>
+      <button class="sim-btn sim-next" aria-label="التالي">⏭</button>
+      <span class="sim-step-info">الخطوة 1/5</span>
+      <label class="sim-speed">السرعة <input type="range" min="1" max="10" value="5"></label>
+    </div>
+    <div class="sim-caption">اضغط ▶ لبدء المحاكاة.</div>
+  </div>
+</section>
+
+<!-- ===== SECTION 4 ===== -->
+<section id="recup">
+  <h2 class="blue"><span class="num">4</span>استرجاع النفايات</h2>
+
+  <h3>التشبيه من الحياة اليومية</h3>
+  <p>عندما تطلب وجبة عبر التوصيل، تأتي الدرّاجة إلى بابك وتأخذ الطلب. النفايات المعلوماتية أيضاً تحتاج «شخصاً» يأخذها من عندك ويوصلها إلى مكان المعالجة.</p>
+
+  <h3>القاعدة البسيطة</h3>
+  <div class="box">
+    <strong>📌 القاعدة</strong>
+    الاسترجاع = نقل النفايات من المستعمل إلى مركز المعالجة. يبدأ من نقطة جمع (متجر، بلدية، جمعية) وينتهي في مركز معالجة مرخّص.
+  </div>
+
+  <h3>أين تجمع النفايات المعلوماتية؟</h3>
+  <div class="table-wrap">
+    <table class="blue">
+      <thead><tr><th>المكان</th><th>ماذا تستقبل؟</th><th>ملاحظة</th></tr></thead>
+      <tbody>
+        <tr><td>متجر بيع الإلكترونيات</td><td>الأجهزة الصغيرة والمتوسطة</td><td>يُلزم باسترجاع ما تبيع</td></tr>
+        <tr><td>مركز بلدي للنفايات</td><td>كل الأجهزة</td><td>مجاني للأفراد</td></tr>
+        <tr><td>جمعيات خيرية</td><td>الأجهزة التي ما تزال تعمل</td><td>تُعيد التأهيل</td></tr>
+        <tr><td>نقاط جمع متخصّصة</td><td>مواد خطرة (بطاريات، شاشات)</td><td>تعامل خاص</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn">
+    <strong>⚠️ انتبه</strong>
+    لا تترك الأجهزة في الشارع أو أمام باب المبنى. قد تُسرق أو تتلف، وتصبح خطراً على الأطفال والحيوانات.
+  </div>
+
+  <h3>سؤال فهم</h3>
+  <p>ما الفرق بين «نقطة الجمع» و«مركز المعالجة»؟</p>
+  <details><summary>الإجابة</summary>نقطة الجمع هي المكان الذي تسلّم فيه جهازك (متجر، بلدية). مركز المعالجة هو المكان الذي يُفكّك فيه ويُعاد تدويره فعلياً.</details>
+</section>
+
+<!-- ===== SECTION 5 ===== -->
+<section id="traitement">
+  <h2 class="red"><span class="num">5</span>معالجة النفايات</h2>
+
+  <h3>التشبيه من الحياة اليومية</h3>
+  <p>في المطبخ، لا تأكل الطعام كما هو: تغسله، تقشّره، تطبخه. النفايات المعلوماتية أيضاً «تُطبخ» في المصنع: تُسحق، تُفصل، تُنقّى.</p>
+
+  <h3>القاعدة البسيطة</h3>
+  <div class="box">
+    <strong>📌 القاعدة</strong>
+    المعالجة = تحويل النفاية إلى مواد قابلة للاستعمال. تمرّ بأربع مراحل: <b>سحق</b> ← <b>فصل</b> ← <b>تنقية</b> ← <b>تعبئة</b>.
+  </div>
+
+  <h3>المراحل الأربع</h3>
+  <div class="svg-wrap">
+    <div class="svg-h">
+      <svg viewBox="0 0 760 200" role="img" aria-label="مراحل معالجة النفايات">
+        <rect x="15" y="70" width="130" height="60" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="80" y="100" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#991b1b">سحق</text>
+        <text x="80" y="120" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#991b1b">تقطيع</text>
+        <rect x="170" y="70" width="130" height="60" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="235" y="100" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#991b1b">فصل</text>
+        <text x="235" y="120" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#991b1b">مغناطيس + تيار</text>
+        <rect x="325" y="70" width="130" height="60" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="390" y="100" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#991b1b">تنقية</text>
+        <text x="390" y="120" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#991b1b">إزالة التلوّث</text>
+        <rect x="480" y="70" width="130" height="60" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="545" y="100" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#991b1b">تعبئة</text>
+        <text x="545" y="120" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#991b1b">تغليف</text>
+        <rect x="630" y="70" width="110" height="60" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="685" y="100" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#166534">مواد ثانوية</text>
+        <text x="685" y="120" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="11" fill="#166534">جاهزة</text>
+        <line x1="145" y1="100" x2="170" y2="100" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="300" y1="100" x2="325" y2="100" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="455" y1="100" x2="480" y2="100" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="610" y1="100" x2="630" y2="100" stroke="#94a3b8" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="svg-v">
+      <svg viewBox="0 0 360 520" role="img" aria-label="مراحل معالجة النفايات عمودياً">
+        <rect x="80" y="20" width="200" height="60" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="180" y="55" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#991b1b">1. سحق</text>
+        <rect x="80" y="110" width="200" height="60" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="180" y="145" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#991b1b">2. فصل</text>
+        <rect x="80" y="200" width="200" height="60" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="180" y="235" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#991b1b">3. تنقية</text>
+        <rect x="80" y="290" width="200" height="60" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="180" y="325" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#991b1b">4. تعبئة</text>
+        <rect x="80" y="380" width="200" height="60" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="180" y="415" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" fill="#166534">5. مواد ثانوية</text>
+        <line x1="180" y1="80" x2="180" y2="110" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="180" y1="170" x2="180" y2="200" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="180" y1="260" x2="180" y2="290" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="180" y1="350" x2="180" y2="380" stroke="#94a3b8" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="figcap">شكل 4: مراحل معالجة النفايات المعلوماتية.</div>
+  </div>
+
+  <h3>مثال مفصّل: معالجة بطارية ليثيوم</h3>
+  <ol>
+    <li><b>سحق:</b> تُقطّع البطارية إلى أجزاء صغيرة.</li>
+    <li><b>فصل:</b> تُستخرج المعادن (نحاس، ألمنيوم، كوبالت، ليثيوم) بطرق مغناطيسية وكيميائية.</li>
+    <li><b>تنقية:</b> تُزال الشوائب والمواد الخطرة.</li>
+    <li><b>تعبئة:</b> تُعبّأ المعادن في أكياس أو صناديق جاهزة للتصنيع.</li>
+  </ol>
+
+  <div class="ok">
+    <strong>✅ لماذا المعالجة مهمّة؟</strong>
+    لأنها تمنع تسرّب المواد السامّة إلى التربة والماء، وتستخرج مواد ثمينة (ذهب، نحاس، فضّة).
+  </div>
+
+  <h3>سؤال فهم</h3>
+  <p>لماذا يجب «تنقية» المواد قبل إعادة استعمالها؟</p>
+  <details><summary>الإجابة</summary>لأن بقايا الطلاء أو الشوائب تجعل المادة غير صالحة للاستعمال، وقد تُلوّث المنتج الجديد.</details>
+</section>
+
+<!-- ===== SECTION 6 ===== -->
+<section id="recyclage">
+  <h2 class="teal"><span class="num">6</span>إعادة تدوير النفايات المعلوماتية</h2>
+
+  <h3>التشبيه من الحياة اليومية</h3>
+  <p>زجاجة بلاستيكية قديمة تصبح قميصاً رياضياً. حاسوب قديم يصبح هاتفاً جديداً. هذا هو جوهر إعادة التدوير: تحويل نفاية إلى مادّة أولية ثانوية.</p>
+
+  <h3>القاعدة البسيطة</h3>
+  <div class="box">
+    <strong>📌 القاعدة</strong>
+    إعادة التدوير = استعمال المادة الثانوية (المستخرجة من النفاية) لصناعة منتج جديد. تختلف عن إعادة الاستعمال (استعمال نفس الجهاز) وعن إعادة التأهيل (إصلاح الجهاز).
+  </div>
+
+  <h3>الفرق بين الاقتصاد الخطي والاقتصاد الدائري</h3>
+  <div class="svg-wrap">
+    <div class="svg-h">
+      <svg viewBox="0 0 760 340" role="img" aria-label="مقارنة بين الاقتصاد الخطي والدائري">
+        <text x="20" y="35" font-family="Segoe UI,Tahoma,Arial" font-size="15" font-weight="700" fill="#dc2626">اقتصاد خطي</text>
+        <rect x="40" y="60" width="120" height="50" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="100" y="90" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#991b1b">استخراج</text>
+        <rect x="220" y="60" width="120" height="50" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="280" y="90" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#991b1b">تصنيع</text>
+        <rect x="400" y="60" width="120" height="50" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="460" y="90" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#991b1b">استخدام</text>
+        <rect x="580" y="60" width="120" height="50" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="640" y="90" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#991b1b">نفايات</text>
+        <line x1="160" y1="85" x2="220" y2="85" stroke="#dc2626" stroke-width="2"/>
+        <line x1="340" y1="85" x2="400" y2="85" stroke="#dc2626" stroke-width="2"/>
+        <line x1="520" y1="85" x2="580" y2="85" stroke="#dc2626" stroke-width="2"/>
+
+        <text x="20" y="175" font-family="Segoe UI,Tahoma,Arial" font-size="15" font-weight="700" fill="#16a34a">اقتصاد دائري</text>
+        <rect x="30" y="200" width="120" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="90" y="230" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#166534">استخراج</text>
+        <rect x="210" y="200" width="120" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="270" y="230" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#166534">تصنيع</text>
+        <rect x="390" y="200" width="120" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="450" y="230" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#166534">استخدام</text>
+        <rect x="570" y="200" width="140" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="640" y="230" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#166534">إعادة تدوير</text>
+        <line x1="150" y1="225" x2="210" y2="225" stroke="#16a34a" stroke-width="2"/>
+        <line x1="330" y1="225" x2="390" y2="225" stroke="#16a34a" stroke-width="2"/>
+        <line x1="510" y1="225" x2="570" y2="225" stroke="#16a34a" stroke-width="2"/>
+        <path d="M 640 250 L 640 300 L 270 300 L 270 250" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4"/>
+        <polygon points="270,245 265,258 275,258" fill="#16a34a"/>
+      </svg>
+    </div>
+    <div class="svg-v">
+      <svg viewBox="0 0 360 620" role="img" aria-label="مقارنة الاقتصاد الخطي والدائري عمودياً">
+        <text x="180" y="25" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" font-weight="700" fill="#dc2626">اقتصاد خطي</text>
+        <rect x="80" y="45" width="200" height="50" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="180" y="75" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#991b1b">استخراج</text>
+        <rect x="80" y="115" width="200" height="50" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="180" y="145" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#991b1b">تصنيع</text>
+        <rect x="80" y="185" width="200" height="50" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="180" y="215" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#991b1b">استخدام</text>
+        <rect x="80" y="255" width="200" height="50" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="180" y="285" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#991b1b">نفايات</text>
+        <line x1="180" y1="95" x2="180" y2="115" stroke="#dc2626" stroke-width="2"/>
+        <line x1="180" y1="165" x2="180" y2="185" stroke="#dc2626" stroke-width="2"/>
+        <line x1="180" y1="235" x2="180" y2="255" stroke="#dc2626" stroke-width="2"/>
+
+        <text x="180" y="355" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="14" font-weight="700" fill="#16a34a">اقتصاد دائري</text>
+        <rect x="80" y="375" width="200" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="180" y="405" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#166534">استخراج</text>
+        <rect x="80" y="445" width="200" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="180" y="475" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#166534">تصنيع</text>
+        <rect x="80" y="515" width="200" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="180" y="545" text-anchor="middle" font-family="Segoe UI,Tahoma,Arial" font-size="13" fill="#166534">استخدام + تدوير</text>
+        <line x1="180" y1="425" x2="180" y2="445" stroke="#16a34a" stroke-width="2"/>
+        <line x1="180" y1="495" x2="180" y2="515" stroke="#16a34a" stroke-width="2"/>
+        <path d="M 280 540 L 320 540 L 320 470 L 280 470" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4"/>
+        <polygon points="275,470 288,465 288,475" fill="#16a34a"/>
+      </svg>
+    </div>
+    <div class="figcap">شكل 5: الاقتصاد الخطي مقابل الاقتصاد الدائري.</div>
+  </div>
+
+  <h3>مثال مفصّل: ماذا نستخرج من حاسوب واحد؟</h3>
+  <div class="table-wrap">
+    <table class="teal">
+      <thead><tr><th>المادة</th><th>الكمية التقريبية</th><th>القيمة</th></tr></thead>
+      <tbody>
+        <tr><td>ذهب</td><td><bdi>0.3 g</bdi></td><td>ثمينة جداً</td></tr>
+        <tr><td>فضّة</td><td><bdi>1 g</bdi></td><td>ثمينة</td></tr>
+        <tr><td>نحاس</td><td><bdi>150 g</bdi></td><td>متوسطة</td></tr>
+        <tr><td>ألمنيوم</td><td><bdi>80 g</bdi></td><td>متوسطة</td></tr>
+        <tr><td>بلاستيك</td><td><bdi>1 kg</bdi></td><td>منخفضة</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ok">
+    <strong>✅ ملاحظة مهمة</strong>
+    استخراج طنّ واحد من الذهب من النفايات الإلكترونية أرخص وأقلّ تلويثاً من استخراجه من المناجم.
+  </div>
+
+  <h3>سؤال فهم</h3>
+  <p>ما الفرق بين «إعادة الاستعمال» و«إعادة التدوير»؟</p>
+  <details><summary>الإجابة</summary>إعادة الاستعمال: نستعمل الجهاز نفسه مرّة أخرى (مثلاً نعطي حاسوبنا لأخينا). إعادة التدوير: نفكّك الجهاز ونستخرج مواده الأولية لصناعة منتجات جديدة.</details>
+</section>
+
+<!-- ===== ERREURS ===== -->
+<section id="erreurs">
+  <h2 class="slate"><span class="num">⚠️</span>الأخطاء الشائعة</h2>
+  <div class="warn">
+    <strong>الخطأ 1: رمي الجهاز في القمامة العادية</strong>
+    الحواسيب تحتوي معادن ثقيلة (رصاص، زئبق، كادميوم). رميها في القمامة يُلوّث التربة والمياه الجوفية. <b>الحل:</b> اذهب إلى نقطة جمع مرخّصة.
+  </div>
+  <div class="warn">
+    <strong>الخطأ 2: خلط المواد الخطرة مع المواد العادية</strong>
+    إذا وضعت البطارية مع البلاستيك في نفس السلّة، تُلوّث كلّها وتصبح غير قابلة للتدوير. <b>الحل:</b> افصل دائماً البطاريات والمكثّفات والشاشات القديمة.
+  </div>
+  <div class="warn">
+    <strong>الخطأ 3: الخلط بين «إعادة التدوير» و«إعادة الاستعمال»</strong>
+    إعادة الاستعمال تُبقي الجهاز كما هو. إعادة التدوير تُفكّكه. <b>الحل:</b> اسأل نفسك: هل الجهاز يعمل؟ إذا نعم → إعادة استعمال أو إعادة تأهيل. إذا لا → تدوير.
+  </div>
+</section>
+
+<!-- ===== RECAP ===== -->
+<section id="recap">
+  <h2 class="pink"><span class="num">📋</span>الجدول التلخيصي</h2>
+  <div class="table-wrap">
+    <table class="purple">
+      <thead>
+        <tr><th>المرحلة</th><th>التعريف</th><th>مثال</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>طرق الجمع حسب التاريخ</td><td>قبل 2005: نفاية تاريخية. بعد 2005: نفاية جديدة.</td><td>حاسوب 2003 → مصنع. حاسوب 2010 → متجر.</td></tr>
+        <tr><td>إعادة التأهيل</td><td>إصلاح الجهاز ليُستعمل من جديد.</td><td>تغيير بطارية حاسوب محمول.</td></tr>
+        <tr><td>التبرّع</td><td>إعطاء جهاز يعمل لجمعية أو شخص.</td><td>التبرّع بحاسوب مكتبي لمدرسة.</td></tr>
+        <tr><td>الفرز</td><td>فصل المكوّنات حسب المادة.</td><td>معدن ← سلّة، بلاستيك ← سلّة أخرى.</td></tr>
+        <tr><td>الاسترجاع</td><td>نقل النفايات إلى مركز المعالجة.</td><td>شاحنة تجمع من نقاط الجمع.</td></tr>
+        <tr><td>المعالجة</td><td>سحق، فصل، تنقية، تعبئة.</td><td>استخراج النحاس من الأسلاك.</td></tr>
+        <tr><td>إعادة التدوير</td><td>استعمال المواد الثانوية لصناعة منتجات جديدة.</td><td>هاتف جديد من معادن حاسوب قديم.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== EXERCICES ===== -->
+<section id="exercices">
+  <h2 class="orange"><span class="num">✏️</span>تمارين محلولة</h2>
+
+  <div class="exo-card">
+    <h4>تمرين 1 (سهل): صنّف المكوّنات</h4>
+    <p>صنّف كل مكوّن في الفئة المناسبة (معادن، بلاستيك، زجاج، مواد خطرة):</p>
+    <p>أ) لوحة المفاتيح &nbsp;&nbsp; ب) البطارية &nbsp;&nbsp; ج) الهيكل المعدني &nbsp;&nbsp; د) الشاشة القديمة (CRT)</p>
+    <div class="sol">
+      <details><summary>عرض الحل</summary>
+        <p>أ) لوحة المفاتيح → <b>بلاستيك</b></p>
+        <p>ب) البطارية → <b>مواد خطرة</b></p>
+        <p>ج) الهيكل المعدني → <b>معادن</b></p>
+        <p>د) الشاشة القديمة (CRT) → <b>زجاج + مواد خطرة</b></p>
+      </details>
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <h4>تمرين 2 (سهل): رتّب الخطوات</h4>
+    <p>رتّب هذه الخطوات بالترتيب الصحيح: «إعادة التدوير» — «الجمع» — «الاستخدام» — «الفرز» — «المعالجة» — «الشراء».</p>
+    <div class="sol">
+      <details><summary>عرض الحل</summary>
+        <p>الترتيب الصحيح:</p>
+        <ol>
+          <li>الشراء (أي الطرح في السوق)</li>
+          <li>الاستخدام</li>
+          <li>الجمع</li>
+          <li>الفرز</li>
+          <li>المعالجة</li>
+          <li>إعادة التدوير</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <h4>تمرين 3 (متوسط): حساب كمية الذهب</h4>
+    <p>في مؤسسة <bdi>200</bdi> حاسوب قديم. كل حاسوب يحتوي <bdi>3 g</bdi> من الذهب. سعر غرام الذهب <bdi>60 €</bdi>.</p>
+    <p>1) احسب الكتلة الإجمالية للذهب.<br>2) احسب القيمة الإجمالية باليورو.</p>
+    <div class="sol">
+      <details><summary>عرض الحل</summary>
+        <p><b>السؤال 1 — الكتلة الإجمالية:</b></p>
+        <pre class="ltr">  200
+×   3
+─────
+  600 g</pre>
+        <p>الكتلة الإجمالية = <b><bdi>600 g</bdi></b> من الذهب.</p>
+        <p><b>السؤال 2 — القيمة الإجمالية:</b></p>
+        <pre class="ltr">  600
+×  60
+─────
+ 36 000 €</pre>
+        <p>القيمة الإجمالية = <b><bdi>36 000 €</bdi></b>.</p>
+        <div class="ok">✅ النتيجة: استخراج الذهب من 200 حاسوب = 600 غرام = 36 000 يورو.</div>
+      </details>
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <h4>تمرين 4 (متوسط): صح أم خطأ مع التصحيح</h4>
+    <p>أ) رمي البطارية في القمامة العادية أمر مقبول.</p>
+    <p>ب) الجهاز الذي طُرح في السوق قبل 2005 يُسمّى «نفاية تاريخية».</p>
+    <p>ج) إعادة التأهيل تعني تفكيك الجهاز واستخراج معادنه.</p>
+    <p>د) الفرز يساعد على تحسين التدوير.</p>
+    <div class="sol">
+      <details><summary>عرض الحل</summary>
+        <p>أ) <b>خطأ</b> — يجب أخذ البطارية إلى نقطة جمع متخصّصة.</p>
+        <p>ب) <b>صحيح</b>.</p>
+        <p>ج) <b>خطأ</b> — إعادة التأهيل إصلاح للجهاز، أمّا تفكيكه واستخراج معادنه فهي إعادة التدوير.</p>
+        <p>د) <b>صحيح</b>.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <h4>تمرين 5 (متوسط): تاريخ الطرح وطريقة الجمع</h4>
+    <p>أكمل الجدول:</p>
+    <div class="table-wrap">
+      <table class="orange">
+        <thead><tr><th>الجهاز</th><th>سنة الطرح</th><th>نوع النفاية</th><th>طريقة الجمع</th></tr></thead>
+        <tbody>
+          <tr><td>حاسوب مكتبي</td><td>2001</td><td>؟</td><td>؟</td></tr>
+          <tr><td>هاتف ذكي</td><td>2018</td><td>؟</td><td>؟</td></tr>
+          <tr><td>طابعة</td><td>2004</td><td>؟</td><td>؟</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sol">
+      <details><summary>عرض الحل</summary>
+        <p>حاسوب مكتبي 2001 → <b>تاريخية</b> → نقطة جمع تابعة للمصنّع.</p>
+        <p>هاتف ذكي 2018 → <b>جديدة</b> → متجر بيع الإلكترونيات.</p>
+        <p>طابعة 2004 → <b>تاريخية</b> → نقطة جمع تابعة للمصنّع.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="exo-card">
+    <h4>⭐ تمرين إضافي: صح أم خطأ سريع</h4>
+    <p>أ) التدوير يوفّر الطاقة مقارنةً بالاستخراج من المناجم.</p>
+    <p>ب) يمكن رمي الشاشة القديمة في القمامة العادية.</p>
+    <p>ج) نقاط الجمع والاسترجاع تقبل الأجهزة مجاناً للأفراد.</p>
+    <p>د) إعادة التأهيل لا تُطيل عمر الجهاز.</p>
+    <div class="sol">
+      <details><summary>عرض الحل</summary>
+        <p>أ) <b>صحيح</b>.</p>
+        <p>ب) <b>خطأ</b> — الشاشة القديمة تحتوي مواد خطرة.</p>
+        <p>ج) <b>صحيح</b> (عادةً).</p>
+        <p>د) <b>خطأ</b> — إعادة التأهيل تُطيل عمر الجهاز.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="no-print" style="text-align:center; color:var(--muted); padding: 30px 16px; font-size:14px;">
+  صفحة جاهزة للطباعة أو الحفظ بصيغة PDF — درس «معالجة النفايات المعلوماتية»
+</footer>
+
+<script>
+(function(){
+  // -------- Helpers --------
+  function centerOf(el){
+    const b = el.getBBox();
+    return [b.x + b.width/2, b.y + b.height/2];
+  }
+  function animatePacket(pkt, from, to, duration){
+    pkt.style.display = 'inline';
+    const start = performance.now();
+    function frame(t){
+      const p = Math.min(1, (t - start) / duration);
+      const cx = from[0] + (to[0] - from[0]) * p;
+      const cy = from[1] + (to[1] - from[1]) * p;
+      pkt.setAttribute('cx', cx);
+      pkt.setAttribute('cy', cy);
+      if (p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // -------- Simulator factory --------
+  function makeSim(id, steps){
+    const root = document.getElementById(id);
+    if (!root) return;
+    const svgs = root.querySelectorAll('svg');
+    const cap = root.querySelector('.sim-caption');
+    const info = root.querySelector('.sim-step-info');
+    const btnPlay = root.querySelector('.sim-play');
+    const btnPause = root.querySelector('.sim-pause');
+    const btnNext = root.querySelector('.sim-next');
+    const btnReset = root.querySelector('.sim-reset');
+    const speedInput = root.querySelector('.sim-speed input');
+
+    let step = 0;
+    let playing = false;
+    let timer = null;
+
+    function speedMs(){
+      const v = parseInt(speedInput.value, 10) || 5;
+      return Math.max(250, 3000 / v);
+    }
+
+    function applyStep(prevStep, animate){
+      if (!steps[step]) return;
+      cap.textContent = steps[step].text;
+      info.textContent = 'الخطوة ' + (step + 1) + '/' + steps.length;
+      svgs.forEach(function(svg){
+        const nodes = svg.querySelectorAll('.sim-node');
+        nodes.forEach(function(n, i){
+          n.classList.toggle('active-node', i === steps[step].node);
+        });
+        const pkt = svg.querySelector('.packet');
+        if (!pkt) return;
+        const targetNode = nodes[steps[step].node];
+        if (!targetNode) return;
+        const to = centerOf(targetNode);
+        if (animate && prevStep !== null && prevStep !== undefined && steps[prevStep] && prevStep !== step){
+          const prevNode = nodes[steps[prevStep].node];
+          if (prevNode && prevNode !== targetNode){
+            const from = centerOf(prevNode);
+            animatePacket(pkt, from, to, 550);
+          } else {
+            pkt.setAttribute('cx', to[0]);
+            pkt.setAttribute('cy', to[1]);
+          }
+        } else {
+          pkt.setAttribute('cx', to[0]);
+          pkt.setAttribute('cy', to[1]);
+        }
+      });
+    }
+
+    function pause(){
+      playing = false;
+      if (timer){ clearTimeout(timer); timer = null; }
+    }
+    function play(){
+      if (step >= steps.length - 1) step = 0;
+      playing = true;
+      tick();
+    }
+    function tick(){
+      if (!playing) return;
+      if (step >= steps.length - 1){ pause(); return; }
+      const prev = step;
+      step++;
+      applyStep(prev, true);
+      timer = setTimeout(tick, speedMs());
+    }
+    function nextStep(){
+      pause();
+      if (step < steps.length - 1){
+        const prev = step;
+        step++;
+        applyStep(prev, true);
+      }
+    }
+    function reset(){
+      pause();
+      step = 0;
+      applyStep(null, false);
+    }
+
+    btnPlay.addEventListener('click', play);
+    btnPause.addEventListener('click', pause);
+    btnNext.addEventListener('click', nextStep);
+    btnReset.addEventListener('click', reset);
+
+    // initial render (packet placed at node 0, no animation)
+    applyStep(null, false);
+
+    // create print version with numbered steps
+    const printDiv = document.createElement('div');
+    printDiv.className = 'sim-steps-print';
+    let html = '<h4>خطوات المحاكاة</h4>';
+    steps.forEach(function(s, i){
+      html += '<p><b>' + (i+1) + '.</b> ' + s.text + '</p>';
+    });
+    printDiv.innerHTML = html;
+    root.appendChild(printDiv);
+  }
+
+  // -------- Simulation 1: cycle de vie --------
+  makeSim('sim1', [
+    { node: 0, text: 'الخطوة 1: شراء جهاز جديد. يُطرح في السوق بعد 2005 (نفاية جديدة).' },
+    { node: 0, text: 'الخطوة 2: استخدام الجهاز لسنوات. هذه أطول مرحلة في حياته.' },
+    { node: 1, text: 'الخطوة 3: فحص الحالة عند نهاية الاستخدام. هل ما يزال يعمل؟' },
+    { node: 2, text: 'الخطوة 4: جمع الجهاز عبر نقطة جمع مرخّصة (متجر أو بلدية).' },
+    { node: 3, text: 'الخطوة 5: فرز المكوّنات إلى معادن، بلاستيك، زجاج، مواد خطرة.' },
+    { node: 4, text: 'الخطوة 6: معالجة المواد وإعادة تدويرها لصناعة منتجات جديدة.' }
+  ]);
+
+  // -------- Simulation 2: tri --------
+  makeSim('sim2', [
+    { node: 0, text: 'الخطوة 1: الحاسوب القديم جاهز للفرز. سنفكّكه ونصنّف مكوّناته.' },
+    { node: 1, text: 'الخطوة 2: على طاولة الفرز، نفكّك الحاسوب يدوياً إلى مكوّناته.' },
+    { node: 2, text: 'الخطوة 3: نضع المعادن (حديد، نحاس، ألمنيوم) في سلّة خاصة لإعادة الصهر.' },
+    { node: 3, text: 'الخطوة 4: نضع البلاستيك (الهياكل والأسلاك) في سلّة خاصة لإعادة التشكيل.' },
+    { node: 4, text: 'الخطوة 5: نضع الزجاج والمواد الخطرة (بطاريات، شاشات) في سلّة معالجة خاصة.' }
+  ]);
+
+  // Open all details on print
+  window.addEventListener('beforeprint', function(){
+    document.querySelectorAll('details').forEach(function(d){ d.open = true; });
+  });
+})();
+</script>
+</body>
+</html>

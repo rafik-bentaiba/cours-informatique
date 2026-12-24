@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الإطار القانوني للصحة والسلامة والبيئة في مهن الإعلام الآلي</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --blue: #1d4ed8;
+    --blue-light: #eff6ff;
+    --green: #15803d;
+    --green-light: #f0fdf4;
+    --orange: #c2410c;
+    --orange-light: #fff7ed;
+    --purple: #6d28d9;
+    --purple-light: #f5f3ff;
+    --red: #b91c1c;
+    --red-light: #fef2f2;
+    --teal: #0f766e;
+    --teal-light: #f0fdfa;
+    --pink: #be185d;
+    --pink-light: #fdf2f8;
+    --slate: #334155;
+    --slate-light: #f8fafc;
+    --yellow-bg: #fefce8;
+    --yellow-border: #ca8a04;
+    --radius: 14px;
+    --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    font-size: 16px;
+    line-height: 1.75;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; font-family: "Consolas", "Courier New", monospace; }
+  bdi { unicode-bidi: isolate; }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 1000;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(29, 78, 216, 0.3);
+    min-height: 44px;
+    min-width: 44px;
+    transition: transform 0.2s, background 0.2s;
+    font-family: inherit;
+  }
+  .print-btn:hover { background: #1e40af; transform: translateY(-2px); }
+
+  @media (max-width: 600px) {
+    .print-btn {
+      top: auto;
+      bottom: 16px;
+      left: 16px;
+    }
+  }
+
+  /* Container */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Hero */
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.6; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -24; }
+  }
+  @keyframes ringExpand {
+    0% { transform: scale(0.95); opacity: 0.8; }
+    100% { transform: scale(1.15); opacity: 0; }
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb, #0d9488, #1d4ed8);
+    background-size: 300% 300%;
+    animation: heroShift 12s ease infinite;
+    color: #fff;
+    padding: 40px 24px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(30, 58, 138, 0.25);
+    margin-bottom: 24px;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 99px;
+    font-size: 14px;
+    margin-bottom: 14px;
+  }
+  .pulse-dot {
+    width: 10px;
+    height: 10px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: pulseDot 1.8s infinite;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: clamp(22px, 4vw, 32px);
+    line-height: 1.4;
+  }
+  .hero p {
+    margin: 0 auto 20px;
+    max-width: 720px;
+    font-size: 16px;
+    opacity: 0.95;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .chip {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 12px;
+    border-radius: 99px;
+    font-size: 13px;
+    animation: floatY 4s ease-in-out infinite;
+  }
+  .chip:nth-child(2) { animation-delay: 0.5s; }
+  .chip:nth-child(3) { animation-delay: 1s; }
+  .chip:nth-child(4) { animation-delay: 1.5s; }
+
+  /* Card & Sections */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    animation: fadeInUp 0.6s ease both;
+  }
+
+  /* TOC */
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .toc-list a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--slate-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 15px;
+    min-height: 44px;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .toc-list a:hover { background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
+
+  /* Headings */
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 18px;
+    font-size: clamp(19px, 3vw, 24px);
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+  }
+  h2 .num {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  h3 {
+    margin: 22px 0 10px;
+    font-size: 18px;
+    padding-right: 12px;
+    border-right: 4px solid var(--blue);
+  }
+
+  /* Section Colors */
+  .s-blue h2 { color: var(--blue); } .s-blue .num { background: var(--blue); } .s-blue h3 { border-right-color: var(--blue); }
+  .s-green h2 { color: var(--green); } .s-green .num { background: var(--green); } .s-green h3 { border-right-color: var(--green); }
+  .s-orange h2 { color: var(--orange); } .s-orange .num { background: var(--orange); } .s-orange h3 { border-right-color: var(--orange); }
+  .s-purple h2 { color: var(--purple); } .s-purple .num { background: var(--purple); } .s-purple h3 { border-right-color: var(--purple); }
+  .s-red h2 { color: var(--red); } .s-red .num { background: var(--red); } .s-red h3 { border-right-color: var(--red); }
+  .s-teal h2 { color: var(--teal); } .s-teal .num { background: var(--teal); } .s-teal h3 { border-right-color: var(--teal); }
+  .s-pink h2 { color: var(--pink); } .s-pink .num { background: var(--pink); } .s-pink h3 { border-right-color: var(--pink); }
+  .s-slate h2 { color: var(--slate); } .s-slate .num { background: var(--slate); } .s-slate h3 { border-right-color: var(--slate); }
+
+  /* Boxes */
+  .box, .warn, .ok {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 14px 0;
+    border-right: 5px solid;
+  }
+  .box { background: var(--blue-light); border-color: var(--blue); }
+  .warn { background: var(--yellow-bg); border-color: var(--yellow-border); }
+  .ok { background: var(--green-light); border-color: var(--green); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 14px 0; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; min-width: 480px; }
+  th, td { padding: 11px 14px; text-align: center; border-bottom: 1px solid var(--border); font-size: 15px; }
+  th { background: var(--blue); color: #fff; font-weight: bold; }
+  .s-green th { background: var(--green); }
+  .s-orange th { background: var(--orange); }
+  .s-purple th { background: var(--purple); }
+  .s-red th { background: var(--red); }
+  .s-teal th { background: var(--teal); }
+  .s-slate th { background: var(--slate); }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr:last-child td { border-bottom: none; }
+
+  /* Pre / Code */
+  .pre-wrap { overflow-x: auto; margin: 14px 0; }
+  pre {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 16px;
+    border-radius: 10px;
+    border-right: 5px solid var(--blue);
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* SVG Containers */
+  .svg-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .svg-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .svg-caption { font-size: 14px; color: var(--muted); font-weight: bold; margin-top: 8px; }
+  .svg-desktop { display: block; }
+  .svg-mobile { display: none; }
+  @media (max-width: 600px) {
+    .svg-desktop { display: none; }
+    .svg-mobile { display: block; }
+  }
+  .dash-anim { stroke-dasharray: 8 6; animation: flowDash 1s linear infinite; }
+
+  /* Interactive Simulations */
+  .sim-panel {
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 18px 0;
+  }
+  .sim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .sim-btn {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 16px;
+    cursor: pointer;
+    min-height: 44px;
+    min-width: 44px;
+    transition: background 0.2s;
+  }
+  .sim-btn:hover { background: var(--blue-light); border-color: var(--blue); }
+  .sim-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .sim-speed { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+  .sim-speed select { min-height: 40px; padding: 4px 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; }
+  .sim-step-badge {
+    background: var(--blue);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 99px;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  .sim-explain {
+    background: #fff;
+    border-right: 4px solid var(--blue);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 15px;
+    min-height: 54px;
+  }
+  .sim-print-steps { display: none; }
+
+  /* Exercises */
+  .exo-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-right: 5px solid var(--teal);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .exo-card h4 { margin: 0 0 8px; color: var(--teal); font-size: 17px; }
+  details.sol {
+    margin-top: 10px;
+    background: var(--teal-light);
+    border: 1px solid #99f6e4;
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+  details.sol summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--teal);
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+  details.sol .sol-body { margin-top: 8px; border-top: 1px dashed #5eead4; padding-top: 8px; }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .dash-anim { animation: none !important; }
+  }
+
+  /* Print Styles */
+  @page { size: A4; margin: 1.4cm; }
+  @media print {
+    body { background: #fff; font-size: 12px; line-height: 1.5; }
+    .container { max-width: 100%; padding: 0; }
+    .print-btn, .sim-controls, .sim-packet { display: none !important; }
+    .hero {
+      background: #1d4ed8 !important;
+      animation: none !important;
+      padding: 20px;
+      box-shadow: none;
+    }
+    .card, .box, .warn, .ok, .svg-box, .exo-card, .table-wrap {
+      box-shadow: none !important;
+      animation: none !important;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    h2, h3 { break-after: avoid; page-break-after: avoid; }
+    th, td, pre, .box, .warn, .ok { font-size: 11px !important; }
+    .svg-desktop { display: block !important; }
+    .svg-mobile { display: none !important; }
+    .dash-anim { animation: none !important; }
+    .sim-print-steps { display: block !important; margin-top: 10px; font-size: 11px; }
+    .sim-print-steps ol { margin: 4px 0 0; padding-right: 20px; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()" aria-label="طباعة أو حفظ بصيغة PDF">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-badge">
+      <span class="pulse-dot"></span>
+      درس تفاعلي للمبتدئين في مهن الإعلام الآلي
+    </div>
+    <h1>تحديد الإطار القانوني للصحة والسلامة والبيئة في مهن الإعلام الآلي</h1>
+    <p><bdi>Identifier le cadre légal en matière d’hygiène, sécurité et environnement (HSE) pour les métiers du domaine informatique</bdi></p>
+    <div class="chips">
+      <span class="chip">📜 النصوص القانونية</span>
+      <span class="chip">🏛️ المؤسسات والهيئات</span>
+      <span class="chip">💰 تكلفة انعدام السلامة</span>
+      <span class="chip">✅ الجودة والسلامة</span>
+    </div>
+  </header>
+
+  <!-- OBJECTIVES -->
+  <section class="card s-blue" id="objectifs">
+    <h2><span class="num">🎯</span> أهداف الدرس (ماذا ستتعلم في النهاية؟)</h2>
+    <ul>
+      <li>ستتعرف على معنى <strong>الصحة والسلامة والبيئة</strong> (<bdi>HSE</bdi>) ولماذا يحتاجها كل عامل في مجال الإعلام الآلي.</li>
+      <li>ستفهم <strong>الإطار القانوني والنصوص التنظيمية</strong> (<bdi>Textes réglementaires</bdi>) التي تحمي العمال والمعدات.</li>
+      <li>ستعرف <strong>المؤسسات والهيئات المختصة</strong> التي تسهر على تطبيق هذه القوانين.</li>
+      <li>ستتمكن من حساب وتحليل <strong>تكلفة انعدام السلامة</strong> (البشرية، الاقتصادية، والتنظيمية).</li>
+      <li>ستدرك العلاقة الوثيقة بين <strong>السلامة والجودة</strong> و<strong>أمان التشغيل</strong> (<bdi>Sûreté de fonctionnement</bdi>) داخل المؤسسة.</li>
+    </ul>
+  </section>
+
+  <!-- TOC -->
+  <nav class="card s-slate" aria-label="فهرس الدرس">
+    <h2><span class="num">📑</span> فهرس المحتويات</h2>
+    <ul class="toc-list">
+      <li><a href="#vocabulaire">1. المفردات الأساسية</a></li>
+      <li><a href="#cadre-legal">2. الإطار القانوني والنصوص التنظيمية</a></li>
+      <li><a href="#institutions">3. المؤسسات والهيئات المعنية</a></li>
+      <li><a href="#couts">4. تكلفة انعدام السلامة (مع حساب تطبيقي)</a></li>
+      <li><a href="#qualite">5. السلامة والجودة داخل المؤسسة</a></li>
+      <li><a href="#surete">6. السلامة وأمان التشغيل</a></li>
+      <li><a href="#erreurs">7. الأخطاء الشائعة</a></li>
+      <li><a href="#recap">8. الملخص الشامل</a></li>
+      <li><a href="#exercices">9. تمارين محلولة وصح/خطأ</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1: VOCABULAIRE -->
+  <section class="card s-green" id="vocabulaire">
+    <h2><span class="num">1</span> جدول المفردات والتعريفات الأساسية</h2>
+    <p>قبل أن ندخل في القوانين والتفاصيل، لنبدأ بقاموس مبسّط يوضح المصطلحات التي سنستخدمها طوال الدرس:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح بالعربية</th>
+            <th>المقابل بالفرنسية / الإنجليزية</th>
+            <th>شرح مبسّط للمبتدئين</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>الصحة والسلامة والبيئة</strong></td>
+            <td><bdi>HSE (Hygiène, Sécurité, Environnement)</bdi></td>
+            <td>مجموعة القواعد والإجراءات التي تحمي صحة العامل، وتمنع الحوادث، وتحافظ على البيئة من التلوث.</td>
+          </tr>
+          <tr>
+            <td><strong>الإطار القانوني</strong></td>
+            <td><bdi>Cadre légal</bdi></td>
+            <td>القوانين والمراسيم الرسمية التي تضعها الدولة وتُلزم المؤسسات والعمال باحترامها.</td>
+          </tr>
+          <tr>
+            <td><strong>النص التنظيمي</strong></td>
+            <td><bdi>Texte réglementaire</bdi></td>
+            <td>تفصيل عملي للقانون (مثل مرسوم أو قرار وزاري) يوضح كيف نطبق القانون داخل الورشة أو المكتب.</td>
+          </tr>
+          <tr>
+            <td><strong>الوقاية</strong></td>
+            <td><bdi>Prévention</bdi></td>
+            <td>كل ما نفعله <em>قبل</em> وقوع الحادث لتجنبه (مثل ربط الكوابل أو تركيب قاطع كهربائي).</td>
+          </tr>
+          <tr>
+            <td><strong>الحماية</strong></td>
+            <td><bdi>Protection</bdi></td>
+            <td>كل ما يقلل من الخطر <em>أثناء</em> وقوع الحادث (مثل قفازات عازلة أو مطفأة حريق).</td>
+          </tr>
+          <tr>
+            <td><strong>تكلفة انعدام السلامة</strong></td>
+            <td><bdi>Coût de la non-sécurité</bdi></td>
+            <td>مجموع الخسائر البشرية والمالية والتنظيمية التي تدفعها المؤسسة بسبب وقوع حادث أو عطل.</td>
+          </tr>
+          <tr>
+            <td><strong>أمان التشغيل</strong></td>
+            <td><bdi>Sûreté de fonctionnement</bdi></td>
+            <td>قدرة نظام المعلومات على الاستمرار في العمل بثقة، وأمان، ودون أعطال مفاجئة.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 2: CADRE LEGAL -->
+  <section class="card s-blue" id="cadre-legal">
+    <h2><span class="num">2</span> الإطار القانوني والنصوص التنظيمية</h2>
+    <h3>تشبيه من الحياة اليومية</h3>
+    <p>تخيّل أن قيادة السيارة في الطريق تشبه العمل داخل ورشة صيانة حواسيب أو مكتب تقني. <strong>قانون المرور</strong> لا يُوضع لتقييدك، بل ليحميك من الحوادث. نفس الشيء بالنسبة <strong>للإطار القانوني في <bdi>HSE</bdi></strong>: هو "قانون المرور" الخاص ببيئة العمل!</p>
+
+    <div class="box">
+      <strong>القاعدة البسيطة:</strong> القوانين تُحدّد المبادئ الكبرى (مثلاً: «يجب حماية صحة العامل»)، ثم تأتي <strong>النصوص التنظيمية</strong> لتشرح التفاصيل العملية (مثلاً: «ما هي المسافة الآمنة بين الكوابل الكهربائية؟ كيف نعيد تدوير البطاريات التالفة؟»).
+    </div>
+
+    <h3>مثال عملي في مهن الإعلام الآلي</h3>
+    <p>في الجزائر (وكما هو الحال في معظم الدول وفق معايير <bdi>OIT</bdi>)، نجد هرماً واضحاً للنصوص القانونية:</p>
+    <ul>
+      <li><strong>القانون (<bdi>Loi</bdi>):</strong> مثل <strong>القانون 88-07</strong> المؤرخ في 26 جانفي 1988 المتعلق بالوقاية الصحية والأمن وطب العمل.</li>
+      <li><strong>المرسوم التنفيذي (<bdi>Décret exécutif</bdi>):</strong> مثل المراسيم التي تحدّد قواعد الوقاية داخل المؤسسات، وتُنظّم تسيير النفايات الإلكترونية (<bdi>DEEE</bdi> - مثل الشاشات القديمة واللوحات الأم التالفة).</li>
+      <li><strong>القرارات والنظام الداخلي (<bdi>Arrêtés &amp; Règlement intérieur</bdi>):</strong> تعليمات خاصة بالورشة أو الشركة، مثل منع الأكل والشرب فوق لوحات المفاتيح أو فرض ارتداء سوار مضاد للكهرباء الساكنة (<bdi>Bracelet antistatique</bdi>).</li>
+    </ul>
+
+    <!-- SVG 1: Global Pyramid Diagram -->
+    <div class="svg-box">
+      <svg class="svg-desktop" viewBox="0 0 700 250" role="img" aria-label="هرم الإطار القانوني من القانون الأساسي إلى النظام الداخلي للمؤسسة">
+        <defs>
+          <marker id="arrBlue" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L6,3 z" fill="#1d4ed8"/>
+          </marker>
+        </defs>
+        <!-- Level 1 -->
+        <polygon points="350,20 220,85 480,85" fill="#1d4ed8" rx="8"/>
+        <text x="350" y="65" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">القوانين الأساسية (Loi 88-07)</text>
+        <!-- Level 2 -->
+        <polygon points="210,95 490,95 545,155 155,155" fill="#2563eb"/>
+        <text x="350" y="132" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">المراسيم التنفيذية والتنظيمية (Décrets)</text>
+        <!-- Level 3 -->
+        <polygon points="145,165 555,165 620,225 80,225" fill="#0f766e"/>
+        <text x="350" y="202" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">القرارات والنظام الداخلي للورشة (Règlement intérieur)</text>
+        <!-- Arrow side -->
+        <line x1="650" y1="30" x2="650" y2="215" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrBlue)"/>
+        <text x="640" y="125" text-anchor="end" fill="#1e293b" font-size="13" font-weight="bold">من العام إلى الخاص</text>
+      </svg>
+
+      <svg class="svg-mobile" viewBox="0 0 360 280" role="img" aria-label="هرم الإطار القانوني نسخة الهاتف">
+        <rect x="40" y="20" width="280" height="58" rx="10" fill="#1d4ed8"/>
+        <text x="180" y="47" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">1. القوانين الأساسية</text>
+        <text x="180" y="66" text-anchor="middle" fill="#dbeafe" font-size="12">(Loi 88-07)</text>
+        <line x1="180" y1="78" x2="180" y2="105" stroke="#1d4ed8" stroke-width="3"/>
+        <rect x="30" y="105" width="300" height="58" rx="10" fill="#2563eb"/>
+        <text x="180" y="132" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">2. المراسيم التنفيذية</text>
+        <text x="180" y="151" text-anchor="middle" fill="#dbeafe" font-size="12">(Décrets réglementaires)</text>
+        <line x1="180" y1="163" x2="180" y2="190" stroke="#0f766e" stroke-width="3"/>
+        <rect x="20" y="190" width="320" height="62" rx="10" fill="#0f766e"/>
+        <text x="180" y="218" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">3. النظام الداخلي للورشة</text>
+        <text x="180" y="238" text-anchor="middle" fill="#ccfbf1" font-size="12">(إجراءات تطبيقية يومية)</text>
+      </svg>
+      <div class="svg-caption">شكل 1: تدرّج الإطار القانوني للصحة والسلامة والبيئة من العام إلى الخاص.</div>
+    </div>
+
+    <div class="ok">
+      <strong>سؤال فهم سريع:</strong> إذا وضعت شركة إعلام آلي ملصقاً يقول «يُمنع توصيل أكثر من 3 حواسيب في مأخذ كهربائي واحد»، فأي مستوى من الهرم يمثله هذا الملصق؟<br>
+      <em>الإجابة:</em> يمثل <strong>النظام الداخلي / التعليمات التطبيقية</strong> داخل المؤسسة.
+    </div>
+  </section>
+
+  <!-- SECTION 3: INSTITUTIONS -->
+  <section class="card s-orange" id="institutions">
+    <h2><span class="num">3</span> المؤسسات والهيئات المعنية</h2>
+    <h3>تشبيه من الحياة اليومية</h3>
+    <p>وجود قانون مكتوب وحده لا يكفي! في كرة القدم نحتاج إلى <strong>حكم</strong> و<strong>مراقبين</strong> و<strong>مسعفين</strong> لضمان سلامة اللاعبين. نفس الشيء في عالم الشغل: هناك مؤسسات رسمية تُشرف على تطبيق قواعد <bdi>HSE</bdi>.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المؤسسة / الهيئة</th>
+            <th>دورها الرئيسي ببساطة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>مفتشية العمل</strong> (<bdi>Inspection du travail</bdi>)</td>
+            <td>مراقبة مدى احترام المؤسسات لقوانين العمل والصحة والسلامة وتوجيه الإنذارات أو العقوبات عند المخالفة.</td>
+          </tr>
+          <tr>
+            <td><strong>لجنة الوقاية الصحية والأمن</strong> (<bdi>CHS</bdi>)</td>
+            <td>لجنة داخل المؤسسة تضم ممثلي الإدارة والعمال لدراسة المخاطر واقتراح حلول الوقاية.</td>
+          </tr>
+          <tr>
+            <td><strong>مصالح طب العمل</strong> (<bdi>Médecine du travail</bdi>)</td>
+            <td>متابعة صحة العمال (مثل فحص النظر، آلام الظهر بسبب الجلوس الطويل أمام الحاسوب).</td>
+          </tr>
+          <tr>
+            <td><strong>الحماية المدنية</strong> (<bdi>Protection civile</bdi>)</td>
+            <td>التدخل السريع في حالة الحرائق أو الصعقات الكهربائية وتدريب العمال على الإسعافات الأولية.</td>
+          </tr>
+          <tr>
+            <td><strong>هيئات التقييس والجودة</strong> (<bdi>ISO / IANOR</bdi>)</td>
+            <td>وضع معايير دولية ووطنية مثل معيار السلامة <strong><bdi>ISO 45001</bdi></strong> ومعيار البيئة <strong><bdi>ISO 14001</bdi></strong>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 4: COUT DE LA NON-SECURITE -->
+  <section class="card s-red" id="couts">
+    <h2><span class="num">4</span> تكلفة انعدام السلامة (<bdi>Coût de la non-sécurité</bdi>)</h2>
+    <h3>تشبيه من الحياة اليومية</h3>
+    <p>إهمال صيانة فرامل السيارة لتوفير القليل من المال قد يسبب حادثاً يكلفك أضعافاً مضاعفة. في ورشة الإعلام الآلي، إهمال السلامة له <strong>ثلاثة أنواع من التكاليف</strong>:</p>
+    <ul>
+      <li><strong>التكلفة البشرية (<bdi>Coût humain</bdi>):</strong> إصابات العمال (صعقة كهربائية، حروق، آلام الظهر والرسغ، إجهاد بصري) أو معاناة نفسية.</li>
+      <li><strong>التكلفة الاقتصادية (<bdi>Coût économique</bdi>):</strong> تلف الحواسيب والخوادم، مصاريف العلاج والتعويضات، غرامات قانونية، وتراجع أرباح المؤسسة.</li>
+      <li><strong>التكلفة التنظيمية (<bdi>Coût organisationnel</bdi>):</strong> توقف العمل في المكتب، تأخر تسليم المشاريع للزبائن، إعادة توزيع المهام، وفقدان ثقة العملاء.</li>
+    </ul>
+
+    <h3>مثال حسابي خطوة بخطوة (متجر صيانة حواسيب)</h3>
+    <p>تخيّل أن ورشة صيانة أهملت تركيب قاطع كهربائي آمن، فحدث تماس كهربائي أدّى إلى توقف الورشة وإتلاف حاسوبين وإصابة تقني. لنحسب التكلفة المالية المباشرة:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>عنصر الخسارة</th>
+            <th>العملية الحسابية</th>
+            <th>المبلغ (دج)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>إتلاف حاسوبين مكتبيين</td>
+            <td><span class="ltr">2 × 65 000</span></td>
+            <td><span class="ltr">130 000</span></td>
+          </tr>
+          <tr>
+            <td>مصاريف إسعاف وعلاج أولي</td>
+            <td><span class="ltr">1 × 15 000</span></td>
+            <td><span class="ltr">15 000</span></td>
+          </tr>
+          <tr>
+            <td>توقف العمل يومين (خسارة مداخيل)</td>
+            <td><span class="ltr">2 × 12 000</span></td>
+            <td><span class="ltr">24 000</span></td>
+          </tr>
+          <tr>
+            <td><strong>المجموع الكلي للخسارة</strong></td>
+            <td><span class="ltr">130 000 + 15 000 + 24 000</span></td>
+            <td><strong><span class="ltr">169 000</span></strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ok">
+      <strong>التحقق والمقارنة:</strong> ثمن قاطع كهربائي آمن ومأخذ أرضي لا يتجاوز <span class="ltr">8 000</span> دج، بينما كلّف إهماله <span class="ltr">169 000</span> دج (أي أكثر من <strong>21 مرة</strong> ثمن الوقاية)!
+    </div>
+
+    <!-- SIMULATION 1: Non-security cost chain -->
+    <h3>محاكاة تفاعلية 1: مسار حادث بسبب انعدام السلامة</h3>
+    <div class="sim-panel" id="sim1">
+      <div class="sim-controls">
+        <button class="sim-btn" onclick="simStep(1, -1)" aria-label="الخطوة السابقة">⏮</button>
+        <button class="sim-btn" id="sim1-play" onclick="simPlay(1)" aria-label="تشغيل">▶</button>
+        <button class="sim-btn" onclick="simPause(1)" aria-label="إيقاف مؤقت">⏸</button>
+        <button class="sim-btn" onclick="simStep(1, 1)" aria-label="الخطوة التالية">⏭</button>
+        <div class="sim-speed">
+          <label for="sim1-speed">السرعة:</label>
+          <select id="sim1-speed" onchange="simSetSpeed(1, this.value)">
+            <option value="2200">بطيء</option>
+            <option value="1400" selected>عادي</option>
+            <option value="800">سريع</option>
+          </select>
+        </div>
+        <span class="sim-step-badge" id="sim1-badge">الخطوة 1/4</span>
+      </div>
+
+      <svg class="svg-desktop" viewBox="0 0 700 150" role="img" aria-label="محاكاة سلسلة تكلفة انعدام السلامة">
+        <line x1="125" y1="75" x2="275" y2="75" stroke="#cbd5e1" stroke-width="4" class="dash-anim"/>
+        <line x1="275" y1="75" x2="425" y2="75" stroke="#cbd5e1" stroke-width="4" class="dash-anim"/>
+        <line x1="425" y1="75" x2="575" y2="75" stroke="#cbd5e1" stroke-width="4" class="dash-anim"/>
+        <circle id="sim1-pkt" class="sim-packet" r="6" cx="125" cy="75" fill="#dc2626" style="display:none"/>
+        <!-- Nodes -->
+        <g id="sim1-n1"><rect x="45" y="40" width="140" height="70" rx="12" fill="#fee2e2" stroke="#b91c1c" stroke-width="3"/><text x="115" y="70" text-anchor="middle" font-size="14" font-weight="bold" fill="#7f1d1d">1. خطأ في السلامة</text><text x="115" y="92" text-anchor="middle" font-size="12" fill="#991b1b">تماس كهربائي</text></g>
+        <g id="sim1-n2"><rect x="205" y="40" width="140" height="70" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><text x="275" y="70" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">2. تكلفة بشرية</text><text x="275" y="92" text-anchor="middle" font-size="12" fill="#475569">إصابة التقني</text></g>
+        <g id="sim1-n3"><rect x="365" y="40" width="140" height="70" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><text x="435" y="70" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">3. تكلفة اقتصادية</text><text x="435" y="92" text-anchor="middle" font-size="12" fill="#475569">تلف العتاد</text></g>
+        <g id="sim1-n4"><rect x="525" y="40" width="140" height="70" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><text x="595" y="70" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">4. تكلفة تنظيمية</text><text x="595" y="92" text-anchor="middle" font-size="12" fill="#475569">توقف الخدمة</text></g>
+      </svg>
+
+      <div class="sim-explain" id="sim1-explain">
+        <strong>الخطوة 1:</strong> بسبب غياب قاطع كهربائي آمن وكوابل مرتبة، يقع تماس كهربائي مفاجئ في الورشة.
+      </div>
+      <div class="sim-print-steps">
+        <strong>خطوات المحاكاة 1:</strong>
+        <ol>
+          <li>خطأ في السلامة: تماس كهربائي بسبب غياب القاطع الآمن.</li>
+          <li>تكلفة بشرية: إصابة التقني أثناء التدخل.</li>
+          <li>تكلفة اقتصادية: تلف الحواسيب ومصاريف العلاج.</li>
+          <li>تكلفة تنظيمية: توقف الورشة وتأخر طلبات الزبائن.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: SECURITE ET QUALITE -->
+  <section class="card s-purple" id="qualite">
+    <h2><span class="num">5</span> السلامة والجودة داخل المؤسسة</h2>
+    <h3>تشبيه من الحياة اليومية</h3>
+    <p>هل يمكنك القول إن مطعماً يقدّم طعاماً لذيذاً لكنه غير نظيف هو "مطعم ذو جودة عالية"؟ طبعاً لا! <strong>الجودة (<bdi>Qualité</bdi>) والسلامة (<bdi>Sécurité</bdi>) وجهان لعملة واحدة.</strong></p>
+
+    <div class="box">
+      <strong>قاعدة ذهبية:</strong> في سياسة الجودة الخاصة بأي مؤسسة إعلام آلي، لا تُقاس الخدمة الجيدة بالسرعة والسعر فقط، بل أيضاً بمدى <strong>سلامة العمال</strong>، و<strong>حماية بيانات الزبائن</strong>، و<strong>احترام البيئة</strong>.
+    </div>
+
+    <!-- SVG 2: Comparative Diagram -->
+    <div class="svg-box">
+      <svg class="svg-desktop" viewBox="0 0 700 200" role="img" aria-label="العلاقة التكاملية بين السلامة والجودة داخل المؤسسة">
+        <circle cx="240" cy="100" r="78" fill="#6d28d9" fill-opacity="0.18" stroke="#6d28d9" stroke-width="3"/>
+        <text x="195" y="95" text-anchor="middle" font-size="16" font-weight="bold" fill="#4c1d95">الجودة (Qualité)</text>
+        <text x="195" y="118" text-anchor="middle" font-size="12" fill="#5b21b6">رضا الزبون</text>
+
+        <circle cx="460" cy="100" r="78" fill="#0f766e" fill-opacity="0.18" stroke="#0f766e" stroke-width="3"/>
+        <text x="505" y="95" text-anchor="middle" font-size="16" font-weight="bold" fill="#134e4a">السلامة (Sécurité)</text>
+        <text x="505" y="118" text-anchor="middle" font-size="12" fill="#0f766e">حماية الإنسان والعتاد</text>
+
+        <ellipse cx="350" cy="100" rx="52" ry="52" fill="#2563eb" fill-opacity="0.25"/>
+        <text x="350" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">نجاح</text>
+        <text x="350" y="116" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">مستدام</text>
+      </svg>
+
+      <svg class="svg-mobile" viewBox="0 0 360 210" role="img" aria-label="تقاطع الجودة والسلامة نسخة الهاتف">
+        <circle cx="130" cy="105" r="70" fill="#6d28d9" fill-opacity="0.18" stroke="#6d28d9" stroke-width="2.5"/>
+        <text x="95" y="102" text-anchor="middle" font-size="13" font-weight="bold" fill="#4c1d95">الجودة</text>
+        <circle cx="230" cy="105" r="70" fill="#0f766e" fill-opacity="0.18" stroke="#0f766e" stroke-width="2.5"/>
+        <text x="265" y="102" text-anchor="middle" font-size="13" font-weight="bold" fill="#134e4a">السلامة</text>
+        <text x="180" y="102" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">نجاح</text>
+        <text x="180" y="118" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">مستدام</text>
+      </svg>
+      <div class="svg-caption">شكل 2: تقاطع سياسة الجودة مع السلامة يحقق نجاحاً مستداماً للمؤسسة.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: SURETE DE FONCTIONNEMENT -->
+  <section class="card s-teal" id="surete">
+    <h2><span class="num">6</span> السلامة وأمان التشغيل (<bdi>Sûreté de fonctionnement</bdi>)</h2>
+    <p>يُقصد بـ<strong>أمان التشغيل</strong> قدرة النظام المعلوماتي (حواسيب، شبكة، خوادم) على العمل بشكل صحيح وموثوق طوال الوقت. وهو يعتمد على 4 ركائز أساسية تُختصر بالفرنسية في <bdi>FMDS</bdi>:</p>
+    <ul>
+      <li><strong>الموثوقية (<bdi>Fiabilité</bdi>):</strong> قدرة الجهاز على العمل دون أعطال لفترة طويلة.</li>
+      <li><strong>قابلية الصيانة (<bdi>Maintenabilité</bdi>):</strong> سهولة وسرعة إصلاح الجهاز إذا تعطّل.</li>
+      <li><strong>الإتاحة (<bdi>Disponibilité</bdi>):</strong> أن يكون النظام جاهزاً للاستخدام متى احتجناه.</li>
+      <li><strong>السلامة (<bdi>Sécurité</bdi>):</strong> ألا يتسبب العطل في خطر على الإنسان أو تلف البيانات.</li>
+    </ul>
+
+    <!-- SIMULATION 2: FMDS cycle -->
+    <h3>محاكاة تفاعلية 2: كيف نضمن أمان التشغيل في قاعة الإعلام الآلي؟</h3>
+    <div class="sim-panel" id="sim2">
+      <div class="sim-controls">
+        <button class="sim-btn" onclick="simStep(2, -1)" aria-label="الخطوة السابقة">⏮</button>
+        <button class="sim-btn" id="sim2-play" onclick="simPlay(2)" aria-label="تشغيل">▶</button>
+        <button class="sim-btn" onclick="simPause(2)" aria-label="إيقاف مؤقت">⏸</button>
+        <button class="sim-btn" onclick="simStep(2, 1)" aria-label="الخطوة التالية">⏭</button>
+        <div class="sim-speed">
+          <label for="sim2-speed">السرعة:</label>
+          <select id="sim2-speed" onchange="simSetSpeed(2, this.value)">
+            <option value="2200">بطيء</option>
+            <option value="1400" selected>عادي</option>
+            <option value="800">سريع</option>
+          </select>
+        </div>
+        <span class="sim-step-badge" id="sim2-badge">الخطوة 1/4</span>
+      </div>
+
+      <svg class="svg-desktop" viewBox="0 0 700 130" role="img" aria-label="محاكاة ركائز أمان التشغيل FMDS">
+        <line x1="125" y1="65" x2="575" y2="65" stroke="#99f6e4" stroke-width="5" class="dash-anim"/>
+        <circle id="sim2-pkt" class="sim-packet" r="6" cx="115" cy="65" fill="#0f766e" style="display:none"/>
+        <g id="sim2-n1"><rect x="45" y="30" width="140" height="70" rx="12" fill="#ccfbf1" stroke="#0f766e" stroke-width="3"/><text x="115" y="60" text-anchor="middle" font-size="14" font-weight="bold" fill="#134e4a">F - الموثوقية</text><text x="115" y="82" text-anchor="middle" font-size="12" fill="#0f766e">عمل بلا أعطال</text></g>
+        <g id="sim2-n2"><rect x="205" y="30" width="140" height="70" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><text x="275" y="60" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">M - الصيانة</text><text x="275" y="82" text-anchor="middle" font-size="12" fill="#475569">إصلاح سريع</text></g>
+        <g id="sim2-n3"><rect x="365" y="30" width="140" height="70" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><text x="435" y="60" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">D - الإتاحة</text><text x="435" y="82" text-anchor="middle" font-size="12" fill="#475569">متوفر دائماً</text></g>
+        <g id="sim2-n4"><rect x="525" y="30" width="140" height="70" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><text x="595" y="60" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">S - السلامة</text><text x="595" y="82" text-anchor="middle" font-size="12" fill="#475569">حماية شاملة</text></g>
+      </svg>
+
+      <div class="sim-explain" id="sim2-explain">
+        <strong>الخطوة 1 (الموثوقية <bdi>Fiabilité</bdi>):</strong> نختار حواسيب ومزودات طاقة جيدة بحيث تعمل لفترات طويلة دون تعطل مفاجئ.
+      </div>
+      <div class="sim-print-steps">
+        <strong>خطوات المحاكاة 2:</strong>
+        <ol>
+          <li>الموثوقية (Fiabilité): اختيار عتاد جيد يعمل بلا أعطال.</li>
+          <li>قابلية الصيانة (Maintenabilité): سهولة الوصول للأجزاء وإصلاحها بسرعة.</li>
+          <li>الإتاحة (Disponibilité): ضمان جاهزية النظام عند حاجة المستخدمين.</li>
+          <li>السلامة (Sécurité): منع أي خطر على المستخدم أو البيانات.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: ERREURS COURANTES -->
+  <section class="card s-pink" id="erreurs">
+    <h2><span class="num">7</span> الأخطاء الشائعة (احذر منها!)</h2>
+    <div class="warn">
+      <strong>⚠️ الخطأ 1:</strong> «في مهن الإعلام الآلي لا توجد مخاطر لأننا نجلس فقط أمام الحاسوب!»<br>
+      <strong>التصحيح:</strong> هناك مخاطر كهربائية، إجهاد بصري، آلام الظهر والرسغ، ومخاطر بيئية من النفايات الإلكترونية (<bdi>DEEE</bdi>).
+    </div>
+    <div class="warn">
+      <strong>⚠️ الخطأ 2:</strong> «إجراءات السلامة تُبطئ العمل وتُضيع المال.»<br>
+      <strong>التصحيح:</strong> العكس هو الصحيح! تكلفة الوقاية دائماً أقل بكثير من تكلفة انعدام السلامة (كما رأينا في مثال الورشة).
+    </div>
+    <div class="warn">
+      <strong>⚠️ الخطأ 3:</strong> «الخلط بين الوقاية والحماية.»<br>
+      <strong>التصحيح:</strong> <strong>الوقاية</strong> تكون <em>قبل</em> وقوع الحادث (تجنبه)، أما <strong>الحماية</strong> فتكون لتقليل الضرر <em>عند</em> وقوعه.
+    </div>
+  </section>
+
+  <!-- SECTION 8: RECAP -->
+  <section class="card s-slate" id="recap">
+    <h2><span class="num">8</span> الجدول التلخيصي الشامل</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المحور</th>
+            <th>الفكرة الأساسية التي يجب تذكرها</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>الإطار القانوني</strong></td>
+            <td>يتدرج من القوانين الأساسية (مثل 88-07) إلى المراسيم التنفيذية ثم النظام الداخلي للورشة.</td>
+          </tr>
+          <tr>
+            <td><strong>المؤسسات المعنية</strong></td>
+            <td>مفتشية العمل، لجنة <bdi>CHS</bdi>، طب العمل، الحماية المدنية، وهيئات التقييس (<bdi>ISO / IANOR</bdi>).</td>
+          </tr>
+          <tr>
+            <td><strong>تكلفة انعدام السلامة</strong></td>
+            <td>تشمل 3 أبعاد: بشرية (إصابات)، اقتصادية (خسائر مالية)، وتنظيمية (توقف العمل).</td>
+          </tr>
+          <tr>
+            <td><strong>السلامة والجودة</strong></td>
+            <td>لا توجد جودة حقيقية دون بيئة عمل آمنة تحمي الإنسان والبيانات والبيئة.</td>
+          </tr>
+          <tr>
+            <td><strong>أمان التشغيل (<bdi>FMDS</bdi>)</strong></td>
+            <td>يعتمد على الموثوقية، قابلية الصيانة، الإتاحة، والسلامة.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 9: EXERCICES -->
+  <section class="card s-teal" id="exercices">
+    <h2><span class="num">9</span> تمارين تطبيقية محلولة</h2>
+
+    <div class="exo-card">
+      <h4>تمرين 1 (سهل): التصنيف</h4>
+      <p>صنّف الإجراءات التالية إلى <strong>وقاية</strong> أو <strong>حماية</strong>: (أ) تركيب قاطع كهربائي آلي. (ب) وجود مطفأة حريق في القاعة.</p>
+      <details class="sol">
+        <summary>👁️ اضغط لإظهار الحل</summary>
+        <div class="sol-body">
+          (أ) تركيب قاطع كهربائي آلي: <strong>حماية</strong> (يقطع التيار فوراً عند وقوع الخطر لتقليل الضرر).<br>
+          (ب) مطفأة حريق: <strong>حماية</strong> (تُستعمل عند اندلاع الحريق). أما ترتيب الكوابل وعدم تحميل المآخذ فوق طاقتها فهو <strong>وقاية</strong>.
+        </div>
+      </details>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 2 (سهل): المؤسسات</h4>
+      <p>أي مؤسسة مسؤولة عن فحص صحة العمال الذين يقضون ساعات طويلة أمام شاشات الحواسيب؟</p>
+      <details class="sol">
+        <summary>👁️ اضغط لإظهار الحل</summary>
+        <div class="sol-body">إنها <strong>مصالح طب العمل (<bdi>Médecine du travail</bdi>)</strong>.</div>
+      </details>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 3 (متوسط): حساب تكلفة انعدام السلامة</h4>
+      <p>انقطع التيار الكهربائي فجأة عن خادم صغير في مكتب، فأُتلفت وحدة تغذية ثمنها <span class="ltr">18 000</span> دج، وتوقف العمل 4 ساعات بمتوسط خسارة <span class="ltr">2 500</span> دج للساعة. احسب التكلفة الاقتصادية المباشرة.</p>
+      <details class="sol">
+        <summary>👁️ اضغط لإظهار الحل</summary>
+        <div class="sol-body">
+          خسارة التوقف = <span class="ltr">4 × 2 500 = 10 000</span> دج.<br>
+          المجموع الكلي = <span class="ltr">18 000 + 10 000 = 28 000</span> دج.
+        </div>
+      </details>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 4 (إضافي): صح أم خطأ؟</h4>
+      <p>1. النفايات الإلكترونية يمكن رميها مع القمامة المنزلية العادية.<br>
+         2. رمز <bdi>FMDS</bdi> يعبّر عن ركائز أمان التشغيل.</p>
+      <details class="sol">
+        <summary>👁️ اضغط لإظهار الحل</summary>
+        <div class="sol-body">
+          1. <strong>خطأ</strong>: يجب جمعها وإعادة تدويرها لأنها تحتوي على مواد ضارة بالبيئة.<br>
+          2. <strong>صح</strong>: الموثوقية، الصيانة، الإتاحة، والسلامة.
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    صفحة تعليمية متكاملة — جاهزة للطباعة والحفظ بصيغة PDF (مقاس A4).
+  </footer>
+</div>
+
+<script>
+  const sims = {
+    1: {
+      step: 1, max: 4, timer: null, speed: 1400,
+      coords: [115, 275, 435, 595],
+      texts: [
+        "<strong>الخطوة 1:</strong> بسبب غياب قاطع كهربائي آمن وكوابل مرتبة، يقع تماس كهربائي مفاجئ في الورشة.",
+        "<strong>الخطوة 2 (تكلفة بشرية):</strong> يتعرض التقني لصدمة كهربائية أو حرق خفيف أثناء محاولة فصل الكابل.",
+        "<strong>الخطوة 3 (تكلفة اقتصادية):</strong> تتلف لوحة الأم في حاسوبين وتُضاف مصاريف العلاج والتعويض.",
+        "<strong>الخطوة 4 (تكلفة تنظيمية):</strong> تتوقف الورشة عن العمل يومين، مما يؤدي لتأخر طلبات الزبائن وفقدان الثقة."
+      ]
+    },
+    2: {
+      step: 1, max: 4, timer: null, speed: 1400,
+      coords: [115, 275, 435, 595],
+      texts: [
+        "<strong>الخطوة 1 (الموثوقية <bdi>Fiabilité</bdi>):</strong> نختار حواسيب ومزودات طاقة جيدة بحيث تعمل لفترات طويلة دون تعطل مفاجئ.",
+        "<strong>الخطوة 2 (قابلية الصيانة <bdi>Maintenabilité</bdi>):</strong> نرتب الكوابل ونضع ملصقات واضحة ليسهل الإصلاح السريع عند حدوث عطل.",
+        "<strong>الخطوة 3 (الإتاحة <bdi>Disponibilité</bdi>):</strong> بفضل الموثوقية والصيانة، يبقى النظام متاحاً للطلبة والزبائن طوال الوقت.",
+        "<strong>الخطوة 4 (السلامة <bdi>Sécurité</bdi>):</strong> نحمي المستخدمين والبيانات من أي أخطار كهربائية أو فقدان للمعلومات."
+      ]
+    }
+  };
+
+  function updateSimUI(id) {
+    const s = sims[id];
+    document.getElementById(`sim${id}-badge`).textContent = `الخطوة ${s.step}/${s.max}`;
+    document.getElementById(`sim${id}-explain`).innerHTML = s.texts[s.step - 1];
+    const pkt = document.getElementById(`sim${id}-pkt`);
+    pkt.style.display = "block";
+    pkt.setAttribute("cx", s.coords[s.step - 1]);
+
+    const colorActive = id === 1 ? "#fee2e2" : "#ccfbf1";
+    const strokeActive = id === 1 ? "#b91c1c" : "#0f766e";
+
+    for (let i = 1; i <= s.max; i++) {
+      const rect = document.querySelector(`#sim${id}-n${i} rect`);
+      if (i === s.step) {
+        rect.setAttribute("fill", colorActive);
+        rect.setAttribute("stroke", strokeActive);
+        rect.setAttribute("stroke-width", "3");
+      } else {
+        rect.setAttribute("fill", "#f1f5f9");
+        rect.setAttribute("stroke", "#94a3b8");
+        rect.setAttribute("stroke-width", "2");
+      }
+    }
+  }
+
+  function simStep(id, dir) {
+    const s = sims[id];
+    s.step = Math.max(1, Math.min(s.max, s.step + dir));
+    updateSimUI(id);
+  }
+
+  function simPlay(id) {
+    const s = sims[id];
+    simPause(id);
+    document.getElementById(`sim${id}-play`).classList.add("active");
+    s.timer = setInterval(() => {
+      s.step = s.step < s.max ? s.step + 1 : 1;
+      updateSimUI(id);
+    }, s.speed);
+  }
+
+  function simPause(id) {
+    const s = sims[id];
+    if (s.timer) { clearInterval(s.timer); s.timer = null; }
+    document.getElementById(`sim${id}-play`).classList.remove("active");
+  }
+
+  function simSetSpeed(id, val) {
+    sims[id].speed = parseInt(val, 10);
+    if (sims[id].timer) simPlay(id);
+  }
+
+  // Open all solutions before printing
+  window.addEventListener("beforeprint", () => {
+    document.querySelectorAll("details.sol").forEach(d => d.open = true);
+  });
+</script>
+</body>
+</html>

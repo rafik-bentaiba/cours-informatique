@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحديد المخاطر المهنية في مهن الإعلام الآلي</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #dbe3ee;
+    --blue: #2563eb;
+    --blue-d: #1d4ed8;
+    --green: #059669;
+    --orange: #d97706;
+    --purple: #7c3aed;
+    --red: #dc2626;
+    --teal: #0d9488;
+    --pink: #db2777;
+    --slate: #475569;
+    --warn-bg: #fef9c3;
+    --warn-bd: #eab308;
+    --ok-bg: #dcfce7;
+    --ok-bd: #16a34a;
+    --info-bg: #eff6ff;
+    --info-bd: #3b82f6;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  bdi { unicode-bidi: isolate; }
+
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px 14px 64px;
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    left: 14px;
+    bottom: 14px;
+    z-index: 999;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    transition: transform .2s, background .2s;
+  }
+  .print-btn:hover { background: var(--blue-d); transform: translateY(-2px); }
+  @media (min-width: 768px) {
+    .print-btn { top: 14px; bottom: auto; }
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(125deg, #0f172a, #1d4ed8, #0284c7, #1e3a8a);
+    background-size: 300% 300%;
+    animation: heroShift 14s ease infinite;
+    color: #fff;
+    border-radius: 22px;
+    padding: 28px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    top: -50px; left: -50px;
+    animation: floatY 6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.5rem, 3.8vw, 2.2rem);
+    line-height: 1.35;
+  }
+  .hero p {
+    margin: 0 0 16px;
+    color: #e0f2fe;
+    font-size: 1rem;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 18px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    animation: fadeInUp .5s ease both;
+  }
+
+  /* TOC */
+  .toc ul {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+  }
+  .toc a {
+    display: block;
+    text-decoration: none;
+    color: var(--text);
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-weight: 600;
+    font-size: 14px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    transition: border-color .2s, background .2s;
+  }
+  .toc a:hover { border-color: var(--blue); background: #eff6ff; color: var(--blue-d); }
+
+  /* Headings */
+  h2 {
+    margin: 0 0 14px;
+    font-size: 1.35rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.4;
+    break-after: avoid;
+  }
+  .num {
+    width: 34px; height: 34px;
+    min-width: 34px;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .c-green { color: var(--green); } .c-green .num { background: var(--green); }
+  .c-orange { color: var(--orange); } .c-orange .num { background: var(--orange); }
+  .c-purple { color: var(--purple); } .c-purple .num { background: var(--purple); }
+  .c-blue { color: var(--blue); } .c-blue .num { background: var(--blue); }
+  .c-red { color: var(--red); } .c-red .num { background: var(--red); }
+  .c-teal { color: var(--teal); } .c-teal .num { background: var(--teal); }
+  .c-pink { color: var(--pink); } .c-pink .num { background: var(--pink); }
+  .c-slate { color: var(--slate); } .c-slate .num { background: var(--slate); }
+
+  h3 {
+    margin: 18px 0 10px;
+    font-size: 1.1rem;
+    padding-right: 10px;
+    border-right: 4px solid var(--blue);
+    break-after: avoid;
+  }
+  .b-green { border-right-color: var(--green); }
+  .b-orange { border-right-color: var(--orange); }
+  .b-purple { border-right-color: var(--purple); }
+  .b-red { border-right-color: var(--red); }
+  .b-teal { border-right-color: var(--teal); }
+  .b-pink { border-right-color: var(--pink); }
+  .b-slate { border-right-color: var(--slate); }
+
+  /* Boxes */
+  .box, .warn, .ok {
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 12px 0;
+    border-right: 5px solid;
+    break-inside: avoid;
+  }
+  .box { background: var(--info-bg); border-color: var(--info-bd); }
+  .warn { background: var(--warn-bg); border-color: var(--warn-bd); }
+  .ok { background: var(--ok-bg); border-color: var(--ok-bd); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 12px 0; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; min-width: 520px; font-size: 14px; }
+  th { background: var(--blue); color: #fff; padding: 10px 8px; text-align: center; }
+  th.th-green { background: var(--green); }
+  th.th-orange { background: var(--orange); }
+  th.th-purple { background: var(--purple); }
+  th.th-red { background: var(--red); }
+  th.th-teal { background: var(--teal); }
+  th.th-slate { background: var(--slate); }
+  td { padding: 9px 8px; text-align: center; border-top: 1px solid var(--border); }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+
+  /* Code pre */
+  .pre-wrap { overflow-x: auto; margin: 12px 0; }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px;
+    border-radius: 12px;
+    border-right: 5px solid var(--teal);
+    direction: ltr;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* SVG Figures */
+  figure {
+    margin: 14px 0;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    text-align: center;
+    break-inside: avoid;
+  }
+  figure svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+  figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); font-weight: 700; }
+
+  .svg-desktop { display: block; }
+  .svg-mobile { display: none; }
+  @media (max-width: 600px) {
+    .svg-desktop { display: none; }
+    .svg-mobile { display: block; }
+  }
+
+  /* Simulations */
+  .sim-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin: 14px 0;
+    break-inside: avoid;
+  }
+  .sim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .sim-btn {
+    min-width: 44px; min-height: 44px;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .sim-btn:hover { background: #eff6ff; border-color: var(--blue); }
+  .sim-badge {
+    background: var(--blue);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .sim-speed {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    margin-right: auto;
+  }
+  .sim-explain {
+    background: #fff;
+    border-right: 4px solid var(--blue);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    margin-top: 10px;
+  }
+  .sim-print-steps { display: none; margin-top: 10px; padding-right: 20px; font-size: 12px; }
+  .sim-active { stroke: #ef4444 !important; stroke-width: 3.5 !important; filter: drop-shadow(0 0 6px rgba(239,68,68,.55)); }
+  .flow-dash { stroke-dasharray: 8 6; animation: flowDash 1s linear infinite; }
+  .pulse-dot { animation: pulseDot 1.6s ease-in-out infinite; transform-origin: center; }
+
+  /* Exercises */
+  .exo-card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    background: #fbfdff;
+    break-inside: avoid;
+  }
+  .exo-title { font-weight: 800; color: var(--blue-d); margin-bottom: 6px; }
+  details.sol {
+    margin-top: 10px;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  details.sol summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--green);
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Quiz mini check */
+  .mini-q {
+    background: #f5f3ff;
+    border: 1px dashed #a78bfa;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: 12px;
+    font-size: 15px;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Animations */
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -28; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; r: 6; }
+    50% { opacity: .65; r: 9; }
+  }
+  @keyframes ringExpand {
+    0% { transform: scale(1); opacity: .7; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(14px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+    .packet { display: none !important; }
+  }
+
+  /* Print PDF */
+  @page { size: A4; margin: 1.4cm; }
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; animation: none !important; }
+    body { background: #fff; font-size: 12px; line-height: 1.5; }
+    .wrap { max-width: 100%; padding: 0; }
+    .print-btn, .sim-controls, .packet { display: none !important; }
+    .hero { background: #1d4ed8 !important; border-radius: 12px; padding: 16px; }
+    .hero::after { display: none; }
+    .card { box-shadow: none; padding: 12px; margin-bottom: 12px; }
+    table, pre, .box, .warn, .ok, .exo-card { font-size: 11px; }
+    h2, h3 { break-after: avoid; }
+    .box, .warn, .ok, figure, .exo-card, .sim-box { break-inside: avoid; }
+    .svg-desktop { display: block !important; }
+    .svg-mobile { display: none !important; }
+    .sim-print-steps { display: block !important; }
+    details.sol { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()" aria-label="طباعة أو حفظ PDF">🖨️ طباعة / حفظ PDF</button>
+
+<div class="wrap">
+  <!-- HERO -->
+  <header class="hero">
+    <h1>تحديد المخاطر المهنية في مهن الإعلام الآلي</h1>
+    <p>درس تفاعلي شامل ومبسّط للمبتدئين لفهم مخاطر العمل في ورشات الصيانة، مخابر الحاسوب، ومكاتب البرمجة وكيفية الوقاية منها.</p>
+    <div class="chips">
+      <span class="chip">مخاطر الحوادث</span>
+      <span class="chip">النصوص التنظيمية</span>
+      <span class="chip">الخطر الكهربائي</span>
+      <span class="chip">الكيميائي والحريق</span>
+      <span class="chip">الوضعية والإجهاد</span>
+      <span class="chip">البيئة الفيزيائية</span>
+      <span class="chip">تنظيم العمل</span>
+    </div>
+  </header>
+
+  <!-- OBJECTIVES -->
+  <section class="card" id="obj">
+    <h2 class="c-green"><span class="num">0</span>أهداف الدرس</h2>
+    <p>في نهاية هذا الدرس، ستكون قادراً على:</p>
+    <ul>
+      <li>التمييز بين <strong>الخطر</strong> (<bdi>Danger</bdi>) و<strong>المخاطرة</strong> (<bdi>Risque</bdi>) و<strong>حادث العمل</strong> (<bdi>Accident de travail</bdi>).</li>
+      <li>تحديد المخاطر الكهربائية (<strong>الاتصال المباشر</strong> و<strong>غير المباشر</strong>) والمخاطر الكيميائية والحريق داخل ورشة الإعلام الآلي.</li>
+      <li>التعرف على المخاطر المرتبطة بنشاط العمل (الجلوس الخاطئ، الإجهاد، التوتر) والبيئة الفيزيائية (الضجيج، الإضاءة، الحرارة).</li>
+      <li>تطبيق قواعد الوقاية والنصوص التنظيمية الأساسية لحماية نفسك وزملائك والمعدات.</li>
+    </ul>
+  </section>
+
+  <!-- TOC -->
+  <nav class="card toc" aria-label="فهرس الدرس">
+    <h2 class="c-blue"><span class="num">☰</span>فهرس المحتويات</h2>
+    <ul>
+      <li><a href="#vocab">1. المفاهيم الأساسية والمصطلحات</a></li>
+      <li><a href="#accidents">2. مخاطر الحوادث والنصوص التنظيمية</a></li>
+      <li><a href="#chem-fire">3. الخطر الكيميائي، الحريق، الانفجار والإشعاعات</a></li>
+      <li><a href="#elec">4. الخطر الكهربائي (مباشر وغير مباشر)</a></li>
+      <li><a href="#activity">5. مخاطر نشاط العمل</a></li>
+      <li><a href="#env">6. مخاطر البيئة الفيزيائية</a></li>
+      <li><a href="#org">7. مخاطر تنظيم العمل</a></li>
+      <li><a href="#mistakes">8. الأخطاء الشائعة</a></li>
+      <li><a href="#summary">9. جدول التلخيص الشامل</a></li>
+      <li><a href="#exos">10. تمارين محلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- 1. VOCAB -->
+  <section class="card" id="vocab">
+    <h2 class="c-blue"><span class="num">1</span>المفاهيم الأساسية والمصطلحات</h2>
+    <p>قبل الدخول في التفاصيل، إليك الكلمات المفتاحية التي نستخدمها يومياً في مجال <strong>الصحة والسلامة المهنية</strong> (<bdi>Hygiène et Sécurité au Travail - HST</bdi>).</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح بالعربية</th>
+            <th>المقابل الفرنسي / الإنجليزي</th>
+            <th>التعريف المبسط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>الخطر (مصدر الضرر)</strong></td>
+            <td><bdi>Danger / Hazard</bdi></td>
+            <td>كل شيء يملك قدرة داخلية على التسبب في أذى (مثل: كابل مكشوف أو منظف كيميائي).</td>
+          </tr>
+          <tr>
+            <td><strong>المخاطرة</strong></td>
+            <td><bdi>Risque / Risk</bdi></td>
+            <td>احتمال وقوع الضرر وشدته عندما يتعرض الإنسان للخطر (مثل: لمس الكابل المكشوف).</td>
+          </tr>
+          <tr>
+            <td><strong>الوقاية</strong></td>
+            <td><bdi>Prévention / Prevention</bdi></td>
+            <td>إجراءات نتخذها قبل وقوع الحادث لتقليل أو إلغاء المخاطرة.</td>
+          </tr>
+          <tr>
+            <td><strong>الحماية</strong></td>
+            <td><bdi>Protection</bdi></td>
+            <td>معدات تقلل الضرر إذا وقع الحادث (مثل: القفازات العازلة أو مطفأة الحريق).</td>
+          </tr>
+          <tr>
+            <td><strong>الاضطرابات العضلية الهيكلية</strong></td>
+            <td><bdi>TMS (Troubles Musculo-Squelettiques)</bdi></td>
+            <td>آلام في الظهر والرقبة والمعصم بسبب الجلوس الخاطئ والحركات المتكررة.</td>
+          </tr>
+          <tr>
+            <td><strong>الإشعاعات المؤينة</strong></td>
+            <td><bdi>Rayonnements ionisants</bdi></td>
+            <td>أشعة عالية الطاقة يمكنها تغيير خلايا الجسم (مثل الأشعة السينية <bdi>X</bdi>).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box">
+      <strong>تشبيه من الحياة اليومية:</strong> الأسد داخل القفص يُسمّى <strong>خطراً (<bdi>Danger</bdi>)</strong>. أما فتح باب القفص والدخول إليه فيُسمّى <strong>مخاطرة (<bdi>Risque</bdi>)</strong>!
+    </div>
+  </section>
+
+  <!-- 2. ACCIDENTS & REGULATIONS -->
+  <section class="card" id="accidents">
+    <h2 class="c-orange"><span class="num">2</span>مخاطر الحوادث والنصوص التنظيمية</h2>
+    <p>في ورشات صيانة الحواسيب أو قاعات الخوادم، قد تحدث إصابات مفاجئة نسميها <strong>حوادث عمل</strong>. أكثرها شيوعاً:</p>
+    <ul>
+      <li><strong>السقوط والتعثر (<bdi>Chutes de plain-pied</bdi>):</strong> بسبب الأسلاك المرمية على الأرض أو أرضية مبللة.</li>
+      <li><strong>الجروح والخدوش (<bdi>Coupures</bdi>):</strong> عند التعامل مع حواف هيكل الحاسوب المعدنية (<bdi>Boîtier PC</bdi>) أو المفكات.</li>
+      <li><strong>الارتطام وسقوط الأجسام:</strong> سقوط شاشة، طابعة، أو جهاز <bdi>UPS</bdi> ثقيل أثناء النقل.</li>
+    </ul>
+
+    <h3 class="b-orange">النصوص التنظيمية (<bdi>Textes réglementaires</bdi>)</h3>
+    <p>النصوص التنظيمية هي القوانين والتعليمات الرسمية التي تفرضها الدولة وإدارة المؤسسة لحماية العمال والمتربصين. من أهمها:</p>
+    <ul>
+      <li><strong>القانون الأساسي للوقاية من الأخطار المهنية:</strong> يلزم صاحب العمل بتوفير بيئة آمنة وتكوين العمال (في الجزائر مثلاً: القانون <span class="ltr">88-07</span> المتعلق بالوقاية الصحية والأمن وطب العمل).</li>
+      <li><strong>النظام الداخلي للورشة:</strong> يمنع الأكل والشرب قرب الأجهزة الكهربائية، ويفرض ارتداء وسائل الوقاية الشخصية (<bdi>EPI</bdi>).</li>
+      <li><strong>المعايير الكهربائية الدولية:</strong> مثل معيار <bdi>NF C 15-100</bdi> الذي يفرض وجود التأريض والقاطع التفاضلي.</li>
+    </ul>
+
+    <figure>
+      <svg class="svg-desktop" viewBox="0 0 760 220" role="img" aria-label="مخطط عام لمخاطر مهن الإعلام الآلي">
+        <rect x="275" y="16" width="210" height="46" rx="12" fill="#d97706"/>
+        <text x="380" y="45" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">مخاطر الإعلام الآلي</text>
+        <line x1="380" y1="62" x2="380" y2="95" stroke="#d97706" stroke-width="3"/>
+        <line x1="80" y1="95" x2="680" y2="95" stroke="#d97706" stroke-width="3"/>
+        <!-- branches -->
+        <line x1="80" y1="95" x2="80" y2="120" stroke="#dc2626" stroke-width="3"/>
+        <line x1="230" y1="95" x2="230" y2="120" stroke="#7c3aed" stroke-width="3"/>
+        <line x1="380" y1="95" x2="380" y2="120" stroke="#2563eb" stroke-width="3"/>
+        <line x1="530" y1="95" x2="530" y2="120" stroke="#0d9488" stroke-width="3"/>
+        <line x1="680" y1="95" x2="680" y2="120" stroke="#475569" stroke-width="3"/>
+
+        <rect x="18" y="120" width="124" height="72" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="80" y="150" text-anchor="middle" fill="#991b1b" font-size="14" font-weight="700">كهربائي</text>
+        <text x="80" y="173" text-anchor="middle" fill="#7f1d1d" font-size="12">مباشر / غير مباشر</text>
+
+        <rect x="168" y="120" width="124" height="72" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="230" y="150" text-anchor="middle" fill="#5b21b6" font-size="14" font-weight="700">كيميائي وحريق</text>
+        <text x="230" y="173" text-anchor="middle" fill="#4c1d95" font-size="12">مذيبات / بطاريات</text>
+
+        <rect x="318" y="120" width="124" height="72" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="380" y="150" text-anchor="middle" fill="#1e40af" font-size="14" font-weight="700">نشاط العمل</text>
+        <text x="380" y="173" text-anchor="middle" fill="#1e3a8a" font-size="12">جلوس / توتر</text>
+
+        <rect x="468" y="120" width="124" height="72" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+        <text x="530" y="150" text-anchor="middle" fill="#115e59" font-size="14" font-weight="700">بيئة فيزيائية</text>
+        <text x="530" y="173" text-anchor="middle" fill="#134e4a" font-size="12">ضجيج / إضاءة</text>
+
+        <rect x="618" y="120" width="124" height="72" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+        <text x="680" y="150" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="700">تنظيم العمل</text>
+        <text x="680" y="173" text-anchor="middle" fill="#334155" font-size="12">مناوبات / ضغط</text>
+      </svg>
+
+      <svg class="svg-mobile" viewBox="0 0 360 360" role="img" aria-label="مخطط عام عمودي لمخاطر الإعلام الآلي">
+        <rect x="70" y="10" width="220" height="44" rx="10" fill="#d97706"/>
+        <text x="180" y="38" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">مخاطر الإعلام الآلي</text>
+        <line x1="180" y1="54" x2="180" y2="320" stroke="#d97706" stroke-width="3"/>
+        <rect x="40" y="70" width="280" height="44" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="180" y="98" text-anchor="middle" fill="#991b1b" font-size="15" font-weight="700">1. كهربائي (مباشر / غير مباشر)</text>
+        <rect x="40" y="126" width="280" height="44" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="180" y="154" text-anchor="middle" fill="#5b21b6" font-size="15" font-weight="700">2. كيميائي، حريق، انفجار</text>
+        <rect x="40" y="182" width="280" height="44" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="180" y="210" text-anchor="middle" fill="#1e40af" font-size="15" font-weight="700">3. نشاط العمل (جلوس، توتر)</text>
+        <rect x="40" y="238" width="280" height="44" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+        <text x="180" y="266" text-anchor="middle" fill="#115e59" font-size="15" font-weight="700">4. البيئة الفيزيائية (ضجيج، إضاءة)</text>
+        <rect x="40" y="294" width="280" height="44" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+        <text x="180" y="322" text-anchor="middle" fill="#1e293b" font-size="15" font-weight="700">5. تنظيم العمل والمناوبات</text>
+      </svg>
+      <figcaption>شكل 1: خريطة شاملة لمختلف فئات المخاطر المهنية في ميدان الإعلام الآلي</figcaption>
+    </figure>
+
+    <div class="mini-q"><strong>سؤال فهم سريع:</strong> لماذا نُعتبر ترتيب الكابلات داخل ممر الورشة إجراءً وقائياً وليس علاجياً؟</div>
+  </section>
+
+  <!-- 3. CHEMICAL, FIRE, EXPLOSION, RADIATION -->
+  <section class="card" id="chem-fire">
+    <h2 class="c-purple"><span class="num">3</span>الخطر الكيميائي، الحريق، الانفجار والإشعاعات</h2>
+    <p>قد يظن المبتدئ أن الإعلام الآلي «نظيف تماماً»، لكن الورشة تحتوي على مواد ومعدات قد تشكل خطراً حقيقياً:</p>
+    <ul>
+      <li><strong>الخطر الكيميائي (<bdi>Risque chimique</bdi>):</strong> غبار الحبر (<bdi>Toner</bdi>) في الطابعات الليزرية، بخاخات التنظيف والمذيبات (<bdi>Solvants</bdi>)، وأبخرة اللحام بالقصدير على اللوحات الإلكترونية.</li>
+      <li><strong>خطر الحريق (<bdi>Incendie</bdi>):</strong> زيادة التحميل على مأخذ كهربائي واحد (<bdi>Multiprise</bdi>)، أو تراكم الغبار داخل مزود الطاقة مما يرفع حرارته.</li>
+      <li><strong>خطر الانفجار (<bdi>Explosion</bdi>):</strong> بطاريات الليثيوم (<bdi>Li-ion</bdi>) التالفة أو المنتفخة في الحواسيب المحمولة عند ثقبها أو تعريضها لحرارة عالية.</li>
+      <li><strong>الإشعاعات المؤينة (<bdi>Rayonnements ionisants</bdi>):</strong> <em>نادرة جداً</em> في الحواسيب الحديثة، ولكن قد يتعرض التقني لمصادرها إذا عمل في قطاع طبي (صيانة أجهزة الأشعة <bdi>X</bdi>) أو مخبر نووي، أو مع الشاشات القديمة جداً (<bdi>CRT</bdi>) غير المحمية.</li>
+    </ul>
+    <div class="warn">
+      <strong>انتبه!</strong> لا تطفئ حريقاً كهربائياً بالماء أبداً! الماء موصل للكهرباء وقد يصعقك فوراً. استخدم مطفأة غاز ثاني أكسيد الكربون (<bdi>CO₂</bdi>).
+    </div>
+    <div class="ok">
+      <strong>قاعدة ذهبية:</strong> لتقليل خطر الحريق والغبار الكيميائي: هوِّ الورشة جيداً، ارتدِ كمامة عند تنظيف الطابعة، واستبدل البطارية المنتفخة فوراً.
+    </div>
+  </section>
+
+  <!-- 4. ELECTRICAL RISK + SIMULATION 1 -->
+  <section class="card" id="elec">
+    <h2 class="c-red"><span class="num">4</span>الخطر الكهربائي: الاتصال المباشر وغير المباشر</h2>
+    <p>الكهرباء في الورشة (<span class="ltr">220V - 230V</span>) قاتلة إذا مرت عبر جسم الإنسان. نميّز نوعين من الاتصال:</p>
+    <ul>
+      <li><strong>الاتصال المباشر (<bdi>Contact direct</bdi>):</strong> لمس موصل كهربائي عارٍ ومكشوف يحمل التيار (مثل سلك مقطوع أو داخل مزود طاقة مفتوح).</li>
+      <li><strong>الاتصال غير المباشر (<bdi>Contact indirect</bdi>):</strong> لمس الهيكل المعدني للجهاز (مثل علبة الحاسوب <bdi>Boîtier</bdi>) الذي أصبح مكهرباً بسبب تلف العازل الداخلي.</li>
+    </ul>
+
+    <figure>
+      <svg class="svg-desktop" viewBox="0 0 760 220" role="img" aria-label="مقارنة بين الاتصال المباشر وغير المباشر">
+        <!-- Direct -->
+        <rect x="20" y="18" width="340" height="184" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="190" y="46" text-anchor="middle" fill="#991b1b" font-size="16" font-weight="700">الاتصال المباشر (Contact direct)</text>
+        <line x1="60" y1="115" x2="170" y2="115" stroke="#dc2626" stroke-width="5"/>
+        <circle cx="170" cy="115" r="8" fill="#dc2626"/>
+        <text x="115" y="100" text-anchor="middle" fill="#7f1d1d" font-size="13">سلك مكشوف (230V)</text>
+        <circle cx="255" cy="95" r="18" fill="#fca5a5" stroke="#991b1b" stroke-width="2"/>
+        <text x="255" y="100" text-anchor="middle" fill="#7f1d1d" font-size="12" font-weight="700">يد</text>
+        <line x1="178" y1="115" x2="237" y2="100" stroke="#ef4444" stroke-width="3" stroke-dasharray="6 4"/>
+        <text x="190" y="176" text-anchor="middle" fill="#7f1d1d" font-size="13">الوقاية: العزل، إبعاد الأسلاك، القاطع التفاضلي</text>
+
+        <!-- Indirect -->
+        <rect x="400" y="18" width="340" height="184" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+        <text x="570" y="46" text-anchor="middle" fill="#9a3412" font-size="16" font-weight="700">الاتصال غير المباشر (Contact indirect)</text>
+        <rect x="435" y="80" width="95" height="75" rx="8" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+        <text x="482" y="122" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="700">هيكل الحاسوب</text>
+        <circle cx="620" cy="108" r="18" fill="#fdba74" stroke="#9a3412" stroke-width="2"/>
+        <text x="620" y="113" text-anchor="middle" fill="#7c2d12" font-size="12" font-weight="700">يد</text>
+        <line x1="530" y1="112" x2="602" y2="108" stroke="#ea580c" stroke-width="3" stroke-dasharray="6 4"/>
+        <line x1="482" y1="155" x2="482" y2="180" stroke="#16a34a" stroke-width="4"/>
+        <line x1="464" y1="180" x2="500" y2="180" stroke="#16a34a" stroke-width="4"/>
+        <text x="570" y="176" text-anchor="middle" fill="#166534" font-size="13">الوقاية: سلك التأريض (Terre) + قاطع تفاضلي</text>
+      </svg>
+
+      <svg class="svg-mobile" viewBox="0 0 360 320" role="img" aria-label="مقارنة عمودية للاتصال المباشر وغير المباشر">
+        <rect x="18" y="14" width="324" height="136" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+        <text x="180" y="42" text-anchor="middle" fill="#991b1b" font-size="15" font-weight="700">اتصال مباشر (سلك مكشوف)</text>
+        <text x="180" y="78" text-anchor="middle" fill="#7f1d1d" font-size="14">اليد تلمس السلك الحامل للتيار مباشرة</text>
+        <text x="180" y="118" text-anchor="middle" fill="#166534" font-size="13" font-weight="700">الحل: عزل الأسلاك + فصل التيار قبل العمل</text>
+
+        <rect x="18" y="168" width="324" height="136" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+        <text x="180" y="196" text-anchor="middle" fill="#9a3412" font-size="15" font-weight="700">اتصال غير مباشر (هيكل مكهرب)</text>
+        <text x="180" y="232" text-anchor="middle" fill="#7c2d12" font-size="14">تسرب داخلي للتيار إلى علبة الحاسوب</text>
+        <text x="180" y="272" text-anchor="middle" fill="#166534" font-size="13" font-weight="700">الحل: التأريض (Terre) + قاطع تفاضلي 30mA</text>
+      </svg>
+      <figcaption>شكل 2: الفرق بين الاتصال المباشر وغير المباشر ووسائل الوقاية الأساسية</figcaption>
+    </figure>
+
+    <!-- SIMULATION 1: Electrical Protection Flow -->
+    <h3 class="b-red">محاكاة تفاعلية 1: مسار التيار عند حدوث عطل وحماية القاطع التفاضلي</h3>
+    <div class="sim-box" id="sim1">
+      <div class="sim-controls">
+        <button class="sim-btn" data-action="prev" aria-label="الخطوة السابقة">⏮</button>
+        <button class="sim-btn" data-action="play" aria-label="تشغيل">▶</button>
+        <button class="sim-btn" data-action="pause" aria-label="إيقاف مؤقت">⏸</button>
+        <button class="sim-btn" data-action="next" aria-label="الخطوة التالية">⏭</button>
+        <span class="sim-badge" id="sim1-badge">الخطوة 1/4</span>
+        <label class="sim-speed">السرعة:
+          <select id="sim1-speed">
+            <option value="2200">بطيئة</option>
+            <option value="1400" selected>عادية</option>
+            <option value="800">سريعة</option>
+          </select>
+        </label>
+      </div>
+      <svg viewBox="0 0 760 150" role="img" aria-label="محاكاة مسار التيار الكهربائي وحماية القاطع التفاضلي">
+        <line x1="115" y1="75" x2="265" y2="75" stroke="#94a3b8" stroke-width="4" class="flow-dash"/>
+        <line x1="365" y1="75" x2="505" y2="75" stroke="#94a3b8" stroke-width="4" class="flow-dash"/>
+        <line x1="605" y1="75" x2="660" y2="75" stroke="#16a34a" stroke-width="4" class="flow-dash"/>
+
+        <rect id="s1-n1" x="20" y="42" width="110" height="66" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="75" y="72" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="700">مأخذ 230V</text>
+        <text x="75" y="92" text-anchor="middle" fill="#1e40af" font-size="12">مصدر الطاقة</text>
+
+        <rect id="s1-n2" x="245" y="42" width="130" height="66" rx="10" fill="#fef9c3" stroke="#d97706" stroke-width="2"/>
+        <text x="310" y="72" text-anchor="middle" fill="#854d0e" font-size="13" font-weight="700">قاطع تفاضلي</text>
+        <text x="310" y="92" text-anchor="middle" fill="#a16207" font-size="12">30mA</text>
+
+        <rect id="s1-n3" x="485" y="42" width="130" height="66" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+        <text x="550" y="72" text-anchor="middle" fill="#991b1b" font-size="13" font-weight="700">هيكل الحاسوب</text>
+        <text x="550" y="92" text-anchor="middle" fill="#7f1d1d" font-size="12">تسرب تيار!</text>
+
+        <rect id="s1-n4" x="650" y="42" width="95" height="66" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="697" y="72" text-anchor="middle" fill="#166534" font-size="13" font-weight="700">التأريض</text>
+        <text x="697" y="92" text-anchor="middle" fill="#15803d" font-size="12">الأرض الآمنة</text>
+
+        <circle id="s1-pkt" class="packet" cx="75" cy="75" r="5" fill="#ef4444" opacity="0"/>
+      </svg>
+      <div class="sim-explain" id="sim1-text">اضغط ▶ لبدء المحاكاة ومعرفة كيف ينقذك التأريض والقاطع التفاضلي.</div>
+      <ol class="sim-print-steps">
+        <li>يصل التيار الكهربائي من المأخذ (230V) نحو الحاسوب مروراً بالقاطع التفاضلي.</li>
+        <li>يراقب القاطع التفاضلي تساوي التيار الداخل والخارج.</li>
+        <li>عند حدوث تلف في العازل الداخلي، يتسرب التيار إلى الهيكل المعدني للحاسوب.</li>
+        <li>يقوم سلك التأريض بتفريغ التسرب نحو الأرض، فيفصل القاطع التفاضلي التيار فوراً خلال جزء من الثانية.</li>
+      </ol>
+    </div>
+
+    <h3 class="b-red">حساب مبسط لشدة التيار المار بالجسم (قانون أوم)</h3>
+    <p>لفهم خطورة الجهد، نطبق قانون أوم: <span class="ltr">I = U / R</span>. لنفترض أن مقاومة جسم الإنسان عند بلل اليدين هي <span class="ltr">1000 Ω</span> والجهد <span class="ltr">230 V</span>:</p>
+    <div class="pre-wrap"><pre>I = U / R
+I = 230 V / 1000 Ω
+I = 0.23 A = 230 mA   (عتبة الخطر القاتل تبدأ حوالي 30 إلى 50 mA!)</pre></div>
+    <div class="ok"><strong>التحقق:</strong> <span class="ltr">230 ÷ 1000 = 0.23</span> أمبير، وهو أكبر من عتبة الأمان (<span class="ltr">0.03 A</span>) بأكثر من 7 مرات!</div>
+  </section>
+
+  <!-- 5. ACTIVITY RISKS -->
+  <section class="card" id="activity">
+    <h2 class="c-teal"><span class="num">5</span>المخاطر المرتبطة بنشاط العمل</h2>
+    <p>المطورون والتقنيون يقضون ساعات طويلة أمام الشاشة أو يحملون أجهزة ثقيلة. أهم المخاطر هي:</p>
+    <ul>
+      <li><strong>الوضعيات والحركات (<bdi>Gestes et postures</bdi>):</strong> الانحناء للأمام، تعليق المعصم في الهواء، أو رفع علبة خادم ثقيلة بظهر منحني، مما يسبب آلام الظهر والرقبة ومتلازمة النفق الرسغي (<bdi>TMS</bdi>).</li>
+      <li><strong>وتيرة العمل والتنقلات (<bdi>Cadences et déplacements</bdi>):</strong> العمل السريع تحت ضغط الوقت دون راحة، أو التنقل المستمر بين الطوابق لحل الأعطال.</li>
+      <li><strong>التوتر والإجهاد النفسي (<bdi>Stress</bdi>):</strong> الضغط الناتج عن أعطال مفاجئة في الخوادم أو غضب المستخدمين.</li>
+    </ul>
+
+    <figure>
+      <svg class="svg-desktop" viewBox="0 0 760 190" role="img" aria-label="الوضعية الصحيحة للجلوس أمام الحاسوب">
+        <rect x="20" y="16" width="720" height="158" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="380" y="42" text-anchor="middle" fill="#115e59" font-size="16" font-weight="700">قواعد الوضعية المريحة (Ergonomie)</text>
+        <rect x="44" y="64" width="155" height="86" rx="10" fill="#fff" stroke="#0d9488"/>
+        <text x="121" y="96" text-anchor="middle" fill="#0f766e" font-size="14" font-weight="700">العينان والشاشة</text>
+        <text x="121" y="122" text-anchor="middle" fill="#334155" font-size="12">مسافة 50–70 سم</text>
+        <rect x="218" y="64" width="155" height="86" rx="10" fill="#fff" stroke="#0d9488"/>
+        <text x="295" y="96" text-anchor="middle" fill="#0f766e" font-size="14" font-weight="700">الظهر والكتفان</text>
+        <text x="295" y="122" text-anchor="middle" fill="#334155" font-size="12">ظهر مستقيم ومدعوم</text>
+        <rect x="392" y="64" width="155" height="86" rx="10" fill="#fff" stroke="#0d9488"/>
+        <text x="469" y="96" text-anchor="middle" fill="#0f766e" font-size="14" font-weight="700">المرفقان واليدان</text>
+        <text x="469" y="122" text-anchor="middle" fill="#334155" font-size="12">زاوية 90° مريحة</text>
+        <rect x="566" y="64" width="155" height="86" rx="10" fill="#fff" stroke="#0d9488"/>
+        <text x="643" y="96" text-anchor="middle" fill="#0f766e" font-size="14" font-weight="700">القدمان</text>
+        <text x="643" y="122" text-anchor="middle" fill="#334155" font-size="12">مستقرتان على الأرض</text>
+      </svg>
+      <svg class="svg-mobile" viewBox="0 0 360 270" role="img" aria-label="قواعد الوضعية المريحة للموبايل">
+        <rect x="16" y="12" width="328" height="246" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="180" y="40" text-anchor="middle" fill="#115e59" font-size="15" font-weight="700">الوضعية الصحيحة أمام الحاسوب</text>
+        <rect x="36" y="56" width="288" height="38" rx="8" fill="#fff" stroke="#0d9488"/>
+        <text x="180" y="81" text-anchor="middle" fill="#0f766e" font-size="14">👁️ العينان على مسافة 50–70 سم من الشاشة</text>
+        <rect x="36" y="104" width="288" height="38" rx="8" fill="#fff" stroke="#0d9488"/>
+        <text x="180" y="129" text-anchor="middle" fill="#0f766e" font-size="14">🪑 الظهر مستقيم ومدعوم بمسند الكرسي</text>
+        <rect x="36" y="152" width="288" height="38" rx="8" fill="#fff" stroke="#0d9488"/>
+        <text x="180" y="177" text-anchor="middle" fill="#0f766e" font-size="14">💪 المرفقان بزاوية 90° تقريباً</text>
+        <rect x="36" y="200" width="288" height="38" rx="8" fill="#fff" stroke="#0d9488"/>
+        <text x="180" y="225" text-anchor="middle" fill="#0f766e" font-size="14">🦶 القدمان مستقرتان على الأرض</text>
+      </svg>
+      <figcaption>شكل 3: المعايير الأساسية للجلوس السليم لتفادي الاضطرابات العضلية الهيكلية (TMS)</figcaption>
+    </figure>
+  </section>
+
+  <!-- 6. PHYSICAL ENVIRONMENT -->
+  <section class="card" id="env">
+    <h2 class="c-pink"><span class="num">6</span>مخاطر البيئات الفيزيائية للعمل</h2>
+    <p>المكان الذي تعمل فيه يؤثر مباشرة على تركيزك وصحتك:</p>
+    <ul>
+      <li><strong>الضجيج (<bdi>Bruit</bdi>):</strong> مراوح الخوادم في غرف <bdi>Data Center</bdi> أو ضجيج الطابعات يسبب الصداع وضعف التركيز والسمع على المدى الطويل.</li>
+      <li><strong>الاهتزازات (<bdi>Vibrations</bdi>):</strong> صادرة عن بعض المكيفات أو آلات الطباعة الضخمة.</li>
+      <li><strong>الإضاءة (<bdi>Éclairement</bdi>):</strong> الإضاءة الضعيفة أو انعكاس الشمس على الشاشة يسبب إجهاد العين (<bdi>Fatigue visuelle</bdi>).</li>
+      <li><strong>الأجواء الحرارية (<bdi>Ambiance thermique</bdi>):</strong> الحرارة المرتفعة في الصيف أو البرودة الشديدة في غرف الخوادم تؤثر على الراحة والأداء.</li>
+    </ul>
+
+    <!-- SIMULATION 2: Risk Assessment Step-by-Step -->
+    <h3 class="b-pink">محاكاة تفاعلية 2: خطوات تقييم الخطر وتطبيق الوقاية</h3>
+    <div class="sim-box" id="sim2">
+      <div class="sim-controls">
+        <button class="sim-btn" data-action="prev" aria-label="الخطوة السابقة">⏮</button>
+        <button class="sim-btn" data-action="play" aria-label="تشغيل">▶</button>
+        <button class="sim-btn" data-action="pause" aria-label="إيقاف مؤقت">⏸</button>
+        <button class="sim-btn" data-action="next" aria-label="الخطوة التالية">⏭</button>
+        <span class="sim-badge" id="sim2-badge">الخطوة 1/4</span>
+        <label class="sim-speed">السرعة:
+          <select id="sim2-speed">
+            <option value="2200">بطيئة</option>
+            <option value="1400" selected>عادية</option>
+            <option value="800">سريعة</option>
+          </select>
+        </label>
+      </div>
+      <svg viewBox="0 0 760 150" role="img" aria-label="محاكاة مراحل تقييم المخاطر المهنية">
+        <line x1="150" y1="75" x2="225" y2="75" stroke="#db2777" stroke-width="3" class="flow-dash"/>
+        <line x1="335" y1="75" x2="415" y2="75" stroke="#db2777" stroke-width="3" class="flow-dash"/>
+        <line x1="525" y1="75" x2="600" y2="75" stroke="#db2777" stroke-width="3" class="flow-dash"/>
+
+        <rect id="s2-n1" x="25" y="42" width="135" height="66" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+        <text x="92" y="72" text-anchor="middle" fill="#9d174d" font-size="13" font-weight="700">1. رصد الخطر</text>
+        <text x="92" y="92" text-anchor="middle" fill="#831843" font-size="12">ملاحظة الورشة</text>
+
+        <rect id="s2-n2" x="215" y="42" width="135" height="66" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+        <text x="282" y="72" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="700">2. التقييم</text>
+        <text x="282" y="92" text-anchor="middle" fill="#4c1d95" font-size="12">الاحتمال × الشدة</text>
+
+        <rect id="s2-n3" x="405" y="42" width="135" height="66" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="472" y="72" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="700">3. الوقاية</text>
+        <text x="472" y="92" text-anchor="middle" fill="#1e3a8a" font-size="12">تنفيذ الحلول</text>
+
+        <rect id="s2-n4" x="595" y="42" width="140" height="66" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="665" y="72" text-anchor="middle" fill="#166534" font-size="13" font-weight="700">4. المتابعة</text>
+        <text x="665" y="92" text-anchor="middle" fill="#15803d" font-size="12">مراقبة مستمرة</text>
+
+        <circle id="s2-pkt" class="packet" cx="92" cy="75" r="5" fill="#db2777" opacity="0"/>
+      </svg>
+      <div class="sim-explain" id="sim2-text">اضغط ▶ لمتابعة منهجية إدارة المخاطر في أربع خطوات متسلسلة.</div>
+      <ol class="sim-print-steps">
+        <li>رصد الخطر: جرد كل مصادر الضرر في الورشة (أسلاك، غبار، إضاءة).</li>
+        <li>التقييم: تقدير شدة الإصابة واحتمال وقوعها لتحديد الأولويات.</li>
+        <li>الوقاية: تطبيق الحلول الهندسية والتنظيمية ومعدات الحماية.</li>
+        <li>المتابعة: مراجعة فعالية الإجراءات بانتظام وتحديثها.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 7. WORK ORGANIZATION -->
+  <section class="card" id="org">
+    <h2 class="c-slate"><span class="num">7</span>مخاطر تنظيم العمل</h2>
+    <p>حتى لو كانت الورشة مجهزة بأحدث الأدوات، فإن سوء التنظيم يخلق مخاطر مثل:</p>
+    <ul>
+      <li><strong>العمل الليلي أو المناوبات الطويلة:</strong> يخل بالساعة البيولوجية ويضعف التركيز مما يزيد أخطاء الصيانة.</li>
+      <li><strong>ضعف التواصل بين الفريق:</strong> قد يعيد زميلك تشغيل التيار بينما أنت تصلح قطعة داخل الخادم!</li>
+      <li><strong>غياب فترات الراحة:</strong> العمل المتواصل أمام الشاشة يضاعف إجهاد العين والعقل.</li>
+    </ul>
+    <div class="box"><strong>حل عملي:</strong> طبق قاعدة <span class="ltr">20-20-20</span> للعينين: كل 20 دقيقة انظر إلى جسم يبعد 20 قدماً (6 أمتار) لمدة 20 ثانية.</div>
+  </section>
+
+  <!-- 8. COMMON MISTAKES -->
+  <section class="card" id="mistakes">
+    <h2 class="c-orange"><span class="num">8</span>الأخطاء الشائعة</h2>
+    <div class="warn"><strong>الخطأ 1:</strong> «الحاسوب يعمل بجهد ضعيف (12V أو 5V) إذن لا يوجد خطر كهربائي!»<br><em>التصحيح:</em> مزود الطاقة (<bdi>Alimentation</bdi>) يستقبل <span class="ltr">230V</span> من الحائط، لذا يبقى الخطر القاتل موجوداً داخل الصندوق وفي الكابل الخارجي.</div>
+    <div class="warn"><strong>الخطأ 2:</strong> إطفاء حريق كهربائي باستخدام الماء.<br><em>التصحيح:</em> افصل التيار أولاً واستخدم مطفأة <bdi>CO₂</bdi> المخصصة للأجهزة الكهربائية.</div>
+    <div class="warn"><strong>الخطأ 3:</strong> تجاهل آلام المعصم أو الرقبة واعتبارها «عادية».<br><em>التصحيح:</em> هذه علامات مبكرة على الاضطرابات العضلية الهيكلية (<bdi>TMS</bdi>)، ويجب تصحيح الوضعية فوراً قبل تفاقمها.</div>
+  </section>
+
+  <!-- 9. SUMMARY TABLE -->
+  <section class="card" id="summary">
+    <h2 class="c-green"><span class="num">9</span>جدول التلخيص الشامل</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="th-green">فئة الخطر</th>
+            <th class="th-green">أمثلة ملموسة في الورشة</th>
+            <th class="th-green">الإجراء الوقائي الأساسي</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>حوادث العمل</strong></td><td>التعثر بالأسلاك، جروح الهيكل</td><td>ترتيب الكابلات، حذر أثناء الفتح، <bdi>EPI</bdi></td></tr>
+          <tr><td><strong>كيميائي / حريق</strong></td><td>غبار الحبر، مذيبات، بطاريات منتفخة</td><td>تهوية، كمامة، مطفأة <bdi>CO₂</bdi></td></tr>
+          <tr><td><strong>إشعاعات مؤينة</strong></td><td>صيانة أجهزة أشعة طبية <bdi>X</bdi></td><td>حماية خاصة واتباع بروتوكول الإشعاع</td></tr>
+          <tr><td><strong>كهربائي</strong></td><td>اتصال مباشر / غير مباشر</td><td>فصل التيار، تأريض، قاطع تفاضلي <span class="ltr">30mA</span></td></tr>
+          <tr><td><strong>نشاط العمل</strong></td><td>جلوس خاطئ، توتر، رفع ثقيل</td><td>وضعية مريحة، استراحات، ثني الركبتين عند الرفع</td></tr>
+          <tr><td><strong>بيئة فيزيائية</strong></td><td>ضجيج الخوادم، إضاءة سيئة، حرارة</td><td>سماعات واقية، إضاءة جانبية، تكييف</td></tr>
+          <tr><td><strong>تنظيم العمل</strong></td><td>مناوبات طويلة، غياب التواصل</td><td>توزيع عادل للمهام، تعليمات واضحة</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 10. EXERCISES -->
+  <section class="card" id="exos">
+    <h2 class="c-purple"><span class="num">10</span>تمارين محلولة</h2>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 1 (سهل): التمييز بين الخطر والمخاطرة</div>
+      <p>أمامك سلك كهربائي مكشوف على طاولة الصيانة، وتقني يحاول إصلاح حاسوب بجانبه بيدين مبللتين. حدّد «الخطر» و«المخاطرة».</p>
+      <details class="sol"><summary>عرض الحل</summary>
+        <p><strong>الخطر (<bdi>Danger</bdi>):</strong> السلك الكهربائي المكشوف.<br><strong>المخاطرة (<bdi>Risque</bdi>):</strong> احتمال تعرض التقني لصعقة كهربائية قاتلة بسبب قربه وبلل يديه.</p>
+      </details>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 2 (سهل): اتصال مباشر أم غير مباشر؟</div>
+      <p>شعر متدرب بوخزة كهربائية عندما لمس العلبة المعدنية للحاسوب رغم أن الأسلاك الخارجية سليمة. ما نوع هذا الاتصال؟ وما الحل؟</p>
+      <details class="sol"><summary>عرض الحل</summary>
+        <p>هذا <strong>اتصال غير مباشر (<bdi>Contact indirect</bdi>)</strong>. الحل هو ربط الحاسوب بسلك <strong>التأريض (<bdi>Terre</bdi>)</strong> ووجود قاطع تفاضلي (<span class="ltr">30mA</span>).</p>
+      </details>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 3 (متوسط): حساب التيار بقانون أوم</div>
+      <p>إذا كانت مقاومة جلد جاف لشخص هي <span class="ltr">4600 Ω</span> والجهد <span class="ltr">230 V</span>، احسب شدة التيار <span class="ltr">I</span> بـ الأمبير وبـ الميلي أمبير.</p>
+      <details class="sol"><summary>عرض الحل</summary>
+        <p><span class="ltr">I = 230 / 4600 = 0.05 A = 50 mA</span>. رغم جفاف الجلد، تبقى هذه القيمة خطيرة جداً وتستوجب الوقاية!</p>
+      </details>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 4 (إضافي): صحيح أم خطأ؟</div>
+      <ul>
+        <li>1. يمكن إطفاء حريق كهربائي بالماء إذا كان صغيراً.</li>
+        <li>2. قاعدة <span class="ltr">20-20-20</span> تساعد في تقليل إجهاد العين.</li>
+        <li>3. النصوص التنظيمية تنطبق على العمال فقط ولا تشمل المتربصين.</li>
+      </ul>
+      <details class="sol"><summary>عرض الحل</summary>
+        <p>1. <strong>خطأ</strong> (الماء موصل للكهرباء).<br>2. <strong>صحيح</strong>.<br>3. <strong>خطأ</strong> (الجميع ملزم بقواعد السلامة والنظام الداخلي).</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    صفحة تعليمية تفاعلية متجاوبة وجاهزة للطباعة أو الحفظ بصيغة PDF — مهن الإعلام الآلي.
+  </footer>
+</div>
+
+<script>
+(function() {
+  function createSim(cfg) {
+    let step = 0, timer = null;
+    const total = cfg.steps.length;
+    const badge = document.getElementById(cfg.badgeId);
+    const text = document.getElementById(cfg.textId);
+    const pkt = document.getElementById(cfg.pktId);
+    const speedSel = document.getElementById(cfg.speedId);
+    const root = document.getElementById(cfg.rootId);
+
+    function render() {
+      cfg.steps.forEach((s, i) => {
+        const el = document.getElementById(s.nodeId);
+        if (el) el.classList.toggle('sim-active', i === step);
+      });
+      const cur = cfg.steps[step];
+      badge.textContent = 'الخطوة ' + (step + 1) + '/' + total;
+      text.textContent = cur.desc;
+      if (pkt) {
+        pkt.setAttribute('opacity', '1');
+        pkt.setAttribute('cx', cur.cx);
+        pkt.setAttribute('cy', '75');
+      }
+    }
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+    function start() {
+      stop();
+      render();
+      const ms = parseInt(speedSel.value, 10) || 1400;
+      timer = setInterval(() => {
+        step = (step + 1) % total;
+        render();
+      }, ms);
+    }
+
+    root.querySelectorAll('.sim-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const act = btn.dataset.action;
+        if (act === 'play') start();
+        else if (act === 'pause') stop();
+        else if (act === 'next') { stop(); step = (step + 1) % total; render(); }
+        else if (act === 'prev') { stop(); step = (step - 1 + total) % total; render(); }
+      });
+    });
+    speedSel.addEventListener('change', () => { if (timer) start(); });
+    render();
+  }
+
+  createSim({
+    rootId: 'sim1', badgeId: 'sim1-badge', textId: 'sim1-text', pktId: 's1-pkt', speedId: 'sim1-speed',
+    steps: [
+      { nodeId: 's1-n1', cx: 75,  desc: '1) يصل التيار الكهربائي بجهد 230V من المأخذ الجداري نحو التجهيزات.' },
+      { nodeId: 's1-n2', cx: 310, desc: '2) يعبر التيار القاطع التفاضلي الذي يراقب أي فرق بين التيار الداخل والخارج.' },
+      { nodeId: 's1-n3', cx: 550, desc: '3) عند تلف عازل داخلي، يتسرب التيار إلى الهيكل المعدني للحاسوب (خطر اتصال غير مباشر).' },
+      { nodeId: 's1-n4', cx: 697, desc: '4) يُفرَّغ التسرب عبر سلك التأريض نحو الأرض، فيفصل القاطع التفاضلي التيار فوراً لحمايتك.' }
+    ]
+  });
+
+  createSim({
+    rootId: 'sim2', badgeId: 'sim2-badge', textId: 'sim2-text', pktId: 's2-pkt', speedId: 'sim2-speed',
+    steps: [
+      { nodeId: 's2-n1', cx: 92,  desc: '1) رصد الخطر: معاينة الورشة وتحديد كل ما قد يضر بالإنسان (أسلاك، غبار، ضجيج).' },
+      { nodeId: 's2-n2', cx: 282, desc: '2) التقييم: مقارنة احتمال وقوع الحادث مع شدة الإصابة لترتيب الأولويات.' },
+      { nodeId: 's2-n3', cx: 472, desc: '3) الوقاية: تنفيذ الحلول التقنية والتنظيمية واستعمال معدات الحماية المناسبة.' },
+      { nodeId: 's2-n4', cx: 665, desc: '4) المتابعة: مراجعة الإجراءات باستمرار والتأكد من التزام الجميع بها.' }
+    ]
+  });
+
+  // Auto-open all <details> when printing
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details.sol').forEach(d => d.open = true);
+  });
+})();
+</script>
+</body>
+</html>

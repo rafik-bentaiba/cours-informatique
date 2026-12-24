@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تمييز مخطط الوقاية للمؤسسة | النظام الداخلي ومؤشرات التواتر والخطورة</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --c-green: #15803d;
+    --c-green-bg: #dcfce7;
+    --c-orange: #c2410c;
+    --c-orange-bg: #ffedd5;
+    --c-purple: #6d28d9;
+    --c-purple-bg: #ede9fe;
+    --c-blue: #1d4ed8;
+    --c-blue-bg: #dbeafe;
+    --c-red: #b91c1c;
+    --c-red-bg: #fee2e2;
+    --c-teal: #0f766e;
+    --c-teal-bg: #ccfbf1;
+    --c-pink: #be185d;
+    --c-pink-bg: #fce7f3;
+    --c-slate: #334155;
+    --c-slate-bg: #f1f5f9;
+    --warn-bg: #fef9c3;
+    --warn-bd: #ca8a04;
+    --radius: 16px;
+    --shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 16px;
+    overflow-x: hidden;
+  }
+
+  .ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    display: inline-block;
+  }
+
+  /* Print Button */
+  #printBtn {
+    position: fixed;
+    left: 14px;
+    bottom: 14px;
+    z-index: 999;
+    background: #0f172a;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 18px;
+    min-height: 44px;
+    min-width: 44px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+    transition: transform .2s ease, background .2s ease;
+  }
+  #printBtn:hover { background: #1d4ed8; transform: translateY(-2px); }
+  @media (min-width: 768px) {
+    #printBtn { top: 16px; bottom: auto; left: 16px; }
+  }
+
+  /* Layout */
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px 14px 48px;
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    padding: 30px 22px;
+    color: #fff;
+    background: linear-gradient(120deg, #0f172a, #1d4ed8, #0f766e, #1e3a8a);
+    background-size: 280% 280%;
+    animation: heroShift 14s ease infinite;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.2);
+    top: -40px; left: -40px;
+    animation: ringExpand 6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.45rem, 4vw, 2.15rem);
+    line-height: 1.35;
+  }
+  .hero p {
+    margin: 0 0 16px;
+    color: #e0f2fe;
+    font-size: 1rem;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  /* Animations */
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0.01; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.28); opacity: 0.7; }
+  }
+  @keyframes ringExpand {
+    0%, 100% { transform: scale(1); opacity: 0.25; }
+    50% { transform: scale(1.25); opacity: 0.5; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -28; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 18px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    animation: fadeInUp 0.5s ease both;
+  }
+
+  /* TOC */
+  .toc-title {
+    margin: 0 0 10px;
+    font-size: 1.1rem;
+    color: var(--c-slate);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toc-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--c-blue);
+    display: inline-block;
+    animation: pulseDot 2s infinite;
+  }
+  .toc-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+    padding: 0; margin: 0; list-style: none;
+  }
+  .toc-list a {
+    display: flex; align-items: center; gap: 8px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: background .15s, border-color .15s;
+  }
+  .toc-list a:hover { background: var(--c-blue-bg); border-color: var(--c-blue); }
+
+  /* Headings */
+  h2 {
+    margin: 0 0 14px;
+    font-size: 1.32rem;
+    display: flex; align-items: center; gap: 10px;
+    line-height: 1.4;
+  }
+  .num {
+    width: 34px; height: 34px; min-width: 34px;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1rem; font-weight: 800;
+  }
+  .sec-green h2 { color: var(--c-green); } .sec-green .num { background: var(--c-green); }
+  .sec-orange h2 { color: var(--c-orange); } .sec-orange .num { background: var(--c-orange); }
+  .sec-purple h2 { color: var(--c-purple); } .sec-purple .num { background: var(--c-purple); }
+  .sec-blue h2 { color: var(--c-blue); } .sec-blue .num { background: var(--c-blue); }
+  .sec-red h2 { color: var(--c-red); } .sec-red .num { background: var(--c-red); }
+  .sec-teal h2 { color: var(--c-teal); } .sec-teal .num { background: var(--c-teal); }
+  .sec-pink h2 { color: var(--c-pink); } .sec-pink .num { background: var(--c-pink); }
+  .sec-slate h2 { color: var(--c-slate); } .sec-slate .num { background: var(--c-slate); }
+
+  h3 {
+    margin: 18px 0 8px;
+    font-size: 1.08rem;
+    padding-right: 10px;
+    border-right: 4px solid var(--c-blue);
+    color: #0f172a;
+  }
+  .sec-green h3 { border-color: var(--c-green); }
+  .sec-orange h3 { border-color: var(--c-orange); }
+  .sec-purple h3 { border-color: var(--c-purple); }
+  .sec-red h3 { border-color: var(--c-red); }
+  .sec-teal h3 { border-color: var(--c-teal); }
+  .sec-pink h3 { border-color: var(--c-pink); }
+  .sec-slate h3 { border-color: var(--c-slate); }
+
+  /* Boxes */
+  .box, .warn, .ok {
+    padding: 13px 15px;
+    border-radius: 12px;
+    margin: 12px 0;
+    border-right: 5px solid;
+  }
+  .box { background: var(--c-blue-bg); border-color: var(--c-blue); }
+  .warn { background: var(--warn-bg); border-color: var(--warn-bd); }
+  .ok { background: var(--c-green-bg); border-color: var(--c-green); }
+
+  /* Code / Formulas */
+  .table-wrap, .pre-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 12px 0;
+    border-radius: 12px;
+  }
+  pre {
+    margin: 0;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border-right: 5px solid #38bdf8;
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: left;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 480px;
+    background: #fff;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 9px;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 0.95rem;
+  }
+  th {
+    background: #1e3a8a;
+    color: #fff;
+    font-weight: 700;
+  }
+  .th-green th { background: var(--c-green); }
+  .th-orange th { background: var(--c-orange); }
+  .th-purple th { background: var(--c-purple); }
+  .th-teal th { background: var(--c-teal); }
+  .th-slate th { background: var(--c-slate); }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+
+  /* Diagrams */
+  figure.fig {
+    margin: 16px 0;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    text-align: center;
+  }
+  figure.fig svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  figcaption {
+    margin-top: 8px;
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .svg-vert { display: none; }
+  @media (max-width: 599px) {
+    .svg-horiz { display: none; }
+    .svg-vert { display: block; }
+  }
+
+  .dash-flow {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.4s linear infinite;
+  }
+
+  /* Simulations */
+  .sim-box {
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 14px;
+    margin: 14px 0;
+  }
+  .sim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .sim-btn {
+    min-width: 44px; min-height: 44px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    color: #0f172a;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 6px 12px;
+  }
+  .sim-btn:hover { background: var(--c-blue-bg); border-color: var(--c-blue); }
+  .sim-status {
+    margin-right: auto;
+    background: #1e293b;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .sim-speed {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.9rem; color: var(--muted);
+  }
+  .sim-msg {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #eff6ff;
+    border-right: 4px solid var(--c-blue);
+    font-weight: 600;
+    min-height: 48px;
+  }
+  .sim-step-node { transition: opacity .25s, stroke-width .25s; }
+  .sim-step-node.active { stroke: #0f172a; stroke-width: 3.5; opacity: 1; }
+  .sim-step-node.dim { opacity: 0.45; }
+  .sim-print-list { display: none; margin: 10px 0 0; padding-right: 20px; }
+
+  /* Quick Check & Exercises */
+  .exo-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-right: 5px solid var(--c-pink);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 12px 0;
+  }
+  .exo-card h4 { margin: 0 0 8px; color: var(--c-pink); font-size: 1rem; }
+  details.sol {
+    margin-top: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  details.sol summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--c-green);
+    min-height: 44px;
+    display: flex; align-items: center;
+  }
+  .float-icon { display: inline-block; animation: floatY 3s ease-in-out infinite; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+
+  /* Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+    .dash-flow { stroke-dasharray: none !important; }
+  }
+
+  /* Print Styles */
+  @page { size: A4; margin: 1.4cm; }
+  @media print {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    body { background: #fff; font-size: 12px; line-height: 1.55; }
+    .wrap { max-width: 100%; padding: 0; }
+    #printBtn, .sim-controls, .packet { display: none !important; }
+    * { animation: none !important; transition: none !important; }
+    .hero { background: #1d4ed8 !important; color: #fff !important; border-radius: 10px; padding: 18px; }
+    .hero::after { display: none; }
+    .card { box-shadow: none; border: 1px solid #cbd5e1; padding: 12px; margin-bottom: 12px; break-inside: auto; }
+    h2, h3 { break-after: avoid; }
+    .box, .warn, .ok, figure.fig, .exo-card, .sim-box { break-inside: avoid; }
+    table, pre, .box, .warn, .ok { font-size: 11px; }
+    .svg-horiz { display: block !important; }
+    .svg-vert { display: none !important; }
+    .sim-print-list { display: block !important; }
+    .table-wrap, .pre-wrap { overflow: visible !important; }
+    table { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+
+<button id="printBtn" type="button" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="wrap">
+  <header class="hero">
+    <h1><span class="float-icon">🛡️</span> تمييز مخطط الوقاية للمؤسسة</h1>
+    <p>درس مبسّط خطوة بخطوة للمبتدئين لفهم <strong>النظام الداخلي</strong> (<bdi>Règlement intérieur</bdi>) و<strong>المؤشرات التنظيمية</strong> للسلامة والصحة في العمل: <strong>معدل التواتر</strong> (<bdi>Taux de fréquence</bdi>) و<strong>معدل الخطورة</strong> (<bdi>Taux de gravité</bdi>).</p>
+    <div class="chips">
+      <span class="chip">🎯 بدون متطلبات مسبقة</span>
+      <span class="chip">📜 النظام الداخلي</span>
+      <span class="chip">📊 معدل التواتر <bdi>TF</bdi></span>
+      <span class="chip">⚖️ معدل الخطورة <bdi>TG</bdi></span>
+      <span class="chip">🧮 حسابات محلولة</span>
+    </div>
+  </header>
+
+  <nav class="card" aria-label="فهرس الدرس">
+    <p class="toc-title"><span class="toc-dot"></span><strong>فهرس الدرس (اضغط للانتقال مباشرة)</strong></p>
+    <ul class="toc-list">
+      <li><a href="#s1">1. أهداف الدرس</a></li>
+      <li><a href="#s2">2. المفردات والتعريفات الأساسية</a></li>
+      <li><a href="#s3">3. النظام الداخلي (<bdi>Règlement intérieur</bdi>)</a></li>
+      <li><a href="#s4">4. معدل التواتر (<bdi>TF</bdi>)</a></li>
+      <li><a href="#s5">5. معدل الخطورة (<bdi>TG</bdi>)</a></li>
+      <li><a href="#s6">6. المقارنة والمحاكاة التفاعلية</a></li>
+      <li><a href="#s7">7. الأخطاء الشائعة والملخص</a></li>
+      <li><a href="#s8">8. تمارين محلولة وسؤال صح/خطأ</a></li>
+    </ul>
+  </nav>
+
+  <!-- Section 1 -->
+  <section id="s1" class="card sec-green">
+    <h2><span class="num">1</span>أهداف الدرس (في نهاية الدرس ستستطيع...)</h2>
+    <p>مرحباً بك! صُمم هذا الدرس لك حتى لو لم تسمع من قبل بأي مصطلح في الوقاية أو السلامة المهنية. في نهاية القراءة ستكون قادراً على:</p>
+    <ul>
+      <li><strong>شرح دور</strong> <bdi>Plan de prévention</bdi> (مخطط الوقاية) والتمييز بينه وبين النظام الداخلي (<bdi>Règlement intérieur</bdi>).</li>
+      <li><strong>تحديد</strong> ما يجب أن يتضمنه النظام الداخلي في أي مؤسسة (القواعد، الانضباط، السلامة، والصحة).</li>
+      <li><strong>حساب</strong> معدل التواتر (<bdi>TF</bdi>) لمعرفة <em>كم مرة</em> تقع الحوادث مقارنة بساعات العمل.</li>
+      <li><strong>حساب</strong> معدل الخطورة (<bdi>TG</bdi>) لمعرفة <em>مدى ثقل</em> الحوادث مقارنة بساعات العمل.</li>
+      <li><strong>قراءة الأرقام</strong> وتحويلها إلى قرار وقائي واضح لحماية العمال داخل المؤسسة.</li>
+    </ul>
+
+    <figure class="fig">
+      <svg class="svg-horiz" viewBox="0 0 760 170" role="img" aria-label="مخطط عام لمكونات مخطط الوقاية للمؤسسة">
+        <rect x="255" y="15" width="250" height="46" rx="12" fill="#15803d"/>
+        <text x="380" y="44" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">مخطط الوقاية للمؤسسة</text>
+
+        <line x1="380" y1="61" x2="380" y2="85" stroke="#15803d" stroke-width="3"/>
+        <line x1="130" y1="85" x2="630" y2="85" stroke="#15803d" stroke-width="3"/>
+        <line x1="130" y1="85" x2="130" y2="104" stroke="#15803d" stroke-width="3"/>
+        <line x1="380" y1="85" x2="380" y2="104" stroke="#15803d" stroke-width="3"/>
+        <line x1="630" y1="85" x2="630" y2="104" stroke="#15803d" stroke-width="3"/>
+
+        <rect x="20" y="104" width="220" height="52" rx="10" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+        <text x="130" y="128" text-anchor="middle" fill="#9a3412" font-size="14" font-weight="bold">1. النظام الداخلي</text>
+        <text x="130" y="147" text-anchor="middle" fill="#7c2d12" font-size="12">قواعد السلوك والسلامة اليومية</text>
+
+        <rect x="270" y="104" width="220" height="52" rx="10" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+        <text x="380" y="128" text-anchor="middle" fill="#5b21b6" font-size="14" font-weight="bold">2. معدل التواتر (TF)</text>
+        <text x="380" y="147" text-anchor="middle" fill="#4c1d95" font-size="12">كم مرة يقع الحادث؟</text>
+
+        <rect x="520" y="104" width="220" height="52" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="630" y="128" text-anchor="middle" fill="#1e40af" font-size="14" font-weight="bold">3. معدل الخطورة (TG)</text>
+        <text x="630" y="147" text-anchor="middle" fill="#1e3a8a" font-size="12">كم يوماً ضاع بسبب الحادث؟</text>
+      </svg>
+
+      <svg class="svg-vert" viewBox="0 0 360 270" role="img" aria-label="مخطط عام لمكونات مخطط الوقاية للمؤسسة نسخة عمودية">
+        <rect x="40" y="12" width="280" height="44" rx="10" fill="#15803d"/>
+        <text x="180" y="40" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">مخطط الوقاية للمؤسسة</text>
+        <line x1="180" y1="56" x2="180" y2="76" stroke="#15803d" stroke-width="3"/>
+        <rect x="30" y="76" width="300" height="48" rx="10" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+        <text x="180" y="98" text-anchor="middle" fill="#9a3412" font-size="14" font-weight="bold">1. النظام الداخلي</text>
+        <text x="180" y="116" text-anchor="middle" fill="#7c2d12" font-size="12">قواعد السلوك والسلامة اليومية</text>
+        <line x1="180" y1="124" x2="180" y2="142" stroke="#15803d" stroke-width="3"/>
+        <rect x="30" y="142" width="300" height="48" rx="10" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+        <text x="180" y="164" text-anchor="middle" fill="#5b21b6" font-size="14" font-weight="bold">2. معدل التواتر (TF)</text>
+        <text x="180" y="182" text-anchor="middle" fill="#4c1d95" font-size="12">كم مرة يقع الحادث؟</text>
+        <line x1="180" y1="190" x2="180" y2="208" stroke="#15803d" stroke-width="3"/>
+        <rect x="30" y="208" width="300" height="48" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="180" y="230" text-anchor="middle" fill="#1e40af" font-size="14" font-weight="bold">3. معدل الخطورة (TG)</text>
+        <text x="180" y="248" text-anchor="middle" fill="#1e3a8a" font-size="12">كم يوماً ضاع بسبب الحادث؟</text>
+      </svg>
+      <figcaption>شكل 1: خريطة شاملة لعناصر الدرس الأساسية.</figcaption>
+    </figure>
+  </section>
+
+  <!-- Section 2 -->
+  <section id="s2" class="card sec-slate">
+    <h2><span class="num">2</span>المفردات والتعريفات الأساسية</h2>
+    <p>قبل الدخول في القواعد والحسابات، دعنا نتفق على معنى كل كلمة أساسية في هذا الجدول البسيط:</p>
+    <div class="table-wrap">
+      <table class="th-slate">
+        <thead>
+          <tr>
+            <th>المصطلح بالعربية</th>
+            <th>المصطلح بالفرنسية / الاختصار</th>
+            <th>معناه ببساطة شديدة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>مخطط الوقاية</td>
+            <td><bdi>Plan de prévention</bdi></td>
+            <td>خطة مكتوبة تحدد الأخطار المحتملة وطرق منعها قبل وقوع الحوادث.</td>
+          </tr>
+          <tr>
+            <td>النظام الداخلي</td>
+            <td><bdi>Règlement intérieur</bdi></td>
+            <td>وثيقة رسمية للمؤسسة تضع قواعد الانضباط والصحة والسلامة للجميع.</td>
+          </tr>
+          <tr>
+            <td>حادث عمل مع توقف</td>
+            <td><bdi>Accident avec arrêt (AA)</bdi></td>
+            <td>حادث يسبب إصابة تجعل العامل يتوقف عن العمل ليوم واحد على الأقل بعد يوم الحادث.</td>
+          </tr>
+          <tr>
+            <td>ساعات العمل المنجزة</td>
+            <td><bdi>Heures travaillées (HT)</bdi></td>
+            <td>مجموع كل الساعات التي عملها جميع الموظفين خلال فترة معينة (شهر أو سنة).</td>
+          </tr>
+          <tr>
+            <td>الأيام الضائعة</td>
+            <td><bdi>Jours perdus (JP)</bdi></td>
+            <td>مجموع أيام التوقف عن العمل (الإجازة الطبية) بسبب حوادث العمل.</td>
+          </tr>
+          <tr>
+            <td>معدل التواتر</td>
+            <td><bdi>Taux de fréquence (TF)</bdi></td>
+            <td>مؤشر يقيس عدد الحوادث مع توقف لكل <strong>مليون ساعة</strong> عمل.</td>
+          </tr>
+          <tr>
+            <td>معدل الخطورة</td>
+            <td><bdi>Taux de gravité (TG)</bdi></td>
+            <td>مؤشر يقيس عدد الأيام الضائعة لكل <strong>ألف ساعة</strong> عمل.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 3 -->
+  <section id="s3" class="card sec-orange">
+    <h2><span class="num">3</span>النظام الداخلي (<bdi>Règlement intérieur</bdi>)</h2>
+    <h3>تشبيه من الحياة اليومية</h3>
+    <p>تخيل فريق كرة قدم يدخل الملعب بدون حكم وبدون قانون يمنع الضرب أو لمس الكرة باليد: ستحدث الفوضى والإصابات فوراً! <strong>النظام الداخلي</strong> داخل المؤسسة يشبه تماماً «قانون الملعب»: يوضح لكل عامل ما يجب فعله وما يُمنع فعله لحماية نفسه وزملائه.</p>
+
+    <div class="box">
+      <strong>قاعدة بسيطة:</strong> النظام الداخلي وثيقة <strong>مكتوبة وإلزامية</strong> يلتزم بها الجميع (عمال ومسؤولون)، بينما <strong>مخطط الوقاية</strong> يركز على <em>تقييم الأخطار المحددة</em> (مثل آلة خطرة أو عمل في علو أو تدخل شركة خارجية) ووضع إجراءات لمنعها.
+    </div>
+
+    <h3>المحاور الرئيسية داخل النظام الداخلي</h3>
+    <ol>
+      <li><strong>قواعد الصحة والنظافة (<bdi>Hygiène</bdi>):</strong> نظافة مكان العمل، منع التدخين، استعمال المغاسل والملابس المناسبة.</li>
+      <li><strong>قواعد السلامة (<bdi>Sécurité</bdi>):</strong> ارتداء معدات الحماية الفردية (<bdi>EPI</bdi>) مثل الخوذة والقفازات، احترام إشارات الخطر، وطريقة التصرف عند الحريق.</li>
+      <li><strong>قواعد الانضباط العام (<bdi>Discipline</bdi>):</strong> مواعيد العمل، احترام التسلسل الإداري، ومنع السلوكات الخطرة أو الشجار.</li>
+      <li><strong>العقوبات والإجراءات:</strong> تحديد التدرج في العقوبات عند المخالفة (تنبيه شفوي، إنذار كتابي، توقيف مؤقت...).</li>
+    </ol>
+
+    <h3>مثال تطبيقي خطوة بخطوة</h3>
+    <p>في ورشة نجارة تضم 20 عاملاً: <strong>النظام الداخلي</strong> يقول «يجب ارتداء النظارات الواقية داخل الورشة دائماً». أما <strong>مخطط الوقاية</strong> فيذهب خطوة أبعد عند قدوم شركة لصيانة السقف الكهربائي، فيحدد أخطار الصعق والسقوط وطرق عزل الكهرباء قبل بدء الصيانة.</p>
+
+    <div class="ok">
+      <strong>تحقق من الفهم:</strong> إذا كان هناك قانون عام يقول «لا تدخن داخل المصنع»، فهذه قاعدة في <strong>النظام الداخلي</strong>. وإذا كان هناك جدول يحدد خطر الغاز ومراحل إغلاق الصمامات عند إصلاح أنبوب، فهذا من <strong>مخطط الوقاية</strong>.
+    </div>
+
+    <div class="exo-card">
+      <h4>سؤال فهم سريع</h4>
+      <p>هل يكتفي النظام الداخلي بذكر العقوبات فقط؟ ولماذا؟</p>
+      <details class="sol">
+        <summary>اضغط لعرض الإجابة</summary>
+        <p><strong>لا.</strong> العقوبات جزء واحد فقط؛ الهدف الأهم من النظام الداخلي هو <strong>الوقاية والتنظيم</strong> عبر توضيح قواعد النظافة والسلامة والانضباط قبل وقوع أي خطأ أو حادث.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Section 4 -->
+  <section id="s4" class="card sec-purple">
+    <h2><span class="num">4</span>مؤشر معدل التواتر (<bdi>Taux de fréquence - TF</bdi>)</h2>
+    <h3>تشبيه من الحياة اليومية</h3>
+    <p>تخيل أن شخصاً أصيب بنزلة برد <strong>مرة واحدة</strong> هذا العام، بينما أصيب آخر <strong>5 مرات</strong>. عندما نقول «كم مرة تكرر الأمر؟» فنحن نقيس <strong>التواتر</strong>. في المؤسسة، لا يكفي أن نقول «وقع 4 حوادث»؛ بل نقارن العدد بساعات العمل لنقارن بعدل بين شركة صغيرة وشركة كبيرة.</p>
+
+    <div class="box">
+      <strong>القانون الرياضي لمعدل التواتر:</strong> نضرب عدد الحوادث مع توقف في <strong>مليون (1,000,000)</strong> ثم نقسم على مجموع ساعات العمل المنجزة.
+    </div>
+
+    <div class="pre-wrap">
+<pre>TF = (Nombre d'accidents avec arrêt × 1 000 000) / Heures travaillées</pre>
+    </div>
+
+    <h3>مثال حسابي مفصّل خطوة بخطوة</h3>
+    <p>في مؤسسة صناعية خلال سنة واحدة، وقع <strong>3 حوادث عمل مع توقف</strong> عن العمل، وبلغ مجموع ساعات العمل لجميع العمال <strong>200,000 ساعة</strong>. احسب <bdi>TF</bdi>.</p>
+    <div class="table-wrap">
+      <table class="th-purple">
+        <thead>
+          <tr><th>الخطوة</th><th>العملية الحسابية</th><th>النتيجة</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1. تحديد المعطيات</td><td><span class="ltr">AA = 3</span> ، <span class="ltr">HT = 200,000</span></td><td>جاهزة للتعويض</td></tr>
+          <tr><td>2. حساب البسط</td><td><span class="ltr">3 × 1,000,000</span></td><td><span class="ltr">3,000,000</span></td></tr>
+          <tr><td>3. القسمة على ساعات العمل</td><td><span class="ltr">3,000,000 ÷ 200,000</span></td><td><span class="ltr">15</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ok">
+      <strong>النتيجة المتحقَّق منها:</strong> <span class="ltr">TF = 15</span> حادثاً لكل مليون ساعة عمل. (التحقق العكسي: <span class="ltr">15 × 200,000 = 3,000,000</span> ✓).
+    </div>
+
+    <div class="exo-card">
+      <h4>سؤال فهم سريع</h4>
+      <p>إذا ارتفع معدل التواتر <bdi>TF</bdi> من 10 إلى 22، هل هذا خبر جيد أم سيئ للمؤسسة؟</p>
+      <details class="sol">
+        <summary>اضغط لعرض الإجابة</summary>
+        <p><strong>خبر سيئ.</strong> لأن ارتفاع <bdi>TF</bdi> يعني أن عدد حوادث العمل تزايد مقارنة بساعات العمل، ما يستدعي مراجعة إجراءات الوقاية فوراً.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Section 5 -->
+  <section id="s5" class="card sec-blue">
+    <h2><span class="num">5</span>مؤشر معدل الخطورة (<bdi>Taux de gravité - TG</bdi>)</h2>
+    <h3>تشبيه من الحياة اليومية</h3>
+    <p>تخيل حادثين مختلفين في نفس اليوم: الأول جرح بسيط في الإصبع أُعطي بسببه العامل يومين راحة، والثاني كسر في الساق أُعطي بسببه 60 يوماً راحة. كلاهما «حادث واحد»، لكن <strong>خطورتهما</strong> مختلفة تماماً! معدل الخطورة (<bdi>TG</bdi>) يقيس هذا الثقل عبر <strong>عدد الأيام الضائعة</strong>.</p>
+
+    <div class="box">
+      <strong>القانون الرياضي لمعدل الخطورة:</strong> نضرب عدد أيام التوقف (الأيام الضائعة) في <strong>ألف (1,000)</strong> ثم نقسم على مجموع ساعات العمل المنجزة.
+    </div>
+
+    <div class="pre-wrap">
+<pre>TG = (Nombre de jours perdus × 1 000) / Heures travaillées</pre>
+    </div>
+
+    <h3>مثال حسابي مفصّل خطوة بخطوة</h3>
+    <p>نعود لنفس المؤسسة (<span class="ltr">HT = 200,000</span> ساعة). تسببت الحوادث الثلاثة معاً في ضياع <strong>90 يوم عمل</strong>. احسب <bdi>TG</bdi>.</p>
+    <div class="table-wrap">
+      <table class="th-blue">
+        <thead>
+          <tr><th>الخطوة</th><th>العملية الحسابية</th><th>النتيجة</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1. تحديد المعطيات</td><td><span class="ltr">JP = 90</span> ، <span class="ltr">HT = 200,000</span></td><td>جاهزة للتعويض</td></tr>
+          <tr><td>2. حساب البسط</td><td><span class="ltr">90 × 1,000</span></td><td><span class="ltr">90,000</span></td></tr>
+          <tr><td>3. القسمة على ساعات العمل</td><td><span class="ltr">90,000 ÷ 200,000</span></td><td><span class="ltr">0.45</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ok">
+      <strong>النتيجة المتحقَّق منها:</strong> <span class="ltr">TG = 0.45</span> يوم توقف لكل ألف ساعة عمل. (التحقق العكسي: <span class="ltr">0.45 × 200,000 = 90,000</span> ✓).
+    </div>
+
+    <div class="exo-card">
+      <h4>سؤال فهم سريع</h4>
+      <p>ما هو الرقم الذي نضرب فيه في قانون <bdi>TG</bdi>؟ وهل يختلف عن <bdi>TF</bdi>؟</p>
+      <details class="sol">
+        <summary>اضغط لعرض الإجابة</summary>
+        <p>في <bdi>TG</bdi> نضرب في <strong>1,000 (ألف)</strong>، بينما في <bdi>TF</bdi> نضرب في <strong>1,000,000 (مليون)</strong>. تذكر هذا الفرق جيداً!</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Section 6 -->
+  <section id="s6" class="card sec-teal">
+    <h2><span class="num">6</span>المقارنة والمحاكاة التفاعلية خطوة بخطوة</h2>
+
+    <figure class="fig">
+      <svg class="svg-horiz" viewBox="0 0 760 165" role="img" aria-label="مخطط مقارن بين معدل التواتر ومعدل الخطورة">
+        <rect x="20" y="18" width="335" height="128" rx="14" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.5"/>
+        <text x="187" y="48" text-anchor="middle" fill="#5b21b6" font-size="16" font-weight="bold">معدل التواتر (TF)</text>
+        <text x="187" y="76" text-anchor="middle" fill="#4c1d95" font-size="13">يقيس: عدد الحوادث (كم مرة؟)</text>
+        <text x="187" y="102" text-anchor="middle" fill="#4c1d95" font-size="13">المعامل: × 1,000,000</text>
+        <text x="187" y="128" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="bold">كلما قلّ الرقم كان أفضل ✓</text>
+
+        <circle cx="380" cy="82" r="22" fill="#0f766e"/>
+        <text x="380" y="88" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">ضد</text>
+
+        <rect x="405" y="18" width="335" height="128" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+        <text x="572" y="48" text-anchor="middle" fill="#1e40af" font-size="16" font-weight="bold">معدل الخطورة (TG)</text>
+        <text x="572" y="76" text-anchor="middle" fill="#1e3a8a" font-size="13">يقيس: الأيام الضائعة (ما مدى الثقل؟)</text>
+        <text x="572" y="102" text-anchor="middle" fill="#1e3a8a" font-size="13">المعامل: × 1,000</text>
+        <text x="572" y="128" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="bold">كلما قلّ الرقم كان أفضل ✓</text>
+      </svg>
+
+      <svg class="svg-vert" viewBox="0 0 360 255" role="img" aria-label="مخطط مقارن بين معدل التواتر ومعدل الخطورة عمودي">
+        <rect x="20" y="10" width="320" height="105" rx="12" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+        <text x="180" y="38" text-anchor="middle" fill="#5b21b6" font-size="15" font-weight="bold">معدل التواتر (TF)</text>
+        <text x="180" y="64" text-anchor="middle" fill="#4c1d95" font-size="13">يقيس: عدد الحوادث (كم مرة؟)</text>
+        <text x="180" y="88" text-anchor="middle" fill="#4c1d95" font-size="13">المعامل: × 1,000,000</text>
+
+        <circle cx="180" cy="127" r="16" fill="#0f766e"/>
+        <text x="180" y="132" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">ضد</text>
+
+        <rect x="20" y="140" width="320" height="105" rx="12" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="180" y="168" text-anchor="middle" fill="#1e40af" font-size="15" font-weight="bold">معدل الخطورة (TG)</text>
+        <text x="180" y="194" text-anchor="middle" fill="#1e3a8a" font-size="13">يقيس: الأيام الضائعة (ما مدى الثقل؟)</text>
+        <text x="180" y="218" text-anchor="middle" fill="#1e3a8a" font-size="13">المعامل: × 1,000</text>
+      </svg>
+      <figcaption>شكل 2: مقارنة بصرية سريعة بين معدل التواتر (TF) ومعدل الخطورة (TG).</figcaption>
+    </figure>
+
+    <h3>محاكاة 1: دورة تحويل البيانات إلى قرار وقائي</h3>
+    <div class="sim-box" data-sim="1">
+      <div class="sim-controls">
+        <button class="sim-btn" type="button" data-action="prev" aria-label="السابق">⏮</button>
+        <button class="sim-btn" type="button" data-action="play" aria-label="تشغيل">▶</button>
+        <button class="sim-btn" type="button" data-action="pause" aria-label="إيقاف مؤقت">⏸</button>
+        <button class="sim-btn" type="button" data-action="next" aria-label="التالي">⏭</button>
+        <label class="sim-speed">السرعة:
+          <select data-action="speed">
+            <option value="2200">بطيئة</option>
+            <option value="1400" selected>متوسطة</option>
+            <option value="800">سريعة</option>
+          </select>
+        </label>
+        <span class="sim-status" data-role="status">خطوة 1/4</span>
+      </div>
+      <svg viewBox="0 0 760 120" role="img" aria-label="محاكاة تدفق البيانات إلى قرار وقائي">
+        <path id="sim1Path" d="M 105 60 L 655 60" stroke="#0f766e" stroke-width="3" fill="none" class="dash-flow"/>
+        <circle class="packet" r="5" fill="#c2410c" cx="105" cy="60" visibility="hidden"></circle>
+
+        <g class="sim-step-node active" data-step="0">
+          <rect x="25" y="25" width="150" height="70" rx="12" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+          <text x="100" y="55" text-anchor="middle" fill="#9a3412" font-size="13" font-weight="bold">1. جمع المعطيات</text>
+          <text x="100" y="76" text-anchor="middle" fill="#7c2d12" font-size="12">حوادث + أيام + ساعات</text>
+        </g>
+        <g class="sim-step-node dim" data-step="1">
+          <rect x="210" y="25" width="150" height="70" rx="12" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+          <text x="285" y="55" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="bold">2. حساب TF</text>
+          <text x="285" y="76" text-anchor="middle" fill="#4c1d95" font-size="12">(AA × 10⁶) ÷ HT</text>
+        </g>
+        <g class="sim-step-node dim" data-step="2">
+          <rect x="395" y="25" width="150" height="70" rx="12" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="470" y="55" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="bold">3. حساب TG</text>
+          <text x="470" y="76" text-anchor="middle" fill="#1e3a8a" font-size="12">(JP × 10³) ÷ HT</text>
+        </g>
+        <g class="sim-step-node dim" data-step="3">
+          <rect x="580" y="25" width="155" height="70" rx="12" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+          <text x="657" y="55" text-anchor="middle" fill="#166534" font-size="13" font-weight="bold">4. قرار وقائي</text>
+          <text x="657" y="76" text-anchor="middle" fill="#14532d" font-size="12">تحسين وتدريب</text>
+        </g>
+      </svg>
+      <div class="sim-msg" data-role="msg">اضغط ▶ لمتابعة كيف تتحول أرقام الحوادث اليومية إلى خطة وقائية تحمي العمال.</div>
+      <ol class="sim-print-list">
+        <li>جمع المعطيات من سجل المؤسسة: عدد الحوادث مع توقف، الأيام الضائعة، ومجموع ساعات العمل.</li>
+        <li>حساب معدل التواتر <bdi>TF</bdi> لمعرفة وتيرة تكرار الحوادث لكل مليون ساعة عمل.</li>
+        <li>حساب معدل الخطورة <bdi>TG</bdi> لمعرفة حجم الأيام الضائعة لكل ألف ساعة عمل.</li>
+        <li>اتخاذ قرار وقائي مناسب (تحديث النظام الداخلي، تدريب، أو إصلاح الآلات الخطرة).</li>
+      </ol>
+    </div>
+
+    <h3>محاكاة 2: تطبيق عددي خطوة بخطوة (حساب TF)</h3>
+    <div class="sim-box" data-sim="2">
+      <div class="sim-controls">
+        <button class="sim-btn" type="button" data-action="prev" aria-label="السابق">⏮</button>
+        <button class="sim-btn" type="button" data-action="play" aria-label="تشغيل">▶</button>
+        <button class="sim-btn" type="button" data-action="pause" aria-label="إيقاف مؤقت">⏸</button>
+        <button class="sim-btn" type="button" data-action="next" aria-label="التالي">⏭</button>
+        <label class="sim-speed">السرعة:
+          <select data-action="speed">
+            <option value="2200">بطيئة</option>
+            <option value="1400" selected>متوسطة</option>
+            <option value="800">سريعة</option>
+          </select>
+        </label>
+        <span class="sim-status" data-role="status">خطوة 1/4</span>
+      </div>
+      <svg viewBox="0 0 760 120" role="img" aria-label="محاكاة حساب معدل التواتر خطوة بخطوة">
+        <path d="M 110 60 L 650 60" stroke="#1d4ed8" stroke-width="3" fill="none" class="dash-flow"/>
+        <circle class="packet" r="5" fill="#6d28d9" cx="110" cy="60" visibility="hidden"></circle>
+
+        <g class="sim-step-node active" data-step="0">
+          <rect x="25" y="25" width="150" height="70" rx="12" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+          <text x="100" y="54" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="bold">المعطيات</text>
+          <text x="100" y="76" text-anchor="middle" fill="#334155" font-size="12">AA=4 | HT=500,000</text>
+        </g>
+        <g class="sim-step-node dim" data-step="1">
+          <rect x="210" y="25" width="150" height="70" rx="12" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+          <text x="285" y="54" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="bold">الضرب في 10⁶</text>
+          <text x="285" y="76" text-anchor="middle" fill="#4c1d95" font-size="12">4 × 1,000,000</text>
+        </g>
+        <g class="sim-step-node dim" data-step="2">
+          <rect x="395" y="25" width="150" height="70" rx="12" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="470" y="54" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="bold">القسمة على HT</text>
+          <text x="470" y="76" text-anchor="middle" fill="#1e3a8a" font-size="12">4,000,000 ÷ 500,000</text>
+        </g>
+        <g class="sim-step-node dim" data-step="3">
+          <rect x="580" y="25" width="155" height="70" rx="12" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+          <text x="657" y="54" text-anchor="middle" fill="#166534" font-size="13" font-weight="bold">النتيجة النهائية</text>
+          <text x="657" y="76" text-anchor="middle" fill="#14532d" font-size="13" font-weight="bold">TF = 8</text>
+        </g>
+      </svg>
+      <div class="sim-msg" data-role="msg">المثال: وقع 4 حوادث مع توقف خلال 500,000 ساعة عمل. اضغط ▶ لرؤية الحل خطوة بخطوة.</div>
+      <ol class="sim-print-list">
+        <li>نستخرج المعطيات: 4 حوادث مع توقف و 500,000 ساعة عمل.</li>
+        <li>نضرب عدد الحوادث في مليون: 4 × 1,000,000 = 4,000,000.</li>
+        <li>نقسم الناتج على ساعات العمل: 4,000,000 ÷ 500,000 = 8.</li>
+        <li>النتيجة النهائية: معدل التواتر TF يساوي 8 حوادث لكل مليون ساعة عمل.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Section 7 -->
+  <section id="s7" class="card sec-red">
+    <h2><span class="num">7</span>الأخطاء الشائعة والملخص النهائي</h2>
+
+    <div class="warn">
+      <strong>⚠️ خطأ شائع 1: الخلط بين مليون (TF) وألف (TG).</strong><br>
+      تذكر: الحوادث عددها صغير فنضربها في <strong>1,000,000</strong>، أما الأيام الضائعة فعددها أكبر فنضربها في <strong>1,000</strong>.
+    </div>
+    <div class="warn">
+      <strong>⚠️ خطأ شائع 2: احتساب حوادث بدون توقف في TF.</strong><br>
+      في الصيغة التنظيمية الأساسية نحتسب فقط الحوادث <strong>مع توقف عن العمل</strong> (<bdi>avec arrêt</bdi>).
+    </div>
+    <div class="warn">
+      <strong>⚠️ خطأ شائع 3: نسيان أن النظام الداخلي لا يُغني عن مخطط الوقاية.</strong><br>
+      النظام الداخلي يضع قواعد السلوك العامة، أما مخطط الوقاية فيعالج أخطاراً تقنية وميدانية محددة قبل العمل.
+    </div>
+
+    <h3>جدول ملخص نهائي للمراجعة السريعة</h3>
+    <div class="table-wrap">
+      <table class="th-teal">
+        <thead>
+          <tr><th>العنصر</th><th>السؤال الذي يجيب عنه</th><th>الصيغة / المحتوى</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>النظام الداخلي</td><td>كيف نعمل بأمان وانضباط؟</td><td>نظافة + سلامة + انضباط + عقوبات</td></tr>
+          <tr><td>معدل التواتر (<bdi>TF</bdi>)</td><td>كم مرة تقع الحوادث؟</td><td><span class="ltr">(AA × 1,000,000) ÷ HT</span></td></tr>
+          <tr><td>معدل الخطورة (<bdi>TG</bdi>)</td><td>كم يوماً يضيع بسببها؟</td><td><span class="ltr">(JP × 1,000) ÷ HT</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 8 -->
+  <section id="s8" class="card sec-pink">
+    <h2><span class="num">8</span>تمارين محلولة + سؤال صح/خطأ</h2>
+
+    <div class="exo-card">
+      <h4>تمرين 1 (سهل): التمييز بين الوثيقتين</h4>
+      <p>صنّف كل عبارة إلى <strong>نظام داخلي</strong> أو <strong>مخطط وقاية</strong>: (أ) منع التدخين داخل المصنع. (ب) تحديد خطوات عزل الكهرباء قبل صيانة محول.</p>
+      <details class="sol">
+        <summary>عرض الحل</summary>
+        <p>(أ) <strong>نظام داخلي</strong> (قاعدة سلوك وسلامة عامة). (ب) <strong>مخطط وقاية</strong> (إجراء وقائي لخطر تقني محدد).</p>
+      </details>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 2 (سهل): حساب معدل التواتر <bdi>TF</bdi></h4>
+      <p>مؤسسة سجلت <strong>2 حوادث مع توقف</strong> خلال <strong>100,000 ساعة عمل</strong>. احسب <bdi>TF</bdi>.</p>
+      <details class="sol">
+        <summary>عرض الحل</summary>
+        <p><span class="ltr">TF = (2 × 1,000,000) ÷ 100,000 = 2,000,000 ÷ 100,000 = 20</span> حادثاً لكل مليون ساعة عمل.</p>
+      </details>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 3 (متوسط): حساب معدل الخطورة <bdi>TG</bdi></h4>
+      <p>في نفس المؤسسة (<span class="ltr">HT = 100,000</span> ساعة)، ضاع بسبب الحادثين <strong>40 يوماً</strong>. احسب <bdi>TG</bdi>.</p>
+      <details class="sol">
+        <summary>عرض الحل</summary>
+        <p><span class="ltr">TG = (40 × 1,000) ÷ 100,000 = 40,000 ÷ 100,000 = 0.4</span> يوم توقف لكل ألف ساعة عمل.</p>
+      </details>
+    </div>
+
+    <div class="exo-card">
+      <h4>تمرين 4 (متوسط): تحليل النتيجة</h4>
+      <p>مؤسستان لهما نفس معدل التواتر (<span class="ltr">TF = 10</span>). المؤسسة (أ) لها <span class="ltr">TG = 0.2</span> والمؤسسة (ب) لها <span class="ltr">TG = 1.5</span>. أيهما أكثر خطورة؟</p>
+      <details class="sol">
+        <summary>عرض الحل</summary>
+        <p><strong>المؤسسة (ب) أكثر خطورة</strong>؛ لأن معدل الخطورة <bdi>TG</bdi> فيها أكبر بكثير، ما يعني أن الحوادث تؤدي إلى أيام توقف أطول وإصابات أشد.</p>
+      </details>
+    </div>
+
+    <div class="exo-card">
+      <h4>سؤال إضافي (صح / خطأ)</h4>
+      <p>«لحساب معدل الخطورة <bdi>TG</bdi> نضرب عدد الأيام الضائعة في مليون.»</p>
+      <details class="sol">
+        <summary>عرض الحل</summary>
+        <p><strong>خطأ.</strong> نضرب عدد الأيام الضائعة في <strong>ألف (1,000)</strong>، وليس في مليون.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    صفحة تعليمية مستقلة بالكامل وجاهزة للطباعة أو الحفظ بصيغة PDF عبر زر الطباعة.
+  </footer>
+</div>
+
+<script>
+(function () {
+  const simData = {
+    "1": {
+      xs: [105, 285, 470, 655],
+      msgs: [
+        "الخطوة 1/4: نجمع من سجل المؤسسة عدد الحوادث مع توقف، الأيام الضائعة، ومجموع ساعات العمل.",
+        "الخطوة 2/4: نحسب معدل التواتر TF لمعرفة وتيرة تكرار الحوادث لكل مليون ساعة عمل.",
+        "الخطوة 3/4: نحسب معدل الخطورة TG لمعرفة حجم الأيام الضائعة لكل ألف ساعة عمل.",
+        "الخطوة 4/4: نقارن النتائج بالفترات السابقة لنتخذ قراراً وقائياً يقلل المخاطر فعلياً."
+      ]
+    },
+    "2": {
+      xs: [110, 285, 470, 650],
+      msgs: [
+        "الخطوة 1/4: نستخرج المعطيات من المسألة: 4 حوادث مع توقف، و500,000 ساعة عمل.",
+        "الخطوة 2/4: نضرب عدد الحوادث في مليون: 4 × 1,000,000 = 4,000,000.",
+        "الخطوة 3/4: نقسم الناتج على ساعات العمل: 4,000,000 ÷ 500,000.",
+        "الخطوة 4/4: النتيجة النهائية هي TF = 8 حوادث لكل مليون ساعة عمل."
+      ]
+    }
+  };
+
+  document.querySelectorAll(".sim-box").forEach((box) => {
+    const id = box.getAttribute("data-sim");
+    const cfg = simData[id];
+    const nodes = box.querySelectorAll(".sim-step-node");
+    const status = box.querySelector('[data-role="status"]');
+    const msg = box.querySelector('[data-role="msg"]');
+    const packet = box.querySelector(".packet");
+    const speedSel = box.querySelector('[data-action="speed"]');
+
+    let step = 0;
+    let timer = null;
+
+    function render(showPacket) {
+      nodes.forEach((n, i) => {
+        n.classList.toggle("active", i === step);
+        n.classList.toggle("dim", i !== step);
+      });
+      status.textContent = "خطوة " + (step + 1) + "/" + cfg.msgs.length;
+      msg.textContent = cfg.msgs[step];
+      if (packet) {
+        packet.setAttribute("cx", String(cfg.xs[step]));
+        packet.setAttribute("visibility", showPacket ? "visible" : "hidden");
+      }
+    }
+
+    function stop() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function play() {
+      stop();
+      render(true);
+      const delay = parseInt(speedSel.value, 10) || 1400;
+      timer = setInterval(() => {
+        if (step < cfg.msgs.length - 1) {
+          step++;
+          render(true);
+        } else {
+          stop();
+        }
+      }, delay);
+    }
+
+    box.querySelector('[data-action="prev"]').addEventListener("click", () => {
+      stop();
+      step = Math.max(0, step - 1);
+      render(true);
+    });
+    box.querySelector('[data-action="next"]').addEventListener("click", () => {
+      stop();
+      step = Math.min(cfg.msgs.length - 1, step + 1);
+      render(true);
+    });
+    box.querySelector('[data-action="play"]').addEventListener("click", play);
+    box.querySelector('[data-action="pause"]').addEventListener("click", stop);
+    speedSel.addEventListener("change", () => { if (timer) play(); });
+  });
+
+  window.addEventListener("beforeprint", () => {
+    document.querySelectorAll("details.sol").forEach((d) => { d.open = true; });
+  });
+})();
+</script>
+</body>
+</html>
