@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Animé — Démo pédagogique</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-2: #273449;
+  --border: #334155;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --match-bg: rgba(22, 163, 74, 0.28);
+  --updated-bg: rgba(245, 158, 11, 0.28);
+  --deleted-bg: rgba(239, 68, 68, 0.28);
+  --inserted-bg: rgba(139, 92, 246, 0.28);
+  --flash: #fde047;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+header {
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 32px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+header h1 { margin: 0; font-size: 22px; }
+header .badge {
+  background: var(--accent);
+  color: #0f172a;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 32px 60px;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: start;
+}
+.col { display: grid; gap: 20px; min-width: 0; }
+.col.right { position: sticky; top: 12px; }
+@media (max-width: 900px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .col.right { position: static; }
+}
+tbody tr.ghost { opacity: .65; outline: 2px dashed #8b5cf6; }
+.new-val { color: #fde047; font-weight: 700; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.panel h2 {
+  margin: 0 0 16px;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.controls { display: grid; gap: 16px; }
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 140px;
+  flex: 1 1 140px;
+}
+
+.field label {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+select, input {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  width: 100%;
+}
+select:focus, input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+}
+select { cursor: pointer; }
+
+.section {
+  border-top: 1px dashed var(--border);
+  padding-top: 16px;
+  margin-top: 4px;
+}
+.section h3 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.section.hidden { display: none; }
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+button {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 11px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: all .15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+button:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.primary {
+  background: linear-gradient(135deg, var(--accent), #0ea5e9);
+  color: #0f172a;
+  border-color: transparent;
+}
+button.primary:hover:not(:disabled) { box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35); }
+
+.sql-box {
+  background: #0b1120;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  font-family: 'Fira Code', 'Consolas', monospace;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: auto;
+  position: relative;
+  margin-top: 6px;
+}
+.sql-box .kw  { color: #c084fc; font-weight: 700; }
+.sql-box .str { color: #86efac; }
+.sql-box .num { color: #fbbf24; }
+.sql-box .tbl { color: #38bdf8; font-weight: 700; }
+.sql-box .op  { color: #f472b6; font-weight: 700; }
+.sql-box .star{ color: #fde047; font-weight: 700; }
+
+.sql-label {
+  position: absolute;
+  top: -10px;
+  left: 16px;
+  background: var(--panel);
+  padding: 2px 10px;
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.result-info {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  min-height: 18px;
+  transition: opacity .3s;
+}
+.result-info:empty { display: none; }
+.result-info.success { color: #4ade80; }
+.result-info.warn    { color: #fbbf24; }
+
+.warning {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid #f59e0b;
+  color: #fbbf24;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-top: 8px;
+  display: none;
+}
+.warning.show { display: block; }
+
+.legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.dot.match    { background: #16a34a; }
+.dot.excluded { background: #64748b; }
+.dot.updated  { background: #f59e0b; }
+.dot.deleted  { background: #ef4444; }
+.dot.inserted { background: #8b5cf6; }
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+thead th {
+  background: var(--panel-2);
+  padding: 12px 14px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 1px;
+  border-bottom: 2px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+thead th:first-child { border-radius: 8px 0 0 0; }
+thead th:last-child  { border-radius: 0 8px 0 0; }
+
+tbody td {
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+  transition: background-color .35s ease, color .35s ease, opacity .35s ease;
+}
+
+tbody tr {
+  transition: background-color .35s ease, opacity .35s ease,
+              transform .35s ease, color .35s ease;
+}
+tbody tr:hover { background: rgba(56, 189, 248, 0.05); }
+
+tbody tr.match     { background: var(--match-bg); }
+tbody tr.match td  { color: #bbf7d0; }
+
+tbody tr.excluded  { opacity: 0.3; filter: grayscale(0.7); }
+
+tbody tr.updated     { background: var(--updated-bg); }
+tbody tr.updated td  { color: #fde68a; }
+
+tbody tr.deleted     { background: var(--deleted-bg); }
+tbody tr.deleted td  { color: #fecaca; text-decoration: line-through; }
+
+tbody tr.inserted     { background: var(--inserted-bg); }
+tbody tr.inserted td  { color: #ddd6fe; }
+
+tbody td.col-match    { background: rgba(22, 163, 74, 0.35); color: #bbf7d0; font-weight: 600; }
+tbody td.col-excluded { opacity: 0.28; }
+
+tbody td.flash { animation: flash .55s ease; }
+@keyframes flash {
+  0%   { background: transparent; transform: scale(1); }
+  50%  { background: var(--flash); color: #0f172a; font-weight: 700; transform: scale(1.08); }
+  100% { background: transparent; transform: scale(1); }
+}
+
+.empty-row td {
+  text-align: center;
+  color: var(--muted);
+  font-style: italic;
+  padding: 24px;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 20px;
+}
+
+@media (max-width: 700px) {
+  main { padding: 16px; }
+  header { padding: 16px; }
+  .field { min-width: 100%; }
+}
+.sqlbar { grid-column: 1 / -1; position: sticky; top: 0; z-index: 10; padding: 12px 16px; box-shadow: 0 8px 20px rgba(0,0,0,.45); }
+.sqlbar h2 { display: none; }
+.sqlbar .result-info { margin-top: 6px; }
+.col.right { position: static; }
+.checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.checks label { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.checks input { width: auto; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎓 SQL Animé</h1>
+  <span class="badge">SELECT · UPDATE · DELETE · INSERT</span>
+</header>
+
+<main>
+
+  <!-- ============ SQL ============ -->
+  <section class="panel sqlbar">
+    <h2>📝 Requête SQL générée</h2>
+    <div class="sql-box">
+      <span class="sql-label">SQL</span>
+      <code id="sqlDisplay">SELECT * FROM stagiaires;</code>
+    </div>
+    <div class="result-info" id="resultInfo"></div>
+  </section>
+
+  <div class="col">
+  <!-- ============ CONTRÔLES ============ -->
+  <section class="panel controls">
+    <h2>⚙️ Constructeur de requête</h2>
+
+    <div class="row">
+      <div class="field" style="max-width: 220px;">
+        <label for="type">Type de requête</label>
+        <select id="type">
+          <option value="SELECT">SELECT</option>
+          <option value="UPDATE">UPDATE</option>
+          <option value="DELETE">DELETE</option>
+          <option value="INSERT">INSERT</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- SELECT -->
+    <div class="section" id="section-select">
+      <h3>Colonnes à afficher</h3>
+      <div class="row">
+        <div id="selectCols" class="checks">
+          <label><input type="checkbox" value="*" checked> * (tout)</label>
+          <label><input type="checkbox" value="id"> id</label>
+          <label><input type="checkbox" value="nom"> nom</label>
+          <label><input type="checkbox" value="age"> age</label>
+          <label><input type="checkbox" value="ville"> ville</label>
+          <label><input type="checkbox" value="note"> note</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- UPDATE -->
+    <div class="section hidden" id="section-update">
+      <h3>Modification</h3>
+      <div class="row">
+        <div class="field">
+          <label for="updateCol">Colonne à modifier</label>
+          <select id="updateCol">
+            <option value="nom">nom</option>
+            <option value="age">age</option>
+            <option value="ville">ville</option>
+            <option value="note" selected>note</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="updateVal">Nouvelle valeur</label>
+          <input id="updateVal" type="text" placeholder="ex: 20" value="20">
+        </div>
+      </div>
+    </div>
+
+    <!-- INSERT -->
+    <div class="section hidden" id="section-insert">
+      <h3>Nouvelle ligne</h3>
+      <div class="row">
+        <div class="field">
+          <label for="ins-nom">nom</label>
+          <input id="ins-nom" type="text" placeholder="ex: Inès">
+        </div>
+        <div class="field">
+          <label for="ins-age">age</label>
+          <input id="ins-age" type="number" placeholder="ex: 23">
+        </div>
+        <div class="field">
+          <label for="ins-ville">ville</label>
+          <input id="ins-ville" type="text" placeholder="ex: Paris">
+        </div>
+        <div class="field">
+          <label for="ins-note">note</label>
+          <input id="ins-note" type="number" placeholder="ex: 17">
+        </div>
+      </div>
+    </div>
+
+    <!-- WHERE (partagé) -->
+    <div class="section" id="section-where">
+      <h3>Condition WHERE (optionnelle)</h3>
+      <div class="row">
+        <div class="field">
+          <label for="whereCol">Colonne</label>
+          <select id="whereCol">
+            <option value="">— aucune condition —</option>
+            <option value="id">id</option>
+            <option value="nom">nom</option>
+            <option value="age">age</option>
+            <option value="ville">ville</option>
+            <option value="note">note</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="whereOp">Opérateur</label>
+          <select id="whereOp">
+            <option value="=">=</option>
+            <option value="<>">≠ (différent)</option>
+            <option value=">">&gt; (supérieur)</option>
+            <option value="<">&lt; (inférieur)</option>
+            <option value=">=">&gt;= (sup. ou égal)</option>
+            <option value="<=">&lt;= (inf. ou égal)</option>
+            <option value="LIKE">LIKE</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="whereVal">Valeur</label>
+          <input id="whereVal" type="text" placeholder="ex: 25 ou Paris">
+        </div>
+      </div>
+    </div>
+
+    <div class="warning" id="warning">
+      ⚠️ Attention : sans condition <code>WHERE</code>, <strong>toutes les lignes</strong> du tableau seront concernées.
+    </div>
+
+    <div class="buttons">
+      <button class="primary" id="btnRun">▶ Exécuter</button>
+      <button id="btnReset">↺ Réinitialiser</button>
+    </div>
+  </section>
+
+
+
+  </div>
+  <div class="col right">
+  <!-- ============ TABLE ============ -->
+  <section class="panel">
+    <h2>📊 Table <code>stagiaires</code></h2>
+    <div class="legend">
+      <span><i class="dot match"></i> Ligne concernée</span>
+      <span><i class="dot excluded"></i> Ligne non concernée</span>
+      <span><i class="dot updated"></i> Ligne modifiée</span>
+      <span><i class="dot deleted"></i> Ligne supprimée</span>
+      <span><i class="dot inserted"></i> Ligne ajoutée</span>
+    </div>
+    <div style="overflow-x: auto;">
+      <table id="table">
+        <thead>
+          <tr>
+            <th>id</th>
+            <th>nom</th>
+            <th>age</th>
+            <th>ville</th>
+            <th>note</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="resultPanel">
+    <h2>📤 Résultat du SELECT</h2>
+    <div style="overflow-x: auto;"><table id="resultTable"></table></div>
+  </section>
+  </div>
+
+</main>
+
+<footer>Démo pédagogique — SQL animé</footer>
+
+<script>
+/* =========================================================
+   DONNÉES
+========================================================= */
+const initialData = [
+  { id: 1, nom: "Alice", age: 22, ville: "Paris",     note: 15 },
+  { id: 2, nom: "Bob",   age: 31, ville: "Lyon",      note: 12 },
+  { id: 3, nom: "Chloé", age: 27, ville: "Paris",     note: 18 },
+  { id: 4, nom: "David", age: 19, ville: "Marseille", note: 9  },
+  { id: 5, nom: "Emma",  age: 24, ville: "Lyon",      note: 14 },
+  { id: 6, nom: "Farid", age: 35, ville: "Paris",     note: 16 },
+  { id: 7, nom: "Grace", age: 28, ville: "Marseille", note: 11 },
+  { id: 8, nom: "Hugo",  age: 21, ville: "Lyon",      note: 13 },
+];
+
+let data = initialData.map(d => ({ ...d }));
+let running = false;
+
+const COLUMNS     = ["id", "nom", "age", "ville", "note"];
+const NUMERIC_COLS = ["id", "age", "note"];
+
+/* =========================================================
+   DOM
+========================================================= */
+const $ = id => document.getElementById(id);
+const tbody       = $("tbody");
+const sqlDisplay  = $("sqlDisplay");
+const resultInfo  = $("resultInfo");
+const warning     = $("warning");
+const btnRun      = $("btnRun");
+const btnReset    = $("btnReset");
+
+const typeSel     = $("type");
+const selectCols  = $("selectCols");
+const updateCol   = $("updateCol");
+const updateVal   = $("updateVal");
+const whereCol    = $("whereCol");
+const whereOp     = $("whereOp");
+const whereVal    = $("whereVal");
+const insNom      = $("ins-nom");
+const insAge      = $("ins-age");
+const insVille    = $("ins-ville");
+const insNote     = $("ins-note");
+
+const sectionSelect = $("section-select");
+const sectionUpdate = $("section-update");
+const sectionInsert = $("section-insert");
+const sectionWhere  = $("section-where");
+
+let chosen = ["*"];   // colonnes cochées, dans l'ordre des clics
+selectCols.addEventListener("change", e => {
+  const box = e.target;
+  if (box.value === "*") chosen = box.checked ? ["*"] : [];
+  else {
+    chosen = chosen.filter(c => c !== "*" && c !== box.value);
+    if (box.checked) chosen.push(box.value);
+  }
+  selectCols.querySelectorAll("input").forEach(i => i.checked = chosen.includes(i.value));
+});
+const shownCols = () => chosen[0] === "*" ? COLUMNS : chosen;
+
+/* =========================================================
+   HELPERS
+========================================================= */
+const sleep    = ms => new Promise(r => setTimeout(r, ms));
+const isNumCol = c => NUMERIC_COLS.includes(c);
+
+function unquote(v) {
+  let s = String(v).trim();
+  if (s.length >= 2 &&
+      ((s[0] === "'" && s[s.length-1] === "'") ||
+       (s[0] === '"' && s[s.length-1] === '"'))) {
+    s = s.slice(1, -1);
+  }
+  return s;
+}
+
+function quoteVal(v, col) {
+  const clean = unquote(v);
+  if (isNumCol(col)) {
+    if (clean === "") return "NULL";
+    const n = Number(clean);
+    return Number.isFinite(n) ? String(n) : "NULL";
+  }
+  return `'${clean.replace(/'/g, "''")}'`;
+}
+
+/* =========================================================
+   RENDU DU TABLEAU
+========================================================= */
+function createRow(row) {
+  const tr = document.createElement("tr");
+  tr.dataset.id = row.id;
+  for (const col of COLUMNS) {
+    const td = document.createElement("td");
+    td.dataset.col = col;
+    td.textContent = row[col];
+    tr.appendChild(td);
+  }
+  return tr;
+}
+
+function renderTable() {
+  tbody.innerHTML = "";
+  for (const row of data) tbody.appendChild(createRow(row));
+
+  if (data.length === 0) {
+    const tr = document.createElement("tr");
+    tr.className = "empty-row";
+    const td = document.createElement("td");
+    td.colSpan = COLUMNS.length;
+    td.textContent = "Aucune ligne dans la table";
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+}
+
+/* =========================================================
+   WHERE
+========================================================= */
+function getWhere() {
+  const col = whereCol.value;
+  if (!col) return null;
+  return { col, op: whereOp.value, val: whereVal.value };
+}
+
+function evalWhere(row, where) {
+  if (!where) return true;
+  const { col, op } = where;
+  const val  = unquote(where.val);
+  const cell = row[col];
+  const isNum = isNumCol(col);
+
+  const c = isNum ? Number(cell) : String(cell).toLowerCase();
+  const v = isNum ? (val === "" ? NaN : Number(val)) : String(val).toLowerCase();
+
+  switch (op) {
+    case "=":  return c === v;
+    case "<>": return c !== v;
+    case ">":  return c > v;
+    case "<":  return c < v;
+    case ">=": return c >= v;
+    case "<=": return c <= v;
+    case "LIKE": {
+      const pattern = String(val).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*").replace(/_/g, ".");
+      try { return new RegExp(`^${pattern}$`, "i").test(String(cell)); }
+      catch { return false; }
+    }
+  }
+  return false;
+}
+
+/* =========================================================
+   CONSTRUCTION DU SQL
+========================================================= */
+function buildSQL() {
+  const type = typeSel.value;
+  const w = getWhere();
+  const whereSQL = w ? ` WHERE ${w.col} ${w.op} ${w.op === "LIKE" ? quoteVal(w.val, "nom") : quoteVal(w.val, w.col)}` : "";
+
+  if (type === "SELECT") {
+    const cols = chosen.join(", ") || "…";
+    return `SELECT ${cols} FROM stagiaires${whereSQL};`;
+  }
+  if (type === "UPDATE") {
+    const val = quoteVal(updateVal.value, updateCol.value);
+    return `UPDATE stagiaires SET ${updateCol.value} = ${val}${whereSQL};`;
+  }
+  if (type === "DELETE") {
+    return `DELETE FROM stagiaires${whereSQL};`;
+  }
+  if (type === "INSERT") {
+    const cols = ["nom", "age", "ville", "note"];
+    const inputs = { nom: insNom, age: insAge, ville: insVille, note: insNote };
+    const vals = cols.map(c => quoteVal(inputs[c].value, c));
+    return `INSERT INTO stagiaires (${cols.join(", ")}) VALUES (${vals.join(", ")});`;
+  }
+  return "";
+}
+
+/* =========================================================
+   COLORATION SYNTAXIQUE DU SQL (tokenizer en 1 passe)
+========================================================= */
+function renderSQL() {
+  const sql = buildSQL();
+  const esc = s => s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  const tokenRegex =
+    /('(?:[^']|'')*')|(\b(?:SELECT|FROM|WHERE|UPDATE|SET|DELETE|INSERT|INTO|VALUES|LIKE|AND|OR)\b)|(\bstagiaires\b)|(\*)|(\d+(?:\.\d+)?)|(>=|<=|<>|=|>|<)/gi;
+
+  let html = "";
+  let lastIndex = 0;
+  let m;
+  while ((m = tokenRegex.exec(sql)) !== null) {
+    html += esc(sql.slice(lastIndex, m.index));
+    if      (m[1]) html += `<span class="str">${esc(m[1])}</span>`;
+    else if (m[2]) html += `<span class="kw">${m[2].toUpperCase()}</span>`;
+    else if (m[3]) html += `<span class="tbl">${m[3]}</span>`;
+    else if (m[4]) html += `<span class="star">${m[4]}</span>`;
+    else if (m[5]) html += `<span class="num">${m[5]}</span>`;
+    else if (m[6]) html += `<span class="op">${esc(m[6])}</span>`;
+    lastIndex = m.index + m[0].length;
+  }
+  html += esc(sql.slice(lastIndex));
+
+  sqlDisplay.innerHTML = html;
+  preview();
+}
+
+/* =========================================================
+   APERÇU EN TEMPS RÉEL (ne modifie pas les données)
+========================================================= */
+function whereProblem() {
+  const w = getWhere();
+  if (!w) return "";
+  const v = unquote(w.val);
+  if (v === "") return "Saisissez la valeur de la condition WHERE";
+  if (isNumCol(w.col) && w.op !== "LIKE" && !Number.isFinite(Number(v)))
+    return `La colonne « ${w.col} » attend un nombre`;
+  return "";
+}
+
+function renderResult(where, ready) {
+  const panel = $("resultPanel");
+  panel.style.display = typeSel.value === "SELECT" ? "" : "none";
+  const table = $("resultTable");
+  table.innerHTML = "";
+  if (typeSel.value !== "SELECT" || !ready) return;
+  const cols = shownCols();
+  const head = table.createTHead().insertRow();
+  cols.forEach(c => head.appendChild(document.createElement("th")).textContent = c);
+  const body = table.createTBody();
+  const rows = data.filter(r => evalWhere(r, where));
+  rows.forEach(r => {
+    const tr = body.insertRow();
+    cols.forEach(c => tr.insertCell().textContent = r[c]);
+  });
+  if (!rows.length) {
+    const tr = body.insertRow();
+    tr.className = "empty-row";
+    const td = tr.insertCell();
+    td.colSpan = cols.length;
+    td.textContent = "Aucune ligne";
+  }
+}
+
+function preview() {
+  if (running) return;
+  renderTable();
+  resultInfo.textContent = "";
+  resultInfo.className = "result-info";
+  const type = typeSel.value;
+
+  if (type === "INSERT") {
+    renderResult(null, false);
+    const empty = tbody.querySelector(".empty-row");
+    const inputs = [insNom, insAge, insVille, insNote];
+    if (inputs.every(i => !i.value.trim())) return;
+    if (empty) empty.remove();
+    const row = { id: data.length ? Math.max(...data.map(d => d.id)) + 1 : 1 };
+    ["nom", "age", "ville", "note"].forEach((c, i) => row[c] = inputs[i].value.trim() || "?");
+    const tr = createRow(row);
+    tr.classList.add("inserted", "ghost");
+    tbody.appendChild(tr);
+    resultInfo.textContent = "Aperçu : cette ligne sera ajoutée";
+    return;
+  }
+
+  const where = getWhere();
+  let problem = whereProblem();
+  const col = updateCol.value;
+  const val = unquote(updateVal.value);
+  if (!problem && type === "UPDATE" &&
+      (val === "" || (isNumCol(col) && !Number.isFinite(Number(val)))))
+    problem = "Saisissez une nouvelle valeur valide";
+
+  if (!problem && type === "SELECT" && !chosen.length)
+    problem = "Cochez au moins une colonne";
+  renderResult(where, !problem);
+  if (problem) {
+    resultInfo.textContent = problem;
+    resultInfo.className = "result-info warn";
+    return;
+  }
+
+  let count = 0;
+  tbody.querySelectorAll("tr:not(.empty-row)").forEach(tr => {
+    const row = data.find(d => d.id === Number(tr.dataset.id));
+    if (!evalWhere(row, where)) { tr.classList.add("excluded"); return; }
+    count++;
+    if (type === "SELECT") {
+      tr.classList.add("match");
+      if (chosen[0] !== "*") tr.querySelectorAll("td").forEach(td =>
+        td.classList.add(chosen.includes(td.dataset.col) ? "col-match" : "col-excluded"));
+    } else if (type === "UPDATE") {
+      tr.classList.add("updated");
+      const span = document.createElement("span");
+      span.className = "new-val";
+      span.textContent = ` → ${isNumCol(col) ? Number(val) : val}`;
+      tr.querySelector(`td[data-col="${col}"]`).appendChild(span);
+    } else {
+      tr.classList.add("deleted");
+    }
+  });
+
+  const verbe = { SELECT: "affichée(s)", UPDATE: "à modifier", DELETE: "à supprimer" }[type];
+  resultInfo.textContent = `${count} ligne(s) ${verbe}`;
+}
+
+/* =========================================================
+   VISIBILITÉ DES SECTIONS
+========================================================= */
+function updateVisibility() {
+  const type = typeSel.value;
+  sectionSelect.classList.toggle("hidden", type !== "SELECT");
+  sectionUpdate.classList.toggle("hidden", type !== "UPDATE");
+  sectionInsert.classList.toggle("hidden", type !== "INSERT");
+  sectionWhere.classList.toggle("hidden", type === "INSERT");
+
+  const needsWhere = (type === "UPDATE" || type === "DELETE");
+  const hasWhere   = !!whereCol.value;
+  warning.classList.toggle("show", needsWhere && !hasWhere);
+}
+
+/* =========================================================
+   RESET VISUEL
+========================================================= */
+function resetVisuals() {
+  document.querySelectorAll("tbody tr").forEach(tr => {
+    tr.classList.remove("match", "excluded", "updated", "deleted", "inserted");
+    tr.style.cssText = "";
+    tr.querySelectorAll("td").forEach(td => {
+      td.classList.remove("col-match", "col-excluded", "flash");
+      td.style.cssText = "";
+    });
+  });
+  resultInfo.textContent = "";
+  resultInfo.className = "result-info";
+}
+
+/* =========================================================
+   VALIDATION
+========================================================= */
+function validate() {
+  const type = typeSel.value;
+
+  if (type === "SELECT" && !chosen.length) {
+    alert("SELECT : cochez au moins une colonne.");
+    return false;
+  }
+
+  if (type === "UPDATE") {
+    if (updateVal.value.trim() === "") {
+      alert("UPDATE : la nouvelle valeur ne peut pas être vide.");
+      return false;
+    }
+    if (isNumCol(updateCol.value) && !Number.isFinite(Number(unquote(updateVal.value)))) {
+      alert(`UPDATE : la colonne « ${updateCol.value} » attend un nombre.`);
+      return false;
+    }
+  }
+
+  if (type === "INSERT") {
+    if (!insNom.value.trim() || !insAge.value.trim() ||
+        !insVille.value.trim() || !insNote.value.trim()) {
+      alert("INSERT : merci de remplir tous les champs.");
+      return false;
+    }
+    if (!Number.isFinite(Number(insAge.value)) ||
+        !Number.isFinite(Number(insNote.value))) {
+      alert("INSERT : age et note doivent être des nombres.");
+      return false;
+    }
+  }
+
+  if (type === "SELECT" || type === "UPDATE" || type === "DELETE") {
+    const w = getWhere();
+    if (w && unquote(w.val) === "") {
+      alert("WHERE : la valeur de la condition est vide.");
+      return false;
+    }
+    if (w && isNumCol(w.col) && w.op !== "LIKE" && !Number.isFinite(Number(unquote(w.val)))) {
+      alert(`WHERE : la valeur doit être un nombre pour « ${w.col} ».`);
+      return false;
+    }
+  }
+  return true;
+}
+
+/* =========================================================
+   EXÉCUTION ANIMÉE
+========================================================= */
+async function execute() {
+  if (running) return;
+  if (!validate()) return;
+
+  running = true;
+  btnRun.disabled = true;
+  btnReset.disabled = true;
+
+  const fields = document.querySelectorAll(".controls select, .controls input");
+  fields.forEach(f => f.disabled = true);
+  renderTable();
+  await sleep(200);
+
+  const type = typeSel.value;
+  let count = 0;
+
+  try {
+    if (type === "INSERT") {
+      count = await doInsert();
+    } else {
+      const rows  = [...tbody.querySelectorAll("tr:not(.empty-row)")];
+      const where = getWhere();
+
+      if      (type === "SELECT") count = await doSelect(rows, where);
+      else if (type === "UPDATE") count = await doUpdate(rows, where);
+      else if (type === "DELETE") count = await doDelete(rows, where);
+    }
+  } finally {
+    btnRun.disabled = false;
+    btnReset.disabled = false;
+    running = false;
+    fields.forEach(f => f.disabled = false);
+  }
+
+  renderResult(getWhere(), true);
+  showResult(count, type);
+}
+
+function showResult(count, type) {
+  const labels = {
+    SELECT: ["ligne(s) retournée(s)", "success"],
+    UPDATE: ["ligne(s) modifiée(s)",  "success"],
+    DELETE: ["ligne(s) supprimée(s)", "success"],
+    INSERT: ["ligne insérée",         "success"],
+  };
+  const [label, cls] = labels[type];
+  resultInfo.textContent = count === 0
+    ? `✓ 0 ${label}`
+    : `✓ ${count} ${label}`;
+  resultInfo.className = `result-info ${cls}`;
+}
+
+/* ----- SELECT ----- */
+async function doSelect(rows, where) {
+  let count = 0;
+
+  for (const tr of rows) {
+    const rowData = data.find(d => d.id === Number(tr.dataset.id));
+    if (!rowData) continue;
+
+    if (evalWhere(rowData, where)) {
+      count++;
+      tr.classList.add("match");
+      if (chosen[0] !== "*") {
+        tr.querySelectorAll("td").forEach(td => {
+          if (chosen.includes(td.dataset.col)) td.classList.add("col-match");
+          else td.classList.add("col-excluded");
+        });
+      }
+    } else {
+      tr.classList.add("excluded");
+    }
+    await sleep(150);
+  }
+  return count;
+}
+
+/* ----- UPDATE ----- */
+async function doUpdate(rows, where) {
+  const col    = updateCol.value;
+  const rawVal = unquote(updateVal.value);
+  const newVal = isNumCol(col) ? Number(rawVal) : rawVal;
+  let count = 0;
+
+  for (const tr of rows) {
+    const rowData = data.find(d => d.id === Number(tr.dataset.id));
+    if (!rowData) continue;
+
+    if (evalWhere(rowData, where)) {
+      count++;
+      tr.classList.add("match");
+      await sleep(250);
+
+      const cell = tr.querySelector(`td[data-col="${col}"]`);
+      if (cell) {
+        cell.classList.add("flash");
+        await sleep(150);
+        rowData[col] = newVal;
+        cell.textContent = newVal;
+        await sleep(280);
+        cell.classList.remove("flash");
+      }
+
+      tr.classList.remove("match");
+      tr.classList.add("updated");
+      await sleep(150);
+    } else {
+      tr.classList.add("excluded");
+      await sleep(60);
+    }
+  }
+  return count;
+}
+
+/* ----- DELETE ----- */
+async function doDelete(rows, where) {
+  const toDelete = [];
+  let count = 0;
+
+  for (const tr of rows) {
+    const rowData = data.find(d => d.id === Number(tr.dataset.id));
+    if (!rowData) continue;
+
+    if (evalWhere(rowData, where)) {
+      count++;
+      tr.classList.add("match");
+      await sleep(250);
+      tr.classList.remove("match");
+      tr.classList.add("deleted");
+      toDelete.push(tr);
+      await sleep(200);
+    } else {
+      tr.classList.add("excluded");
+      await sleep(60);
+    }
+  }
+
+  // Animation de suppression
+  for (const tr of toDelete) {
+    tr.style.transition = "opacity .3s ease, transform .3s ease";
+    tr.style.opacity = "0";
+    tr.style.transform = "scale(0.9) translateX(-24px)";
+    await sleep(320);
+    const id = Number(tr.dataset.id);
+    data = data.filter(d => d.id !== id);
+    tr.remove();
+  }
+
+  await sleep(200);
+  document.querySelectorAll("tbody tr.excluded").forEach(tr => {
+    tr.classList.remove("excluded");
+  });
+
+  if (data.length === 0) renderTable();
+  return count;
+}
+
+/* ----- INSERT ----- */
+async function doInsert() {
+  const newId = data.length ? Math.max(...data.map(d => d.id)) + 1 : 1;
+  const newRow = {
+    id: newId,
+    nom:   insNom.value.trim(),
+    age:   Number(insAge.value),
+    ville: insVille.value.trim(),
+    note:  Number(insNote.value),
+  };
+
+  const empty = tbody.querySelector(".empty-row");
+  if (empty) empty.remove();
+
+  const tr = createRow(newRow);
+  tr.classList.add("inserted");
+  tr.style.opacity = "0";
+  tr.style.transform = "translateY(-15px)";
+  tbody.appendChild(tr);
+
+  data.push(newRow);
+
+  await sleep(30);
+  tr.style.transition = "opacity .4s ease, transform .4s ease, background-color .4s ease";
+  tr.style.opacity = "1";
+  tr.style.transform = "translateY(0)";
+
+  await sleep(600);
+  tr.classList.remove("inserted");
+  return 1;
+}
+
+/* =========================================================
+   RÉINITIALISATION
+========================================================= */
+async function resetAll() {
+  if (running) return;
+  data = initialData.map(d => ({ ...d }));
+  renderSQL();
+}
+
+/* =========================================================
+   ÉVÉNEMENTS
+========================================================= */
+function bindEvents() {
+  typeSel.addEventListener("change", () => {
+    updateVisibility();
+    renderSQL();
+  });
+
+  [selectCols, updateCol, updateVal, whereCol, whereOp, whereVal,
+   insNom, insAge, insVille, insNote].forEach(el => {
+    el.addEventListener("input",  renderSQL);
+    el.addEventListener("change", renderSQL);
+  });
+
+  whereCol.addEventListener("change", () => {
+    updateVisibility();
+    renderSQL();
+  });
+
+  btnRun.addEventListener("click", execute);
+  btnReset.addEventListener("click", resetAll);
+}
+
+/* =========================================================
+   INIT
+========================================================= */
+function init() {
+  renderTable();
+  bindEvents();
+  updateVisibility();
+  renderSQL();
+}
+
+init();
+</script>
+</body>
+</html>
