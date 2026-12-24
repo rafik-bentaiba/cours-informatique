@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دراسة الموجود — L’étude de l’existant</title>
+<style>
+  :root {
+    --blue: #1d4ed8;
+    --blue-bg: #eff6ff;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --orange: #d97706;
+    --orange-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --teal: #0d9488;
+    --teal-bg: #f0fdfa;
+    --pink: #db2777;
+    --pink-bg: #fdf2f8;
+    --slate: #334155;
+    --slate-bg: #f8fafc;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: #f1f5f9;
+    color: var(--text);
+    line-height: 1.75;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+    padding-bottom: 30px;
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #0284c7);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 30px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(29, 78, 216, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(29, 78, 216, 0.45);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -28; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.9; }
+    100% { r: 22; opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes shimmer {
+    0% { opacity: 0.7; }
+    50% { opacity: 1; }
+    100% { opacity: 0.7; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+  .flow-line.slow {
+    animation-duration: 2.2s;
+  }
+  .flow-line.fast {
+    animation-duration: 0.75s;
+  }
+  .pulse-dot {
+    animation: pulseDot 1.6s ease-in-out infinite;
+  }
+  .ring-expand {
+    animation: ringExpand 2s ease-out infinite;
+    transform-origin: center;
+  }
+  .float-y {
+    animation: floatY 3s ease-in-out infinite;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #0f172a, #1d4ed8, #0284c7, #1e40af);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.6s ease both;
+    color: #fff;
+    padding: 42px 32px;
+    text-align: center;
+    position: relative;
+  }
+  .hero h1 {
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+  .hero .subtitle {
+    font-size: 1.1rem;
+    color: #dbeafe;
+    margin-bottom: 20px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .chip {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    animation: shimmer 3.5s ease-in-out infinite;
+  }
+
+  /* Main content padding */
+  main {
+    padding: 28px 34px;
+  }
+
+  /* TOC */
+  .toc {
+    background: var(--slate-bg);
+    border: 1px solid var(--border);
+    border-right: 5px solid var(--blue);
+    border-radius: 10px;
+    padding: 18px 24px;
+    margin-bottom: 28px;
+    animation: fadeInUp 0.7s ease both;
+  }
+  .toc h2 {
+    font-size: 1.15rem;
+    color: var(--blue);
+    margin: 0 0 10px 0;
+    border: none;
+    padding: 0;
+  }
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 6px 18px;
+  }
+  .toc a {
+    color: var(--slate);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: inline-block;
+    transition: color 0.15s, transform 0.15s;
+  }
+  .toc a:hover {
+    color: var(--blue);
+    transform: translateX(-4px);
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 34px;
+    animation: fadeInUp 0.8s ease both;
+  }
+
+  h2.sec-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.4rem;
+    padding-bottom: 8px;
+    margin: 26px 0 14px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Section Colors */
+  .c-green h2.sec-title { color: var(--green); border-color: #a7f3d0; }
+  .c-green .badge { background: var(--green); }
+  .c-green h3 { border-right-color: var(--green); color: #065f46; }
+
+  .c-orange h2.sec-title { color: var(--orange); border-color: #fde68a; }
+  .c-orange .badge { background: var(--orange); }
+  .c-orange h3 { border-right-color: var(--orange); color: #92400e; }
+
+  .c-purple h2.sec-title { color: var(--purple); border-color: #ddd6fe; }
+  .c-purple .badge { background: var(--purple); }
+  .c-purple h3 { border-right-color: var(--purple); color: #5b21b6; }
+
+  .c-blue h2.sec-title { color: var(--blue); border-color: #bfdbfe; }
+  .c-blue .badge { background: var(--blue); }
+  .c-blue h3 { border-right-color: var(--blue); color: #1e3a8a; }
+
+  .c-teal h2.sec-title { color: var(--teal); border-color: #99f6e4; }
+  .c-teal .badge { background: var(--teal); }
+  .c-teal h3 { border-right-color: var(--teal); color: #115e59; }
+
+  .c-pink h2.sec-title { color: var(--pink); border-color: #fbcfe8; }
+  .c-pink .badge { background: var(--pink); }
+  .c-pink h3 { border-right-color: var(--pink); color: #9d174d; }
+
+  .c-red h2.sec-title { color: var(--red); border-color: #fecaca; }
+  .c-red .badge { background: var(--red); }
+  .c-red h3 { border-right-color: var(--red); color: #991b1b; }
+
+  .c-slate h2.sec-title { color: var(--slate); border-color: #cbd5e1; }
+  .c-slate .badge { background: var(--slate); }
+  .c-slate h3 { border-right-color: var(--slate); color: #1e293b; }
+
+  h3 {
+    font-size: 1.1rem;
+    margin: 18px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--blue);
+  }
+
+  p {
+    margin-bottom: 10px;
+  }
+
+  ul.clean {
+    margin: 8px 22px 14px 0;
+  }
+  ul.clean li {
+    margin-bottom: 6px;
+  }
+
+  /* Boxes */
+  .box, .warn, .ok {
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin: 14px 0;
+    border-right: 4px solid;
+    font-size: 0.96rem;
+  }
+  .box {
+    background: var(--blue-bg);
+    border-color: var(--blue);
+  }
+  .warn {
+    background: var(--orange-bg);
+    border-color: var(--orange);
+  }
+  .ok {
+    background: var(--green-bg);
+    border-color: var(--green);
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 18px;
+    font-size: 0.92rem;
+    text-align: center;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 10px;
+    vertical-align: middle;
+  }
+  th {
+    background: var(--slate);
+    color: #fff;
+    font-weight: 700;
+  }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  .c-green th { background: var(--green); }
+  .c-orange th { background: var(--orange); }
+  .c-purple th { background: var(--purple); }
+  .c-blue th { background: var(--blue); }
+  .c-teal th { background: var(--teal); }
+  .c-pink th { background: var(--pink); }
+  .c-red th { background: var(--red); }
+
+  /* LTR Code & Pre */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.9em;
+    font-weight: 600;
+  }
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 8px;
+    border-right: 5px solid var(--blue);
+    overflow-x: auto;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin: 12px 0;
+    text-align: left;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px;
+    margin: 18px 0;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    margin-top: 10px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 1px solid #cbd5e1;
+    border-right: 5px solid var(--blue);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #ffffff;
+  }
+  .exo-card.bonus {
+    border-right-color: var(--pink);
+    background: #fdf2f8;
+  }
+  .exo-title {
+    font-weight: 700;
+    color: var(--blue);
+    margin-bottom: 6px;
+    font-size: 1.02rem;
+  }
+  .exo-card.bonus .exo-title {
+    color: var(--pink);
+  }
+  .sol {
+    margin-top: 10px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-right: 4px solid var(--green);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 0.93rem;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 18px 20px 0;
+    border-top: 1px solid #e2e8f0;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    body { padding: 8px; }
+    main { padding: 18px 14px; }
+    .hero { padding: 30px 16px; }
+    .hero h1 { font-size: 1.6rem; }
+    table { font-size: 0.82rem; }
+    th, td { padding: 6px 5px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 12px; font-size: 12px; }
+  }
+
+  /* Print Styles */
+  @page {
+    margin: 1.4cm;
+  }
+  @media print {
+    body {
+      background: #fff;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .container {
+      box-shadow: none;
+      border-radius: 0;
+      max-width: 100%;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+    .hero, h2.sec-title, .badge, th, .box, .warn, .ok, pre, .exo-card, svg {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .hero {
+      background: #1d4ed8 !important;
+      padding: 20px 16px;
+    }
+    main {
+      padding: 14px 10px;
+    }
+    table { font-size: 11px; }
+    pre { font-size: 11px; }
+    .box, .warn, .ok { font-size: 11.5px; }
+    .exo-card { font-size: 11.5px; }
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+  <header class="hero">
+    <h1>دراسة الموجود (L’étude de l’existant)</h1>
+    <p class="subtitle">تحليل نظام المعلومات الحالي: من جمع المعطيات إلى الترميز</p>
+    <div class="chips">
+      <span class="chip">جمع المعلومات (Récolte)</span>
+      <span class="chip">تدفق المعلومات (Flux)</span>
+      <span class="chip">قاموس البيانات (DD)</span>
+      <span class="chip">دراسة المناصب والمهام</span>
+      <span class="chip">ترميز البيانات (Codification)</span>
+    </div>
+  </header>
+
+  <main>
+    <nav class="toc">
+      <h2>📑 فهرس الدرس</h2>
+      <ul>
+        <li><a href="#sec1">1. تمهيد ومفاهيم أساسية</a></li>
+        <li><a href="#sec2">2. جمع المعلومات (Récolte des informations)</a></li>
+        <li><a href="#sec3">3. تدفق المعلومات (Flux d’information)</a></li>
+        <li><a href="#sec4">4. دراسة الوثائق وقاموس البيانات (DD)</a></li>
+        <li><a href="#sec5">5. دراسة المناصب والمهام (Étude des postes)</a></li>
+        <li><a href="#sec6">6. دراسة ترميز البيانات (Codification)</a></li>
+        <li><a href="#sec7">7. الأخطاء الشائعة</a></li>
+        <li><a href="#sec8">8. جدول ملخص شامل</a></li>
+        <li><a href="#sec9">9. تمارين محلولة + تمرين إضافي</a></li>
+      </ul>
+    </nav>
+
+    <!-- SECTION 1 -->
+    <section id="sec1" class="c-slate">
+      <h2 class="sec-title"><span class="badge">1</span> تمهيد ومفاهيم أساسية</h2>
+      <p>
+        قبل تصميم أي نظام معلومات جديد أو تطوير تطبيق معلوماتي لمؤسسة ما، يجب أولاً فهم كيف تعمل المؤسسة حالياً. هذه المرحلة الأساسية تُسمّى <strong>دراسة الموجود (L’étude de l’existant)</strong>، وهي تهدف إلى جرد المعطيات، الوثائق، المناصب، وتدفقات المعلومات لاكتشاف النقائص وتحسين النظام المستقبلي.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح بالعربية</th>
+            <th>المصطلح بالفرنسية</th>
+            <th>التعريف المبسط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>دراسة الموجود</td>
+            <td><code class="ltr">Étude de l’existant</code></td>
+            <td>تحليل شامل لطريقة عمل المؤسسة الحالية لتحديد نقاط القوة والضعف قبل الحوسبة.</td>
+          </tr>
+          <tr>
+            <td>تدفق المعلومات</td>
+            <td><code class="ltr">Flux d’information</code></td>
+            <td>انتقال معلومة أو وثيقة من جهة مُرسِلة إلى جهة مُستقبِلة.</td>
+          </tr>
+          <tr>
+            <td>قاموس البيانات</td>
+            <td><code class="ltr">Dictionnaire de données (DD)</code></td>
+            <td>جدول يُحصي ويصف جميع المعطيات المستخرجة من وثائق المؤسسة.</td>
+          </tr>
+          <tr>
+            <td>منصب العمل</td>
+            <td><code class="ltr">Poste de travail</code></td>
+            <td>كيان داخل المؤسسة (شخص أو مصلحة) ينفّذ مجموعة من المهام المحددة.</td>
+          </tr>
+          <tr>
+            <td>ترميز البيانات</td>
+            <td><code class="ltr">Codification</code></td>
+            <td>تمثيل المعلومة برمز مختصر وموحّد يسهل تخزينه والبحث عنه ومعالجته آلياً.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 210" role="img" aria-label="المخطط الشامل لمراحل دراسة الموجود">
+          <defs>
+            <marker id="arrSlate" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#334155"/>
+            </marker>
+          </defs>
+          <rect x="0" y="0" width="640" height="210" rx="10" fill="#f8fafc"/>
+          <!-- Title inside SVG -->
+          <text x="320" y="26" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e293b">دورة دراسة الموجود (5 مراحل متكاملة)</text>
+          <!-- Animated Connectors (Right to Left flow for RTL) -->
+          <line x1="540" y1="110" x2="425" y2="110" stroke="#059669" stroke-width="3" class="flow-line"/>
+          <line x1="405" y1="110" x2="290" y2="110" stroke="#d97706" stroke-width="3" class="flow-line slow"/>
+          <line x1="270" y1="110" x2="155" y2="110" stroke="#7c3aed" stroke-width="3" class="flow-line"/>
+          <line x1="135" y1="110" x2="60" y2="110" stroke="#db2777" stroke-width="3" class="flow-line fast"/>
+
+          <!-- Moving packets -->
+          <circle r="5" fill="#059669">
+            <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M540,110 L425,110"/>
+          </circle>
+          <circle r="5" fill="#d97706">
+            <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M405,110 L290,110"/>
+          </circle>
+          <circle r="5" fill="#7c3aed">
+            <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M270,110 L155,110"/>
+          </circle>
+          <circle r="5" fill="#db2777">
+            <animateMotion dur="2s" begin="0.3s" repeatCount="indefinite" path="M135,110 L60,110"/>
+          </circle>
+
+          <!-- Nodes -->
+          <g class="float-y">
+            <rect x="515" y="75" width="105" height="70" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+            <text x="567" y="103" text-anchor="middle" font-size="12" font-weight="bold" fill="#065f46">1. جمع</text>
+            <text x="567" y="122" text-anchor="middle" font-size="12" font-weight="bold" fill="#065f46">المعلومات</text>
+          </g>
+          <rect x="385" y="75" width="105" height="70" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+          <text x="437" y="103" text-anchor="middle" font-size="12" font-weight="bold" fill="#92400e">2. تدفق</text>
+          <text x="437" y="122" text-anchor="middle" font-size="12" font-weight="bold" fill="#92400e">المعلومات</text>
+
+          <rect x="255" y="75" width="105" height="70" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+          <text x="307" y="103" text-anchor="middle" font-size="12" font-weight="bold" fill="#5b21b6">3. الوثائق</text>
+          <text x="307" y="122" text-anchor="middle" font-size="11" fill="#5b21b6">(قاموس البيانات)</text>
+
+          <rect x="125" y="75" width="105" height="70" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="177" y="103" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">4. المناصب</text>
+          <text x="177" y="122" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">والمهام</text>
+
+          <rect x="15" y="75" width="88" height="70" rx="10" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/>
+          <text x="59" y="103" text-anchor="middle" font-size="12" font-weight="bold" fill="#9d174d">5. ترميز</text>
+          <text x="59" y="122" text-anchor="middle" font-size="12" font-weight="bold" fill="#9d174d">البيانات</text>
+
+          <!-- Live pulse indicator -->
+          <circle cx="567" cy="168" r="5" fill="#059669" class="pulse-dot"/>
+          <circle cx="567" cy="168" r="6" fill="none" stroke="#059669" stroke-width="1.5" class="ring-expand"/>
+          <text x="320" y="180" text-anchor="middle" font-size="11" fill="#64748b">كل مرحلة تغذّي المرحلة التي تليها بدقة لبناء النظام الجديد</text>
+        </svg>
+        <div class="svg-caption">شكل 1: المخطط الشامل لمراحل دراسة الموجود</div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="sec2" class="c-green">
+      <h2 class="sec-title"><span class="badge">2</span> جمع المعلومات (Récolte des informations)</h2>
+      <p>
+        القاعدة الأساسية: لا يمكن تحليل ما لا نعرفه. لذلك نستخدم وسائل منهجية لجمع المعطيات من الميدان قبل رسم أي مخطط.
+      </p>
+
+      <h3>وسائل جمع المعلومات</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>الوسيلة</th>
+            <th>الوصف</th>
+            <th>الميزة الرئيسية</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>المقابلة (Interview)</strong></td>
+            <td>حوار مباشر مع الموظفين والمسؤولين.</td>
+            <td>الحصول على تفاصيل دقيقة وفهم الإجراءات الشفهية.</td>
+          </tr>
+          <tr>
+            <td><strong>الاستبيان (Questionnaire)</strong></td>
+            <td>أسئلة مكتوبة تُوزَّع على عدد كبير من الأشخاص.</td>
+            <td>جمع بيانات كثيرة في وقت قصير بتكلفة منخفضة.</td>
+          </tr>
+          <tr>
+            <td><strong>الملاحظة المباشرة (Observation)</strong></td>
+            <td>مراقبة الموظفين أثناء العمل الفعلي.</td>
+            <td>اكتشاف الأخطاء والاختناقات التي قد لا يُصرَّح بها.</td>
+          </tr>
+          <tr>
+            <td><strong>دراسة الوثائق (Étude des documents)</strong></td>
+            <td>فحص الفواتير، الطلبات، السجلات، والنماذج الورقية.</td>
+            <td>مصدر موضوعي ودقيق لمعرفة الحقول المستخدمة.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="box">
+        <strong>مثال تطبيقي:</strong> عند دراسة مكتبة مدرسية، نجري مقابلة مع أمين المكتبة، نوزع استبياناً على التلاميذ حول سرعة البحث عن الكتب، نلاحظ عملية الإعارة الفعلية، ونجمع نماذج من «بطاقة قارئ» و«وصل إعارة».
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="sec3" class="c-orange">
+      <h2 class="sec-title"><span class="badge">3</span> تدفق المعلومات (Flux d’information)</h2>
+      <p>
+        القاعدة: يصف <strong>مخطط التدفق (Diagramme de flux)</strong> انتقال المعلومات والوثائق بين <strong>الفاعلين (Acteurs)</strong>، سواء كانوا داخليين (داخل المؤسسة) أو خارجيين (مثل الزبون والمورد).
+      </p>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 220" role="img" aria-label="مخطط تدفق المعلومات خطوة بخطوة في عملية شراء">
+          <rect x="0" y="0" width="640" height="220" rx="10" fill="#fffbeb"/>
+          <text x="320" y="25" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400e">مثال لمخطط تدفق معلومات: عملية معالجة طلب شراء</text>
+
+          <!-- Flow lines -->
+          <line x1="510" y1="85" x2="365" y2="85" stroke="#d97706" stroke-width="2.5" class="flow-line"/>
+          <line x1="275" y1="85" x2="130" y2="85" stroke="#1d4ed8" stroke-width="2.5" class="flow-line slow"/>
+          <line x1="365" y1="145" x2="510" y2="145" stroke="#059669" stroke-width="2.5" class="flow-line fast"/>
+
+          <!-- Moving packets -->
+          <circle r="5" fill="#d97706">
+            <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M510,85 L365,85"/>
+          </circle>
+          <circle r="5" fill="#d97706">
+            <animateMotion dur="2s" begin="0.8s" repeatCount="indefinite" path="M510,85 L365,85"/>
+          </circle>
+          <circle r="5" fill="#1d4ed8">
+            <animateMotion dur="2.2s" begin="0.4s" repeatCount="indefinite" path="M275,85 L130,85"/>
+          </circle>
+          <circle r="5" fill="#059669">
+            <animateMotion dur="1.8s" begin="1.2s" repeatCount="indefinite" path="M365,145 L510,145"/>
+          </circle>
+
+          <!-- Actors -->
+          <rect x="510" y="60" width="110" height="110" rx="10" fill="#fff" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6 3"/>
+          <text x="565" y="108" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400e">الزبون</text>
+          <text x="565" y="128" text-anchor="middle" font-size="10" fill="#64748b">(فاعل خارجي)</text>
+
+          <rect x="275" y="60" width="110" height="110" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+          <text x="330" y="108" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">مصلحة</text>
+          <text x="330" y="126" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e3a8a">المبيعات</text>
+
+          <rect x="20" y="60" width="110" height="110" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+          <text x="75" y="108" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">المخزن</text>
+          <text x="75" y="128" text-anchor="middle" font-size="10" fill="#64748b">(فاعل داخلي)</text>
+
+          <!-- Labels -->
+          <text x="438" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">(1) طلب شراء</text>
+          <text x="202" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a8a">(2) أمر تسليم</text>
+          <text x="438" y="165" text-anchor="middle" font-size="11" font-weight="bold" fill="#065f46">(3) فاتورة</text>
+
+          <text x="320" y="202" text-anchor="middle" font-size="11" fill="#64748b">الإطار المتقطع = فاعل خارجي | الإطار المتصل = فاعل داخلي</text>
+        </svg>
+        <div class="svg-caption">شكل 2: مخطط تدفق المعلومات خطوة بخطوة بين الزبون ومصلحة المبيعات والمخزن</div>
+      </div>
+
+      <h3>مثال موثق (مصفوفة التدفقات)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>رقم التدفق</th>
+            <th>المرسل</th>
+            <th>المستقبل</th>
+            <th>الوثيقة / المعلومة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="ltr">F1</code></td>
+            <td>الزبون</td>
+            <td>مصلحة المبيعات</td>
+            <td>طلب شراء (<code class="ltr">Bon de commande</code>)</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">F2</code></td>
+            <td>مصلحة المبيعات</td>
+            <td>المخزن</td>
+            <td>أمر تسليم (<code class="ltr">Bon de livraison</code>)</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">F3</code></td>
+            <td>مصلحة المبيعات</td>
+            <td>الزبون</td>
+            <td>فاتورة (<code class="ltr">Facture</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="sec4" class="c-purple">
+      <h2 class="sec-title"><span class="badge">4</span> دراسة الوثائق وقاموس البيانات (DD)</h2>
+      <p>
+        بعد جمع الوثائق المستعملة في المؤسسة، نستخرج منها كل <strong>معلومة (خاصية / Propriété)</strong> وننظّمها في جدول يُسمّى <strong>قاموس البيانات (Dictionnaire de données)</strong>. القاعدة الذهبية هي: <strong>إقصاء التكرارات</strong>، وتحديد نوع كل بيان وحجمه وملاحظاته.
+      </p>
+
+      <h3>مثال تطبيقي: استخراج قاموس البيانات من «فاتورة بيع»</h3>
+      <p>لنفرض لدينا فاتورة تحتوي على: رقم الفاتورة، تاريخ الفاتورة، اسم الزبون، الكمية المطلوبة، سعر الوحدة، والمبلغ الإجمالي.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>الرمز المختصر</th>
+            <th>اسم الخاصية (المعلومة)</th>
+            <th>النوع (Type)</th>
+            <th>الطول</th>
+            <th>الطبيعة / ملاحظات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="ltr">Num_Fact</code></td>
+            <td>رقم الفاتورة</td>
+            <td>رقمي (<code class="ltr">N</code>)</td>
+            <td>6</td>
+            <td>أولي / مُعرِّف (Identifiant)</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">Date_Fact</code></td>
+            <td>تاريخ الفاتورة</td>
+            <td>تاريخ (<code class="ltr">D</code>)</td>
+            <td>10</td>
+            <td><code class="ltr">JJ/MM/AAAA</code></td>
+          </tr>
+          <tr>
+            <td><code class="ltr">Nom_Cli</code></td>
+            <td>اسم الزبون</td>
+            <td>حرفي (<code class="ltr">A</code>)</td>
+            <td>30</td>
+            <td>أولي / نصي</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">Qte</code></td>
+            <td>الكمية المطلوبة</td>
+            <td>رقمي (<code class="ltr">N</code>)</td>
+            <td>4</td>
+            <td>أولي / عدد صحيح &gt; 0</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">PU</code></td>
+            <td>سعر الوحدة</td>
+            <td>رقمي (<code class="ltr">N</code>)</td>
+            <td>8</td>
+            <td>أولي / عدد عشري</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">Montant_HT</code></td>
+            <td>المبلغ الإجمالي</td>
+            <td>رقمي (<code class="ltr">N</code>)</td>
+            <td>10</td>
+            <td><strong>محسوب</strong>: <code class="ltr">Qte * PU</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="ok">
+        <strong>التحقق الحسابي للمبلغ المحسوب:</strong> إذا كانت الكمية <code class="ltr">Qte = 12</code> وسعر الوحدة <code class="ltr">PU = 250</code> دج:
+        <br>العملية العمودية: <code class="ltr">12 × 250 = (10 × 250) + (2 × 250) = 2500 + 500 = 3000</code> دج.
+      </div>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="sec5" class="c-blue">
+      <h2 class="sec-title"><span class="badge">5</span> دراسة المناصب والمهام (Étude des postes)</h2>
+      <p>
+        تهدف دراسة المناصب إلى الإجابة عن سؤال: <strong>من يفعل ماذا؟ وبأي وثائق؟</strong> كل منصب عمل يقوم بسلسلة من المهام (Tâches) لتحويل وثائق داخلة إلى وثائق خارجة.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>المنصب</th>
+            <th>المهمة المنفّذة</th>
+            <th>الوثيقة الداخلة</th>
+            <th>الوثيقة الخارجة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>مصلحة المبيعات</strong></td>
+            <td>استلام الطلب والتحقق من الزبون</td>
+            <td>طلب شراء</td>
+            <td>طلب مسجَّل</td>
+          </tr>
+          <tr>
+            <td><strong>مسير المخزن</strong></td>
+            <td>مراقبة الكمية المتوفرة وتجهيز السلع</td>
+            <td>أمر تجهيز</td>
+            <td>وصل تسليم</td>
+          </tr>
+          <tr>
+            <td><strong>مصلحة المحاسبة</strong></td>
+            <td>حساب المبلغ الإجمالي وإصدار الفاتورة</td>
+            <td>وصل تسليم</td>
+            <td>فاتورة نهائية</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="svg-wrap">
+        <svg viewBox="0 0 640 200" role="img" aria-label="مقارنة بين منصب يدوي تقليدي ومنصب مؤتمت">
+          <rect x="0" y="0" width="640" height="200" rx="10" fill="#eff6ff"/>
+          <text x="320" y="25" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">مقارنة: تنفيذ المهام (نظام يدوي مقابل نظام مؤتمت)</text>
+
+          <!-- Left box: Automated -->
+          <rect x="25" y="45" width="275" height="130" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+          <text x="162" y="70" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">✅ المنصب المؤتمت</text>
+          <text x="162" y="96" text-anchor="middle" font-size="11.5" fill="#1e293b">• سرعة عالية في المعالجة والبحث</text>
+          <text x="162" y="118" text-anchor="middle" font-size="11.5" fill="#1e293b">• تقليل الأخطاء الحسابية</text>
+          <text x="162" y="140" text-anchor="middle" font-size="11.5" fill="#1e293b">• مشاركة فورية للوثائق الرقمية</text>
+          <circle cx="48" cy="65" r="5" fill="#059669" class="pulse-dot"/>
+
+          <!-- Right box: Manual -->
+          <rect x="340" y="45" width="275" height="130" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+          <text x="477" y="70" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400e">⚠️ المنصب اليدوي</text>
+          <text x="477" y="96" text-anchor="middle" font-size="11.5" fill="#1e293b">• بطء في استرجاع السجلات الورقية</text>
+          <text x="477" y="118" text-anchor="middle" font-size="11.5" fill="#1e293b">• احتمالية ضياع أو تلف الملفات</text>
+          <text x="477" y="140" text-anchor="middle" font-size="11.5" fill="#1e293b">• تكرار الكتابة في أكثر من سجل</text>
+
+          <!-- Center arrow -->
+          <line x1="335" y1="110" x2="305" y2="110" stroke="#1d4ed8" stroke-width="3" class="flow-line"/>
+          <circle r="4" fill="#1d4ed8">
+            <animateMotion dur="1.5s" repeatCount="indefinite" path="M335,110 L305,110"/>
+          </circle>
+        </svg>
+        <div class="svg-caption">شكل 3: مقارنة بين أداء المهام في المنصب اليدوي والمنصب المؤتمت</div>
+      </div>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section id="sec6" class="c-pink">
+      <h2 class="sec-title"><span class="badge">6</span> دراسة ترميز البيانات (Codification)</h2>
+      <p>
+        <strong>الترميز</strong> هو استبدال اسم طويل أو وصف معقّد برمز قصير وموحّد يسهل على الحاسوب معالجته بسرعة ودون أخطاء.
+      </p>
+
+      <h3>أنواع الترميز الرئيسية</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>نوع الترميز</th>
+            <th>القاعدة</th>
+            <th>مثال</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>تسلسلي</strong> (<code class="ltr">Séquentielle</code>)</td>
+            <td>أرقام متتالية تصاعدياً حسب الإضافة.</td>
+            <td><code class="ltr">001, 002, 003</code></td>
+          </tr>
+          <tr>
+            <td><strong>بالمجموعات</strong> (<code class="ltr">Par tranches</code>)</td>
+            <td>تقسيم الأرقام إلى مجالات حسب الفئة.</td>
+            <td><code class="ltr">100–199</code> كتب علمية، <code class="ltr">200–299</code> أدبية</td>
+          </tr>
+          <tr>
+            <td><strong>تذكّري / دلالي</strong> (<code class="ltr">Mnémonique</code>)</td>
+            <td>حروف مأخوذة من الاسم الأصلي ليسهل تذكرها.</td>
+            <td><code class="ltr">DZ</code> الجزائر، <code class="ltr">INF</code> إعلام آلي</td>
+          </tr>
+          <tr>
+            <td><strong>مُركَّب / متسلسل هرمي</strong> (<code class="ltr">Hiérarchique</code>)</td>
+            <td>يجمع عدة مقاطع (سنة، قسم، رقم تسلسلي).</td>
+            <td><code class="ltr">2026-INF-014</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>مثال تفصيلي على رمز مركّب</h3>
+      <pre>Code : 2026 - INF - 014
+       ────   ───   ───
+        │      │     └─ الرقم التسلسلي للطالب داخل القسم (3 أرقام)
+        │      └─────── رمز التخصص (Mnémonique: إعلام آلي)
+        └────────────── سنة التسجيل (4 أرقام)</pre>
+
+      <div class="box">
+        <strong>التحقق من السعة:</strong> إذا خصصنا <code class="ltr">3</code> أرقام عشرية للجزء التسلسلي، فإن عدد الرموز الممكنة في كل تخصص هو:
+        <br><code class="ltr">10^3 = 10 × 10 × 10 = 1000</code> رمز (من <code class="ltr">000</code> إلى <code class="ltr">999</code>).
+      </div>
+    </section>
+
+    <!-- SECTION 7 -->
+    <section id="sec7" class="c-red">
+      <h2 class="sec-title"><span class="badge">7</span> الأخطاء الشائعة</h2>
+
+      <div class="warn">
+        <strong>الخطأ 1: الخلط بين الخاصية الأولية والمحسوبة في قاموس البيانات.</strong>
+        <br>لا نعتبر «المبلغ الإجمالي» أو «المعدل العام» خاصية أولية؛ فهما خاصيتان <strong>محسوبتان</strong> ناتجتان عن معادلة رياضية.
+      </div>
+
+      <div class="warn">
+        <strong>الخطأ 2: استعمال نفس الرمز لأكثر من عنصر (عدم التفرّد).</strong>
+        <br>في الترميز، يجب أن يكون لكل عنصر رمز واحد وحيد لا يتكرر (<code class="ltr">Unicité</code>) لتفادي التباس البيانات في قاعدة المعطيات.
+      </div>
+
+      <div class="warn">
+        <strong>الخطأ 3: إهمال بعض الفاعلين الخارجيين في مخطط التدفق.</strong>
+        <br>قد ينسى المبتدئ رسم الزبون أو المورد في مخطط التدفق، مما يجعل مسار الوثائق غير مكتمل ومنقطعاً.
+      </div>
+    </section>
+
+    <!-- SECTION 8 -->
+    <section id="sec8" class="c-teal">
+      <h2 class="sec-title"><span class="badge">8</span> جدول ملخص شامل</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>المرحلة</th>
+            <th>السؤال الذي تجيب عنه</th>
+            <th>الناتج الرئيسي (المخرج)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>جمع المعلومات</td>
+            <td>كيف نعرف واقع المؤسسة؟</td>
+            <td>مقابلات، استبيانات، نماذج وثائق</td>
+          </tr>
+          <tr>
+            <td>تدفق المعلومات</td>
+            <td>كيف تنتقل الوثائق وبين من؟</td>
+            <td>مخطط التدفق + مصفوفة التدفقات</td>
+          </tr>
+          <tr>
+            <td>دراسة الوثائق</td>
+            <td>ما هي البيانات الموجودة وما نوعها؟</td>
+            <td>قاموس البيانات (<code class="ltr">DD</code>)</td>
+          </tr>
+          <tr>
+            <td>دراسة المناصب</td>
+            <td>من ينفّذ كل مهمة؟</td>
+            <td>جدول المناصب والمهام</td>
+          </tr>
+          <tr>
+            <td>الترميز</td>
+            <td>كيف نمثل البيانات باختصار ودقة؟</td>
+            <td>قواعد الترميز ونماذج الأكواد</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 9 -->
+    <section id="sec9" class="c-blue">
+      <h2 class="sec-title"><span class="badge">9</span> تمارين محلولة + تمرين إضافي</h2>
+
+      <div class="exo-card">
+        <div class="exo-title">تمرين 1: وسائل جمع المعلومات</div>
+        <p>تريد مؤسسة تضم 300 تلميذ معرفة مدى رضاهم عن خدمات المطعم المدرسي في وقت قياسي. ما هي الوسيلة الأنسب؟</p>
+        <div class="sol">
+          <strong>الحل:</strong> الوسيلة الأنسب هي <strong>الاستبيان (Questionnaire)</strong> لأنه يسمح بجمع آراء عدد كبير من الأشخاص بسرعة وبتكلفة منخفضة، بخلاف المقابلة الفردية التي تحتاج وقتاً طويلاً.
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">تمرين 2: تحديد نوع الخاصية في قاموس البيانات</div>
+        <p>صنّف البيانات التالية إلى (أولية / محسوبة): <code class="ltr">تاريخ الميلاد</code>، <code class="ltr">العمر الحالي</code>، <code class="ltr">اسم الكتاب</code>، <code class="ltr">مجموع الفاتورة</code>.</p>
+        <div class="sol">
+          <strong>الحل:</strong>
+          <ul class="clean">
+            <li><code class="ltr">تاريخ الميلاد</code>: خاصية أولية (نوع تاريخ <code class="ltr">D</code>).</li>
+            <li><code class="ltr">العمر الحالي</code>: خاصية محسوبة (<code class="ltr">السنة الحالية - سنة الميلاد</code>).</li>
+            <li><code class="ltr">اسم الكتاب</code>: خاصية أولية (نوع حرفي <code class="ltr">A</code>).</li>
+            <li><code class="ltr">مجموع الفاتورة</code>: خاصية محسوبة.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">تمرين 3: تحليل رمز مركّب</div>
+        <p>في جامعة ما، يُمثَّل رقم تسجيل الطالب بالرمز: <code class="ltr">2026-PHY-045</code>. حدّد معنى كل جزء ونوع الترميز.</p>
+        <div class="sol">
+          <strong>الحل:</strong> الترميز <strong>مركّب (متسلسل هرمي)</strong>:
+          <ul class="clean">
+            <li><code class="ltr">2026</code>: سنة التسجيل.</li>
+            <li><code class="ltr">PHY</code>: رمز تذكّري لتخصص الفيزياء (<code class="ltr">Physique</code>).</li>
+            <li><code class="ltr">045</code>: الرقم التسلسلي للطالب.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="exo-card">
+        <div class="exo-title">تمرين 4: حساب سعة الترميز</div>
+        <p>خصصت مكتبة <code class="ltr">4</code> أرقام عشرية لترميز الكتب تسلسلياً (من <code class="ltr">0000</code> إلى <code class="ltr">9999</code>). كم كتاباً مختلفاً يمكن ترميزه؟</p>
+        <div class="sol">
+          <strong>الحل:</strong> لدينا 4 خانات وكل خانة تقبل 10 أرقام (<code class="ltr">0..9</code>).
+          <br>إذن السعة الإجمالية = <code class="ltr">10^4 = 10 × 10 × 10 × 10 = 10000</code> كتاب.
+        </div>
+      </div>
+
+      <div class="exo-card bonus">
+        <div class="exo-title">تمرين إضافي (صحيح أم خطأ)</div>
+        <p>
+          1) يجب الإبقاء على المعلومات المكررة في قاموس البيانات.<br>
+          2) الفاعل الخارجي لا ينتمي إلى الهيكل الداخلي للمؤسسة.<br>
+          3) الترميز التذكّري يعتمد على حروف دالة يسهل تذكرها.
+        </p>
+        <div class="sol">
+          <strong>الحل:</strong>
+          <br>1) <strong>خطأ</strong> — يجب إقصاء التكرارات في قاموس البيانات.
+          <br>2) <strong>صحيح</strong> — مثل الزبون والمورد.
+          <br>3) <strong>صحيح</strong> — مثل <code class="ltr">DZ</code> للجزائر.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    درس تعليمي تفاعلي حول «دراسة الموجود (L’étude de l’existant)» — صفحة جاهزة للطباعة أو الحفظ بصيغة PDF.
+  </footer>
+</div>
+
+</body>
+</html>

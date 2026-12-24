@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نمذجة المعطيات حسب نموذج كيان – علاقة (Modèle Entité – Association)</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #dbe3ee;
+    --blue: #2563eb;
+    --green: #059669;
+    --orange: #ea580c;
+    --purple: #7c3aed;
+    --red: #dc2626;
+    --teal: #0d9488;
+    --pink: #db2777;
+    --slate: #475569;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 15.5px;
+    padding: 20px 14px 48px;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 1000;
+    background: linear-gradient(135deg, #1d4ed8, #0f172a);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .print-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes flowDash {
+    to { stroke-dashoffset: -28; }
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  @keyframes ringExpand {
+    0% { r: 6; opacity: 0.9; }
+    100% { r: 22; opacity: 0; }
+  }
+
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(125deg, #0f172a, #1d4ed8, #0284c7, #1e3a8a);
+    background-size: 200% 200%;
+    animation: heroShift 10s ease infinite, fadeInUp 0.7s ease both;
+    color: #fff;
+    border-radius: 20px;
+    padding: 40px 28px 34px;
+    margin-bottom: 24px;
+    box-shadow: 0 14px 34px rgba(29, 78, 216, 0.22);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero .badge-top {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+    line-height: 1.4;
+    margin-bottom: 10px;
+    font-weight: 800;
+  }
+
+  .hero p.subtitle {
+    font-size: 1.05rem;
+    color: #e0f2fe;
+    max-width: 720px;
+    margin: 0 auto 20px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .chip {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    animation: floatY 4s ease-in-out infinite;
+  }
+  .chip:nth-child(2n) { animation-delay: 0.7s; }
+  .chip:nth-child(3n) { animation-delay: 1.4s; }
+
+  /* TOC */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    animation: fadeInUp 0.75s ease 0.1s both;
+  }
+
+  .toc h2 {
+    font-size: 1.15rem;
+    color: var(--blue);
+    margin-bottom: 12px;
+    border: none;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toc ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 8px 16px;
+  }
+
+  .toc a {
+    display: block;
+    text-decoration: none;
+    color: var(--text);
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+
+  .toc a:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: var(--blue);
+    transform: translateX(-3px);
+  }
+
+  /* Sections */
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.045);
+    animation: fadeInUp 0.8s ease both;
+  }
+
+  section.card h2 {
+    font-size: 1.4rem;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sec-num {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .s-blue h2 { color: var(--blue); border-bottom-color: #bfdbfe; }
+  .s-blue .sec-num { background: var(--blue); }
+  .s-blue h3 { border-right-color: var(--blue); color: #1e40af; }
+
+  .s-green h2 { color: var(--green); border-bottom-color: #a7f3d0; }
+  .s-green .sec-num { background: var(--green); }
+  .s-green h3 { border-right-color: var(--green); color: #065f46; }
+
+  .s-orange h2 { color: var(--orange); border-bottom-color: #fed7aa; }
+  .s-orange .sec-num { background: var(--orange); }
+  .s-orange h3 { border-right-color: var(--orange); color: #9a3412; }
+
+  .s-purple h2 { color: var(--purple); border-bottom-color: #ddd6fe; }
+  .s-purple .sec-num { background: var(--purple); }
+  .s-purple h3 { border-right-color: var(--purple); color: #5b21b6; }
+
+  .s-teal h2 { color: var(--teal); border-bottom-color: #99f6e4; }
+  .s-teal .sec-num { background: var(--teal); }
+  .s-teal h3 { border-right-color: var(--teal); color: #115e59; }
+
+  .s-pink h2 { color: var(--pink); border-bottom-color: #fbcfe8; }
+  .s-pink .sec-num { background: var(--pink); }
+  .s-pink h3 { border-right-color: var(--pink); color: #9d174d; }
+
+  .s-red h2 { color: var(--red); border-bottom-color: #fecaca; }
+  .s-red .sec-num { background: var(--red); }
+  .s-red h3 { border-right-color: var(--red); color: #991b1b; }
+
+  .s-slate h2 { color: var(--slate); border-bottom-color: #cbd5e1; }
+  .s-slate .sec-num { background: var(--slate); }
+  .s-slate h3 { border-right-color: var(--slate); color: #334155; }
+
+  h3 {
+    font-size: 1.08rem;
+    margin: 18px 0 8px;
+    padding-right: 10px;
+    border-right: 4px solid var(--blue);
+  }
+
+  p {
+    margin-bottom: 10px;
+  }
+
+  ul.clean {
+    margin: 8px 22px 12px 0;
+  }
+  ul.clean li {
+    margin-bottom: 5px;
+  }
+
+  /* Boxes */
+  .box, .warn, .ok {
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin: 14px 0;
+    font-size: 14.5px;
+  }
+  .box {
+    background: #eff6ff;
+    border-right: 5px solid var(--blue);
+    color: #1e3a8a;
+  }
+  .warn {
+    background: #fef9c3;
+    border-right: 5px solid #ca8a04;
+    color: #713f12;
+  }
+  .ok {
+    background: #ecfdf5;
+    border-right: 5px solid var(--green);
+    color: #064e3b;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: center;
+    background: #fff;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 9px 10px;
+    vertical-align: middle;
+  }
+  th {
+    background: #1e3a8a;
+    color: #fff;
+    font-weight: 700;
+  }
+  .s-green th { background: var(--green); }
+  .s-orange th { background: var(--orange); }
+  .s-purple th { background: var(--purple); }
+  .s-teal th { background: var(--teal); }
+  .s-pink th { background: var(--pink); }
+  .s-red th { background: var(--red); }
+  .s-slate th { background: var(--slate); }
+
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  /* LTR Code */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.92em;
+    font-weight: 600;
+  }
+
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border-right: 5px solid var(--teal);
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin: 12px 0;
+  }
+
+  /* SVG Containers */
+  .svg-wrap {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 14px 12px 10px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-top: 8px;
+  }
+
+  /* SVG Animations */
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.4s linear infinite;
+  }
+  .flow-line.slow {
+    animation-duration: 2.5s;
+  }
+  .flow-line.fast {
+    animation-duration: 0.9s;
+  }
+  .live-dot {
+    animation: pulseDot 1.6s ease-in-out infinite;
+  }
+  .ring-pulse {
+    animation: ringExpand 2.2s ease-out infinite;
+  }
+
+  /* Exercises */
+  .exo-card {
+    border: 2px solid #cbd5e1;
+    border-right: 6px solid var(--purple);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    background: #faf5ff;
+  }
+  .exo-card.bonus {
+    border-right-color: var(--pink);
+    background: #fdf2f8;
+  }
+  .exo-title {
+    font-weight: 800;
+    color: #4c1d95;
+    margin-bottom: 6px;
+    font-size: 15px;
+  }
+  .exo-card.bonus .exo-title {
+    color: #9d174d;
+  }
+  .sol {
+    margin-top: 10px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-right: 4px solid var(--green);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #064e3b;
+  }
+  .sol strong.sol-lbl {
+    color: #047857;
+    display: inline-block;
+    margin-bottom: 4px;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 26px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    body { padding: 12px 8px 36px; font-size: 14.5px; }
+    .hero { padding: 28px 16px; }
+    .hero h1 { font-size: 1.45rem; }
+    section.card { padding: 16px 14px; }
+    .print-btn { top: 10px; left: 10px; padding: 8px 12px; font-size: 12.5px; }
+  }
+
+  /* Print Styles */
+  @page {
+    margin: 1.4cm;
+  }
+  @media print {
+    body {
+      background: #fff;
+      font-size: 12px;
+      padding: 0;
+    }
+    .print-btn {
+      display: none !important;
+    }
+    .hero {
+      background: #1d4ed8 !important;
+      color: #fff !important;
+      box-shadow: none;
+      padding: 20px 16px;
+      margin-bottom: 14px;
+    }
+    table { font-size: 11px; }
+    pre { font-size: 11px; }
+    .box, .warn, .ok, .exo-card { font-size: 11.5px; }
+    section.card {
+      box-shadow: none;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    h2, h3 {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="badge-top">مادة الإعلام الآلي • قواعد المعطيات (Bases de données)</div>
+    <h1>نمذجة المعطيات حسب نموذج كيان – علاقة</h1>
+    <p class="subtitle">Modéliser les données selon le formalisme entité – association</p>
+    <div class="chips">
+      <span class="chip">قواعد المعطيات (BDD)</span>
+      <span class="chip">قاموس المعطيات</span>
+      <span class="chip">الكيان (Entité)</span>
+      <span class="chip">العلاقة (Association)</span>
+      <span class="chip">التعددية (Cardinalités)</span>
+      <span class="chip">حجم المعطيات (Quantification)</span>
+    </div>
+  </header>
+
+  <!-- TOC -->
+  <nav class="toc" aria-label="فهرس المحتويات">
+    <h2>📑 فهرس الدرس</h2>
+    <ul>
+      <li><a href="#s1">1. تذكير بالمفاهيم الأساسية</a></li>
+      <li><a href="#s2">2. قواعد المعطيات: التعريف، الأهداف والدور</a></li>
+      <li><a href="#s3">3. منهجية تصميم قاعدة المعطيات</a></li>
+      <li><a href="#s4">4. قاموس المعطيات (Dictionnaire de données)</a></li>
+      <li><a href="#s5">5. نموذج كيان – علاقة (Entité – Association)</a></li>
+      <li><a href="#s6">6. تقييم وحساب حجم المعطيات (Quantification)</a></li>
+      <li><a href="#s7">7. الأخطاء الشائعة</a></li>
+      <li><a href="#s8">8. ملخص شامل والتمارين المحلولة</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section class="card s-blue" id="s1">
+    <h2><span class="sec-num">1</span> تذكير بالمفاهيم والمصطلحات الأساسية</h2>
+    <p>قبل البدء في بناء أي قاعدة معطيات، يجب ضبط المفاهيم الأساسية التي سنستعملها طوال هذا الدرس:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح (بالعربية)</th>
+            <th>المصطلح (بالفرنسية)</th>
+            <th>التعريف المبسط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>المعطيات</strong></td>
+            <td><code class="ltr">Données</code></td>
+            <td>معلومات خام غير منظمة (مثل: أسماء، أرقام، تواريخ).</td>
+          </tr>
+          <tr>
+            <td><strong>قاعدة المعطيات</strong></td>
+            <td><code class="ltr">Base de données (BDD)</code></td>
+            <td>مجموعة منظمة ومهيكلة من المعطيات المخزنة إلكترونياً لسهولة استغلالها.</td>
+          </tr>
+          <tr>
+            <td><strong>الكيان</strong></td>
+            <td><code class="ltr">Entité</code></td>
+            <td>كائن ملموس أو مجرد يمكن تمييزه بوضوح (مثل: تلميذ، كتاب، أستاذ).</td>
+          </tr>
+          <tr>
+            <td><strong>الخاصية</strong></td>
+            <td><code class="ltr">Propriété / Attribut</code></td>
+            <td>معلومة تصف كياناً أو علاقة (مثل: الاسم، اللقب، تاريخ الميلاد).</td>
+          </tr>
+          <tr>
+            <td><strong>المعرّف</strong></td>
+            <td><code class="ltr">Identifiant (Clé)</code></td>
+            <td>خاصية وحيدة لا تتكرر تميّز كل فرد من أفراد الكيان (مثل: رقم التسجيل).</td>
+          </tr>
+          <tr>
+            <td><strong>العلاقة</strong></td>
+            <td><code class="ltr">Association</code></td>
+            <td>رابط منطقي يجمع بين كيانين أو أكثر (مثل: "يستعير" بين التلميذ والكتاب).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section class="card s-green" id="s2">
+    <h2><span class="sec-num">2</span> قواعد المعطيات: التعريف، الأهداف والدور</h2>
+
+    <h3>2.1 التعريف (Définition)</h3>
+    <div class="box">
+      <strong>قاعدة المعطيات (BDD):</strong> هي مجموعة من المعطيات <strong>المهيكلة</strong> و<strong>المترابطة</strong> فيما بينها، مخزنة على وسط تخزين دائم (مثل القرص الصلب)، ويمكن الوصول إليها ومعالجتها من طرف عدة مستعملين في آن واحد باستعمال نظام تسيير قواعد المعطيات <code class="ltr">SGBD</code>.
+    </div>
+
+    <h3>2.2 أهداف قاعدة المعطيات (Objectifs)</h3>
+    <ul class="clean">
+      <li><strong>مركزية المعطيات (Centralisation):</strong> جمع كل المعطيات في مكان واحد بدل تشتتها في عدة ملفات.</li>
+      <li><strong>تجنب التكرار (Élimination de la redondance):</strong> عدم تخزين نفس المعلومة عدة مرات لتوفير المساحة ومنع التناقض.</li>
+      <li><strong>ضمان سلامة وتناسق المعطيات (Intégrité et cohérence):</strong> التأكد من صحة المعطيات ومطابقتها للواقع.</li>
+      <li><strong>مشاركة المعطيات (Partage):</strong> السماح لعدة مستعملين باستغلال المعطيات في نفس الوقت.</li>
+      <li><strong>أمن وسرية المعطيات (Sécurité et confidentialité):</strong> تحديد صلاحيات الوصول (قراءة، تعديل، حذف).</li>
+    </ul>
+
+    <h3>2.3 دور قاعدة المعطيات (Rôle)</h3>
+    <p>تعمل قاعدة المعطيات كوسيط منظم بين <strong>تطبيقات المستعملين</strong> و<strong>المعطيات المخزنة</strong>، حيث تتيح: البحث السريع، الإضافة، التعديل، الحذف، وإخراج التقارير والإحصائيات بدقة.</p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 200" role="img" aria-label="رسم توضيحي يبين مقارنة بين الملفات المتفرقة وقاعدة المعطيات المركزية">
+        <defs>
+          <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#059669"/>
+          </marker>
+        </defs>
+        <!-- Left side: Scattered files -->
+        <rect x="20" y="18" width="230" height="164" rx="12" fill="#fef2f2" stroke="#fca5a5" stroke-width="2"/>
+        <text x="135" y="42" text-anchor="middle" font-size="14" font-weight="bold" fill="#991b1b">بدون قاعدة معطيات (ملفات مبعثرة)</text>
+        <rect x="42" y="62" width="80" height="40" rx="6" fill="#fff" stroke="#ef4444"/>
+        <text x="82" y="87" text-anchor="middle" font-size="12" fill="#7f1d1d">ملف الإدارة</text>
+        <rect x="148" y="62" width="80" height="40" rx="6" fill="#fff" stroke="#ef4444"/>
+        <text x="188" y="87" text-anchor="middle" font-size="12" fill="#7f1d1d">ملف المكتبة</text>
+        <rect x="95" y="120" width="80" height="40" rx="6" fill="#fff" stroke="#ef4444"/>
+        <text x="135" y="145" text-anchor="middle" font-size="12" fill="#7f1d1d">ملف النقاط</text>
+        <text x="135" y="174" text-anchor="middle" font-size="11" fill="#b91c1c">تكرار + تناقض + بطء البحث</text>
+
+        <!-- Center Arrow -->
+        <line x1="258" y1="100" x2="316" y2="100" stroke="#059669" stroke-width="3" class="flow-line" marker-end="url(#arrG)"/>
+        <circle r="4" fill="#059669">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M258,100 L316,100"/>
+        </circle>
+
+        <!-- Right side: Centralized DB -->
+        <rect x="326" y="18" width="294" height="164" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="2"/>
+        <text x="473" y="42" text-anchor="middle" font-size="14" font-weight="bold" fill="#065f46">بقاعدة معطيات مركزية (BDD)</text>
+        <!-- DB Cylinder -->
+        <ellipse cx="473" cy="82" rx="46" ry="14" fill="#059669"/>
+        <rect x="427" y="82" width="92" height="50" fill="#10b981"/>
+        <ellipse cx="473" cy="132" rx="46" ry="14" fill="#047857"/>
+        <text x="473" y="112" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">BDD</text>
+        <!-- Live dot & ring -->
+        <circle cx="512" cy="80" r="6" fill="none" stroke="#34d399" stroke-width="2" class="ring-pulse"/>
+        <circle cx="512" cy="80" r="4" fill="#a7f3d0" class="live-dot"/>
+        <!-- Users -->
+        <rect x="342" y="138" width="70" height="28" rx="6" fill="#fff" stroke="#059669"/>
+        <text x="377" y="156" text-anchor="middle" font-size="11" fill="#065f46">الإدارة</text>
+        <rect x="534" y="138" width="70" height="28" rx="6" fill="#fff" stroke="#059669"/>
+        <text x="569" y="156" text-anchor="middle" font-size="11" fill="#065f46">المكتبة</text>
+        <line x1="412" y1="145" x2="432" y2="122" stroke="#059669" stroke-width="2" class="flow-line slow"/>
+        <line x1="534" y1="145" x2="514" y2="122" stroke="#059669" stroke-width="2" class="flow-line slow"/>
+        <circle r="4" fill="#047857">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M412,145 L432,122"/>
+        </circle>
+        <circle r="4" fill="#047857">
+          <animateMotion dur="2s" begin="0.8s" repeatCount="indefinite" path="M534,145 L514,122"/>
+        </circle>
+      </svg>
+      <div class="svg-caption">شكل 1: مقارنة بين تسيير المعطيات بملفات مبعثرة واستخدام قاعدة معطيات مركزية (BDD).</div>
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section class="card s-orange" id="s3">
+    <h2><span class="sec-num">3</span> منهجية تصميم قاعدة المعطيات</h2>
+    <p>لا تُنشأ قاعدة المعطيات عشوائياً، بل تمر عبر <strong>4 مراحل متسلسلة</strong> تبدأ من الواقع وتنتهي بالتنفيذ على الحاسوب:</p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 155" role="img" aria-label="مخطط مراحل تصميم قاعدة المعطيات من الواقع إلى التنفيذ">
+        <!-- Stage 1 -->
+        <rect x="480" y="34" width="136" height="68" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+        <text x="548" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#9a3412">1. دراسة الواقع</text>
+        <text x="548" y="84" text-anchor="middle" font-size="11" fill="#7c2d12">جمع المعطيات والقواعد</text>
+        <!-- Stage 2 -->
+        <rect x="326" y="34" width="130" height="68" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+        <text x="391" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e40af">2. النموذج التصوري</text>
+        <text x="391" y="84" text-anchor="middle" font-size="11" fill="#1e3a8a">MCD (كيان - علاقة)</text>
+        <!-- Stage 3 -->
+        <rect x="172" y="34" width="130" height="68" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="237" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#5b21b6">3. النموذج المنطقي</text>
+        <text x="237" y="84" text-anchor="middle" font-size="11" fill="#4c1d95">MLD (جداول)</text>
+        <!-- Stage 4 -->
+        <rect x="18" y="34" width="130" height="68" rx="10" fill="#dcfce7" stroke="#059669" stroke-width="2"/>
+        <text x="83" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">4. النموذج الفيزيائي</text>
+        <text x="83" y="84" text-anchor="middle" font-size="11" fill="#064e3b">MPD (على SGBD)</text>
+
+        <!-- Connecting Flow Lines -->
+        <line x1="480" y1="68" x2="456" y2="68" stroke="#ea580c" stroke-width="3" class="flow-line"/>
+        <line x1="326" y1="68" x2="302" y2="68" stroke="#2563eb" stroke-width="3" class="flow-line"/>
+        <line x1="172" y1="68" x2="148" y2="68" stroke="#7c3aed" stroke-width="3" class="flow-line"/>
+
+        <!-- Animated Packets -->
+        <circle r="5" fill="#ea580c">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M480,68 L456,68"/>
+        </circle>
+        <circle r="5" fill="#2563eb">
+          <animateMotion dur="2s" begin="0.6s" repeatCount="indefinite" path="M326,68 L302,68"/>
+        </circle>
+        <circle r="5" fill="#7c3aed">
+          <animateMotion dur="2s" begin="1.2s" repeatCount="indefinite" path="M172,68 L148,68"/>
+        </circle>
+
+        <text x="320" y="132" text-anchor="middle" font-size="12" fill="#475569">
+          الانتقال التدريجي من الوصف اللغوي إلى قاعدة معطيات فعلية قابلة للتشغيل
+        </text>
+      </svg>
+      <div class="svg-caption">شكل 2: المراحل الأربع لمنهجية تصميم قاعدة المعطيات.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section class="card s-purple" id="s4">
+    <h2><span class="sec-num">4</span> قاموس المعطيات (Le dictionnaire de données)</h2>
+    <p>هو جدول منظم يجمع <strong>جميع الخصائص (المعطيات)</strong> التي نحتاجها في قاعدة المعطيات، مع تحديد اسمها الرمزي، تعريفها، نوعها، وطولها (عدد الأحرف أو البايتات).</p>
+
+    <div class="box">
+      <strong>قواعد إعداد قاموس معطيات سليم:</strong>
+      لا يحتوي على معطيات <strong>مكررة</strong> (Synonyme)، ولا معطيات <strong>محسوبة</strong> (مثل المعدل أو المبلغ الكلي الذي يُحسب تلقائياً).
+    </div>
+
+    <h3>مثال تطبيقي: مكتبة مدرسية</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الرمز (<code class="ltr" style="background:rgba(255,255,255,0.2);color:#fff;">Code</code>)</th>
+            <th>الدلالة (التعريف)</th>
+            <th>النوع (<code class="ltr" style="background:rgba(255,255,255,0.2);color:#fff;">Type</code>)</th>
+            <th>الطول (<code class="ltr" style="background:rgba(255,255,255,0.2);color:#fff;">Taille</code>)</th>
+            <th>ملاحظات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="ltr">num_eleve</code></td>
+            <td>رقم تسجيل التلميذ</td>
+            <td><code class="ltr">Numérique</code></td>
+            <td>8</td>
+            <td>معرّف وحيد</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">nom_eleve</code></td>
+            <td>لقب التلميذ</td>
+            <td><code class="ltr">Alphabétique</code></td>
+            <td>30</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">prenom_eleve</code></td>
+            <td>اسم التلميذ</td>
+            <td><code class="ltr">Alphabétique</code></td>
+            <td>30</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">code_livre</code></td>
+            <td>رمز الكتاب</td>
+            <td><code class="ltr">Alphanumérique</code></td>
+            <td>10</td>
+            <td>معرّف وحيد</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">titre_livre</code></td>
+            <td>عنوان الكتاب</td>
+            <td><code class="ltr">Alphanumérique</code></td>
+            <td>50</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><code class="ltr">date_emp</code></td>
+            <td>تاريخ الاستعارة</td>
+            <td><code class="ltr">Date</code></td>
+            <td>8</td>
+            <td><code class="ltr">JJ/MM/AAAA</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section class="card s-teal" id="s5">
+    <h2><span class="sec-num">5</span> نموذج كيان – علاقة (Formalisme Entité – Association)</h2>
+    <p>يُستعمل هذا النموذج لتمثيل المعطيات بيانياً قبل إنشائها، ويتكون من <strong>4 عناصر أساسية</strong>:</p>
+    <ul class="clean">
+      <li><strong>الكيان (Entité):</strong> يُمثَّل بـ <strong>مستطيل</strong> يحتوي على اسم الكيان في الأعلى، وقائمة الخصائص في الأسفل.</li>
+      <li><strong>المعرّف (Identifiant):</strong> خاصية وحيدة تُكتب أولاً ويوضع <strong>تحتها خط</strong> (<code class="ltr"><u>num_eleve</u></code>).</li>
+      <li><strong>العلاقة (Association):</strong> تُـمثَّل بـ <strong>شكل بيضوي (Ellipse)</strong> مكتوب داخله فعل يربط الكيانين (مثل: <em>يستعير</em>).</li>
+      <li><strong>التعددية (Cardinalités):</strong> تُكتب على شكل ثنائية <code class="ltr">(min, max)</code> على الخط الرابط بين الكيان والعلاقة.</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>التعددية (<code class="ltr" style="background:rgba(255,255,255,0.2);color:#fff;">min, max</code>)</th>
+            <th>القراءة والمعنى</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="ltr">(0, 1)</code></td><td>على الأقل 0، وعلى الأكثر 1 (اختياري وفريد).</td></tr>
+          <tr><td><code class="ltr">(1, 1)</code></td><td>على الأقل 1، وعلى الأكثر 1 (إجباري وفريد).</td></tr>
+          <tr><td><code class="ltr">(0, n)</code></td><td>على الأقل 0، وعلى الأكثر عدة مرات (اختياري ومتعدد).</td></tr>
+          <tr><td><code class="ltr">(1, n)</code></td><td>على الأقل 1، وعلى الأكثر عدة مرات (إجباري ومتعدد).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 640 210" role="img" aria-label="مخطط نموذج كيان علاقة يربط بين التلميذ والكتاب عبر علاقة يستعير">
+        <!-- Entity: Eleve -->
+        <rect x="420" y="32" width="180" height="126" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="3"/>
+        <rect x="420" y="32" width="180" height="36" rx="6" fill="#0d9488"/>
+        <text x="510" y="56" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">تلميذ (ELEVE)</text>
+        <text x="510" y="92" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f766e" text-decoration="underline">num_eleve</text>
+        <text x="510" y="116" text-anchor="middle" font-size="13" fill="#1e293b">nom_eleve</text>
+        <text x="510" y="140" text-anchor="middle" font-size="13" fill="#1e293b">prenom_eleve</text>
+
+        <!-- Entity: Livre -->
+        <rect x="40" y="32" width="180" height="126" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="3"/>
+        <rect x="40" y="32" width="180" height="36" rx="6" fill="#2563eb"/>
+        <text x="130" y="56" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">كتاب (LIVRE)</text>
+        <text x="130" y="92" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d4ed8" text-decoration="underline">code_livre</text>
+        <text x="130" y="116" text-anchor="middle" font-size="13" fill="#1e293b">titre_livre</text>
+        <text x="130" y="140" text-anchor="middle" font-size="13" fill="#1e293b">auteur</text>
+
+        <!-- Connecting Lines -->
+        <line x1="420" y1="95" x2="380" y2="95" stroke="#475569" stroke-width="3" class="flow-line"/>
+        <line x1="260" y1="95" x2="220" y2="95" stroke="#475569" stroke-width="3" class="flow-line"/>
+
+        <!-- Association: Emprunter -->
+        <ellipse cx="320" cy="95" rx="64" ry="44" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+        <text x="320" y="88" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400e">يستعير</text>
+        <line x1="274" y1="98" x2="366" y2="98" stroke="#d97706" stroke-width="1.5"/>
+        <text x="320" y="118" text-anchor="middle" font-size="12" fill="#78350f">date_emp</text>
+
+        <!-- Cardinalities -->
+        <rect x="382" y="64" width="38" height="22" rx="5" fill="#e0f2fe" stroke="#0284c7"/>
+        <text x="401" y="79" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369a1">0,n</text>
+
+        <rect x="220" y="64" width="38" height="22" rx="5" fill="#e0f2fe" stroke="#0284c7"/>
+        <text x="239" y="79" text-anchor="middle" font-size="12" font-weight="bold" fill="#0369a1">0,n</text>
+
+        <!-- Animated Data Packets -->
+        <circle r="5" fill="#0d9488">
+          <animateMotion dur="2s" begin="0s" repeatCount="indefinite" path="M420,95 L380,95"/>
+        </circle>
+        <circle r="5" fill="#d97706">
+          <animateMotion dur="2s" begin="0.9s" repeatCount="indefinite" path="M260,95 L220,95"/>
+        </circle>
+
+        <text x="320" y="186" text-anchor="middle" font-size="12" fill="#334155">
+          التلميذ يمكنه استعارة 0 أو عدة كتب (0,n) — والكتاب يمكن أن يُستعار من طرف 0 أو عدة تلاميذ (0,n)
+        </text>
+      </svg>
+      <div class="svg-caption">شكل 3: نموذج كيان – علاقة (MCD) مبسط لتسيير استعارة الكتب في مكتبة.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section class="card s-pink" id="s6">
+    <h2><span class="sec-num">6</span> تقييم وحساب حجم المعطيات (Quantification des données)</h2>
+    <p>تسمح هذه المرحلة بتقدير <strong>المساحة التخزينية (الحجم بالبايت <code class="ltr">Octets</code>)</strong> اللازمة لتخزين قاعدة المعطيات على القرص الصلب، وذلك بحساب حجم كل كيان وعلاقة:</p>
+
+    <pre>Volume_Entité = Taille_d_un_enregistrement (octets) × Nombre_d_enregistrements</pre>
+
+    <h3>مثال حسابي خطوة بخطوة (كيان التلميذ)</h3>
+    <p>لنحسب الحجم الذي يشغله كيان <code class="ltr">ELEVE</code> إذا كان لدينا <strong>500 تلميذ</strong> في المؤسسة:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الخاصية</th>
+            <th>النوع</th>
+            <th>الحجم بالبايت (<code class="ltr" style="background:rgba(255,255,255,0.2);color:#fff;">Octets</code>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="ltr">num_eleve</code></td><td><code class="ltr">Numérique</code></td><td>8</td></tr>
+          <tr><td><code class="ltr">nom_eleve</code></td><td><code class="ltr">Alphabétique</code></td><td>30</td></tr>
+          <tr><td><code class="ltr">prenom_eleve</code></td><td><code class="ltr">Alphabétique</code></td><td>30</td></tr>
+          <tr><td colspan="2"><strong>مجموع حجم السجل الواحد</strong></td><td><strong>68 Octets</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ok">
+      <strong>التحقق والحساب العملي:</strong><br>
+      <code class="ltr">8 + 30 + 30 = 68 octets</code> (حجم سجل واحد)<br>
+      <code class="ltr">68 × 500 = 34 000 octets</code> (حجم 500 تلميذ)<br>
+      وبالتحويل إلى الكيلوبايت (بالقسمة على 1024): <code class="ltr">34 000 ÷ 1024 ≈ 33.20 Ko</code>
+    </div>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section class="card s-red" id="s7">
+    <h2><span class="sec-num">7</span> الأخطاء الشائعة التي يجب تجنبها</h2>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ 1: إدراج خصائص محسوبة في قاموس المعطيات أو الكيان</strong><br>
+      لا تُخزَّن القيم التي يمكن حسابها من خصائص أخرى (مثل: <em>العمر</em> يُحسب من تاريخ الميلاد، و<em>المجموع</em> يُحسب من الكمية × السعر).
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ 2: نسيان المعرّف (Identifiant) أو اختيار خاصية قابلة للتكرار</strong><br>
+      لا يصلح <em>الاسم</em> أو <em>اللقب</em> كمعرّف لأن شخصين قد يحملان نفس الاسم. استعمل دائماً رقماً وحيداً مثل <code class="ltr">num_eleve</code> أو <code class="ltr">code_livre</code>.
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ الخطأ 3: عكس قراءة التعددية (Cardinalités)</strong><br>
+      التعددية المكتوبة بجانب الكيان <strong>أ</strong> تجيب عن السؤال: «الفرد الواحد من الكيان <strong>أ</strong> يشارك في العلاقة كم مرة؟». لا تقرأها من الجهة المقابلة!
+    </div>
+  </section>
+
+  <!-- SECTION 8 -->
+  <section class="card s-slate" id="s8">
+    <h2><span class="sec-num">8</span> ملخص شامل وتمارين محلولة</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المرحلة / العنصر</th>
+            <th>الرمز أو الأداة</th>
+            <th>الهدف الرئيسي</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>قاموس المعطيات</td><td>جدول منظم</td><td>جرد الخصائص بدون تكرار أو حساب</td></tr>
+          <tr><td>الكيان (<code class="ltr">Entité</code>)</td><td>مستطيل + معرّف مسطّر</td><td>تمثيل الكائنات الأساسية في النظام</td></tr>
+          <tr><td>العلاقة (<code class="ltr">Association</code>)</td><td>بيضوي + فعل</td><td>ربط الكيانات منطقياً</td></tr>
+          <tr><td>التعددية (<code class="ltr">Cardinalités</code>)</td><td>ثنائية <code class="ltr">(min, max)</code></td><td>تحديد عدد المشاركات المسموح بها</td></tr>
+          <tr><td>تقييم الحجم (<code class="ltr">Quantification</code>)</td><td>الجداء بالبايت (<code class="ltr">Octets</code>)</td><td>تقدير سعة التخزين المطلوبة</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>تمارين تطبيقية محلولة</h3>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 1: تحديد الكيانات والمعرّفات</div>
+      في قاعدة معطيات لتسيير <strong>العيادة الطبية</strong>، ما هما الكيانان الأساسيان عند حجز موعد؟ واقترح معرّفاً لكل كيان.
+      <div class="sol">
+        <strong class="sol-lbl">الحل:</strong><br>
+        الكيان الأول: <strong>مريض</strong> (<code class="ltr">PATIENT</code>) ← المعرّف: <code class="ltr"><u>id_patient</u></code>.<br>
+        الكيان الثاني: <strong>طبيب</strong> (<code class="ltr">MEDECIN</code>) ← المعرّف: <code class="ltr"><u>id_medecin</u></code>.<br>
+        العلاقة بينهما: <strong>يفحص / يحجز موعد</strong> مع خاصية <code class="ltr">date_rdv</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 2: قراءة التعددية (Cardinalités)</div>
+      في مدرسة: «القسم الواحد يدرس فيه من 1 إلى 40 تلميذاً، وكل تلميذ ينتمي إلى قسم واحد فقط». حدد التعدديتين.
+      <div class="sol">
+        <strong class="sol-lbl">الحل:</strong><br>
+        بجانب كيان <strong>القسم</strong>: <code class="ltr">(1, n)</code> لأن القسم يضم على الأقل تلميذاً واحداً وأكثر.<br>
+        بجانب كيان <strong>التلميذ</strong>: <code class="ltr">(1, 1)</code> لأن التلميذ ينتمي حتماً إلى قسم واحد فقط.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 3: حساب حجم المعطيات</div>
+      كيان <code class="ltr">LIVRE</code> يحتوي على: <code class="ltr">code_livre</code> (10 بايت)، <code class="ltr">titre</code> (50 بايت)، <code class="ltr">prix</code> (4 بايت). احسب حجم <strong>1000 كتاب</strong> بالبايت ثم بالكيلوبايت (<code class="ltr">Ko</code>).
+      <div class="sol">
+        <strong class="sol-lbl">الحل:</strong><br>
+        حجم السجل الواحد: <code class="ltr">10 + 50 + 4 = 64 octets</code>.<br>
+        حجم 1000 سجل: <code class="ltr">64 × 1000 = 64 000 octets</code>.<br>
+        بالكيلوبايت: <code class="ltr">64 000 ÷ 1024 = 62.5 Ko</code>.
+      </div>
+    </div>
+
+    <div class="exo-card">
+      <div class="exo-title">التمرين 4: تنقية قاموس المعطيات</div>
+      من بين الخصائص التالية: <code class="ltr">nom</code>، <code class="ltr">date_naissance</code>، <code class="ltr">age</code>، <code class="ltr">prix_ht</code>، <code class="ltr">montant_ttc</code>. أيهما يجب حذفهما من قاموس المعطيات؟
+      <div class="sol">
+        <strong class="sol-lbl">الحل:</strong><br>
+        يجب حذف <code class="ltr">age</code> (محسوب من <code class="ltr">date_naissance</code>) و <code class="ltr">montant_ttc</code> (محسوب من <code class="ltr">prix_ht</code> ونسبة الضريبة).
+      </div>
+    </div>
+
+    <div class="exo-card bonus">
+      <div class="exo-title">تمرين إضافي (صحيح أم خطأ؟)</div>
+      أجب بـ <strong>صحيح</strong> أو <strong>خطأ</strong> مع التعليل:
+      <ol style="margin:6px 20px 0 0;">
+        <li>يمكن أن يتكرر المعرّف (Identifiant) بين سجلين في نفس الكيان.</li>
+        <li>العلاقة تُـمثَّل في نموذج كيان – علاقة بشكل بيضوي (Ellipse).</li>
+        <li>من أهداف قاعدة المعطيات زيادة تكرار المعطيات.</li>
+      </ol>
+      <div class="sol">
+        <strong class="sol-lbl">الحل:</strong><br>
+        1. <strong>خطأ:</strong> المعرّف وحيد ولا يتكرر أبداً.<br>
+        2. <strong>صحيح:</strong> الكيان مستطيل والعلاقة شكل بيضوي.<br>
+        3. <strong>خطأ:</strong> الهدف هو <strong>تجنب</strong> التكرار (Redondance).
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    درس تعليمي متكامل • نمذجة المعطيات حسب نموذج كيان – علاقة • صفحة جاهزة للطباعة أو الحفظ بصيغة PDF.
+  </footer>
+
+</div>
+</body>
+</html>
