@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Animé : fonctions, GROUP BY, HAVING</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
+main { max-width: 1200px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; grid-template-columns: minmax(0,5fr) minmax(0,6fr); align-items: start; }
+.panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; min-width: 0; overflow-x: auto; }
+.top { grid-column: 1 / -1; position: sticky; top: 0; z-index: 5; box-shadow: 0 8px 20px rgba(0,0,0,.45); }
+h1 { font-size: 20px; margin: 0 0 8px; }
+h3 { color: #38bdf8; font-size: 14px; margin: 14px 0 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+select, input { font: inherit; background: #273449; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 8px 12px; }
+input { width: 90px; }
+#sql { display: block; white-space: pre-wrap; background: #0b1120; border-radius: 8px; padding: 12px; font: 15px Consolas, monospace; }
+.help { background: #0b1120; border-left: 3px solid #38bdf8; border-radius: 6px; padding: 10px 12px; font-size: 14px; line-height: 1.5; margin-top: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { color: #38bdf8; background: #273449; text-align: left; padding: 8px; }
+td { padding: 8px; border-bottom: 1px solid #334155; }
+tbody tr { animation: in .4s ease both; }
+tr.out td { opacity: .3; text-decoration: line-through; }
+.null { color: #fbbf24; font-style: italic; }
+@keyframes in { from { opacity: 0; transform: translateX(-12px); } }
+@media (max-width: 800px) { main { grid-template-columns: minmax(0,1fr); } .top { position: static; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="panel top">
+    <h1>🎓 SQL Animé : COUNT, SUM, AVG, MIN, MAX, GROUP BY, HAVING</h1>
+    <code id="sql"></code>
+  </section>
+
+  <section class="panel">
+    <h3>Fonction</h3>
+    <div class="row">
+      <select id="fn"><option>COUNT</option><option>SUM</option><option>AVG</option><option>MIN</option><option>MAX</option></select>
+      <select id="col"><option>*</option><option selected>note</option><option>age</option></select>
+    </div>
+    <h3>WHERE (filtre les lignes, avant le groupement)</h3>
+    <div class="row"><span>age &gt;=</span><input type="number" id="where" placeholder="aucun"></div>
+    <h3>GROUP BY</h3>
+    <select id="group"><option value="">aucun</option><option selected>ville</option></select>
+    <h3>HAVING (filtre les groupes, après le calcul)</h3>
+    <div class="row">
+      <span id="hlabel"></span>
+      <select id="hop"><option>&gt;</option><option>&gt;=</option><option>&lt;</option><option>&lt;=</option><option>=</option></select>
+      <input type="number" id="having" placeholder="aucun">
+    </div>
+    <div class="help" id="help"></div>
+  </section>
+
+  <div style="display:grid;gap:16px;min-width:0">
+    <section class="panel"><h3 style="margin-top:0">1. Les lignes, rangées par groupe</h3><table id="data"></table></section>
+    <section class="panel"><h3 style="margin-top:0">2. Résultat : une ligne par groupe</h3><table id="result"></table></section>
+  </div>
+</main>
+
+<script>
+const DATA = [
+  ["Alice","Paris",22,15], ["Bob","Lyon",31,12], ["Chloé","Paris",27,18], ["David","Marseille",19,9],
+  ["Emma","Lyon",24,14], ["Farid","Paris",35,16], ["Grace","Marseille",28,11], ["Hugo","Lyon",21,null]
+].map(([nom,ville,age,note]) => ({ nom, ville, age, note }));
+const HELP = {
+  COUNT: "<b>COUNT(*)</b> compte toutes les lignes. <b>COUNT(note)</b> ignore les NULL (regardez Hugo).",
+  SUM: "<b>SUM</b> additionne les valeurs. Les NULL sont ignorés.",
+  AVG: "<b>AVG</b> = somme ÷ nombre de valeurs non NULL. Hugo ne compte pas pour un zéro.",
+  MIN: "<b>MIN</b> donne la plus petite valeur.",
+  MAX: "<b>MAX</b> donne la plus grande valeur."
+};
+const COLORS = { Paris: "rgba(56,189,248,.22)", Lyon: "rgba(22,163,74,.28)", Marseille: "rgba(139,92,246,.3)", "": "rgba(148,163,184,.18)" };
+const $ = id => document.getElementById(id);
+const fmt = v => v === null ? "NULL" : String(Math.round(v * 100) / 100);
+
+function compute(fn, col, rows) {
+  if (col === "*") return { value: rows.length, detail: `${rows.length} ligne(s)` };
+  const v = rows.map(r => r[col]).filter(x => x !== null);
+  const sum = v.reduce((a,b) => a + b, 0);
+  if (fn === "COUNT") return { value: v.length, detail: `${v.length} valeur(s) non NULL` };
+  if (!v.length) return { value: null, detail: "aucune valeur" };
+  if (fn === "SUM") return { value: sum, detail: v.join(" + ") };
+  if (fn === "AVG") return { value: sum / v.length, detail: `(${v.join(" + ")}) ÷ ${v.length}` };
+  return { value: Math[fn.toLowerCase()](...v), detail: `${fn === "MIN" ? "plus petit" : "plus grand"} de ${v.join(", ")}` };
+}
+
+function row(table, cells, tag = "td") {
+  const tr = (tag === "th" ? table.createTHead() : table.tBodies[0] || table.createTBody()).insertRow();
+  cells.forEach(v => {
+    const c = tr.appendChild(document.createElement(tag));
+    c.textContent = v ?? "NULL";
+    if (v === null) c.className = "null";
+  });
+  return tr;
+}
+
+function render() {
+  const fn = $("fn").value;
+  // * n'est permis qu'avec COUNT
+  $("col").options[0].disabled = fn !== "COUNT";
+  if (fn !== "COUNT" && $("col").value === "*") $("col").value = "note";
+
+  const col = $("col").value, group = $("group").value;
+  const min = $("where").value, h = $("having").value, op = $("hop").value;
+  const expr = `${fn}(${col})`;
+  $("hlabel").textContent = expr;
+  $("help").innerHTML = HELP[fn] + "<br><br><b>WHERE</b> choisit les lignes ; <b>HAVING</b> choisit les groupes.";
+  // HAVING n'est proposé ici qu'avec GROUP BY
+  $("having").disabled = $("hop").disabled = !group;
+
+  $("sql").textContent = `SELECT ${group ? group + ", " : ""}${expr}\nFROM stagiaires`
+    + (min !== "" ? `\nWHERE age >= ${min}` : "")
+    + (group ? `\nGROUP BY ${group}` : "")
+    + (group && h !== "" ? `\nHAVING ${expr} ${op} ${h}` : "") + ";";
+
+  const keep = r => min === "" || r.age >= Number(min);
+  const keys = group ? [...new Set(DATA.map(r => r[group]))] : [""];
+
+  $("data").innerHTML = $("result").innerHTML = "";
+  row($("data"), ["nom","ville","age","note"], "th");
+  row($("result"), [...(group ? [group] : []), expr, "calcul"], "th");
+
+  let delay = 0;
+  keys.forEach(k => {
+    const all = DATA.filter(r => !group || r[group] === k);
+    all.forEach(r => {
+      const tr = row($("data"), [r.nom, r.ville, r.age, r.note]);
+      tr.style.background = COLORS[k];
+      tr.style.animationDelay = `${delay++ * 70}ms`;
+      if (!keep(r)) tr.className = "out";
+    });
+    const rows = all.filter(keep);
+    if (group && !rows.length) return;   // un groupe vide n'existe pas
+    const { value, detail } = compute(fn, col, rows);
+    const tests = { ">": (a,b) => a > b, ">=": (a,b) => a >= b, "<": (a,b) => a < b, "<=": (a,b) => a <= b, "=": (a,b) => a === b };
+    const ok = !group || h === "" || (value !== null && tests[op](value, Number(h)));
+    const tr = row($("result"), [...(group ? [k] : []), value === null ? null : fmt(value), detail]);
+    tr.style.background = COLORS[k];
+    tr.style.animationDelay = `${600 + keys.indexOf(k) * 300}ms`;
+    if (!ok) tr.className = "out";
+  });
+}
+
+document.addEventListener("input", render);
+render();
+</script>
+</body>
+</html>

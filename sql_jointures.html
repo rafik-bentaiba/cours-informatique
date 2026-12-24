@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Animé : les jointures</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; }
+.panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; min-width: 0; overflow-x: auto; }
+.wide { grid-column: 1 / -1; }
+h1 { font-size: 20px; margin: 0 0 12px; }
+h2 { font-size: 15px; color: #38bdf8; margin: 0 0 10px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; background: #273449; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+button.on { background: #38bdf8; color: #0f172a; font-weight: 700; }
+#sql { display: block; white-space: pre-wrap; background: #0b1120; border-radius: 8px; padding: 14px; margin-top: 12px; font: 15px Consolas, monospace; }
+.explain { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 12px; line-height: 1.5; }
+.explain p { flex: 1 1 260px; margin: 0; }
+circle { stroke: #e2e8f0; stroke-width: 2; fill: none; }
+.zone { fill: #16a34a; opacity: 0; transition: opacity .4s; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { color: #38bdf8; background: #273449; text-align: left; padding: 8px; }
+td { padding: 8px; border-bottom: 1px solid #334155; transition: background .3s, opacity .3s; }
+tr.now td { background: #ca8a04; }
+tr.match td { background: rgba(22,163,74,.35); }
+tr.alone td { background: rgba(245,158,11,.3); }
+tr.out td { opacity: .3; }
+.null { color: #fbbf24; font-style: italic; }
+#result tr { animation: in .35s ease; }
+@keyframes in { from { opacity: 0; transform: translateY(-8px); } }
+@media (max-width: 700px) { main { grid-template-columns: minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <section class="panel wide">
+    <h1>🎓 SQL Animé : les jointures</h1>
+    <div class="tabs" id="tabs"></div>
+    <code id="sql"></code>
+    <div class="explain">
+      <svg width="190" height="110" viewBox="0 0 190 110" role="img" aria-label="Schéma de la jointure">
+        <defs><clipPath id="clipA"><circle cx="70" cy="55" r="50"/></clipPath></defs>
+        <path id="zA" class="zone" d="M95 11.7 A50 50 0 1 0 95 98.3 A50 50 0 0 1 95 11.7Z"/>
+        <path id="zB" class="zone" d="M95 11.7 A50 50 0 1 1 95 98.3 A50 50 0 0 0 95 11.7Z"/>
+        <circle id="zAB" class="zone" cx="120" cy="55" r="50" clip-path="url(#clipA)" style="stroke:none"/>
+        <circle cx="70" cy="55" r="50"/><circle cx="120" cy="55" r="50"/>
+        <text x="42" y="60" fill="#e2e8f0">A</text><text x="140" y="60" fill="#e2e8f0">B</text>
+      </svg>
+      <p id="text"></p>
+    </div>
+    <p style="margin:12px 0 0"><button id="replay">▶ Rejouer l'animation</button></p>
+  </section>
+
+  <section class="panel"><h2>A : stagiaires (table de gauche)</h2><table id="A"></table></section>
+  <section class="panel"><h2>B : formations (table de droite)</h2><table id="B"></table></section>
+  <section class="panel wide"><h2 id="count">Résultat</h2><table id="result"></table></section>
+</main>
+
+<script>
+const A = [
+  { id: 1, nom: "Alice", formation_id: 10 },
+  { id: 2, nom: "Bob",   formation_id: 20 },
+  { id: 3, nom: "Chloé", formation_id: 10 },
+  { id: 4, nom: "David", formation_id: null },
+  { id: 5, nom: "Emma",  formation_id: null }
+];
+const B = [
+  { id: 10, titre: "Développement web" },
+  { id: 20, titre: "Bases de données" },
+  { id: 30, titre: "Réseaux" }
+];
+const TYPES = {
+  "JOIN":       { left: false, right: false, text: "<b>JOIN</b> tout seul veut dire <b>INNER JOIN</b> : les deux écritures donnent le même résultat." },
+  "INNER JOIN": { left: false, right: false, text: "<b>INNER JOIN</b> : seulement les lignes qui ont une correspondance <b>des deux côtés</b>." },
+  "LEFT JOIN":  { left: true,  right: false, text: "<b>LEFT JOIN</b> : <b>tous les stagiaires</b>, même sans formation. Les colonnes de B sont alors NULL." },
+  "RIGHT JOIN": { left: false, right: true,  text: "<b>RIGHT JOIN</b> : <b>toutes les formations</b>, même sans stagiaire. Les colonnes de A sont alors NULL." },
+  "FULL JOIN":  { left: true,  right: true,  text: "<b>FULL JOIN</b> : <b>tout</b> des deux côtés. Attention : MySQL ne le connaît pas. On y écrit un LEFT JOIN <b>UNION</b> un RIGHT JOIN." }
+};
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let type = "JOIN", run = 0;
+
+function addRow(table, values, tag = "td") {
+  const tr = table.insertRow();
+  values.forEach(v => {
+    const c = tr.appendChild(document.createElement(tag));
+    c.textContent = v ?? "NULL";
+    if (v === null) c.className = "null";
+  });
+  return tr;
+}
+
+function source(table, rows, cols) {
+  table.innerHTML = "";
+  addRow(table, cols, "th");
+  return rows.map(r => addRow(table, cols.map(c => r[c])));
+}
+
+async function play() {
+  const me = ++run;           // un nouveau clic annule l'animation en cours
+  const t = TYPES[type];
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.textContent === type));
+  $("sql").textContent = `SELECT s.nom, f.titre\nFROM stagiaires s\n${type} formations f\n  ON s.formation_id = f.id;`;
+  $("text").innerHTML = t.text;
+  $("zAB").style.opacity = 1;
+  $("zA").style.opacity = t.left ? 1 : 0;
+  $("zB").style.opacity = t.right ? 1 : 0;
+
+  const trA = source($("A"), A, ["id", "nom", "formation_id"]);
+  const trB = source($("B"), B, ["id", "titre"]);
+  const res = $("result");
+  res.innerHTML = "";
+  addRow(res, ["s.nom", "f.titre"], "th");
+  let n = 0;
+  const usedB = new Set();
+  const add = (nom, titre) => { addRow(res, [nom, titre]); $("count").textContent = `Résultat : ${++n} ligne(s)`; };
+  $("count").textContent = "Résultat : 0 ligne(s)";
+
+  // 1. on parcourt la table de gauche
+  for (let i = 0; i < A.length; i++) {
+    const j = B.findIndex(f => f.id === A[i].formation_id);
+    trA[i].className = "now";
+    if (j >= 0) trB[j].classList.add("now");
+    await sleep(700);
+    if (me !== run) return;
+    if (j >= 0) {
+      usedB.add(j);
+      add(A[i].nom, B[j].titre);
+      trA[i].className = trB[j].className = "match";
+    } else if (t.left) {
+      add(A[i].nom, null);
+      trA[i].className = "alone";
+    } else {
+      trA[i].className = "out";
+    }
+  }
+  // 2. formations sans stagiaire
+  for (let j = 0; j < B.length; j++) {
+    if (usedB.has(j)) continue;
+    trB[j].className = "now";
+    await sleep(700);
+    if (me !== run) return;
+    if (t.right) add(null, B[j].titre);
+    trB[j].className = t.right ? "alone" : "out";
+  }
+}
+
+Object.keys(TYPES).forEach(name => {
+  const b = $("tabs").appendChild(document.createElement("button"));
+  b.textContent = name;
+  b.onclick = () => { type = name; play(); };
+});
+$("replay").onclick = play;
+play();
+</script>
+</body>
+</html>
