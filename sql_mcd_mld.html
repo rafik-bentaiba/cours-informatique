@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Du MCD au MLD</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
+main { max-width: 1050px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+.panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; min-width: 0; overflow-x: auto; }
+h1 { font-size: 20px; margin: 0 0 12px; }
+h2 { font-size: 15px; color: #38bdf8; margin: 0 0 12px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button { font: inherit; background: #273449; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+button.on { background: #38bdf8; color: #0f172a; font-weight: 700; }
+button:disabled { opacity: .4; cursor: default; }
+#explain { line-height: 1.6; margin: 12px 0 0; }
+.diagram { display: flex; align-items: center; justify-content: center; min-width: 620px; }
+.entity, .assoc { border: 2px solid #38bdf8; background: #0b1120; min-width: 160px; text-align: center; }
+.entity { border-radius: 8px; }
+.assoc { border-color: #c084fc; border-radius: 40px; min-width: 130px; padding: 8px 14px; }
+.entity b, .assoc b { display: block; padding: 6px; border-bottom: 1px solid #334155; }
+.entity div { padding: 3px 12px; }
+.link { flex: 1; max-width: 140px; border-top: 2px solid #94a3b8; text-align: center; color: #fbbf24; font-weight: 700; position: relative; top: -10px; height: 2px; }
+.link span { position: relative; top: -28px; }
+.tables { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+table { border-collapse: collapse; font-size: 14px; flex: 1 1 240px; }
+caption { font-weight: 700; padding: 6px; color: #38bdf8; }
+th { background: #273449; text-align: left; padding: 8px; }
+td { padding: 8px; border-bottom: 1px solid #334155; }
+.pk { text-decoration: underline; text-underline-offset: 3px; color: #fde047; }
+.fk { color: #f472b6; }
+td.fk { cursor: pointer; }
+tr.hit td { background: rgba(22,163,74,.45); }
+pre { background: #0b1120; border-radius: 8px; padding: 14px; font: 14px Consolas, monospace; white-space: pre-wrap; margin: 0; line-height: 1.8; }
+.new { animation: in .6s ease both; }
+@keyframes in { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+</style>
+</head>
+<body>
+<main>
+  <section class="panel">
+    <h1>🎓 Du MCD au MLD : PK, FK, 1:N et M:N</h1>
+    <div class="bar">
+      <button data-case="one">Relation 1:N</button>
+      <button data-case="many">Relation M:N</button>
+    </div>
+    <div class="bar" style="margin-top:12px">
+      <button id="prev">◀ Précédent</button><span id="step"></span><button id="next">Suivant ▶</button>
+    </div>
+    <p id="explain"></p>
+  </section>
+  <section class="panel"><h2>MCD (Modèle Conceptuel de Données)</h2><div class="diagram" id="mcd"></div></section>
+  <section class="panel" id="mldBox"><h2>MLD (Modèle Logique de Données)</h2><pre id="mld"></pre></section>
+  <section class="panel" id="dataBox"><h2>Tables remplies (cliquez sur une valeur FK rose)</h2><div class="tables" id="tables"></div></section>
+  <section class="panel" id="sqlBox"><h2>SQL</h2><pre id="sql"></pre></section>
+</main>
+
+<script>
+const pk = s => `<span class="pk">${s}</span>`;
+const fk = s => `<span class="fk">#${s}</span>`;
+const CASES = {
+  one: {
+    entities: [["STAGIAIRE", ["id_stagiaire","nom"]], ["FORMATION", ["id_formation","titre"]]],
+    assoc: ["SUIVRE", []], cards: ["1,1","0,N"],
+    steps: [
+      "<b>Le MCD</b> décrit le monde réel. Un stagiaire suit <b>une seule</b> formation (1,1). Une formation est suivie par <b>zéro ou plusieurs</b> stagiaires (0,N). C'est une relation <b>1:N</b>.",
+      "<b>Règle 1 :</b> chaque entité devient une table. Son identifiant devient la <b>clé primaire (PK)</b>, soulignée : unique et jamais NULL.",
+      "<b>Règle 2 (1:N) :</b> pas de nouvelle table. La PK du côté « N » (formation) migre dans la table du côté « 1,1 » (stagiaire). Elle devient une <b>clé étrangère (FK)</b>, notée #.",
+      "La FK <b>référence</b> une PK existante. La même formation peut apparaître plusieurs fois dans la table stagiaire.",
+      "En SQL, on crée d'abord la table <b>référencée</b> (formation), puis celle qui contient la FK."
+    ],
+    mld: [
+      [`STAGIAIRE (${pk("id_stagiaire")}, nom)`, `FORMATION (${pk("id_formation")}, titre)`],
+      [`STAGIAIRE (${pk("id_stagiaire")}, nom, ${fk("id_formation")})`, `FORMATION (${pk("id_formation")}, titre)`]
+    ],
+    tables: [
+      ["stagiaire", ["id_stagiaire:pk","nom","id_formation:fk:formation"], [[1,"Alice",10],[2,"Bob",20],[3,"Chloé",10]]],
+      ["formation", ["id_formation:pk","titre"], [[10,"Web"],[20,"Réseaux"]]]
+    ],
+    sql: `CREATE TABLE formation (
+  id_formation INT PRIMARY KEY,
+  titre VARCHAR(100) NOT NULL
+);
+CREATE TABLE stagiaire (
+  id_stagiaire INT PRIMARY KEY,
+  nom VARCHAR(50) NOT NULL,
+  id_formation INT NOT NULL,
+  FOREIGN KEY (id_formation) REFERENCES formation(id_formation)
+);`
+  },
+  many: {
+    entities: [["STAGIAIRE", ["id_stagiaire","nom"]], ["MODULE", ["id_module","titre"]]],
+    assoc: ["ÉTUDIER", ["note"]], cards: ["0,N","0,N"],
+    steps: [
+      "<b>Le MCD :</b> un stagiaire étudie <b>plusieurs</b> modules et un module est étudié par <b>plusieurs</b> stagiaires : relation <b>M:N</b>. La note appartient à l'<b>association</b>, pas à une entité.",
+      "<b>Règle 1 :</b> chaque entité devient une table avec sa <b>clé primaire (PK)</b>.",
+      "<b>Règle 3 (M:N) :</b> l'association devient une <b>nouvelle table</b>. Elle contient les deux PK comme <b>FK</b>. Ensemble, elles forment sa PK <b>composée</b>. La note y est aussi placée.",
+      "Chaque ligne de la table « etudier » relie <b>un</b> stagiaire à <b>un</b> module. Le même couple ne peut pas être répété.",
+      "En SQL, les deux tables référencées sont créées avant la table de liaison."
+    ],
+    mld: [
+      [`STAGIAIRE (${pk("id_stagiaire")}, nom)`, `MODULE (${pk("id_module")}, titre)`],
+      [`STAGIAIRE (${pk("id_stagiaire")}, nom)`, `MODULE (${pk("id_module")}, titre)`,
+       `ETUDIER (${pk(fk("id_stagiaire"))}, ${pk(fk("id_module"))}, note)`]
+    ],
+    tables: [
+      ["stagiaire", ["id_stagiaire:pk","nom"], [[1,"Alice"],[2,"Bob"]]],
+      ["etudier", ["id_stagiaire:fk:stagiaire","id_module:fk:module","note"], [[1,100,15],[1,200,17],[2,100,12]]],
+      ["module", ["id_module:pk","titre"], [[100,"SQL"],[200,"C++"]]]
+    ],
+    sql: `CREATE TABLE stagiaire (
+  id_stagiaire INT PRIMARY KEY,
+  nom VARCHAR(50) NOT NULL
+);
+CREATE TABLE module (
+  id_module INT PRIMARY KEY,
+  titre VARCHAR(100) NOT NULL
+);
+CREATE TABLE etudier (
+  id_stagiaire INT,
+  id_module INT,
+  note DECIMAL(4,2),
+  PRIMARY KEY (id_stagiaire, id_module),
+  FOREIGN KEY (id_stagiaire) REFERENCES stagiaire(id_stagiaire),
+  FOREIGN KEY (id_module) REFERENCES module(id_module)
+);`
+  }
+};
+const $ = id => document.getElementById(id);
+let key = "one", step = 0;
+
+function drawMCD(c) {
+  const box = ([n, attrs]) => `<div class="entity"><b>${n}</b>${attrs.map((a,i) => `<div>${i ? a : pk(a)}</div>`).join("")}</div>`;
+  const link = card => `<div class="link"><span>${card}</span></div>`;
+  $("mcd").innerHTML = box(c.entities[0]) + link(c.cards[0])
+    + `<div class="assoc"><b>${c.assoc[0]}</b>${c.assoc[1].join(", ")}</div>`
+    + link(c.cards[1]) + box(c.entities[1]);
+}
+
+function drawTables(c) {
+  $("tables").innerHTML = "";
+  c.tables.forEach(([name, cols, rows]) => {
+    const t = $("tables").appendChild(document.createElement("table"));
+    t.dataset.name = name;
+    t.createCaption().textContent = name;
+    const head = t.insertRow();
+    const meta = cols.map(s => s.split(":"));
+    meta.forEach(([col, type]) => {
+      const th = head.appendChild(document.createElement("th"));
+      th.innerHTML = type === "pk" ? pk(col) : type === "fk" ? fk(col) : col;
+    });
+    rows.forEach(r => {
+      const tr = t.insertRow();
+      r.forEach((v, i) => {
+        const td = tr.insertCell();
+        td.textContent = v;
+        if (meta[i][1] === "pk") { td.className = "pk"; tr.dataset.pk = v; }
+        if (meta[i][1] === "fk") {
+          td.className = "fk";
+          td.onclick = () => {
+            document.querySelectorAll("tr.hit").forEach(x => x.classList.remove("hit"));
+            tr.classList.add("hit");
+            document.querySelector(`table[data-name="${meta[i][2]}"] tr[data-pk="${v}"]`).classList.add("hit");
+          };
+        }
+      });
+    });
+  });
+}
+
+function show(id, visible) {
+  const el = $(id), was = el.style.display !== "none";
+  el.style.display = visible ? "" : "none";
+  el.classList.toggle("new", visible && !was);
+}
+
+function render() {
+  const c = CASES[key];
+  document.querySelectorAll("[data-case]").forEach(b => b.classList.toggle("on", b.dataset.case === key));
+  $("step").textContent = `Étape ${step + 1} / ${c.steps.length}`;
+  $("prev").disabled = step === 0;
+  $("next").disabled = step === c.steps.length - 1;
+  $("explain").innerHTML = c.steps[step];
+  show("mldBox", step >= 1);
+  show("dataBox", step >= 3);
+  show("sqlBox", step >= 4);
+  if (step >= 1) $("mld").innerHTML = c.mld[step >= 2 ? 1 : 0].map(l => `<div class="new">${l}</div>`).join("");
+}
+
+function load(k) {
+  key = k; step = 0;
+  drawMCD(CASES[k]);
+  drawTables(CASES[k]);
+  $("sql").textContent = CASES[k].sql;
+  render();
+}
+
+document.querySelectorAll("[data-case]").forEach(b => b.onclick = () => load(b.dataset.case));
+$("prev").onclick = () => { step--; render(); };
+$("next").onclick = () => { step++; render(); };
+load("one");
+</script>
+</body>
+</html>
