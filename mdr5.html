@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>النمذجة العلائقية — MCD / MLD / MPD</title>
+<style>
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    line-height: 1.75;
+    color: #1f2937;
+    background: #f4f7fb;
+    direction: rtl;
+    font-size: 15px;
+  }
+
+  /* ================== زر الطباعة ================== */
+  .print-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 9999;
+    background: #1f4e8c;
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(31, 78, 140, 0.35);
+    transition: background .2s ease, transform .2s ease;
+  }
+  .print-btn:hover { background: #163a6b; transform: translateY(-2px); }
+  .print-btn:active { transform: translateY(0); }
+
+  /* ================== HERO ================== */
+  .hero {
+    background: linear-gradient(120deg, #1f4e8c, #2563eb, #6366f1, #1f4e8c);
+    background-size: 200% 200%;
+    color: #fff;
+    padding: 56px 24px 44px;
+    text-align: center;
+    animation: fadeInUp .8s ease both, heroShift 9s ease-in-out infinite;
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: 34px;
+    letter-spacing: .5px;
+  }
+  .hero .subtitle {
+    margin: 0 0 22px;
+    font-size: 17px;
+    opacity: .95;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .chip {
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    backdrop-filter: blur(4px);
+  }
+
+  /* ================== TOC ================== */
+  .toc {
+    max-width: 920px;
+    margin: 26px auto;
+    background: #fff;
+    padding: 22px 28px;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+    animation: fadeInUp .8s ease .15s both;
+  }
+  .toc h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    color: #1f4e8c;
+  }
+  .toc ol {
+    margin: 0;
+    padding-right: 24px;
+  }
+  .toc li { margin: 7px 0; }
+  .toc a {
+    color: #1f4e8c;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color .2s ease;
+  }
+  .toc a:hover { color: #2563eb; text-decoration: underline; }
+
+  /* ================== SECTIONS ================== */
+  .section {
+    max-width: 920px;
+    margin: 28px auto;
+    background: #fff;
+    padding: 28px 34px;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.07);
+    animation: fadeInUp .7s ease both;
+  }
+
+  .sec-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 22px;
+    margin: 0 0 18px;
+    color: var(--c);
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .sec-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--c);
+    color: #fff;
+    font-weight: 700;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,.15);
+  }
+
+  /* ألوان الأقسام */
+  .sec-blue   { --c: #2563eb; }
+  .sec-green  { --c: #16a34a; }
+  .sec-orange { --c: #ea580c; }
+  .sec-purple { --c: #9333ea; }
+  .sec-red    { --c: #dc2626; }
+  .sec-teal   { --c: #0d9488; }
+  .sec-pink   { --c: #db2777; }
+  .sec-slate  { --c: #475569; }
+
+  h3 {
+    font-size: 18px;
+    color: #1f2937;
+    border-right: 5px solid var(--c, #1f4e8c);
+    padding-right: 12px;
+    margin: 24px 0 10px;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  h4 {
+    margin: 16px 0 8px;
+    font-size: 15px;
+    color: var(--c, #1f4e8c);
+  }
+
+  p { margin: 8px 0; }
+
+  ul, ol { padding-right: 22px; margin: 8px 0; }
+  li { margin: 4px 0; }
+
+  /* ================== TABLES ================== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px auto;
+    font-size: 14px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    background: #fff;
+  }
+  th, td {
+    border: 1px solid #d1d5db;
+    padding: 8px 10px;
+    text-align: center;
+    vertical-align: middle;
+  }
+  th {
+    background: var(--c, #1f4e8c);
+    color: #fff;
+    font-weight: 600;
+  }
+  tbody tr:nth-child(even) { background: #f1f5fb; }
+
+  /* ================== BOÎTES ================== */
+  .box, .warn, .ok {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin: 12px 0;
+    border-right: 5px solid;
+    font-size: 14px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .box  { background: #eaf2fb; border-color: #2563eb; }
+  .warn { background: #fef3c7; border-color: #d97706; }
+  .ok   { background: #dcfce7; border-color: #16a34a; }
+  .box strong, .warn strong, .ok strong { display: inline-block; margin-left: 4px; }
+
+  /* ================== CODE ================== */
+  pre, code.ltr, .ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    text-align: left;
+    font-family: "Consolas", "Monaco", "Courier New", monospace;
+  }
+  pre {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-right: 5px solid #38bdf8;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.55;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  code.ltr {
+    background: #eef2ff;
+    color: #1e3a8a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+
+  /* ================== SVG ================== */
+  .svg-wrap {
+    margin: 20px auto;
+    text-align: center;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .svg-wrap svg {
+    max-width: 640px;
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  /* ================== EXERCICES ================== */
+  .exo-card {
+    border: 2px solid #2563eb;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    background: #f8fafc;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .exo-card h4 {
+    margin: 0 0 8px;
+    color: #1f4e8c;
+    font-size: 15px;
+  }
+  .sol {
+    background: #dcfce7;
+    border-right: 4px solid #16a34a;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .sol strong { color: #166534; }
+
+  .bonus {
+    border-color: #db2777;
+    background: #fdf2f8;
+  }
+  .bonus h4 { color: #9d174d; }
+
+  /* ================== FOOTER ================== */
+  footer {
+    max-width: 920px;
+    margin: 24px auto 40px;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    padding: 12px;
+    border-top: 1px dashed #cbd5e1;
+  }
+
+  /* ================== ANIMATIONS ================== */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -40; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .35; }
+  }
+  @keyframes ringExpand {
+    0%   { transform: scale(.4); opacity: .85; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+  @keyframes shimmer {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .flow-line {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.1s linear infinite;
+    fill: none;
+  }
+  .flow-line.slow { animation-duration: 2.2s; }
+  .flow-line.fast { animation-duration: .6s; }
+
+  .pulse-dot {
+    animation: pulseDot 1.3s ease-in-out infinite;
+  }
+  .ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ringExpand 2.2s ease-out infinite;
+  }
+  .float-y {
+    animation: floatY 3.2s ease-in-out infinite;
+  }
+
+  /* ================== IMPRESSION ================== */
+  @page { margin: 1.4cm; }
+
+  @media print {
+    .print-btn { display: none !important; }
+
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    body {
+      font-size: 12px;
+      background: #fff;
+      line-height: 1.6;
+    }
+
+    .hero {
+      background: #1f4e8c !important;
+      padding: 26px 18px;
+      animation: none !important;
+    }
+    .hero h1 { font-size: 26px; }
+    .hero .subtitle { font-size: 14px; }
+    .chip { font-size: 11px; padding: 4px 10px; }
+
+    .section, .toc {
+      box-shadow: none;
+      border: 1px solid #e2e8f0;
+      margin: 14px auto;
+      padding: 16px 20px;
+      animation: none !important;
+    }
+
+    table { font-size: 11px; }
+    th, td { padding: 5px 7px; }
+
+    pre { font-size: 11px; padding: 10px 12px; }
+    code.ltr { font-size: 11px; }
+
+    .box, .warn, .ok, .exo-card, .sol {
+      font-size: 11.5px;
+      padding: 8px 12px;
+    }
+
+    .sec-title { font-size: 18px; }
+    .sec-badge { width: 32px; height: 32px; font-size: 15px; }
+    h3 { font-size: 15px; }
+
+    .svg-caption { font-size: 11px; }
+
+    h2, h3, h4 { page-break-after: avoid; break-after: avoid; }
+
+    table, pre, .box, .warn, .ok, .exo-card, .sol,
+    .toc, .svg-wrap, .svg-wrap svg {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    th, .sec-badge, .hero, pre,
+    .box, .warn, .ok, svg, .chip,
+    .exo-card, .sol {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .flow-line, .pulse-dot, .ring, .float-y {
+      animation: none !important;
+      opacity: 1 !important;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 620px) {
+    body { font-size: 14px; }
+    .hero { padding: 40px 16px 32px; }
+    .hero h1 { font-size: 24px; }
+    .section, .toc { padding: 18px 16px; margin: 16px 10px; }
+    .sec-title { font-size: 18px; }
+    .sec-badge { width: 34px; height: 34px; font-size: 16px; }
+    th, td { padding: 6px 6px; font-size: 12px; }
+    .print-btn { padding: 8px 12px; font-size: 12px; top: 10px; left: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<!-- ================== HERO ================== -->
+<header class="hero">
+  <h1>النمذجة العلائقية</h1>
+  <p class="subtitle">MCD / MLD / MPD — من المفهوم إلى الفيزيائي خطوة بخطوة</p>
+  <div class="chips">
+    <span class="chip">MCD</span>
+    <span class="chip">MLD</span>
+    <span class="chip">MPD</span>
+    <span class="chip">Merise</span>
+    <span class="chip">SQL</span>
+    <span class="chip">Clé primaire / étrangère</span>
+    <span class="chip">Cardinalité</span>
+  </div>
+</header>
+
+<!-- ================== TOC ================== -->
+<nav class="toc">
+  <h2>📑 جدول المحتويات</h2>
+  <ol>
+    <li><a href="#s1">قواعد أساسية ومصطلحات النمذجة</a></li>
+    <li><a href="#s2">النموذج المفهومي للبيانات — MCD</a></li>
+    <li><a href="#s3">النموذج المنطقي للبيانات — MLD</a></li>
+    <li><a href="#s4">النموذج الفيزيائي للبيانات — MPD</a></li>
+    <li><a href="#s5">جدول المقارنة بين MCD و MLD و MPD</a></li>
+    <li><a href="#s6">الأخطاء الشائعة</a></li>
+    <li><a href="#s7">جدول المراجعة النهائي</a></li>
+    <li><a href="#s8">تمارين محلولة</a></li>
+  </ol>
+</nav>
+
+<!-- ================== SECTION 1 ================== -->
+<section class="section sec-blue" id="s1">
+  <h2 class="sec-title"><span class="sec-badge">1</span> قواعد أساسية ومصطلحات النمذجة</h2>
+
+  <p>
+    النمذجة العلائقية هي عملية تحويل <strong>واقع معيّن</strong> (مثل تسيير طلبة،
+    متجر، مكتبة...) إلى <strong>قاعدة بيانات</strong> يمكن تخزينها واستغلالها.
+    تمر هذه العملية عبر ثلاث مراحل أساسية:
+  </p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 210" role="img" aria-label="مخطط تدفق النمذجة من MCD إلى MLD ثم MPD">
+      <defs>
+        <marker id="arr1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L9,3 z" fill="#2563eb"/>
+        </marker>
+        <marker id="arr2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L9,3 z" fill="#9333ea"/>
+        </marker>
+      </defs>
+
+      <!-- MCD -->
+      <rect x="40" y="55" width="140" height="90" rx="14" fill="#e0f2fe" stroke="#2563eb" stroke-width="2"/>
+      <text x="110" y="88" text-anchor="middle" font-size="18" font-weight="700" fill="#1f4e8c">MCD</text>
+      <text x="110" y="110" text-anchor="middle" font-size="11" fill="#475569">Modèle Conceptuel</text>
+      <text x="110" y="126" text-anchor="middle" font-size="11" fill="#475569">النموذج المفهومي</text>
+
+      <!-- MLD -->
+      <rect x="250" y="55" width="140" height="90" rx="14" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+      <text x="320" y="88" text-anchor="middle" font-size="18" font-weight="700" fill="#6b21a8">MLD</text>
+      <text x="320" y="110" text-anchor="middle" font-size="11" fill="#475569">Modèle Logique</text>
+      <text x="320" y="126" text-anchor="middle" font-size="11" fill="#475569">النموذج المنطقي</text>
+
+      <!-- MPD -->
+      <rect x="460" y="55" width="140" height="90" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="530" y="88" text-anchor="middle" font-size="18" font-weight="700" fill="#166534">MPD</text>
+      <text x="530" y="110" text-anchor="middle" font-size="11" fill="#475569">Modèle Physique</text>
+      <text x="530" y="126" text-anchor="middle" font-size="11" fill="#475569">النموذج الفيزيائي</text>
+
+      <!-- أسهم -->
+      <line x1="180" y1="100" x2="248" y2="100" stroke="#2563eb" stroke-width="2.5"
+            class="flow-line" marker-end="url(#arr1)"/>
+      <line x1="390" y1="100" x2="458" y2="100" stroke="#9333ea" stroke-width="2.5"
+            class="flow-line slow" marker-end="url(#arr2)"/>
+
+      <!-- حزم متحركة -->
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0s" path="M180,100 L248,100"/>
+      </circle>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0.7s" path="180,100 L248,100"/>
+      </circle>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="1.3s" path="180,100 L248,100"/>
+      </circle>
+
+      <circle r="5" fill="#f59e0b">
+        <animateMotion dur="2.4s" repeatCount="indefinite" begin="0s" path="390,100 L458,100"/>
+      </circle>
+      <circle r="5" fill="#f59e0b">
+        <animateMotion dur="2.4s" repeatCount="indefinite" begin="0.8s" path="390,100 L458,100"/>
+      </circle>
+      <circle r="5" fill="#f59e0b">
+        <animateMotion dur="2.4s" repeatCount="indefinite" begin="1.6s" path="390,100 L458,100"/>
+      </circle>
+
+      <!-- نقاط حية -->
+      <circle cx="110" cy="165" r="4" fill="#16a34a" class="pulse-dot"/>
+      <circle cx="320" cy="165" r="4" fill="#16a34a" class="pulse-dot" style="animation-delay:.4s"/>
+      <circle cx="530" cy="165" r="4" fill="#16a34a" class="pulse-dot" style="animation-delay:.8s"/>
+    </svg>
+    <p class="svg-caption">شكل 1: سلسلة التحويل من MCD إلى MLD ثم MPD.</p>
+  </div>
+
+  <h3>مصطلحات أساسية</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>المصطلح</th>
+        <th>Terme (français)</th>
+        <th>التعريف المبسّط</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>كيان</td>
+        <td>Entité</td>
+        <td>شيء ملموس أو تصوري (طالب، مادة، سيارة...) له خصائص.</td>
+      </tr>
+      <tr>
+        <td>خاصية</td>
+        <td>Attribut</td>
+        <td>معلومة تصف الكيان (الاسم، تاريخ الميلاد...).</td>
+      </tr>
+      <tr>
+        <td>معرّف</td>
+        <td>Identifiant</td>
+        <td>خاصية تميّز كل نسخة من الكيان بشكل فريد.</td>
+      </tr>
+      <tr>
+        <td>علاقة</td>
+        <td>Relation / Association</td>
+        <td>رابط منطقي بين كيانين أو أكثر.</td>
+      </tr>
+      <tr>
+        <td>عددية</td>
+        <td>Cardinalité</td>
+        <td>الحد الأدنى والأقصى للمشاركة (0,1) (1,n)...</td>
+      </tr>
+      <tr>
+        <td>مفتاح أوّلي</td>
+        <td>Clé primaire (PK)</td>
+        <td>عمود يميّز كل سطر في الجدول (فريد + غير فارغ).</td>
+      </tr>
+      <tr>
+        <td>مفتاح أجنبي</td>
+        <td>Clé étrangère (FK)</td>
+        <td>عمود يشير إلى مفتاح أوّلي في جدول آخر.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    <strong>💡 تذكير:</strong> النمذجة تمر دائمًا بالترتيب:
+    <code class="ltr">MCD → MLD → MPD</code>.
+    لا يمكن القفز من المفهومي مباشرة إلى الفيزيائي.
+  </div>
+</section>
+
+<!-- ================== SECTION 2 ================== -->
+<section class="section sec-green" id="s2">
+  <h2 class="sec-title"><span class="sec-badge">2</span> النموذج المفهومي للبيانات — MCD</h2>
+
+  <h3>ما هو MCD؟</h3>
+  <p>
+    <strong>MCD</strong> (Modèle Conceptuel de Données) هو تمثيل <em>مجرّد</em>
+    للواقع، مستقل عن أي برمجية أو لغة. يعتمد على ثلاث مكوّنات:
+    <strong>الكيانات</strong> (مستطيلات)، <strong>العلاقات</strong> (معيّنات)،
+    و<strong>العدديات</strong> (بين الكيان والعلاقة).
+  </p>
+
+  <h3>قواعد الرسم</h3>
+  <ul>
+    <li>الكيان: مستطيل يحمل اسمه + قائمة خصائصه. المعرّف يُسطّر.</li>
+    <li>العلاقة: معيّن (diamant) بين الكيانين.</li>
+    <li>العددية: تُكتب قرب الكيان الذي تصفه، بصيغة <code class="ltr">(min, max)</code>.</li>
+    <li>العددية <code class="ltr">(0,n)</code> تعني: «من 0 إلى عدد غير محدود».</li>
+    <li>العددية <code class="ltr">(1,1)</code> تعني: «بالضبط واحد».</li>
+  </ul>
+
+  <h3>مثال كامل: الطلبة والوحدات</h3>
+  <p>
+    نريد نمذجة: «طالب يسجّل في وحدات، والوحدة تضمّ عدة طلبة».
+  </p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 330" role="img"
+         aria-label="مثال MCD: كيان طالب وكيان وحدة مع علاقة تسجيل وعدديات">
+      <!-- Étudiant -->
+      <rect x="25" y="110" width="150" height="110" rx="10"
+            fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+      <text x="100" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#1f4e8c">طالب</text>
+      <line x1="35" y1="148" x2="165" y2="148" stroke="#2563eb" stroke-width="1"/>
+      <text x="100" y="165" text-anchor="middle" font-size="11" fill="#1e3a8a" direction="ltr" text-decoration="underline">id_etud</text>
+      <text x="100" y="182" text-anchor="middle" font-size="11" fill="#475569" direction="ltr">nom</text>
+      <text x="100" y="199" text-anchor="middle" font-size="11" fill="#475569" direction="ltr">prenom</text>
+      <text x="100" y="214" text-anchor="middle" font-size="11" fill="#475569" direction="ltr">date_naiss</text>
+
+      <!-- Relation Inscrire -->
+      <polygon points="320,105 385,165 320,225 255,165"
+               fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+      <text x="320" y="158" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e" direction="ltr">inscrire</text>
+      <text x="320" y="176" text-anchor="middle" font-size="10" fill="#92400e">تسجيل</text>
+
+      <!-- Module -->
+      <rect x="465" y="110" width="150" height="110" rx="10"
+            fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+      <text x="540" y="138" text-anchor="middle" font-size="15" font-weight="700" fill="#166534">وحدة</text>
+      <line x1="475" y1="148" x2="605" y2="148" stroke="#16a34a" stroke-width="1"/>
+      <text x="540" y="165" text-anchor="middle" font-size="11" fill="#166534" direction="ltr" text-decoration="underline">id_mod</text>
+      <text x="540" y="182" text-anchor="middle" font-size="11" fill="#475569" direction="ltr">titre</text>
+      <text x="540" y="199" text-anchor="middle" font-size="11" fill="#475569" direction="ltr">credits</text>
+
+      <!-- Lignes -->
+      <line x1="175" y1="165" x2="255" y2="165" stroke="#475569" stroke-width="2.5"/>
+      <line x1="385" y1="165" x2="465" y2="165" stroke="#475569" stroke-width="2.5"/>
+
+      <!-- Cardinalités -->
+      <text x="200" y="155" font-size="14" font-weight="700" fill="#dc2626" direction="ltr">(0,n)</text>
+      <text x="410" y="155" font-size="14" font-weight="700" fill="#dc2626" direction="ltr">(1,n)</text>
+
+      <!-- Trousseau animé sur la relation -->
+      <circle cx="320" cy="165" r="0" fill="#2563eb"/>
+      <circle cx="320" cy="165" r="12" fill="none" stroke="#2563eb" stroke-width="2" class="ring"/>
+      <circle cx="320" cy="165" r="12" fill="none" stroke="#2563eb" stroke-width="2" class="ring" style="animation-delay:1.1s"/>
+
+      <!-- Points vivants PK -->
+      <circle cx="45" cy="150" r="4" fill="#16a34a" class="pulse-dot"/>
+      <circle cx="485" cy="150" r="4" fill="#16a34a" class="pulse-dot" style="animation-delay:.6s"/>
+
+      <!-- Légende -->
+      <text x="320" y="285" text-anchor="middle" font-size="12" fill="#475569" font-weight="600">
+        قراءة العدديات:
+      </text>
+      <text x="200" y="305" text-anchor="middle" font-size="11" fill="#dc2626">
+        طالب يُسجَّل في 0 إلى n وحدات
+      </text>
+      <text x="460" y="305" text-anchor="middle" font-size="11" fill="#dc2626">
+        وحدة تضمّ 1 إلى n طالبًا
+      </text>
+    </svg>
+    <p class="svg-caption">شكل 2: مثال MCD لكيانَي «طالب» و«وحدة» مع علاقة «تسجيل».</p>
+  </div>
+
+  <h3>خطوات بناء MCD — مثال مُفصّل</h3>
+  <ol>
+    <li><strong>تحديد الكيانات:</strong> طالب، وحدة.</li>
+    <li><strong>تحديد الخصائص:</strong>
+      طالب <code class="ltr">(id_etud, nom, prenom, date_naiss)</code> —
+      وحدة <code class="ltr">(id_mod, titre, credits)</code>.
+    </li>
+    <li><strong>تحديد المعرّفات:</strong>
+      <code class="ltr">id_etud</code> و <code class="ltr">id_mod</code>.
+    </li>
+    <li><strong>إضافة العلاقة:</strong> «تسجيل» (inscrire) — علاقة ثنائية.</li>
+    <li><strong>ضبط العدديات:</strong>
+      <ul>
+        <li>طالب ← (0,n): يمكن لطالب أن يسجّل في 0 إلى n وحدات.</li>
+        <li>وحدة ← (1,n): يجب أن تضمّ الوحدة طالبًا واحدًا على الأقل.</li>
+      </ul>
+    </li>
+  </ol>
+
+  <div class="warn">
+    <strong>⚠️ انتبه:</strong> العددية تُكتب دائمًا <em>بجانب الكيان الذي تصفه</em>،
+    وليس بجانب العلاقة. خطأ شائع جدًا: قلب مكان العدديتين.
+  </div>
+
+  <div class="ok">
+    <strong>✅ تحقّق:</strong> إذا كانت العدديتان على الجانبين من نوع <code class="ltr">(0,n)</code>
+    أو <code class="ltr">(1,n)</code> (أي علاقة «متعدد-متعدد»)، فسننشئ في MLD جدولًا
+    وسيطًا جديدًا. سنرى ذلك في القسم الموالي.
+  </div>
+</section>
+
+<!-- ================== SECTION 3 ================== -->
+<section class="section sec-purple" id="s3">
+  <h2 class="sec-title"><span class="sec-badge">3</span> النموذج المنطقي للبيانات — MLD</h2>
+
+  <h3>ما هو MLD؟</h3>
+  <p>
+    <strong>MLD</strong> (Modèle Logique de Données) هو تحويل MCD إلى
+    <em>مجموعة علاقات</em> (جداول) قابلة للتنفيذ في نظام إدارة قواعد البيانات.
+    كل كيان يتحوّل إلى جدول، وكل علاقة تتحوّل إمّا إلى <strong>مفتاح أجنبي</strong>
+    أو إلى <strong>جدول وسيط</strong>.
+  </p>
+
+  <h3>قواعد التحويل من MCD إلى MLD</h3>
+
+  <div class="box">
+    <strong>📌 القاعدة 1:</strong> كل كيان → جدول. المعرّف → مفتاح أوّلي (PK).
+  </div>
+  <div class="box">
+    <strong>📌 القاعدة 2:</strong> علاقة بين كيانين بكون عدديتين من نوع <code class="ltr">(0,n)/(1,n)</code>
+    على الجانبين (علاقة متعدد-متعدد) → <strong>جدول وسيط</strong> بمفتاح مركّب (المعرّفان معًا).
+  </div>
+  <div class="box">
+    <strong>📌 القاعدة 3:</strong> علاقة بكون عددية <code class="ltr">(1,1)</code> أو <code class="ltr">(0,1)</code> على أحد الجانبين
+    → المعرّف ينتقل كـ <strong>مفتاح أجنبي</strong> إلى جدول الطرف الآخر.
+  </div>
+
+  <h3>تطبيق على مثالنا</h3>
+  <p>
+    من MCD: <strong>طالب (0,n) — تسجيل — (1,n) وحدة</strong>.<br>
+    العدديتان من نوع متعدد-متعدد → نُنشئ جدولًا وسيطًا اسمه <code class="ltr">Inscrire</code>.
+  </p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 260" role="img"
+         aria-label="مخطط تحويل MCD إلى MLD: علاقة متعدد-متعدد تصبح جدولًا وسيطًا">
+      <defs>
+        <marker id="arrP" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L9,3 z" fill="#9333ea"/>
+        </marker>
+      </defs>
+
+      <!-- MCD à gauche (compact) -->
+      <text x="120" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#1f4e8c">MCD</text>
+      <rect x="30" y="45" width="60" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="60" y="67" text-anchor="middle" font-size="11" fill="#1f4e8c" direction="ltr">Étudiant</text>
+      <polygon points="120,45 150,62 120,79 90,62" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+      <text x="120" y="66" text-anchor="middle" font-size="9" fill="#92400e" direction="ltr">inscrire</text>
+      <rect x="150" y="45" width="60" height="34" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="180" y="67" text-anchor="middle" font-size="11" fill="#166534" direction="ltr">Module</text>
+
+      <text x="90" y="42" font-size="9" fill="#dc2626" direction="ltr">(0,n)</text>
+      <text x="150" y="42" font-size="9" fill="#dc2626" direction="ltr">(1,n)</text>
+
+      <!-- Flèche -->
+      <line x1="220" y1="62" x2="300" y2="62" stroke="#9333ea" stroke-width="2.5"
+            class="flow-line" marker-end="url(#arrP)"/>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0s" path="M220,62 L300,62"/>
+      </circle>
+      <circle r="5" fill="#16a34a">
+        <animateMotion dur="1.6s" repeatCount="indefinite" begin="0.8s" path="M220,62 L300,62"/>
+      </circle>
+
+      <!-- MLD à droite : 3 tables -->
+      <text x="470" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#6b21a8">MLD</text>
+
+      <!-- Etudiant -->
+      <rect x="320" y="45" width="140" height="50" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="390" y="63" text-anchor="middle" font-size="11" font-weight="700" fill="#1f4e8c" direction="ltr">Etudiant</text>
+      <text x="390" y="80" text-anchor="middle" font-size="9" fill="#475569" direction="ltr">id_etud (PK), nom, prenom…</text>
+
+      <!-- Module -->
+      <rect x="320" y="115" width="140" height="50" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="390" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="#166534" direction="ltr">Module</text>
+      <text x="390" y="150" text-anchor="middle" font-size="9" fill="#475569" direction="ltr">id_mod (PK), titre, credits</text>
+
+      <!-- Inscrire -->
+      <rect x="480" y="80" width="140" height="62" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+      <text x="550" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e" direction="ltr">Inscrire</text>
+      <text x="550" y="116" text-anchor="middle" font-size="9" fill="#92400e" direction="ltr">id_etud (PK, FK)</text>
+      <text x="550" y="130" text-anchor="middle" font-size="9" fill="#92400e" direction="ltr">id_mod (PK, FK)</text>
+
+      <!-- liaisons FK -->
+      <line x1="460" y1="70" x2="480" y2="95" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <line x1="460" y1="140" x2="480" y2="125" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+      <text x="470" y="160" text-anchor="middle" font-size="9" fill="#dc2626" direction="ltr">FK</text>
+
+      <!-- légende bas -->
+      <text x="320" y="220" text-anchor="middle" font-size="11" fill="#475569">
+        العلاقة متعدد-متعدد (n,n) ← جدول وسيط بمفتاح مركّب
+      </text>
+      <circle cx="320" cy="240" r="4" fill="#16a34a" class="pulse-dot"/>
+      <text x="340" y="244" font-size="10" fill="#475569" direction="ltr">PK = clé primaire, FK = clé étrangère</text>
+    </svg>
+    <p class="svg-caption">شكل 3: تحويل علاقة متعدد-متعدد إلى جدول وسيط في MLD.</p>
+  </div>
+
+  <h3>الكتابة الرسمية لـ MLD</h3>
+  <pre>Etudiant    (id_etud, nom, prenom, date_naiss)
+Module      (id_mod, titre, credits)
+Inscrire    (id_etud#, id_mod#, date_insc)
+
+# = clé étrangère (foreign key)</pre>
+
+  <div class="ok">
+    <strong>✅ تحقّق:</strong> في جدول <code class="ltr">Inscrire</code>،
+    لدينا مفتاح مركّب <code class="ltr">(id_etud, id_mod)</code> —
+    أي أن كل زوج (طالب، وحدة) يظهر مرة واحدة فقط. هذا يمنع تسجيل
+    نفس الطالب مرتين في نفس الوحدة.
+  </div>
+</section>
+
+<!-- ================== SECTION 4 ================== -->
+<section class="section sec-orange" id="s4">
+  <h2 class="sec-title"><span class="sec-badge">4</span> النموذج الفيزيائي للبيانات — MPD</h2>
+
+  <h3>ما هو MPD؟</h3>
+  <p>
+    <strong>MPD</strong> (Modèle Physique de Données) هو الترجمة النهائية
+    إلى <strong>SQL</strong>: أسماء الجداول، أنواع الأعمدة، القيود
+    (PRIMARY KEY، FOREIGN KEY، NOT NULL...)، مع مراعاة نظام إدارة
+    قواعد البيانات المستعمل (MySQL، PostgreSQL، Oracle...).
+  </p>
+
+  <h3>تحويل MLD إلى SQL — مثال كامل</h3>
+
+  <pre>CREATE TABLE Etudiant (
+    id_etud        INT          PRIMARY KEY,
+    nom            VARCHAR(50)  NOT NULL,
+    prenom         VARCHAR(50)  NOT NULL,
+    date_naiss     DATE
+);
+
+CREATE TABLE Module (
+    id_mod         INT          PRIMARY KEY,
+    titre          VARCHAR(100) NOT NULL,
+    credits        INT          NOT NULL
+);
+
+CREATE TABLE Inscrire (
+    id_etud        INT          NOT NULL,
+    id_mod         INT          NOT NULL,
+    date_insc      DATE         NOT NULL,
+    PRIMARY KEY (id_etud, id_mod),
+    FOREIGN KEY (id_etud) REFERENCES Etudiant(id_etud),
+    FOREIGN KEY (id_mod)  REFERENCES Module(id_mod)
+);</pre>
+
+  <h3>أنواع البيانات الشائعة</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>النوع في MLD</th>
+        <th>النوع في SQL</th>
+        <th>مثال</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>عدد صحيح</td><td><code class="ltr">INT</code></td><td>العمر = 21</td></tr>
+      <tr><td>عدد عشري</td><td><code class="ltr">DECIMAL(10,2)</code></td><td>الثمن = 19.50</td></tr>
+      <tr><td>نص قصير</td><td><code class="ltr">VARCHAR(50)</code></td><td>الاسم = «Ali»</td></tr>
+      <tr><td>نص طويل</td><td><code class="ltr">TEXT</code></td><td>وصف</td></tr>
+      <tr><td>تاريخ</td><td><code class="ltr">DATE</code></td><td>2024-09-01</td></tr>
+      <tr><td>منطقي</td><td><code class="ltr">BOOLEAN</code></td><td>TRUE / FALSE</td></tr>
+    </tbody>
+  </table>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 260" role="img"
+         aria-label="مخطط MPD: جداول Etudiant و Inscrire و Module مع علاقات المفاتيح الأجنبية">
+      <defs>
+        <marker id="fkArrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L9,3 z" fill="#dc2626"/>
+        </marker>
+      </defs>
+
+      <!-- Table Etudiant -->
+      <rect x="20" y="40" width="170" height="140" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+      <rect x="20" y="40" width="170" height="26" rx="8" fill="#2563eb"/>
+      <text x="105" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" direction="ltr">Etudiant</text>
+      <text x="105" y="82" text-anchor="middle" font-size="10" fill="#1f4e8c" direction="ltr">🔑 id_etud (PK)</text>
+      <text x="105" y="100" text-anchor="middle" font-size="10" fill="#475569" direction="ltr">nom</text>
+      <text x="105" y="118" text-anchor="middle" font-size="10" fill="#475569" direction="ltr">prenom</text>
+      <text x="105" y="136" text-anchor="middle" font-size="10" fill="#475569" direction="ltr">date_naiss</text>
+
+      <!-- Table Module -->
+      <rect x="450" y="40" width="170" height="120" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+      <rect x="450" y="40" width="170" height="26" rx="8" fill="#16a34a"/>
+      <text x="535" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" direction="ltr">Module</text>
+      <text x="535" y="82" text-anchor="middle" font-size="10" fill="#166534" direction="ltr">🔑 id_mod (PK)</text>
+      <text x="535" y="100" text-anchor="middle" font-size="10" fill="#475569" direction="ltr">titre</text>
+      <text x="535" y="118" text-anchor="middle" font-size="10" fill="#475569" direction="ltr">credits</text>
+
+      <!-- Table Inscrire (milieu) -->
+      <rect x="230" y="140" width="200" height="110" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <rect x="230" y="140" width="200" height="26" rx="8" fill="#d97706"/>
+      <text x="330" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" direction="ltr">Inscrire</text>
+      <text x="330" y="182" text-anchor="middle" font-size="10" fill="#92400e" direction="ltr">id_etud (PK, FK)</text>
+      <text x="330" y="200" text-anchor="middle" font-size="10" fill="#92400e" direction="ltr">id_mod (PK, FK)</text>
+      <text x="330" y="218" text-anchor="middle" font-size="10" fill="#475569" direction="ltr">date_insc</text>
+
+      <!-- FK arrows -->
+      <line x1="150" y1="130" x2="245" y2="150" stroke="#dc2626" stroke-width="2"
+            class="flow-line slow" marker-end="url(#fkArrow)"/>
+      <line x1="500" y1="130" x2="415" y2="150" stroke="#dc2626" stroke-width="2"
+            class="flow-line slow" marker-end="url(#fkArrow)"/>
+
+      <!-- حزم على FK -->
+      <circle r="4" fill="#dc2626">
+        <animateMotion dur="2.2s" repeatCount="indefinite" begin="0s" path="M150,130 L245,150"/>
+      </circle>
+      <circle r="4" fill="#dc2626">
+        <animateMotion dur="2.2s" repeatCount="indefinite" begin="1.1s" path="M500,130 L415,150"/>
+      </circle>
+
+      <!-- نقاط حية -->
+      <circle cx="35" cy="80" r="4" fill="#16a34a" class="pulse-dot"/>
+      <circle cx="465" cy="80" r="4" fill="#16a34a" class="pulse-dot" style="animation-delay:.5s"/>
+    </svg>
+    <p class="svg-caption">شكل 4: جداول MPD مع أسهم المفاتيح الأجنبية (FK).</p>
+  </div>
+
+  <div class="box">
+    <strong>💡 ملاحظة:</strong> المفتاح المركّب في <code class="ltr">Inscrire</code>
+    <code class="ltr">(id_etud, id_mod)</code> يضمن عدم تكرار نفس التسجيل،
+    وهو ما يسمى <strong>قيد الفرادة</strong> (contrainte d'unicité).
+  </div>
+</section>
+
+<!-- ================== SECTION 5 ================== -->
+<section class="section sec-teal" id="s5">
+  <h2 class="sec-title"><span class="sec-badge">5</span> جدول المقارنة بين MCD و MLD و MPD</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>المعيار</th>
+        <th>MCD</th>
+        <th>MLD</th>
+        <th>MPD</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>المستوى</td>
+        <td>مفهومي (Conceptuel)</td>
+        <td>منطقي (Logique)</td>
+        <td>فيزيائي (Physique)</td>
+      </tr>
+      <tr>
+        <td>الاعتماد على SGBD</td>
+        <td>لا</td>
+        <td>لا</td>
+        <td>نعم</td>
+      </tr>
+      <tr>
+        <td>اللغة</td>
+        <td>رسم بياني</td>
+        <td>علاقات (جداول)</td>
+        <td>SQL</td>
+      </tr>
+      <tr>
+        <td>المكوّنات</td>
+        <td>كيانات، علاقات، عدديات</td>
+        <td>علاقات، مفاتيح</td>
+        <td>جداول، أعمدة، قيود</td>
+      </tr>
+      <tr>
+        <td>من يُنتجه</td>
+        <td>محلّل / مصمّم</td>
+        <td>مصمّم قاعدة</td>
+        <td>مبرمج / مدير قاعدة</td>
+      </tr>
+      <tr>
+        <td>المفتاح الأجنبي</td>
+        <td>لا يوجد (تُعبَّر عنه بالعددية)</td>
+        <td>يظهر (#)</td>
+        <td>يُنفَّذ (FOREIGN KEY)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="ok">
+    <strong>✅ القاعدة الذهبية:</strong>
+    MCD يفكّر — MLD ينظّم — MPD ينفّذ.
+  </div>
+</section>
+
+<!-- ================== SECTION 6 ================== -->
+<section class="section sec-red" id="s6">
+  <h2 class="sec-title"><span class="sec-badge">6</span> الأخطاء الشائعة</h2>
+
+  <div class="warn">
+    <strong>⚠️ الخطأ 1 — قلب العدديات:</strong>
+    في MCD، العددية (0,n) تُكتب <em>بجانب الكيان الذي تصفه</em>.
+    كثير من الطلبة يكتبون <code class="ltr">(0,n)</code> بجانب الكيان الخطأ،
+    فينقلب معنى العلاقة تمامًا.
+    <br><strong>الحل:</strong> اقرأ الجملة بصوت عالٍ:
+    «طالب واحد ← 0 إلى n وحدة» تعني أن (0,n) بجانب الطالب.
+  </div>
+
+  <div class="warn">
+    <strong>⚠️ الخطأ 2 — نسيان الجدول الوسيط:</strong>
+    في علاقة متعدد-متعدد <code class="ltr">(0,n)-(1,n)</code>،
+    لا يجوز وضع المفتاح الأجنبي مباشرة في أحد الجدولين.
+    يجب <strong>إنشاء جدول وسيط</strong> يحمل المعرّفين معًا.
+    <br><strong>الحل:</strong> إذا كانت العدديتان كلتاهما من نوع n،
+    فأنشئ جدولًا ثالثًا.
+  </div>
+
+  <div class="warn">
+    <strong>⚠️ الخطأ 3 — الخلط بين MLD و MPD:</strong>
+    MLD لا يحتوي على أنواع SQL (<code class="ltr">VARCHAR</code>،
+    <code class="ltr">INT</code>)، بل فقط أسماء العلاقات والخصائص والمفاتيح.
+    أنواع الأعمدة تُكتب في MPD فقط.
+    <br><strong>الحل:</strong> MLD = جداول ومفاتيح فقط. MPD = SQL كامل.
+  </div>
+</section>
+
+<!-- ================== SECTION 7 ================== -->
+<section class="section sec-pink" id="s7">
+  <h2 class="sec-title"><span class="sec-badge">7</span> جدول المراجعة النهائي</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>المرحلة</th>
+        <th>ما نُنتجه</th>
+        <th>القاعدة الأساسية</th>
+        <th>مثال</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>MCD</td>
+        <td>مستطيلات، معيّنات، عدديات</td>
+        <td>كيان ← مستطيل، علاقة ← معيّن، عددية ← (min, max)</td>
+        <td>طالب (0,n) — تسجيل — (1,n) وحدة</td>
+      </tr>
+      <tr>
+        <td>MLD</td>
+        <td>علاقات (جداول) + مفاتيح</td>
+        <td>كيان ← جدول؛ علاقة n-n ← جدول وسيط؛ علاقة 1-1 ← مفتاح أجنبي</td>
+        <td>Etudiant, Module, Inscrire</td>
+      </tr>
+      <tr>
+        <td>MPD</td>
+        <td>SQL</td>
+        <td>CREATE TABLE + PRIMARY KEY + FOREIGN KEY</td>
+        <td>CREATE TABLE Etudiant(...)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    <strong>📋 ملخّص خطوات العمل:</strong>
+    <ol>
+      <li>اقرأ النص جيدًا واستخرج الكيانات.</li>
+      <li>حدّد خصائص كل كيان + معرّفه.</li>
+      <li>ارسم العلاقات بين الكيانات.</li>
+      <li>ضع العدديات بدقة.</li>
+      <li>حوّل MCD إلى MLD (جداول + مفاتيح).</li>
+      <li>اكتب MPD (أوامر SQL).</li>
+      <li>تحقّق من صحة المفاتيح والقيود.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================== SECTION 8 ================== -->
+<section class="section sec-slate" id="s8">
+  <h2 class="sec-title"><span class="sec-badge">8</span> تمارين محلولة</h2>
+
+  <!-- EXO 1 -->
+  <div class="exo-card">
+    <h4>تمرين 1 — تحويل MCD إلى MLD</h4>
+    <p>
+      لدينا MCD التالي: <br>
+      <strong>عميل (0,n) — يمرّر — (1,n) طلبية</strong>،
+      مع خاصية <code class="ltr">date_cmd</code> على العلاقة.<br>
+      حوّل هذا MCD إلى MLD.
+    </p>
+    <div class="sol">
+      <strong>الحل:</strong>
+      العدديتان من نوع <code class="ltr">(0,n)</code> و <code class="ltr">(1,n)</code>
+      → علاقة متعدد-متعدد → جدول وسيط.
+      <pre>Client    (id_client, nom, adresse)
+Commande  (id_cmd, date_cmd, montant)
+Passer    (id_client#, id_cmd#, date_cmd)</pre>
+      <p>المفتاح المركّب <code class="ltr">(id_client, id_cmd)</code>
+      يضمن أن كل عميل لا يمرّر نفس الطلبية مرتين.</p>
+    </div>
+  </div>
+
+  <!-- EXO 2 -->
+  <div class="exo-card">
+    <h4>تمرين 2 — MCD من نص</h4>
+    <p>
+      «في شركة، كل قسم يضمّ عدة موظفين. كل موظف ينتمي إلى قسم واحد فقط.
+      لكل موظف: رقم، اسم، راتب. لكل قسم: رمز، عنوان».
+    </p>
+    <div class="sol">
+      <strong>الحل:</strong>
+      <ul>
+        <li>الكيانات: <strong>قسم</strong> (id_dep, adresse) — <strong>موظف</strong> (id_emp, nom, salaire).</li>
+        <li>العلاقة: <strong>ينتمي</strong> (appartenir).</li>
+        <li>العدديات: <br>
+          قسم ← (1,n): القسم يضم 1 إلى n موظف.<br>
+          موظف ← (1,1): الموظف ينتمي إلى قسم واحد بالضبط.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- EXO 3 -->
+  <div class="exo-card">
+    <h4>تمرين 3 — تحويل علاقة (1,1) إلى MLD</h4>
+    <p>
+      MCD: <strong>موظف (1,1) — يقود — (0,1) سيارة</strong>.
+      حوّل إلى MLD.
+    </p>
+    <div class="sol">
+      <strong>الحل:</strong>
+      الموظف له عددية <code class="ltr">(1,1)</code>، والسيارة <code class="ltr">(0,1)</code>.
+      <br>
+      القاعدة: الكيان ذو العددية <code class="ltr">(0,1)</code> يستقبل المفتاح الأجنبي.
+      <pre>Employe (id_emp, nom, ...)
+Voiture (id_voit, marque, ..., id_emp#)</pre>
+      <p>جدول <code class="ltr">Voiture</code> يحصل على عمود
+      <code class="ltr">id_emp</code> كمفتاح أجنبي (FK).</p>
+    </div>
+  </div>
+
+  <!-- EXO 4 -->
+  <div class="exo-card">
+    <h4>تمرين 4 — كتابة SQL</h4>
+    <p>
+      اكتب أمر SQL لإنشاء جدول <code class="ltr">Livre</code> يحتوي
+      على: <code class="ltr">id_livre</code> (مفتاح أوّلي)،
+      <code class="ltr">titre</code> (نص)، <code class="ltr">annee</code> (عدد صحيح)،
+      <code class="ltr">id_auteur</code> (مفتاح أجنبي نحو <code class="ltr">Auteur</code>).
+    </p>
+    <div class="sol">
+      <strong>الحل:</strong>
+<pre>CREATE TABLE Livre (
+    id_livre   INT          PRIMARY KEY,
+    titre      VARCHAR(150) NOT NULL,
+    annee      INT,
+    id_auteur  INT          NOT NULL,
+    FOREIGN KEY (id_auteur) REFERENCES Auteur(id_auteur)
+);</pre>
+    </div>
+  </div>
+
+  <!-- EXO 5 -->
+  <div class="exo-card">
+    <h4>تمرين 5 — تحديد المفاتيح</h4>
+    <p>
+      لدينا الجدول <code class="ltr">Note (id_etud, id_mod, note)</code>.
+      ما هو مفتاحه الأوّلي؟ وما هي مفاتيحه الأجنبية؟
+    </p>
+    <div class="sol">
+      <strong>الحل:</strong>
+      <ul>
+        <li>المفتاح الأوّلي: <strong>مركّب</strong> <code class="ltr">(id_etud, id_mod)</code>.</li>
+        <li><code class="ltr">id_etud</code>: مفتاح أجنبي → <code class="ltr">Etudiant(id_etud)</code>.</li>
+        <li><code class="ltr">id_mod</code>: مفتاح أجنبي → <code class="ltr">Module(id_mod)</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- BONUS -->
+  <div class="exo-card bonus">
+    <h4>🌟 تمرين إضافي — صحيح أم خطأ؟</h4>
+    <ol>
+      <li>في MCD، تُكتب العددية بجانب العلاقة. ( )</li>
+      <li>جدول وسيط يكون فقط في حالة علاقة متعدد-متعدد. ( )</li>
+      <li>MLD يحتوي على أنواع SQL مثل <code class="ltr">VARCHAR</code>. ( )</li>
+      <li>في MPD، المفتاح الأجنبي يُنفَّذ بـ <code class="ltr">FOREIGN KEY</code>. ( )</li>
+      <li>المفتاح المركّب يمكن أن يحتوي على 3 أعمدة. ( )</li>
+    </ol>
+    <div class="sol">
+      <strong>الحل:</strong>
+      <ol>
+        <li>❌ خطأ — العددية تُكتب بجانب الكيان الذي تصفه.</li>
+        <li>✅ صحيح — علاقة (n,n) → جدول وسيط.</li>
+        <li>❌ خطأ — أنواع SQL تظهر في MPD فقط.</li>
+        <li>✅ صحيح — <code class="ltr">FOREIGN KEY (...) REFERENCES ...</code>.</li>
+        <li>✅ صحيح — يمكن أن يحتوي على أكثر من عمود (مفتاح مركّب).</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer>
+  📄 صفحة جاهزة للطباعة بصيغة PDF — النمذجة العلائقية (MCD / MLD / MPD)
+</footer>
+
+</body>
+</html>
