@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لغة البرمجة Rust — درس تفاعلي للمبتدئين</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --orange: #ea580c;
+    --orange-light: #fff7ed;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --teal: #0d9488;
+    --teal-light: #f0fdfa;
+    --pink: #db2777;
+    --pink-light: #fdf2f8;
+    --slate: #475569;
+    --slate-light: #f1f5f9;
+    --warn-bg: #fefce8;
+    --warn-border: #eab308;
+    --radius: 14px;
+    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 16px;
+    padding-bottom: 60px;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: Consolas, "Courier New", monospace;
+    display: inline-block;
+  }
+  bdi { unicode-bidi: isolate; }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 1000;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .print-btn:hover { background: #1d4ed8; transform: translateY(-2px); }
+  @media (min-width: 769px) {
+    .print-btn { top: 16px; bottom: auto; }
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(125deg, #0f172a, #1d4ed8, #ea580c, #2563eb);
+    background-size: 300% 300%;
+    animation: heroShift 14s ease infinite;
+    color: #fff;
+    padding: 36px 24px;
+    border-radius: 18px;
+    margin-bottom: 24px;
+    box-shadow: 0 12px 30px rgba(29, 78, 216, 0.2);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(24px, 4.8vw, 36px);
+    line-height: 1.35;
+  }
+  .hero p {
+    margin: 0 auto 18px;
+    max-width: 680px;
+    opacity: 0.95;
+    font-size: 16px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .chip {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    animation: floatY 4s ease-in-out infinite;
+  }
+  .chip:nth-child(2n) { animation-delay: 1s; }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  /* Cards & Sections */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    animation: fadeInUp 0.5s ease both;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* TOC */
+  .toc-title { margin-top: 0; font-size: 18px; color: var(--blue); }
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
+  .toc-list a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--text);
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    min-height: 44px;
+    transition: all 0.2s;
+  }
+  .toc-list a:hover {
+    background: var(--blue-light);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .toc-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Headings */
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: clamp(19px, 3vw, 23px);
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--sec-color, var(--blue));
+    color: var(--sec-color, var(--blue));
+    break-after: avoid;
+  }
+  h2 .num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--sec-color, var(--blue));
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 700;
+    flex-shrink: 0;
+    position: relative;
+  }
+  h2 .num::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 2px solid var(--sec-color, var(--blue));
+    opacity: 0;
+    animation: ringExpand 2.8s infinite;
+  }
+  @keyframes ringExpand {
+    0% { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(1.35); opacity: 0; }
+  }
+  h3 {
+    font-size: 17px;
+    margin: 18px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--sec-color, var(--blue));
+    color: #0f172a;
+    break-after: avoid;
+  }
+
+  .c-green { --sec-color: var(--green); }
+  .c-orange { --sec-color: var(--orange); }
+  .c-purple { --sec-color: var(--purple); }
+  .c-blue { --sec-color: var(--blue); }
+  .c-red { --sec-color: var(--red); }
+  .c-teal { --sec-color: var(--teal); }
+  .c-pink { --sec-color: var(--pink); }
+  .c-slate { --sec-color: var(--slate); }
+
+  /* Boxes */
+  .box, .warn, .ok {
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin: 14px 0;
+    break-inside: avoid;
+    border-right: 4px solid;
+  }
+  .box { background: var(--blue-light); border-color: var(--blue); }
+  .warn { background: var(--warn-bg); border-color: var(--warn-border); }
+  .ok { background: var(--green-light); border-color: var(--green); }
+  .box strong, .warn strong, .ok strong { display: block; margin-bottom: 4px; }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 460px;
+    text-align: center;
+    font-size: 15px;
+  }
+  th {
+    background: var(--sec-color, var(--blue));
+    color: #fff;
+    padding: 11px 10px;
+    font-weight: 700;
+  }
+  td {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr:last-child td { border-bottom: none; }
+
+  /* Pre Code */
+  .pre-wrap {
+    overflow-x: auto;
+    margin: 14px 0;
+    border-radius: 10px;
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 16px;
+    margin: 0;
+    border-right: 5px solid var(--sec-color, var(--blue));
+    font-size: 14px;
+    line-height: 1.7;
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: left;
+  }
+
+  /* SVG Responsive Wrappers */
+  .fig {
+    margin: 18px 0;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-align: center;
+    break-inside: avoid;
+  }
+  .fig svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-mobile { display: none; }
+  .svg-desktop { display: block; }
+  @media (max-width: 600px) {
+    .svg-desktop { display: none; }
+    .svg-mobile { display: block; }
+  }
+  .fig figcaption {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* Animations SVG */
+  .dash-flow {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -28; }
+  }
+
+  /* Simulation Container */
+  .sim-box {
+    background: #f8fafc;
+    border: 2px solid var(--sec-color, var(--blue));
+    border-radius: 14px;
+    padding: 16px;
+    margin: 18px 0;
+    break-inside: avoid;
+  }
+  .sim-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .sim-badge {
+    background: var(--sec-color, var(--blue));
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .sim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .sim-btn {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .sim-btn:hover { background: var(--blue-light); border-color: var(--blue); }
+  .sim-speed {
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sim-speed select {
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .sim-desc {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #fff;
+    border-right: 4px solid var(--sec-color, var(--blue));
+    border-radius: 8px;
+    font-size: 15px;
+    min-height: 56px;
+  }
+  .sim-print-list { display: none; }
+
+  .sim-node rect { transition: all 0.3s ease; }
+  .sim-node.active rect {
+    stroke: #0f172a;
+    stroke-width: 3.5;
+    filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.45));
+  }
+
+  /* Quick Check & Exercises */
+  .q-check {
+    background: #f1f5f9;
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-top: 14px;
+    font-size: 15px;
+  }
+  .exo-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-right: 4px solid var(--sec-color, var(--blue));
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    break-inside: avoid;
+  }
+  .exo-level {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background: var(--blue-light);
+    color: var(--blue);
+    margin-bottom: 6px;
+  }
+  details.sol {
+    margin-top: 10px;
+    background: var(--green-light);
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  details.sol summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--green);
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 28px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .dash-flow { stroke-dasharray: none; }
+  }
+
+  /* Print Styles */
+  @page { size: A4; margin: 1.4cm; }
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      background: #fff;
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 0;
+    }
+    .container { max-width: 100%; padding: 0; }
+    .print-btn, .sim-controls, .sim-packet { display: none !important; }
+    .hero { background: #1d4ed8 !important; padding: 18px; }
+    .card { box-shadow: none; border: 1px solid #cbd5e1; padding: 14px; margin-bottom: 14px; }
+    table, pre, .box, .warn, .ok { font-size: 11px !important; }
+    .svg-desktop { display: block !important; }
+    .svg-mobile { display: none !important; }
+    .sim-print-list {
+      display: block !important;
+      margin-top: 10px;
+      padding-right: 18px;
+      font-size: 11px;
+    }
+    h2, h3 { break-after: avoid; }
+    .box, .warn, .ok, .fig, .exo-card, .sim-box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()" aria-label="طباعة أو حفظ بصيغة PDF">
+  🖨️ طباعة / حفظ PDF
+</button>
+
+<div class="container">
+  <header class="hero">
+    <div class="hero-badge">مقدمة شاملة للمبتدئين بدون أي خبرة سابقة</div>
+    <h1>لغة البرمجة <span class="ltr">Rust</span></h1>
+    <p>تعلم الأساسيات خطوة بخطوة: التصريح، الشروط، الحلقات، المصفوفات، الهياكل، والبرمجة كائنية التوجه</p>
+    <div class="chips">
+      <span class="chip">التصريح (<bdi>let / mut</bdi>)</span>
+      <span class="chip">الشروط المتداخلة</span>
+      <span class="chip">الحلقات <bdi>for / while</bdi></span>
+      <span class="chip">المصفوفات</span>
+      <span class="chip">الهياكل (<bdi>struct</bdi>)</span>
+      <span class="chip">الأصناف والسمات</span>
+    </div>
+  </header>
+
+  <!-- TOC -->
+  <nav class="card" aria-label="فهرس المحتويات">
+    <h2 class="toc-title" style="border-bottom:none; margin-bottom:10px;">📑 فهرس الدرس</h2>
+    <ul class="toc-list">
+      <li><a href="#sec-0"><span class="toc-num">0</span>الأهداف والقاموس</a></li>
+      <li><a href="#sec-1"><span class="toc-num">1</span>التصريح بالمتغيرات</a></li>
+      <li><a href="#sec-2"><span class="toc-num">2</span>الشروط والشروط المتداخلة</a></li>
+      <li><a href="#sec-3"><span class="toc-num">3</span>الحلقات: <bdi>for</bdi> و <bdi>while</bdi></a></li>
+      <li><a href="#sec-4"><span class="toc-num">4</span>المصفوفات (<bdi>Arrays</bdi>)</a></li>
+      <li><a href="#sec-5"><span class="toc-num">5</span>الهياكل (<bdi>struct</bdi>)</a></li>
+      <li><a href="#sec-6"><span class="toc-num">6</span>مفهوم الأصناف في Rust</a></li>
+      <li><a href="#sec-7"><span class="toc-num">7</span>الأخطاء الشائعة والملخص</a></li>
+      <li><a href="#sec-8"><span class="toc-num">8</span>التمارين التطبيقية المصححة</a></li>
+    </ul>
+  </nav>
+
+  <!-- Section 0 -->
+  <section id="sec-0" class="card c-blue">
+    <h2><span class="num">0</span>أهداف الدرس والقاموس الأساسي</h2>
+    <h3>في نهاية هذا الدرس، ستتمكن من:</h3>
+    <ul>
+      <li>التصريح بالمتغيرات الثابتة والقابلة للتعديل في <span class="ltr">Rust</span> باستخدام <span class="ltr">let</span> و <span class="ltr">mut</span>.</li>
+      <li>كتابة الشروط البسيطة والمتداخلة (<span class="ltr">if / else if / else</span>) لاتخاذ القرارات.</li>
+      <li>تكرار العمليات بكفاءة باستعمال حلقتي <span class="ltr">for</span> و <span class="ltr">while</span>.</li>
+      <li>تخزين مجموعة قيم متجانسة في مصفوفة (<span class="ltr">Array</span>) والوصول إلى عناصرها.</li>
+      <li>بناء هياكل بيانات (<span class="ltr">struct</span>) وفهم كيفية تمثيل سلوك الأصناف (<span class="ltr">Class</span>) عبر <span class="ltr">impl</span> و <span class="ltr">trait</span>.</li>
+    </ul>
+
+    <h3>جدول التعريفات والمفردات الأساسية</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح</th>
+            <th>الرمز في Rust</th>
+            <th>المعنى المبسط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>التصريح (<bdi>Déclaration</bdi>)</td><td><span class="ltr">let x = 5;</span></td><td>حجز اسم في الذاكرة وربطه بقيمة ابتدائية.</td></tr>
+          <tr><td>قابل للتعديل (<bdi>Mutable</bdi>)</td><td><span class="ltr">let mut x = 5;</span></td><td>متغير يُسمح بتغيير قيمته لاحقاً.</td></tr>
+          <tr><td>الشرط (<bdi>Condition</bdi>)</td><td><span class="ltr">if / else</span></td><td>تنفيذ كود معين فقط إذا تحقق شرط منطقي.</td></tr>
+          <tr><td>الحلقة (<bdi>Boucle</bdi>)</td><td><span class="ltr">for / while</span></td><td>إعادة تنفيذ تعليمات عدة مرات تلقائياً.</td></tr>
+          <tr><td>المصفوفة (<bdi>Array</bdi>)</td><td><span class="ltr">[i32; 4]</span></td><td>مجموعة عناصر من نفس النوع بطول ثابت.</td></tr>
+          <tr><td>الهيكل (<bdi>Struct</bdi>)</td><td><span class="ltr">struct User</span></td><td>تجميع عدة حقول ذات أنواع مختلفة في كيان واحد.</td></tr>
+          <tr><td>الصنف / السمة (<bdi>Class / Trait</bdi>)</td><td><span class="ltr">impl / trait</span></td><td>إضافة دوال وسلوك مشترك للبيانات (بديل Rust للكلاسات).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 1: Declaration -->
+  <section id="sec-1" class="card c-green">
+    <h2><span class="num">1</span>التصريح بالمتغيرات (<bdi>Déclaration</bdi>)</h2>
+    <p>في لغة <span class="ltr">Rust</span>، المتغيرات <strong>غير قابلة للتعديل افتراضياً</strong> (<bdi>Immutable</bdi>) لحماية البرنامج من الأخطاء غير المقصودة.</p>
+
+    <div class="box">
+      <strong>تشبيه من الحياة اليومية:</strong>
+      تخيل لوحة كتب عليها رقم غرفتك في الفندق (<span class="ltr">let</span>): لا يغيره أحد. أما سبورة الاستقبال (<span class="ltr">let mut</span>) فيمكن مسحها وتحديثها كلما احتجت.
+    </div>
+
+    <div class="pre-wrap">
+      <pre>fn main() {
+    let nom = "Amina";      // ثابت: لا يمكن تغييره
+    let mut score = 10;     // قابل للتعديل
+    score = score + 5;      // يصبح 15
+    println!("{nom}: {score}");
+}</pre>
+    </div>
+
+    <figure class="fig">
+      <svg class="svg-desktop" viewBox="0 0 760 150" role="img" aria-label="مخطط مقارنة بين المتغير الثابت والمتغير القابل للتعديل">
+        <rect x="40" y="30" width="310" height="90" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="195" y="62" text-anchor="middle" font-size="15" font-weight="700" fill="#14532d">let x = 10 (ثابت افتراضياً)</text>
+        <text x="195" y="92" text-anchor="middle" font-size="13" fill="#166534">محاولة x = 20 → خطأ عند الترجمة</text>
+
+        <rect x="410" y="30" width="310" height="90" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="565" y="62" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">let mut y = 10 (قابل للتعديل)</text>
+        <text x="565" y="92" text-anchor="middle" font-size="13" fill="#1d4ed8">محاولة y = 20 → مقبول وآمن</text>
+      </svg>
+      <svg class="svg-mobile" viewBox="0 0 360 210" role="img" aria-label="مخطط عمودي للمتغيرات في Rust">
+        <rect x="20" y="15" width="320" height="80" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="180" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">let x = 10 (ثابت)</text>
+        <text x="180" y="72" text-anchor="middle" font-size="12" fill="#166534">لا يُعدّل بعد تعريفه</text>
+        <rect x="20" y="115" width="320" height="80" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="180" y="148" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">let mut y = 10 (متغير)</text>
+        <text x="180" y="172" text-anchor="middle" font-size="12" fill="#1d4ed8">يُعدّل بإضافة mut</text>
+      </svg>
+      <figcaption>شكل 1: الفرق بين التصريح الثابت والقابل للتعديل في Rust.</figcaption>
+    </figure>
+
+    <div class="q-check">
+      <strong>سؤال سريع:</strong> ماذا يحدث لو كتبت <span class="ltr">let count = 0; count = 1;</span>؟
+      <span style="color:var(--green);">يرفض المترجم (<bdi>Compiler</bdi>) الكود لأن <span class="ltr">count</span> ينقصه <span class="ltr">mut</span>.</span>
+    </div>
+  </section>
+
+  <!-- Section 2: Conditions & Nested Conditions -->
+  <section id="sec-2" class="card c-orange">
+    <h2><span class="num">2</span>الشروط والشروط المتداخلة (<bdi>if / else</bdi>)</h2>
+    <p>تسمح الشروط بتوجيه البرنامج حسب القيم. وعندما نضع شرطاً داخل شرط آخر نسميه <strong>شرطاً متداخلاً</strong> (<bdi>Condition imbriquée</bdi>).</p>
+
+    <div class="box">
+      <strong>تشبيه من الحياة اليومية:</strong>
+      إذا كان الجو ممطراً (الشرط الأول)، فداخل هذا الشرط نتحقق: هل معك مظلة؟ (الشرط المتداخل).
+    </div>
+
+    <div class="pre-wrap">
+      <pre>let note = 16;
+let present = true;
+
+if note &gt;= 10 {
+    if present {
+        println!("ناجح مع حضور منتظم");
+    } else {
+        println!("ناجح لكن الغياب مرتفع");
+    }
+} else {
+    println!("يحتاج إلى استدراك");
+}</pre>
+    </div>
+
+    <!-- Interactive Simulation 1 -->
+    <div class="sim-box c-orange" id="sim1">
+      <div class="sim-header">
+        <strong>🎬 محاكاة تفاعلية 1: تتبع الشرط المتداخل</strong>
+        <span class="sim-badge" id="sim1-badge">خطوة 1 / 4</span>
+      </div>
+      <svg class="svg-desktop" viewBox="0 0 760 140" role="img" aria-label="محاكاة تنفيذ الشرط المتداخل">
+        <line x1="175" y1="70" x2="215" y2="70" stroke="#ea580c" stroke-width="2.5" class="dash-flow"/>
+        <line x1="365" y1="70" x2="405" y2="70" stroke="#ea580c" stroke-width="2.5" class="dash-flow"/>
+        <line x1="555" y1="70" x2="595" y2="70" stroke="#ea580c" stroke-width="2.5" class="dash-flow"/>
+        <g class="sim-node" id="s1-n1"><rect x="25" y="35" width="150" height="70" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="100" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">note &gt;= 10 ?</text><text x="100" y="88" text-anchor="middle" font-size="12" fill="#c2410c">16 &gt;= 10 (صحيح)</text></g>
+        <g class="sim-node" id="s1-n2"><rect x="215" y="35" width="150" height="70" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="290" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">شرط متداخل</text><text x="290" y="88" text-anchor="middle" font-size="12" fill="#c2410c">present == true</text></g>
+        <g class="sim-node" id="s1-n3"><rect x="405" y="35" width="150" height="70" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="480" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">فرع النجاح</text><text x="480" y="88" text-anchor="middle" font-size="12" fill="#c2410c">تجاوز else</text></g>
+        <g class="sim-node" id="s1-n4"><rect x="595" y="35" width="140" height="70" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/><text x="665" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">النتيجة</text><text x="665" y="88" text-anchor="middle" font-size="12" fill="#c2410c">ناجح مع حضور</text></g>
+        <circle id="s1-packet" class="sim-packet" cx="100" cy="70" r="5" fill="#2563eb" style="opacity:0; transition: cx 0.5s ease;"/>
+      </svg>
+      <div class="sim-desc" id="sim1-desc"></div>
+      <div class="sim-controls">
+        <button class="sim-btn" onclick="simStep('sim1', -1)">⏮</button>
+        <button class="sim-btn" onclick="simPlay('sim1')">▶</button>
+        <button class="sim-btn" onclick="simPause('sim1')">⏸</button>
+        <button class="sim-btn" onclick="simStep('sim1', 1)">⏭</button>
+        <label class="sim-speed">السرعة:
+          <select id="sim1-speed">
+            <option value="2000">بطيئة</option>
+            <option value="1300" selected>عادية</option>
+            <option value="800">سريعة</option>
+          </select>
+        </label>
+      </div>
+      <ol class="sim-print-list" id="sim1-print"></ol>
+    </div>
+  </section>
+
+  <!-- Section 3: Loops -->
+  <section id="sec-3" class="card c-purple">
+    <h2><span class="num">3</span>الحلقات: <span class="ltr">for</span> و <span class="ltr">while</span></h2>
+    <p>تُستعمل <span class="ltr">for</span> عندما نعرف عدد التكرارات أو نمر على مجال/مصفوفة، بينما تُستعمل <span class="ltr">while</span> عندما نستمر طالما تحقق شرط معين.</p>
+
+    <div class="pre-wrap">
+      <pre>// حلقة for على مجال من 1 إلى 3
+for i in 1..=3 {
+    println!("i = {i}");
+}
+
+// حلقة while بشرط
+let mut n = 3;
+while n &gt; 0 {
+    println!("n = {n}");
+    n -= 1;
+}</pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>الحلقة</th><th>الاستخدام الأنسب</th><th>مثال شائع</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="ltr">for</span></td><td>عدد معروف أو عناصر مصفوفة</td><td>حساب مجموع درجات 10 طلاب</td></tr>
+          <tr><td><span class="ltr">while</span></td><td>شرط يتغير أثناء التنفيذ</td><td>الانتظار حتى تصبح البطارية &gt; 0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 4: Arrays -->
+  <section id="sec-4" class="card c-teal">
+    <h2><span class="num">4</span>المصفوفات (<bdi>Arrays</bdi>)</h2>
+    <p>المصفوفة تخزن عدة قيم من <strong>النوع نفسه</strong> في ذاكرة متجاورة بطول ثابت يُكتب <span class="ltr">[نوع; الطول]</span>.</p>
+
+    <div class="pre-wrap">
+      <pre>let notes: [i32; 4] = [12, 14, 16, 18];
+println!("أول علامة: {}", notes[0]); // الفهرس يبدأ من 0</pre>
+    </div>
+
+    <div class="warn">
+      <strong>⚠️ تنبيه الفهرسة:</strong>
+      في مصفوفة طولها 4، الفهارس المسموحة هي <span class="ltr">0, 1, 2, 3</span> فقط. الوصول إلى <span class="ltr">notes[4]</span> يسبب ذعراً (<bdi>panic</bdi>) يحمي الذاكرة من الفساد.
+    </div>
+  </section>
+
+  <!-- Section 5: Struct -->
+  <section id="sec-5" class="card c-red">
+    <h2><span class="num">5</span>الهياكل (<bdi>struct</bdi>)</h2>
+    <p>يجمع <span class="ltr">struct</span> حقولاً مختلفة داخل كيان واحد منظم، مثل بطاقة طالب تحتوي على الاسم والعمر والمعدل.</p>
+
+    <div class="pre-wrap">
+      <pre>struct Etudiant {
+    nom: String,
+    moyenne: f64,
+}
+
+fn main() {
+    let e = Etudiant {
+        nom: String::from("Youssef"),
+        moyenne: 15.5,
+    };
+    println!("{} : {}", e.nom, e.moyenne);
+}</pre>
+    </div>
+  </section>
+
+  <!-- Section 6: Class in Rust -->
+  <section id="sec-6" class="card c-pink">
+    <h2><span class="num">6</span>مفهوم الأصناف (<bdi>Class</bdi>) في Rust</h2>
+    <p>لا تملك لغة <span class="ltr">Rust</span> كلمة <span class="ltr">class</span> بالمعنى التقليدي للوراثة، بل تحقق ذلك عبر <strong>البيانات (<span class="ltr">struct</span>)</strong> + <strong>الدوال (<span class="ltr">impl</span>)</strong> + <strong>الواجهات/السمات (<span class="ltr">trait</span>)</strong>.</p>
+
+    <!-- Interactive Simulation 2 -->
+    <div class="sim-box c-pink" id="sim2">
+      <div class="sim-header">
+        <strong>🎬 محاكاة تفاعلية 2: بناء سلوك شبيه بالـ Class</strong>
+        <span class="sim-badge" id="sim2-badge">خطوة 1 / 3</span>
+      </div>
+      <svg class="svg-desktop" viewBox="0 0 760 140" role="img" aria-label="محاكاة تركيب struct و impl و trait في Rust">
+        <line x1="220" y1="70" x2="280" y2="70" stroke="#db2777" stroke-width="2.5" class="dash-flow"/>
+        <line x1="460" y1="70" x2="520" y2="70" stroke="#db2777" stroke-width="2.5" class="dash-flow"/>
+        <g class="sim-node" id="s2-n1"><rect x="40" y="35" width="180" height="70" rx="10" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/><text x="130" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#831843">1. struct Compte</text><text x="130" y="88" text-anchor="middle" font-size="12" fill="#be185d">الحالة (الرصيد)</text></g>
+        <g class="sim-node" id="s2-n2"><rect x="280" y="35" width="180" height="70" rx="10" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/><text x="370" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#831843">2. impl Compte</text><text x="370" y="88" text-anchor="middle" font-size="12" fill="#be185d">الدوال (إيداع/سحب)</text></g>
+        <g class="sim-node" id="s2-n3"><rect x="520" y="35" width="200" height="70" rx="10" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/><text x="620" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#831843">3. trait Affichable</text><text x="620" y="88" text-anchor="middle" font-size="12" fill="#be185d">عقد السلوك المشترك</text></g>
+        <circle id="s2-packet" class="sim-packet" cx="130" cy="70" r="5" fill="#16a34a" style="opacity:0; transition: cx 0.5s ease;"/>
+      </svg>
+      <div class="sim-desc" id="sim2-desc"></div>
+      <div class="sim-controls">
+        <button class="sim-btn" onclick="simStep('sim2', -1)">⏮</button>
+        <button class="sim-btn" onclick="simPlay('sim2')">▶</button>
+        <button class="sim-btn" onclick="simPause('sim2')">⏸</button>
+        <button class="sim-btn" onclick="simStep('sim2', 1)">⏭</button>
+        <label class="sim-speed">السرعة:
+          <select id="sim2-speed">
+            <option value="2000">بطيئة</option>
+            <option value="1300" selected>عادية</option>
+            <option value="800">سريعة</option>
+          </select>
+        </label>
+      </div>
+      <ol class="sim-print-list" id="sim2-print"></ol>
+    </div>
+  </section>
+
+  <!-- Section 7: Mistakes & Summary -->
+  <section id="sec-7" class="card c-slate">
+    <h2><span class="num">7</span>الأخطاء الشائعة والملخص النهائي</h2>
+    <div class="warn"><strong>⚠️ خطأ 1:</strong> نسيان <span class="ltr">mut</span> عند محاولة تعديل متغير.</div>
+    <div class="warn"><strong>⚠️ خطأ 2:</strong> تجاوز حدود المصفوفة (<span class="ltr">arr[len]</span>).</div>
+    <div class="warn"><strong>⚠️ خطأ 3:</strong> افتراض وجود <span class="ltr">class</span> ووراثة تقليدية كما في <span class="ltr">Java</span>.</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المفهوم</th><th>خلاصة سريعة</th></tr></thead>
+        <tbody>
+          <tr><td>التصريح</td><td><span class="ltr">let</span> ثابت و <span class="ltr">let mut</span> قابل للتعديل.</td></tr>
+          <tr><td>الشروط</td><td><span class="ltr">if / else</span> مع إمكانية التداخل.</td></tr>
+          <tr><td>الحلقات</td><td><span class="ltr">for</span> للمجالات والمصفوفات، <span class="ltr">while</span> للشرط.</td></tr>
+          <tr><td>المصفوفة</td><td>عناصر متجانسة بطول ثابت.</td></tr>
+          <tr><td>الهيكل والصنف</td><td><span class="ltr">struct</span> + <span class="ltr">impl</span> + <span class="ltr">trait</span>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 8: Exercises -->
+  <section id="sec-8" class="card c-blue">
+    <h2><span class="num">8</span>التمارين التطبيقية المصححة</h2>
+
+    <div class="exo-card">
+      <span class="exo-level">تمرين 1 – سهل</span>
+      <p>كيف تعرّف متغيراً باسم <span class="ltr">age</span> وقيمته <span class="ltr">20</span> يمكن تعديله لاحقاً؟</p>
+      <details class="sol"><summary>إظهار الحل</summary><p><span class="ltr">let mut age = 20;</span></p></details>
+    </div>
+
+    <div class="exo-card">
+      <span class="exo-level">تمرين 2 – سهل</span>
+      <p>ما نوع المصفوفة <span class="ltr">let nums = [10, 20, 30];</span>؟</p>
+      <details class="sol"><summary>إظهار الحل</summary><p><span class="ltr">[i32; 3]</span> (3 عناصر من نوع عدد صحيح).</p></details>
+    </div>
+
+    <div class="exo-card">
+      <span class="exo-level">تمرين 3 – متوسط</span>
+      <p>كم مرة تُطبع الرسالة في <span class="ltr">for x in 0..4 { println!("{x}"); }</span>؟</p>
+      <details class="sol"><summary>إظهار الحل</summary><p>4 مرات (القيم: 0، 1، 2، 3).</p></details>
+    </div>
+
+    <div class="exo-card">
+      <span class="exo-level">تمرين 4 – متوسط</span>
+      <p>ما وظيفة الكتلة <span class="ltr">impl</span> بالنسبة لـ <span class="ltr">struct</span>؟</p>
+      <details class="sol"><summary>إظهار الحل</summary><p>تعريف الدوال والأساليب (<bdi>Methods</bdi>) المرتبطة بالهيكل.</p></details>
+    </div>
+
+    <div class="exo-card">
+      <span class="exo-level">مكافأة – صح أم خطأ؟</span>
+      <p>1) <span class="ltr">while</span> تتوقف فوراً عند تحقق الشرط.<br>2) الشروط المتداخلة تضع <span class="ltr">if</span> داخل <span class="ltr">if</span> آخر.</p>
+      <details class="sol"><summary>إظهار الحل</summary><p>1) خطأ (تستمر ما دام الشرط صحيحاً).<br>2) صحيح.</p></details>
+    </div>
+  </section>
+
+  <footer>صفحة تعليمية تفاعلية جاهزة للطباعة أو الحفظ بصيغة PDF — بدون اتصال بالإنترنت.</footer>
+</div>
+
+<script>
+  const sims = {
+    sim1: {
+      index: 0, timer: null, xPos: [100, 290, 480, 665],
+      steps: [
+        "1) فحص الشرط الخارجي: 16 >= 10 صحيح، لذا ندخل إلى الكتلة.",
+        "2) فحص الشرط المتداخل: نتحقق من قيمة present.",
+        "3) تجاوز فرع else لأن الشرط الداخلي تحقق.",
+        "4) طباعة النتيجة النهائية: ناجح مع حضور منتظم."
+      ]
+    },
+    sim2: {
+      index: 0, timer: null, xPos: [130, 370, 620],
+      steps: [
+        "1) تعريف struct لتخزين بيانات الكيان (مثل الرصيد).",
+        "2) ربط الدوال بالهيكل عبر impl لتعديل الحالة بأمان.",
+        "3) استخدام trait لتوحيد السلوك بين عدة هياكل."
+      ]
+    }
+  };
+
+  function renderSim(id) {
+    const s = sims[id];
+    const total = s.steps.length;
+    const prefix = id === "sim1" ? "s1" : "s2";
+    document.getElementById(id + "-badge").textContent = "خطوة " + (s.index + 1) + " / " + total;
+    document.getElementById(id + "-desc").textContent = s.steps[s.index];
+    for (let i = 0; i < total; i++) {
+      const node = document.getElementById(prefix + "-n" + (i + 1));
+      if (node) node.classList.toggle("active", i === s.index);
+    }
+    const pkt = document.getElementById(prefix + "-packet");
+    if (pkt) {
+      pkt.style.opacity = "1";
+      pkt.setAttribute("cx", s.xPos[s.index]);
+    }
+  }
+
+  function simStep(id, dir) {
+    const s = sims[id];
+    s.index = (s.index + dir + s.steps.length) % s.steps.length;
+    renderSim(id);
+  }
+  function simPause(id) {
+    if (sims[id].timer) { clearInterval(sims[id].timer); sims[id].timer = null; }
+  }
+  function simPlay(id) {
+    simPause(id);
+    const speed = parseInt(document.getElementById(id + "-speed").value, 10) || 1300;
+    sims[id].timer = setInterval(() => simStep(id, 1), speed);
+  }
+  function initSims() {
+    Object.keys(sims).forEach(id => {
+      renderSim(id);
+      const list = document.getElementById(id + "-print");
+      if (list) list.innerHTML = sims[id].steps.map(t => "<li>" + t + "</li>").join("");
+    });
+  }
+  window.addEventListener("beforeprint", () => {
+    document.querySelectorAll("details.sol").forEach(d => d.open = true);
+    simPause("sim1"); simPause("sim2");
+  });
+  document.addEventListener("DOMContentLoaded", initSims);
+</script>
+</body>
+</html>

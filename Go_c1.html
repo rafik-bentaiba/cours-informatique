@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لغة البرمجة Go — درس تفاعلي للمبتدئين</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --orange: #ea580c;
+    --orange-light: #fff7ed;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --teal: #0d9488;
+    --teal-light: #f0fdfa;
+    --pink: #db2777;
+    --pink-light: #fdf2f8;
+    --slate: #475569;
+    --slate-light: #f1f5f9;
+    --warn-bg: #fefce8;
+    --warn-border: #eab308;
+    --radius: 14px;
+    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    font-size: 16px;
+    padding-bottom: 64px;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: Consolas, "Courier New", monospace;
+    display: inline-block;
+  }
+  bdi { unicode-bidi: isolate; }
+
+  /* Print Button */
+  .print-btn {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 1000;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .print-btn:hover { background: #1d4ed8; transform: translateY(-2px); }
+  @media (min-width: 769px) {
+    .print-btn { top: 16px; bottom: auto; }
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(125deg, #0f172a, #1d4ed8, #0284c7, #2563eb);
+    background-size: 300% 300%;
+    animation: heroShift 14s ease infinite;
+    color: #fff;
+    padding: 36px 24px;
+    border-radius: 18px;
+    margin-bottom: 24px;
+    box-shadow: 0 12px 30px rgba(29, 78, 216, 0.2);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  @keyframes heroShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: clamp(24px, 4.5vw, 36px);
+    line-height: 1.3;
+  }
+  .hero p {
+    margin: 0 auto 18px;
+    max-width: 680px;
+    opacity: 0.94;
+    font-size: 16px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .chip {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    animation: floatY 4s ease-in-out infinite;
+  }
+  .chip:nth-child(2n) { animation-delay: 1s; }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  /* Cards & Sections */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    animation: fadeInUp 0.5s ease both;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* TOC */
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
+  .toc-list a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--text);
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    min-height: 44px;
+    transition: all 0.2s;
+  }
+  .toc-list a:hover {
+    background: var(--blue-light);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .toc-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Headings */
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: clamp(19px, 3vw, 23px);
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--sec-color, var(--blue));
+    color: var(--sec-color, var(--blue));
+    break-after: avoid;
+  }
+  h2 .num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--sec-color, var(--blue));
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 700;
+    flex-shrink: 0;
+    position: relative;
+  }
+  h2 .num::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 2px solid var(--sec-color, var(--blue));
+    opacity: 0;
+    animation: ringExpand 2.8s infinite;
+  }
+  @keyframes ringExpand {
+    0% { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(1.35); opacity: 0; }
+  }
+  h3 {
+    font-size: 17px;
+    margin: 18px 0 10px;
+    padding-right: 12px;
+    border-right: 4px solid var(--sec-color, var(--blue));
+    color: #0f172a;
+    break-after: avoid;
+  }
+
+  .c-green { --sec-color: var(--green); }
+  .c-orange { --sec-color: var(--orange); }
+  .c-purple { --sec-color: var(--purple); }
+  .c-blue { --sec-color: var(--blue); }
+  .c-red { --sec-color: var(--red); }
+  .c-teal { --sec-color: var(--teal); }
+  .c-pink { --sec-color: var(--pink); }
+  .c-slate { --sec-color: var(--slate); }
+
+  /* Boxes */
+  .box, .warn, .ok {
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin: 14px 0;
+    break-inside: avoid;
+    border-right: 4px solid;
+  }
+  .box { background: var(--blue-light); border-color: var(--blue); }
+  .warn { background: var(--warn-bg); border-color: var(--warn-border); }
+  .ok { background: var(--green-light); border-color: var(--green); }
+  .box strong, .warn strong, .ok strong { display: block; margin-bottom: 4px; }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 460px;
+    text-align: center;
+    font-size: 15px;
+  }
+  th {
+    background: var(--sec-color, var(--blue));
+    color: #fff;
+    padding: 11px 10px;
+    font-weight: 700;
+  }
+  td {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr:last-child td { border-bottom: none; }
+
+  /* Pre Code */
+  .pre-wrap {
+    overflow-x: auto;
+    margin: 14px 0;
+    border-radius: 10px;
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 16px;
+    margin: 0;
+    border-right: 5px solid var(--sec-color, var(--blue));
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+
+  /* SVG Responsive Wrappers */
+  .fig {
+    margin: 18px 0;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-align: center;
+    break-inside: avoid;
+  }
+  .fig svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-mobile { display: none; }
+  .svg-desktop { display: block; }
+  @media (max-width: 600px) {
+    .svg-desktop { display: none; }
+    .svg-mobile { display: block; }
+  }
+  .fig figcaption {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* Animations SVG */
+  .dash-flow {
+    stroke-dasharray: 8 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -28; }
+  }
+  .pulse-dot {
+    animation: pulseDot 1.6s ease-in-out infinite;
+    transform-origin: center;
+  }
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25); opacity: 0.7; }
+  }
+
+  /* Simulations */
+  .sim-box {
+    background: #f8fafc;
+    border: 2px solid var(--sec-color, var(--blue));
+    border-radius: 14px;
+    padding: 16px;
+    margin: 18px 0;
+    break-inside: avoid;
+  }
+  .sim-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .sim-badge {
+    background: var(--sec-color, var(--blue));
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .sim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .sim-btn {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .sim-btn:hover { background: var(--blue-light); border-color: var(--blue); }
+  .sim-speed {
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sim-speed select {
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .sim-desc {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #fff;
+    border-right: 4px solid var(--sec-color, var(--blue));
+    border-radius: 8px;
+    font-size: 15px;
+    min-height: 56px;
+  }
+  .sim-print-list { display: none; }
+
+  .sim-node rect { transition: all 0.3s ease; }
+  .sim-node.active rect {
+    stroke: #0f172a;
+    stroke-width: 3.5;
+    filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.45));
+  }
+
+  /* Quick Check & Exercises */
+  .q-check {
+    background: #f1f5f9;
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-top: 14px;
+    font-size: 15px;
+  }
+  .exo-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-right: 4px solid var(--sec-color, var(--blue));
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    break-inside: avoid;
+  }
+  .exo-level {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background: var(--blue-light);
+    color: var(--blue);
+    margin-bottom: 6px;
+  }
+  details.sol {
+    margin-top: 10px;
+    background: var(--green-light);
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  details.sol summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--green);
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 28px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .dash-flow { stroke-dasharray: none; }
+  }
+
+  /* Print Styles */
+  @page { size: A4; margin: 1.4cm; }
+  @media print {
+    * {
+      animation: none !important;
+      transition: none !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      background: #fff;
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 0;
+    }
+    .container { max-width: 100%; padding: 0; }
+    .print-btn, .sim-controls, .sim-packet { display: none !important; }
+    .hero { background: #1d4ed8 !important; padding: 18px; }
+    .card { box-shadow: none; border: 1px solid #cbd5e1; padding: 14px; margin-bottom: 14px; }
+    table, pre, .box, .warn, .ok { font-size: 11px !important; }
+    .svg-desktop { display: block !important; }
+    .svg-mobile { display: none !important; }
+    .sim-print-list {
+      display: block !important;
+      margin-top: 10px;
+      padding-right: 18px;
+      font-size: 11px;
+    }
+    h2, h3 { break-after: avoid; }
+    .box, .warn, .ok, .fig, .exo-card, .sim-box { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()" aria-label="طباعة أو حفظ بصيغة PDF">
+  🖨️ طباعة / حفظ PDF
+</button>
+
+<div class="container">
+  <header class="hero">
+    <div class="hero-badge">درس تفاعلي للمبتدئين — بدون أي خبرة سابقة</div>
+    <h1>لغة البرمجة Go</h1>
+    <p>مقدمة واضحة ومصورة للمفاهيم الأساسية: التصريح، الشروط، الحلقات، المصفوفات، الهياكل، والأصناف</p>
+    <div class="chips">
+      <span class="chip">declaration</span>
+      <span class="chip">condition</span>
+      <span class="chip">nested if</span>
+      <span class="chip">for / while</span>
+      <span class="chip">array</span>
+      <span class="chip">struct</span>
+      <span class="chip">class في Go</span>
+    </div>
+  </header>
+
+  <!-- TOC -->
+  <nav class="card" aria-label="فهرس الدرس">
+    <h2 style="border-bottom:none; margin-bottom:10px; font-size:18px;">📑 فهرس المحتويات</h2>
+    <ul class="toc-list">
+      <li><a href="#sec-0"><span class="toc-num">0</span>الأهداف والمصطلحات</a></li>
+      <li><a href="#sec-1"><span class="toc-num">1</span>التصريح بالمتغيرات (declaration)</a></li>
+      <li><a href="#sec-2"><span class="toc-num">2</span>الجمل الشرطية (condition)</a></li>
+      <li><a href="#sec-3"><span class="toc-num">3</span>الشروط المتداخلة (nested condition)</a></li>
+      <li><a href="#sec-4"><span class="toc-num">4</span>الحلقات: for و while</a></li>
+      <li><a href="#sec-5"><span class="toc-num">5</span>المصفوفات (array)</a></li>
+      <li><a href="#sec-6"><span class="toc-num">6</span>الهياكل (struct) والأصناف (class)</a></li>
+      <li><a href="#sec-7"><span class="toc-num">7</span>الأخطاء الشائعة والملخص</a></li>
+      <li><a href="#sec-8"><span class="toc-num">8</span>التمارين المصححة</a></li>
+    </ul>
+  </nav>
+
+  <!-- Section 0 -->
+  <section id="sec-0" class="card c-blue">
+    <h2><span class="num">0</span>أهداف الدرس والمصطلحات الأساسية</h2>
+    <h3>في نهاية هذا الدرس، ستتمكن من:</h3>
+    <ul>
+      <li>التصريح بالمتغيرات في لغة <bdi>Go</bdi> باستخدام <span class="ltr">var</span> و <span class="ltr">:=</span>.</li>
+      <li>كتابة قرارات برمجية باستخدام <span class="ltr">if / else</span> والشروط المتداخلة.</li>
+      <li>تكرار العمليات عبر حلقة <span class="ltr">for</span> وفهم كيف تعمل <span class="ltr">while</span> في <bdi>Go</bdi>.</li>
+      <li>تخزين عدة قيم متجانسة في مصفوفة (<bdi>array</bdi>).</li>
+      <li>تجميع البيانات في هيكل (<bdi>struct</bdi>) وإضافة دوال له لتقريب مفهوم الصنف (<bdi>class</bdi>).</li>
+    </ul>
+
+    <h3>قاموس المصطلحات</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المصطلح</th>
+            <th>الرمز في Go</th>
+            <th>المعنى المبسط</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>التصريح (<bdi>Declaration</bdi>)</td><td><span class="ltr">var</span> / <span class="ltr">:=</span></td><td>حجز اسم ونوع للمتغير في الذاكرة.</td></tr>
+          <tr><td>الشرط (<bdi>Condition</bdi>)</td><td><span class="ltr">if</span></td><td>تنفيذ كود فقط إذا تحقق تعبير منطقي (<bdi>true</bdi>).</td></tr>
+          <tr><td>الحلقة (<bdi>Loop</bdi>)</td><td><span class="ltr">for</span></td><td>إعادة تنفيذ تعليمات عدة مرات.</td></tr>
+          <tr><td>المصفوفة (<bdi>Array</bdi>)</td><td><span class="ltr">[N]T</span></td><td>مجموعة عناصر من نفس النوع بحجم ثابت.</td></tr>
+          <tr><td>الهيكل (<bdi>Struct</bdi>)</td><td><span class="ltr">type X struct</span></td><td>تجميع حقول مختلفة تحت اسم واحد.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 1: Declaration -->
+  <section id="sec-1" class="card c-green">
+    <h2><span class="num">1</span>التصريح بالمتغيرات (<bdi>Declaration</bdi>)</h2>
+    <div class="box">
+      <strong>تشبيه من الحياة اليومية:</strong>
+      المتغير يشبه صندوقاً ملصقاً عليه اسم (مثل: «العمر») ونوع ما بداخله (أرقام فقط). التصريح هو وضع الصندوق وتسميته قبل استعماله.
+    </div>
+    <p><strong>القاعدة البسيطة:</strong> في <bdi>Go</bdi> يمكنك التصريح بـ <span class="ltr">var</span> أو الاختصار السريع <span class="ltr">:=</span> داخل الدوال.</p>
+
+    <div class="pre-wrap">
+      <pre class="ltr">package main
+import "fmt"
+
+func main() {
+    var age int = 20
+    name := "Sara"
+    var price float64 = 12.5
+    fmt.Println(name, age, price)
+}</pre>
+    </div>
+
+    <figure class="fig">
+      <svg class="svg-desktop" viewBox="0 0 760 150" role="img" aria-label="مخطط التصريح بالمتغيرات في لغة Go">
+        <rect x="30" y="35" width="200" height="80" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="130" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">الاسم: age</text>
+        <text x="130" y="95" text-anchor="middle" font-size="12" fill="#166534">النوع: int (عدد صحيح)</text>
+
+        <line x1="230" y1="75" x2="290" y2="75" stroke="#16a34a" stroke-width="2.5" class="dash-flow"/>
+        <polygon points="290,75 280,69 280,81" fill="#16a34a"/>
+
+        <rect x="290" y="35" width="200" height="80" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="390" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">القيمة: 20</text>
+        <text x="390" y="95" text-anchor="middle" font-size="12" fill="#1d4ed8">مخزنة في الذاكرة</text>
+
+        <rect x="540" y="35" width="190" height="80" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="635" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">الاختصار :=</text>
+        <text x="635" y="95" text-anchor="middle" font-size="12" fill="#166534">يستنتج النوع تلقائياً</text>
+      </svg>
+      <svg class="svg-mobile" viewBox="0 0 360 220" role="img" aria-label="مخطط عمودي للتصريح بالمتغيرات">
+        <rect x="40" y="15" width="280" height="55" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="180" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">var age int = 20</text>
+        <line x1="180" y1="70" x2="180" y2="95" stroke="#16a34a" stroke-width="2.5"/>
+        <rect x="40" y="95" width="280" height="55" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="180" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">name := "Sara"</text>
+        <rect x="40" y="162" width="280" height="45" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+        <text x="180" y="190" text-anchor="middle" font-size="12" fill="#14532d">النوع يُحدد عند التصريح ولا يتغير</text>
+      </svg>
+      <figcaption>شكل 1: ربط اسم المتغير ونوعه بقيمته في الذاكرة.</figcaption>
+    </figure>
+
+    <div class="q-check">
+      <strong>سؤال فهم:</strong> ما الفرق بين <span class="ltr">var x int</span> و <span class="ltr">x := 5</span>؟
+      <br><span style="color:var(--green); font-size:14px;">(الأولى تصرح بقيمة صفرية 0، والثانية تصرح وتُسند القيمة 5 فوراً داخل دالة).</span>
+    </div>
+  </section>
+
+  <!-- Section 2: Condition -->
+  <section id="sec-2" class="card c-orange">
+    <h2><span class="num">2</span>الجمل الشرطية (<bdi>Condition</bdi>)</h2>
+    <div class="box">
+      <strong>تشبيه من الحياة اليومية:</strong>
+      إذا كانت السماء تمطر، تحمل مظلة؛ وإلا تخرج بدونها.
+    </div>
+    <div class="pre-wrap">
+      <pre class="ltr">score := 15
+if score >= 10 {
+    fmt.Println("ناجح")
+} else {
+    fmt.Println("إعادة")
+}</pre>
+    </div>
+    <div class="q-check">
+      <strong>سؤال فهم:</strong> ماذا يطبع الكود إذا كانت <span class="ltr">score = 8</span>؟ <span style="color:var(--green);">إعادة.</span>
+    </div>
+  </section>
+
+  <!-- Section 3: Nested Condition -->
+  <section id="sec-3" class="card c-purple">
+    <h2><span class="num">3</span>الشروط المتداخلة (<bdi>Nested Condition</bdi>)</h2>
+    <p>نستخدم شرطاً داخل شرط آخر عندما نحتاج إلى فحص تفصيلي بعد تحقق الشرط الأول.</p>
+    <div class="pre-wrap">
+      <pre class="ltr">age := 22
+hasLicense := true
+
+if age >= 18 {
+    if hasLicense {
+        fmt.Println("مسموح بالقيادة")
+    } else {
+        fmt.Println("يلزم استخراج رخصة")
+    }
+}</pre>
+    </div>
+  </section>
+
+  <!-- Section 4: Loops (for & while) -->
+  <section id="sec-4" class="card c-blue">
+    <h2><span class="num">4</span>الحلقات: <span class="ltr">for</span> و <span class="ltr">while</span></h2>
+    <p>في لغة <bdi>Go</bdi> لا توجد كلمة <span class="ltr">while</span>؛ بل تؤدي <span class="ltr">for</span> الدورين معاً!</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>النمط</th>
+            <th>صيغة Go</th>
+            <th>متى يُستخدم؟</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>حلقة بعدّاد</td><td><span class="ltr">for i := 0; i &lt; 5; i++</span></td><td>عند معرفة عدد التكرارات مسبقاً.</td></tr>
+          <tr><td>بأسلوب <bdi>while</bdi></td><td><span class="ltr">for count &gt; 0</span></td><td>عند التكرار حتى يتغير شرط معين.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Interactive Simulation 1 -->
+    <div class="sim-box c-blue" id="simGo1">
+      <div class="sim-header">
+        <strong>🎬 محاكاة 1: تنفيذ حلقة <span class="ltr">for</span> خطوة بخطوة</strong>
+        <span class="sim-badge" id="simGo1-badge">خطوة 1 / 4</span>
+      </div>
+      <svg class="svg-desktop" viewBox="0 0 760 140" role="img" aria-label="محاكاة تنفيذ حلقة for">
+        <line x1="150" y1="70" x2="210" y2="70" stroke="#2563eb" stroke-width="2.5" class="dash-flow"/>
+        <line x1="360" y1="70" x2="420" y2="70" stroke="#2563eb" stroke-width="2.5" class="dash-flow"/>
+        <line x1="570" y1="70" x2="620" y2="70" stroke="#2563eb" stroke-width="2.5" class="dash-flow"/>
+        <g class="sim-node" id="g1-n1"><rect x="20" y="35" width="130" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="85" y="75" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">i = 0</text></g>
+        <g class="sim-node" id="g1-n2"><rect x="210" y="35" width="150" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="285" y="75" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">i &lt; 3 ? نعم</text></g>
+        <g class="sim-node" id="g1-n3"><rect x="420" y="35" width="150" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="495" y="75" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">طباعة i</text></g>
+        <g class="sim-node" id="g1-n4"><rect x="620" y="35" width="120" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="680" y="75" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">i++</text></g>
+        <circle id="g1-packet" class="sim-packet" cx="85" cy="70" r="5" fill="#ea580c" style="opacity:0; transition: cx 0.45s ease;"/>
+      </svg>
+      <div class="sim-desc" id="simGo1-desc"></div>
+      <div class="sim-controls">
+        <button class="sim-btn" onclick="simStep('simGo1', -1)">⏮</button>
+        <button class="sim-btn" onclick="simPlay('simGo1')">▶</button>
+        <button class="sim-btn" onclick="simPause('simGo1')">⏸</button>
+        <button class="sim-btn" onclick="simStep('simGo1', 1)">⏭</button>
+        <label class="sim-speed">السرعة:
+          <select id="simGo1-speed">
+            <option value="2000">بطيئة</option>
+            <option value="1200" selected>عادية</option>
+            <option value="700">سريعة</option>
+          </select>
+        </label>
+      </div>
+      <ol class="sim-print-list" id="simGo1-print"></ol>
+    </div>
+  </section>
+
+  <!-- Section 5: Array -->
+  <section id="sec-5" class="card c-teal">
+    <h2><span class="num">5</span>المصفوفات (<bdi>Array</bdi>)</h2>
+    <p>المصفوفة تخزن عدداً ثابتاً من العناصر من نفس النوع، وتبدأ فهرستها من <span class="ltr">0</span>.</p>
+    <div class="pre-wrap">
+      <pre class="ltr">grades := [3]int{14, 16, 18}
+fmt.Println(grades[0]) // 14
+fmt.Println(grades[2]) // 18</pre>
+    </div>
+  </section>
+
+  <!-- Section 6: Struct & Class -->
+  <section id="sec-6" class="card c-red">
+    <h2><span class="num">6</span>الهياكل (<bdi>Struct</bdi>) ومفهوم الأصناف (<bdi>Class</bdi>)</h2>
+    <p>في <bdi>Go</bdi> لا توجد كلمة <span class="ltr">class</span>، بل نستخدم <span class="ltr">struct</span> لتجميع البيانات مع دوال (<bdi>methods</bdi>) مرتبطة بها.</p>
+    <div class="pre-wrap">
+      <pre class="ltr">type Student struct {
+    Name  string
+    Grade float64
+}
+
+func (s Student) Passed() bool {
+    return s.Grade >= 10
+}</pre>
+    </div>
+
+    <!-- Interactive Simulation 2 -->
+    <div class="sim-box c-red" id="simGo2">
+      <div class="sim-header">
+        <strong>🎬 محاكاة 2: استدعاء دالة على <span class="ltr">struct</span></strong>
+        <span class="sim-badge" id="simGo2-badge">خطوة 1 / 3</span>
+      </div>
+      <svg class="svg-desktop" viewBox="0 0 760 130" role="img" aria-label="محاكاة استدعاء دالة على هيكل">
+        <line x1="210" y1="65" x2="290" y2="65" stroke="#dc2626" stroke-width="2.5" class="dash-flow"/>
+        <line x1="470" y1="65" x2="550" y2="65" stroke="#dc2626" stroke-width="2.5" class="dash-flow"/>
+        <g class="sim-node" id="g2-n1"><rect x="30" y="30" width="180" height="70" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/><text x="120" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#7f1d1d">كائن Student</text></g>
+        <g class="sim-node" id="g2-n2"><rect x="290" y="30" width="180" height="70" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/><text x="380" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#7f1d1d">Passed()</text></g>
+        <g class="sim-node" id="g2-n3"><rect x="550" y="30" width="180" height="70" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/><text x="640" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#7f1d1d">النتيجة: true</text></g>
+        <circle id="g2-packet" class="sim-packet" cx="120" cy="65" r="5" fill="#16a34a" style="opacity:0; transition: cx 0.45s ease;"/>
+      </svg>
+      <div class="sim-desc" id="simGo2-desc"></div>
+      <div class="sim-controls">
+        <button class="sim-btn" onclick="simStep('simGo2', -1)">⏮</button>
+        <button class="sim-btn" onclick="simPlay('simGo2')">▶</button>
+        <button class="sim-btn" onclick="simPause('simGo2')">⏸</button>
+        <button class="sim-btn" onclick="simStep('simGo2', 1)">⏭</button>
+        <label class="sim-speed">السرعة:
+          <select id="simGo2-speed">
+            <option value="2000">بطيئة</option>
+            <option value="1200" selected>عادية</option>
+            <option value="700">سريعة</option>
+          </select>
+        </label>
+      </div>
+      <ol class="sim-print-list" id="simGo2-print"></ol>
+    </div>
+  </section>
+
+  <!-- Section 7: Common Mistakes & Summary -->
+  <section id="sec-7" class="card c-slate">
+    <h2><span class="num">7</span>الأخطاء الشائعة والملخص</h2>
+    <div class="warn"><strong>⚠️ خطأ 1:</strong> ترك متغير مُصرّح به دون استعمال — يرفض مترجم <bdi>Go</bdi> الترجمة.</div>
+    <div class="warn"><strong>⚠️ خطأ 2:</strong> البحث عن كلمة <span class="ltr">while</span> أو <span class="ltr">class</span> في <bdi>Go</bdi>.</div>
+    <div class="warn"><strong>⚠️ خطأ 3:</strong> الوصول إلى فهرس خارج حدود المصفوفة (مثل <span class="ltr">grades[3]</span> في مصفوفة طولها 3).</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المفهوم</th><th>الخلاصة</th></tr></thead>
+        <tbody>
+          <tr><td>التصريح</td><td><span class="ltr">var</span> أو <span class="ltr">:=</span> بنوع ثابت.</td></tr>
+          <tr><td>الشرط</td><td><span class="ltr">if / else</span> مع إمكانية التداخل.</td></tr>
+          <tr><td>الحلقة</td><td><span class="ltr">for</span> للعدّاد ولأسلوب <bdi>while</bdi>.</td></tr>
+          <tr><td>المصفوفة</td><td>حجم ثابت وفهرسة تبدأ من 0.</td></tr>
+          <tr><td>الهيكل</td><td><span class="ltr">struct</span> + دوال (<bdi>methods</bdi>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 8: Exercises -->
+  <section id="sec-8" class="card c-pink">
+    <h2><span class="num">8</span>التمارين التطبيقية المصححة</h2>
+
+    <div class="exo-card">
+      <span class="exo-level">تمرين 1 – سهل</span>
+      <p>صرح بمتغير <span class="ltr">year</span> قيمته <span class="ltr">2026</span> باستخدام الاختصار السريع.</p>
+      <details class="sol"><summary>الحل</summary><p><span class="ltr">year := 2026</span></p></details>
+    </div>
+
+    <div class="exo-card">
+      <span class="exo-level">تمرين 2 – متوسط</span>
+      <p>ما قيمة العنصر الثاني في <span class="ltr">arr := [4]int{10, 20, 30, 40}</span>؟</p>
+      <details class="sol"><summary>الحل</summary><p><span class="ltr">arr[1]</span> وتساوي <strong>20</strong>.</p></details>
+    </div>
+
+    <div class="exo-card">
+      <span class="exo-level">تمرين إضافي – صح أم خطأ؟</span>
+      <p>1) تحتوي لغة Go على كلمة <span class="ltr">class</span>. &nbsp; 2) <span class="ltr">for</span> تكفي لكتابة حلقة شبيهة بـ <bdi>while</bdi>.</p>
+      <details class="sol"><summary>الحل</summary><p>1) خطأ. &nbsp; 2) صحيح.</p></details>
+    </div>
+  </section>
+
+  <footer>
+    صفحة تعليمية مستقلة جاهزة للطباعة أو الحفظ بصيغة PDF — <bdi>lecon.html</bdi>
+  </footer>
+</div>
+
+<script>
+  const sims = {
+    simGo1: {
+      index: 0, timer: null, prefix: "g1",
+      xPos: [85, 285, 495, 680],
+      steps: [
+        "1) تهيئة العداد: i يبدأ من القيمة 0.",
+        "2) فحص الشرط: 0 أصغر من 3 إذن نكمل.",
+        "3) التنفيذ: طباعة قيمة i الحالية.",
+        "4) الزيادة: i++ ثم العودة لفحص الشرط."
+      ]
+    },
+    simGo2: {
+      index: 0, timer: null, prefix: "g2",
+      xPos: [120, 380, 640],
+      steps: [
+        "1) إنشاء نسخة من الهيكل Student.",
+        "2) تمرير النسخة إلى الدالة Passed().",
+        "3) إرجاع النتيجة المنطقية true."
+      ]
+    }
+  };
+
+  function renderSim(id) {
+    const s = sims[id];
+    const badge = document.getElementById(id + "-badge");
+    const desc = document.getElementById(id + "-desc");
+    if (badge) badge.textContent = "خطوة " + (s.index + 1) + " / " + s.steps.length;
+    if (desc) desc.textContent = s.steps[s.index];
+
+    for (let i = 0; i < s.steps.length; i++) {
+      const node = document.getElementById(s.prefix + "-n" + (i + 1));
+      if (node) node.classList.toggle("active", i === s.index);
+    }
+    const pkt = document.getElementById(s.prefix + "-packet");
+    if (pkt) {
+      pkt.style.opacity = "1";
+      pkt.setAttribute("cx", s.xPos[s.index]);
+    }
+  }
+
+  function simStep(id, dir) {
+    const s = sims[id];
+    s.index = (s.index + dir + s.steps.length) % s.steps.length;
+    renderSim(id);
+  }
+
+  function simPause(id) {
+    if (sims[id].timer) { clearInterval(sims[id].timer); sims[id].timer = null; }
+  }
+
+  function simPlay(id) {
+    simPause(id);
+    const speed = parseInt(document.getElementById(id + "-speed").value, 10) || 1200;
+    sims[id].timer = setInterval(() => simStep(id, 1), speed);
+  }
+
+  window.addEventListener("beforeprint", () => {
+    document.querySelectorAll("details.sol").forEach(d => d.open = true);
+    simPause("simGo1");
+    simPause("simGo2");
+  });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    Object.keys(sims).forEach(id => {
+      renderSim(id);
+      const list = document.getElementById(id + "-print");
+      if (list) list.innerHTML = sims[id].steps.map(t => "<li>" + t + "</li>").join("");
+    });
+  });
+</script>
+</body>
+</html>
