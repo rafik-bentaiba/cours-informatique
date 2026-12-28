@@ -462,6 +462,154 @@
 
     @keyframes blink { 50% { opacity: 0; } }
 
+    /* ===================== SCHÉMA (ORGANIGRAMME) ===================== */
+    .flowchart-wrapper {
+        max-width: 1350px;
+        margin: 18px auto 0;
+        padding: 0 16px;
+    }
+
+    .flowchart-container {
+        background: #0b1120;
+        border-radius: 10px;
+        padding: 14px;
+        overflow-x: auto;
+        display: flex;
+        justify-content: center;
+    }
+
+    .fc-svg {
+        width: 100%;
+        max-width: 820px;
+        height: auto;
+        display: block;
+    }
+
+    .fc-node {
+        fill: #1e293b;
+        stroke: #475569;
+        stroke-width: 2.2;
+        transition: all 0.3s ease;
+    }
+
+    .fc-node.cond {
+        fill: #1e1b4b;
+        stroke: var(--accent-purple);
+    }
+
+    .fc-node.io {
+        fill: #0c2235;
+        stroke: var(--accent-blue);
+    }
+
+    .fc-node.term {
+        fill: #0f2e24;
+        stroke: var(--accent-green);
+    }
+
+
+    .fc-node.visited {
+        fill: rgba(74, 222, 128, 0.12);
+        stroke: var(--accent-green);
+    }
+
+    .fc-node.active {
+        fill: rgba(251, 191, 36, 0.22);
+        stroke: var(--accent-amber);
+        stroke-width: 3.5;
+        filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.55));
+    }
+
+    .fc-node.skipped {
+        opacity: 0.25;
+        stroke-dasharray: 4 3;
+    }
+
+    .fc-text {
+        fill: var(--text-main);
+        font-size: 12px;
+        font-weight: 600;
+        text-anchor: middle;
+        dominant-baseline: middle;
+        pointer-events: none;
+    }
+
+    .fc-sub {
+        fill: var(--text-muted);
+        font-size: 10px;
+        font-weight: 500;
+        text-anchor: middle;
+        dominant-baseline: middle;
+        pointer-events: none;
+    }
+
+    .fc-edge {
+        fill: none;
+        stroke: #475569;
+        stroke-width: 2.2;
+        transition: stroke 0.3s, stroke-width 0.3s, opacity 0.3s;
+    }
+
+    .fc-edge.active {
+        stroke: var(--accent-amber);
+        stroke-width: 3.4;
+        stroke-dasharray: 7 4;
+        animation: dashMove 0.8s linear infinite;
+    }
+
+    .fc-edge.visited-true {
+        stroke: var(--accent-green);
+        stroke-width: 2.8;
+    }
+
+    .fc-edge.visited-false {
+        stroke: var(--accent-red);
+        stroke-width: 2.8;
+    }
+
+    .fc-edge.skipped {
+        opacity: 0.2;
+    }
+
+    @keyframes dashMove {
+        from { stroke-dashoffset: 11; }
+        to   { stroke-dashoffset: 0; }
+    }
+
+    .fc-label {
+        font-size: 11px;
+        font-weight: 700;
+        paint-order: stroke;
+        stroke: #0b1120;
+        stroke-width: 4px;
+    }
+
+    .fc-label.true { fill: var(--accent-green); }
+    .fc-label.false { fill: var(--accent-red); }
+
+    .fc-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        justify-content: center;
+        margin-top: 10px;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+    }
+
+    .fc-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .fc-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        display: inline-block;
+    }
+
     /* ===================== PÉDAGOGIE ===================== */
     .pedagogy-box {
         max-width: 1350px;
@@ -472,8 +620,6 @@
         border-radius: 8px;
         font-size: 1rem;
         animation: boxIn .35s ease;
-        margin-left: 16px;
-        margin-right: 16px;
     }
 
     @keyframes boxIn {
@@ -492,39 +638,90 @@
         font-size: 0.95em;
     }
 
+    /* Wrapper pour aligner pedagogy-box avec les marges */
+    .pedagogy-wrapper {
+        max-width: 1350px;
+        margin: 0 auto;
+        padding: 0 16px;
+    }
+
     /* ===================== MOBILE ===================== */
     @media (max-width: 640px) {
         body { padding-bottom: 26px; }
-
         .panel { padding: 13px; border-radius: 10px; }
-
         .panel-header { font-size: 0.95rem; }
-
         .code-container { font-size: 0.78rem; padding: 8px; }
-
         .line-num { width: 20px; }
+        .indent-1 { padding-left: 14px; }
+        .indent-2 { padding-left: 28px; }
+        .ram-value { font-size: 1.05rem; padding: 4px 10px; min-width: 52px; }
+        .cpu-operation { font-size: 0.9rem; }
+        .screen-monitor { min-height: 130px; font-size: 0.85rem; }
+        .pedagogy-box { font-size: 0.92rem; padding: 14px 16px; }
+        .flowchart-wrapper, .pedagogy-wrapper { padding: 0 12px; }
+        .tab-btn { padding: 9px 14px; font-size: 0.85rem; }
+        .controls button { padding: 10px 16px; font-size: 0.92rem; }
+        input[type="number"], select { width: 88px; }
+    }
 
+    .guess { display: inline-flex; gap: 8px; margin-left: 8px; vertical-align: middle; }
+    .guess button { padding: 4px 16px; font-size: .9rem; background: var(--accent-amber); color: #0f172a; }
+    .guess-toggle { margin-left: auto; align-self: center; white-space: nowrap; font-size: .85rem; color: var(--text-muted); cursor: pointer; }
+
+    /* ========== TOUT SUR UN SEUL ÉCRAN (PC / vidéoprojecteur) ========== */
+    @media (min-width: 900px) {
+        body { height: 100vh; height: 100dvh; overflow: hidden; padding: 0; display: flex; flex-direction: column; }
+        header { padding: 4px 10px 0; }
+        header h1 { font-size: 1.05rem; margin: 0; }
+        header p { display: none; }
+        .tabs { position: static; padding: 5px 10px; margin: 0; flex: none; }
+        .tab-btn { padding: 4px 14px; font-size: .82rem; }
+
+        .sim.active {
+            flex: 1; min-height: 0; display: grid; gap: 8px; padding: 8px 10px;
+            grid-template-columns: minmax(0, .95fr) minmax(0, .95fr) minmax(0, 1.35fr);
+            grid-template-rows: auto auto minmax(0, 1fr);
+        }
+        .architecture-grid { display: contents; }
+        .controls { grid-area: 1 / 1; margin: 0; padding: 0; gap: 8px; align-items: center; flex-wrap: nowrap; }
+        .controls button { padding: 7px 12px; font-size: .85rem; white-space: nowrap; }
+        .pedagogy-wrapper { grid-area: 1 / 2 / 2 / 4; padding: 0; margin: 0; max-width: none; min-width: 0; }
+        .pedagogy-box { margin: 0; height: 62px; overflow-y: auto; padding: 6px 12px; font-size: .84rem; line-height: 1.35; }
+
+        [data-panel="code"] { grid-area: 2 / 1 / 4 / 2; min-height: 0; overflow: auto; }
+        [data-panel="machine"] { grid-area: 2 / 2; }
+        .io-column { grid-area: 3 / 2; min-height: 0; gap: 8px; overflow-y: auto; }
+        .flowchart-wrapper { grid-area: 2 / 3 / 4 / 4; margin: 0; padding: 0; max-width: none; min-height: 0; min-width: 0; display: flex; }
+        .flowchart-wrapper .panel { flex: 1; min-height: 0; min-width: 0; }
+        .flowchart-container { flex: 1; min-height: 0; padding: 6px; overflow: hidden; }
+        .fc-svg { width: 100%; height: 100%; max-width: none; }
+        .fc-legend { font-size: .7rem; gap: 8px; margin-top: 4px; }
+
+        .panel { padding: 8px; border-width: 2px; }
+        .panel-header { font-size: .85rem; margin-bottom: 6px; padding-bottom: 4px; }
+        .code-container { font-size: clamp(.66rem, 1.05vw, .95rem); padding: 6px; }
+        .code-line { padding: clamp(1px, .45vh, 6px) 4px; margin-bottom: 1px; }
+        .line-num { width: 20px; }
         .indent-1 { padding-left: 14px; }
         .indent-2 { padding-left: 28px; }
 
-        .ram-value { font-size: 1.05rem; padding: 4px 10px; min-width: 52px; }
+        .cpu-core { padding: 5px; margin-bottom: 6px; }
+        .cpu-title { font-size: .65rem; margin-bottom: 2px; }
+        .cpu-operation { font-size: .85rem; min-height: 20px; }
+        .alu-badge, .hint-bottom, [data-panel="machine"] > div[style], [data-panel="machine"] .section-label { display: none; }
+        .ram-slots { flex-direction: row; gap: 6px; }
+        .ram-box { flex: 1; padding: 4px 8px; }
+        .ram-label { font-size: .8rem; }
+        .ram-address { font-size: .6rem; }
+        .ram-value { font-size: 1rem; padding: 2px 8px; min-width: 40px; }
 
-        .cpu-operation { font-size: 0.9rem; }
-
-        .screen-monitor { min-height: 130px; font-size: 0.85rem; }
-
-        .pedagogy-box {
-            font-size: 0.92rem;
-            padding: 14px 16px;
-            margin-left: 12px;
-            margin-right: 12px;
-        }
-
-        .tab-btn { padding: 9px 14px; font-size: 0.85rem; }
-
-        .controls button { padding: 10px 16px; font-size: 0.92rem; }
-
-        input[type="number"], select { width: 88px; }
+        .io-column > .panel { flex-shrink: 0; }
+        .io-column > .panel-grow { flex: 1 0 90px; }
+        .hint { font-size: .72rem; margin-bottom: 4px; }
+        .keyboard-control-group { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+        input[type="number"], select { width: 70px; padding: 3px; font-size: .85rem; }
+        .btn-send { padding: 5px 9px; font-size: .75rem; }
+        .screen-monitor { flex: 1; min-height: 0; height: 0; padding: 6px 8px; font-size: .8rem; border-width: 3px; }
     }
 </style>
 </head>
@@ -539,6 +736,7 @@
     <button class="tab-btn active" data-tab="sim3">🔀 Séance 3 · Si / Sinon</button>
     <button class="tab-btn" data-tab="sim4">🌳 Séance 4 · Conditions imbriquées</button>
     <button class="tab-btn" data-tab="sim5">⚙️ Séance 5 · Boucle TantQue</button>
+    <label class="guess-toggle"><input type="checkbox" id="guess" checked> 🤔 Devinettes</label>
 </nav>
 
 <!-- ==================================================================== -->
@@ -611,8 +809,77 @@
         </div>
     </div>
 
-    <div class="pedagogy-box" data-explain>
-        👋 <strong>Bienvenue !</strong> Clique sur <strong>"Étape suivante"</strong> pour voir comment l'ordinateur choisit entre deux chemins possibles.
+    <!-- Schéma en temps réel : Séance 3 -->
+    <div class="flowchart-wrapper">
+        <div class="panel">
+            <div class="panel-header">🗺️ 5. Schéma d'exécution en temps réel (Organigramme)</div>
+            <div class="flowchart-container">
+                <svg class="fc-svg" viewBox="0 0 640 430" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Flèches -->
+                    <path class="fc-edge" data-edge="1-2" d="M 320 50 L 320 76" marker-end="url(#arr3)"/>
+                    <path class="fc-edge" data-edge="2-3" d="M 320 112 L 320 136" marker-end="url(#arr3)"/>
+                    <path class="fc-edge" data-edge="3-4" d="M 320 172 L 320 198" marker-end="url(#arr3)"/>
+                    <path class="fc-edge" data-edge="4-5" d="M 240 236 L 155 236 L 155 274" marker-end="url(#arr3)"/>
+                    <path class="fc-edge" data-edge="4-7" d="M 400 236 L 485 236 L 485 274" marker-end="url(#arr3)"/>
+                    <path class="fc-edge" data-edge="5-8" d="M 155 318 L 155 346 L 320 346 L 320 368" marker-end="url(#arr3)"/>
+                    <path class="fc-edge" data-edge="7-8" d="M 485 318 L 485 346 L 320 346 L 320 368" marker-end="url(#arr3)"/>
+
+                    <!-- Labels Vrai / Faux -->
+                    <text class="fc-label true" x="195" y="226">VRAI</text>
+                    <text class="fc-label false" x="428" y="226">FAUX</text>
+
+                    <!-- Nœuds -->
+                    <g>
+                        <rect class="fc-node term" data-node="1" x="230" y="16" width="180" height="34" rx="17"/>
+                        <text class="fc-text" x="320" y="33">Début : Variable age</text>
+                    </g>
+                    <g>
+                        <polygon class="fc-node io" data-node="2" points="225,76 425,76 410,112 210,112"/>
+                        <text class="fc-text" x="320" y="94">Écrire "Quel est ton âge ?"</text>
+                    </g>
+                    <g>
+                        <polygon class="fc-node io" data-node="3" points="235,136 415,136 400,172 220,172"/>
+                        <text class="fc-text" x="320" y="154">Lire(age)</text>
+                    </g>
+                    <g>
+                        <polygon class="fc-node cond" data-node="4" points="320,198 402,236 320,274 238,236"/>
+                        <text class="fc-text" x="320" y="236">age ≥ 18 ?</text>
+                    </g>
+                    <g>
+                        <polygon class="fc-node io" data-node="5" points="65,274 255,274 240,318 50,318"/>
+                        <text class="fc-text" x="152" y="291">Accès autorisé</text>
+                        <text class="fc-sub" x="152" y="306">Majeur (Ligne 5)</text>
+                    </g>
+                    <g>
+                        <polygon class="fc-node io" data-node="7" points="395,274 585,274 570,318 380,318"/>
+                        <text class="fc-text" x="482" y="291">Accès refusé</text>
+                        <text class="fc-sub" x="482" y="306">Mineur (Ligne 7)</text>
+                    </g>
+                    <g>
+                        <rect class="fc-node term" data-node="9" x="215" y="368" width="210" height="42" rx="21"/>
+                        <text class="fc-text" x="320" y="384">Écrire "Fin du contrôle."</text>
+                        <text class="fc-sub" x="320" y="399">Fin (Lignes 8–9)</text>
+                    </g>
+                </svg>
+            </div>
+            <div class="fc-legend">
+                <span><i class="fc-dot" style="background:var(--accent-amber)"></i>Étape en cours</span>
+                <span><i class="fc-dot" style="background:var(--accent-green)"></i>Chemin parcouru / VRAI</span>
+                <span><i class="fc-dot" style="background:var(--accent-red)"></i>Branche FAUX</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="pedagogy-wrapper">
+        <div class="pedagogy-box" data-explain>
+            👋 <strong>Bienvenue !</strong> Clique sur <strong>"Étape suivante"</strong> pour voir comment l'ordinateur choisit entre deux chemins possibles.
+        </div>
     </div>
 </section>
 
@@ -714,8 +981,112 @@
         </div>
     </div>
 
-    <div class="pedagogy-box" data-explain>
-        👋 <strong>Bienvenue !</strong> Teste les 3 scénarios possibles : <strong>Mineur</strong> (ex: 16 ans), <strong>Majeur + VIP</strong>, ou <strong>Majeur sans VIP</strong>. Clique sur <strong>"Étape suivante"</strong>.
+    <!-- Schéma en temps réel : Séance 4 -->
+    <div class="flowchart-wrapper">
+        <div class="panel">
+            <div class="panel-header">🗺️ 5. Schéma d'exécution en temps réel (Organigramme)</div>
+            <div class="flowchart-container">
+                <svg class="fc-svg" viewBox="0 0 760 510" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Flèches -->
+                    <path class="fc-edge" data-edge="1-2" d="M 380 48 L 380 70" marker-end="url(#arr4)"/>
+                    <path class="fc-edge" data-edge="2-3" d="M 380 104 L 380 124" marker-end="url(#arr4)"/>
+                    <path class="fc-edge" data-edge="3-4" d="M 380 158 L 380 180" marker-end="url(#arr4)"/>
+
+                    <!-- Condition externe age >= 18 -->
+                    <path class="fc-edge" data-edge="4-5" d="M 300 214 L 220 214 L 220 246" marker-end="url(#arr4)"/>
+                    <path class="fc-edge" data-edge="4-13" d="M 460 214 L 615 214 L 615 280" marker-end="url(#arr4)"/>
+
+                    <!-- Branche Majeur -->
+                    <path class="fc-edge" data-edge="5-6" d="M 220 280 L 220 300" marker-end="url(#arr4)"/>
+                    <path class="fc-edge" data-edge="6-7" d="M 220 332 L 220 350" marker-end="url(#arr4)"/>
+                    <path class="fc-edge" data-edge="7-8" d="M 148 384 L 98 384 L 98 412" marker-end="url(#arr4)"/>
+                    <path class="fc-edge" data-edge="7-10" d="M 292 384 L 352 384 L 352 412" marker-end="url(#arr4)"/>
+
+                    <!-- Rejoint fin -->
+                    <path class="fc-edge" data-edge="8-15" d="M 98 452 L 98 476 L 380 476" marker-end="url(#arr4)"/>
+                    <path class="fc-edge" data-edge="10-15" d="M 352 452 L 352 476 L 380 476" marker-end="url(#arr4)"/>
+                    <path class="fc-edge" data-edge="13-15" d="M 615 324 L 615 476 L 510 476" marker-end="url(#arr4)"/>
+
+                    <!-- Labels -->
+                    <text class="fc-label true" x="255" y="205">VRAI</text>
+                    <text class="fc-label false" x="520" y="205">FAUX</text>
+                    <text class="fc-label true" x="115" y="375">VRAI</text>
+                    <text class="fc-label false" x="315" y="375">FAUX</text>
+
+                    <!-- Nœuds -->
+                    <g>
+                        <rect class="fc-node term" data-node="1" x="280" y="14" width="200" height="34" rx="17"/>
+                        <text class="fc-text" x="380" y="31">Début : Variables age, vip</text>
+                    </g>
+                    <g>
+                        <polygon class="fc-node io" data-node="2" points="285,70 485,70 470,104 270,104"/>
+                        <text class="fc-text" x="380" y="87">Écrire "Quel est votre âge ?"</text>
+                    </g>
+                    <g>
+                        <polygon class="fc-node io" data-node="3" points="300,124 470,124 455,158 285,158"/>
+                        <text class="fc-text" x="380" y="141">Lire(age)</text>
+                    </g>
+                    <g>
+                        <polygon class="fc-node cond" data-node="4" points="380,180 462,214 380,248 298,214"/>
+                        <text class="fc-text" x="380" y="214">age ≥ 18 ?</text>
+                    </g>
+
+                    <!-- Branche Majeur -->
+                    <g>
+                        <polygon class="fc-node io" data-node="5" points="125,246 325,246 310,280 110,280"/>
+                        <text class="fc-text" x="218" y="263">Écrire "Pass VIP ?"</text>
+                    </g>
+                    <g>
+                        <polygon class="fc-node io" data-node="6" points="145,300 305,300 290,332 130,332"/>
+                        <text class="fc-text" x="218" y="316">Lire(vip)</text>
+                    </g>
+                    <g>
+                        <polygon class="fc-node cond" data-node="7" points="220,350 294,384 220,418 146,384"/>
+                        <text class="fc-text" x="220" y="384">vip = "Oui" ?</text>
+                    </g>
+                    <g>
+                        <polygon class="fc-node io" data-node="8" points="20,412 184,412 172,452 8,452"/>
+                        <text class="fc-text" x="96" y="427">Salon VIP</text>
+                        <text class="fc-sub" x="96" y="441">(Ligne 8)</text>
+                    </g>
+                    <g>
+                        <polygon class="fc-node io" data-node="10" points="270,412 442,412 430,452 258,452"/>
+                        <text class="fc-text" x="350" y="427">Salle standard</text>
+                        <text class="fc-sub" x="350" y="441">(Ligne 10)</text>
+                    </g>
+
+                    <!-- Branche Mineur -->
+                    <g>
+                        <polygon class="fc-node io" data-node="13" points="520,280 720,280 705,324 505,324"/>
+                        <text class="fc-text" x="613" y="297">Interdit aux mineurs</text>
+                        <text class="fc-sub" x="613" y="312">(Ligne 13)</text>
+                    </g>
+
+                    <!-- Fin -->
+                    <g>
+                        <rect class="fc-node term" data-node="15" x="380" y="458" width="130" height="36" rx="18"/>
+                        <text class="fc-text" x="445" y="476">Fin (L14–15)</text>
+                    </g>
+                </svg>
+            </div>
+            <div class="fc-legend">
+                <span><i class="fc-dot" style="background:var(--accent-amber)"></i>Étape en cours</span>
+                <span><i class="fc-dot" style="background:var(--accent-green)"></i>Chemin parcouru / VRAI</span>
+                <span><i class="fc-dot" style="background:var(--accent-red)"></i>Branche FAUX</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="pedagogy-wrapper">
+        <div class="pedagogy-box" data-explain>
+            👋 <strong>Bienvenue !</strong> Teste les 3 scénarios possibles : <strong>Mineur</strong> (ex: 16 ans), <strong>Majeur + VIP</strong>, ou <strong>Majeur sans VIP</strong>. Clique sur <strong>"Étape suivante"</strong>.
+        </div>
     </div>
 </section>
 
@@ -778,9 +1149,9 @@
         <div class="io-column">
             <div class="panel" data-panel="keyboard">
                 <div class="panel-header">⌨️ 3. Clavier (Entrée)</div>
-                <p class="hint">Saisis un petit nombre (ex: 2 ou 3) lorsque le programme le demande :</p>
+                <p class="hint">Nombre de 0 à 5 (essaie 3, puis 0) :</p>
                 <div class="keyboard-area">
-                    <input type="number" data-input="N" min="1" max="5" value="3" disabled>
+                    <input type="number" data-input="N" min="0" max="5" value="3" disabled>
                     <button class="btn-send" data-send="N" disabled>Valider (Entrée)</button>
                 </div>
             </div>
@@ -792,8 +1163,86 @@
         </div>
     </div>
 
-    <div class="pedagogy-box" data-explain>
-        👋 <strong>Bienvenue !</strong> Clique sur <strong>"Étape suivante"</strong> pour démarrer l'exécution du programme ligne par ligne.
+    <!-- Schéma en temps réel : Séance 5 -->
+    <div class="flowchart-wrapper">
+        <div class="panel">
+            <div class="panel-header">🗺️ 5. Schéma d'exécution en temps réel (Organigramme de boucle)</div>
+            <div class="flowchart-container">
+                <svg class="fc-svg" viewBox="0 0 680 480" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <marker id="arr5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Flèches -->
+                    <path class="fc-edge" data-edge="1-2" d="M 320 48 L 320 70" marker-end="url(#arr5)"/>
+                    <path class="fc-edge" data-edge="2-3" d="M 320 104 L 320 124" marker-end="url(#arr5)"/>
+                    <path class="fc-edge" data-edge="3-4" d="M 320 158 L 320 178" marker-end="url(#arr5)"/>
+                    <path class="fc-edge" data-edge="4-5" d="M 320 212 L 320 232" marker-end="url(#arr5)"/>
+
+                    <!-- Boucle VRAI -->
+                    <path class="fc-edge" data-edge="5-6" d="M 320 300 L 320 326" marker-end="url(#arr5)"/>
+                    <path class="fc-edge" data-edge="6-7" d="M 320 364 L 320 388" marker-end="url(#arr5)"/>
+
+                    <!-- Retour boucle -->
+                    <path class="fc-edge" data-edge="7-5" d="M 225 406 L 110 406 L 110 266 L 236 266" marker-end="url(#arr5)"/>
+
+                    <!-- Sortie boucle FAUX -->
+                    <path class="fc-edge" data-edge="5-9" d="M 404 266 L 545 266 L 545 388" marker-end="url(#arr5)"/>
+
+                    <!-- Labels -->
+                    <text class="fc-label true" x="342" y="314">VRAI</text>
+                    <text class="fc-label false" x="458" y="256">FAUX</text>
+                    <text class="fc-label true" x="112" y="340">Répéter</text>
+
+                    <!-- Nœuds -->
+                    <g>
+                        <rect class="fc-node term" data-node="1" x="225" y="14" width="190" height="34" rx="17"/>
+                        <text class="fc-text" x="320" y="31">Début : Variables N, i</text>
+                    </g>
+                    <g>
+                        <polygon class="fc-node io" data-node="2" points="225,70 425,70 410,104 210,104"/>
+                        <text class="fc-text" x="320" y="87">Écrire "Compter jusqu'à ?"</text>
+                    </g>
+                    <g>
+                        <polygon class="fc-node io" data-node="3" points="245,124 405,124 390,158 230,158"/>
+                        <text class="fc-text" x="320" y="141">Lire(N)</text>
+                    </g>
+                    <g>
+                        <rect class="fc-node" data-node="4" x="245" y="178" width="150" height="34" rx="6"/>
+                        <text class="fc-text" x="320" y="195">i ← 1</text>
+                    </g>
+                    <g>
+                        <polygon class="fc-node cond" data-node="5" points="320,232 404,266 320,300 236,266"/>
+                        <text class="fc-text" x="320" y="266">i ≤ N ?</text>
+                    </g>
+                    <g>
+                        <polygon class="fc-node io" data-node="6" points="225,326 425,326 410,364 210,364"/>
+                        <text class="fc-text" x="320" y="345">Écrire "Tour n°", i</text>
+                    </g>
+                    <g>
+                        <rect class="fc-node" data-node="7" x="225" y="388" width="190" height="36" rx="6"/>
+                        <text class="fc-text" x="320" y="406">i ← i + 1 (Incrémentation)</text>
+                    </g>
+                    <g>
+                        <rect class="fc-node term" data-node="9" x="455" y="388" width="180" height="40" rx="20"/>
+                        <text class="fc-text" x="545" y="408">Écrire "Terminé !"</text>
+                    </g>
+                </svg>
+            </div>
+            <div class="fc-legend">
+                <span><i class="fc-dot" style="background:var(--accent-amber)"></i>Étape en cours</span>
+                <span><i class="fc-dot" style="background:var(--accent-green)"></i>Boucle active / VRAI</span>
+                <span><i class="fc-dot" style="background:var(--accent-red)"></i>Sortie / FAUX</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="pedagogy-wrapper">
+        <div class="pedagogy-box" data-explain>
+            👋 <strong>Bienvenue !</strong> Clique sur <strong>"Étape suivante"</strong> pour démarrer l'exécution du programme ligne par ligne.
+        </div>
     </div>
 </section>
 
@@ -819,7 +1268,27 @@ function makeSim(rootId) {
     var q = function (sel) { return root.querySelector(sel); };
     var qa = function (sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); };
 
+    var answered = false, verdict = '';
+
     return {
+        // Devinette : bloque l'étape jusqu'à la réponse de l'élève
+        ask: function (label, truth, go) {
+            if (!document.getElementById('guess').checked) return false;
+            if (answered) { answered = false; return false; }
+            var next = q('.btn-next');
+            next.disabled = true;
+            this.setExplain('🤔 <strong>Prédis la suite :</strong> la condition <code>' + label + '</code> est-elle… ' +
+                '<span class="guess"><button data-g="1">VRAI</button><button data-g="0">FAUX</button></span>');
+            qa('[data-g]').forEach(function (b) {
+                b.onclick = function () {
+                    verdict = (b.dataset.g === '1') === truth ? '✅ Bien deviné ! ' : '❌ Pas tout à fait. ';
+                    answered = true;
+                    next.disabled = false;
+                    go();
+                };
+            });
+            return true;
+        },
         root: root,
         q: q,
         qa: qa,
@@ -828,12 +1297,51 @@ function makeSim(rootId) {
             qa('.code-line').forEach(function (el) { el.classList.remove('highlight'); });
             qa('.panel').forEach(function (el) { el.classList.remove('active-component'); });
             qa('.ram-box').forEach(function (el) { el.classList.remove('updated'); });
+            qa('.fc-node').forEach(function (el) { el.classList.remove('active'); });
+            qa('.fc-edge').forEach(function (el) { el.classList.remove('active'); });
         },
 
         highlightLine: function (n) {
             this.clearHighlights();
             var el = q('[data-line="' + n + '"]');
             if (el) el.classList.add('highlight');
+        },
+
+        setNode: function (id, visitedPrev) {
+            var node = q('[data-node="' + id + '"]');
+            if (node) {
+                node.classList.remove('skipped');
+                node.classList.add('active');
+            }
+            if (visitedPrev) {
+                visitedPrev.forEach(function (pid) {
+                    var pn = q('[data-node="' + pid + '"]');
+                    if (pn && pid !== id) pn.classList.add('visited');
+                });
+            }
+        },
+
+        setEdge: function (edgeId, status) {
+            var edge = q('[data-edge="' + edgeId + '"]');
+            if (!edge) return;
+            edge.classList.remove('active', 'visited-true', 'visited-false', 'skipped');
+            if (status) edge.classList.add(status);
+        },
+
+        skipNodes: function (ids) {
+            ids.forEach(function (id) {
+                var n = q('[data-node="' + id + '"]');
+                if (n) n.classList.add('skipped');
+            });
+        },
+
+        resetFlowchart: function () {
+            qa('.fc-node').forEach(function (el) {
+                el.classList.remove('active', 'visited', 'skipped');
+            });
+            qa('.fc-edge').forEach(function (el) {
+                el.classList.remove('active', 'visited-true', 'visited-false', 'skipped');
+            });
         },
 
         markSkipped: function (n) {
@@ -861,8 +1369,9 @@ function makeSim(rootId) {
 
         setExplain: function (html) {
             var box = q('[data-explain]');
-            box.innerHTML = html;
-            /* Rejoue l'animation d'apparition */
+            box.innerHTML = verdict + html;
+            verdict = '';
+            box.scrollTop = 0;
             box.style.animation = 'none';
             void box.offsetWidth;
             box.style.animation = '';
@@ -876,6 +1385,7 @@ function makeSim(rootId) {
         },
 
         resetMonitor: function () {
+            answered = false; verdict = '';
             q('[data-monitor]').innerHTML = '<span class="cursor"></span>';
         }
     };
@@ -899,6 +1409,7 @@ function makeSim(rootId) {
     function nextStep() {
         if (waitingForInput || isFinished) return;
 
+        if (currentLine === 3 && S.ask('age ≥ 18', varAge >= 18, nextStep)) return;
         switch (currentLine) {
             case 0: currentLine = 1; executeLine1(); break;
             case 1: currentLine = 2; executeLine2(); break;
@@ -916,6 +1427,7 @@ function makeSim(rootId) {
 
     function executeLine1() {
         S.highlightLine(1);
+        S.setNode(1);
         S.setActivePanel('machine');
         S.setCpu("Allocation case RAM : age");
         S.updateRAM('age', 'Vide');
@@ -924,6 +1436,8 @@ function makeSim(rootId) {
 
     function executeLine2() {
         S.highlightLine(2);
+        S.setNode(2, [1]);
+        S.setEdge('1-2', 'visited-true');
         S.setActivePanel('screen');
         S.setCpu("Envoi texte vers Écran");
         S.print("Quel est ton âge ?");
@@ -932,6 +1446,8 @@ function makeSim(rootId) {
 
     function executeLine3() {
         S.highlightLine(3);
+        S.setNode(3, [2]);
+        S.setEdge('2-3', 'visited-true');
         S.setActivePanel('keyboard');
         S.setCpu("PAUSE : Attente du Clavier...");
         waitingForInput = true;
@@ -965,6 +1481,8 @@ function makeSim(rootId) {
 
     function executeLine4() {
         S.highlightLine(4);
+        S.setNode(4, [3]);
+        S.setEdge('3-4', 'visited-true');
         S.setActivePanel('machine');
         var isAdult = varAge >= 18;
         S.setCpu('Test : ' + varAge + ' ≥ 18 ? ➔ ' + (isAdult ? 'VRAI ✅' : 'FAUX ❌'));
@@ -972,15 +1490,25 @@ function makeSim(rootId) {
         if (isAdult) {
             S.markSkipped(6);
             S.markSkipped(7);
+            S.setEdge('4-5', 'active');
+            S.setEdge('4-7', 'skipped');
+            S.setEdge('7-8', 'skipped');
+            S.skipNodes([7]);
             S.setExplain('<strong>Ligne 4 (Évaluation de la condition) :</strong> Le CPU lit <code>age</code> (' + varAge + ') en RAM. Le test <strong>' + varAge + ' ≥ 18 est VRAI</strong> ! Le CPU va donc exécuter la <strong>Ligne 5</strong> et ignorer complètement le bloc <code>Sinon</code> (lignes 6-7).');
         } else {
             S.markSkipped(5);
+            S.setEdge('4-7', 'active');
+            S.setEdge('4-5', 'skipped');
+            S.setEdge('5-8', 'skipped');
+            S.skipNodes([5]);
             S.setExplain('<strong>Ligne 4 (Évaluation de la condition) :</strong> Le CPU lit <code>age</code> (' + varAge + ') en RAM. Le test <strong>' + varAge + ' ≥ 18 est FAUX</strong> ! Le CPU saute par-dessus la <strong>Ligne 5</strong> (qui est barrée) pour aller directement au <code>Sinon</code> (Ligne 7).');
         }
     }
 
     function executeLine5() {
         S.highlightLine(5);
+        S.setNode(5, [4]);
+        S.setEdge('4-5', 'visited-true');
         S.setActivePanel('screen');
         S.setCpu("Exécution branche ALORS ➔ Écran");
         S.print("Accès autorisé : Majeur");
@@ -989,6 +1517,8 @@ function makeSim(rootId) {
 
     function executeLine7() {
         S.highlightLine(7);
+        S.setNode(7, [4]);
+        S.setEdge('4-7', 'visited-false');
         S.setActivePanel('screen');
         S.setCpu("Exécution branche SINON ➔ Écran");
         S.print("Accès refusé : Mineur");
@@ -997,6 +1527,8 @@ function makeSim(rootId) {
 
     function executeLine8(cameFromAlors) {
         S.highlightLine(8);
+        S.setNode(9, cameFromAlors ? [5] : [7]);
+        S.setEdge(cameFromAlors ? '5-8' : '7-8', 'visited-true');
         S.setActivePanel('code');
         S.setCpu("Fin du bloc conditionnel");
         if (cameFromAlors) {
@@ -1008,6 +1540,7 @@ function makeSim(rootId) {
 
     function executeLine9() {
         S.highlightLine(9);
+        S.setNode(9);
         S.setActivePanel('screen');
         S.setCpu("Exécution séquentielle finale");
         S.print("Fin du contrôle.");
@@ -1023,6 +1556,7 @@ function makeSim(rootId) {
         isFinished = false;
 
         S.clearHighlights();
+        S.resetFlowchart();
         S.qa('.code-line').forEach(function (el) { el.classList.remove('skipped'); });
 
         btnNext.disabled = false;
@@ -1064,6 +1598,8 @@ function makeSim(rootId) {
     function nextStep() {
         if (waitingForInput || isFinished) return;
 
+        if (currentLine === 3 && S.ask('age ≥ 18', varAge >= 18, nextStep)) return;
+        if (currentLine === 6 && S.ask('vip = "Oui"', varVip === "Oui", nextStep)) return;
         switch (currentLine) {
             case 0: currentLine = 1; executeLine1(); break;
             case 1: currentLine = 2; executeLine2(); break;
@@ -1092,6 +1628,7 @@ function makeSim(rootId) {
 
     function executeLine1() {
         S.highlightLine(1);
+        S.setNode(1);
         S.setActivePanel('machine');
         S.setCpu("Allocation RAM : age, vip");
         S.updateRAM('age', 'Vide');
@@ -1101,6 +1638,8 @@ function makeSim(rootId) {
 
     function executeLine2() {
         S.highlightLine(2);
+        S.setNode(2, [1]);
+        S.setEdge('1-2', 'visited-true');
         S.setActivePanel('screen');
         S.setCpu("Affichage question âge");
         S.print("Quel est votre âge ?");
@@ -1109,6 +1648,8 @@ function makeSim(rootId) {
 
     function executeLine3() {
         S.highlightLine(3);
+        S.setNode(3, [2]);
+        S.setEdge('2-3', 'visited-true');
         S.setActivePanel('keyboard');
         S.setCpu("PAUSE : Attente Clavier (age)");
         waitingForInput = true;
@@ -1142,6 +1683,8 @@ function makeSim(rootId) {
 
     function executeLine4() {
         S.highlightLine(4);
+        S.setNode(4, [3]);
+        S.setEdge('3-4', 'visited-true');
         S.setActivePanel('machine');
         var isAdult = varAge >= 18;
         S.setCpu('Condition 1 : ' + varAge + ' ≥ 18 ? ➔ ' + (isAdult ? 'VRAI ✅' : 'FAUX ❌'));
@@ -1149,15 +1692,24 @@ function makeSim(rootId) {
         if (isAdult) {
             S.markSkipped(12);
             S.markSkipped(13);
+            S.setEdge('4-5', 'active');
+            S.setEdge('4-13', 'skipped');
+            S.setEdge('13-15', 'skipped');
+            S.skipNodes([13]);
             S.setExplain('<strong>Ligne 4 (1ère Condition - Externe) :</strong> <strong>' + varAge + ' ≥ 18 est VRAI</strong> ! Le CPU entre dans le bloc <code>Alors</code> (lignes 5 à 11) et ignore complètement le <code>Sinon</code> externe (lignes 12-13).');
         } else {
             [5, 6, 7, 8, 9, 10, 11].forEach(function (n) { S.markSkipped(n); });
+            S.setEdge('4-13', 'active');
+            ['4-5', '5-6', '6-7', '7-8', '7-10', '8-15', '10-15'].forEach(function (e) { S.setEdge(e, 'skipped'); });
+            S.skipNodes([5, 6, 7, 8, 10]);
             S.setExplain('<strong>Ligne 4 (1ère Condition - Externe) :</strong> <strong>' + varAge + ' ≥ 18 est FAUX</strong> ! Le CPU saute directement au <code>Sinon</code> (Ligne 13). Tout le bloc imbriqué (lignes 5 à 11) est ignoré !');
         }
     }
 
     function executeLine5() {
         S.highlightLine(5);
+        S.setNode(5, [4]);
+        S.setEdge('4-5', 'visited-true');
         S.setActivePanel('screen');
         S.setCpu("Affichage question VIP");
         S.print("Avez-vous un pass VIP ?");
@@ -1166,6 +1718,8 @@ function makeSim(rootId) {
 
     function executeLine6() {
         S.highlightLine(6);
+        S.setNode(6, [5]);
+        S.setEdge('5-6', 'visited-true');
         S.setActivePanel('keyboard');
         S.setCpu("PAUSE : Attente Clavier (vip)");
         waitingForInput = true;
@@ -1194,6 +1748,8 @@ function makeSim(rootId) {
 
     function executeLine7() {
         S.highlightLine(7);
+        S.setNode(7, [6]);
+        S.setEdge('6-7', 'visited-true');
         S.setActivePanel('machine');
         var isVip = varVip === "Oui";
         S.setCpu('Condition 2 : "' + varVip + '" = "Oui" ? ➔ ' + (isVip ? 'VRAI ✅' : 'FAUX ❌'));
@@ -1201,15 +1757,25 @@ function makeSim(rootId) {
         if (isVip) {
             S.markSkipped(9);
             S.markSkipped(10);
+            S.setEdge('7-8', 'active');
+            S.setEdge('7-10', 'skipped');
+            S.setEdge('10-15', 'skipped');
+            S.skipNodes([10]);
             S.setExplain('<strong>Ligne 7 (2ème Condition - Imbriquée) :</strong> Le CPU lit <code>vip</code> en RAM. Comme <strong>"' + varVip + '" = "Oui" est VRAI</strong>, il exécute la <strong>Ligne 8</strong> et saute le <code>Sinon</code> interne (lignes 9-10).');
         } else {
             S.markSkipped(8);
+            S.setEdge('7-10', 'active');
+            S.setEdge('7-8', 'skipped');
+            S.setEdge('8-15', 'skipped');
+            S.skipNodes([8]);
             S.setExplain('<strong>Ligne 7 (2ème Condition - Imbriquée) :</strong> Le CPU lit <code>vip</code> en RAM. Comme <strong>"' + varVip + '" = "Oui" est FAUX</strong>, il saute la ligne 8 et va au <code>Sinon</code> interne (Ligne 10).');
         }
     }
 
     function executeLine8() {
         S.highlightLine(8);
+        S.setNode(8, [7]);
+        S.setEdge('7-8', 'visited-true');
         S.setActivePanel('screen');
         S.setCpu("Branche VRAI + VRAI ➔ Écran");
         S.print("Bienvenue au salon VIP !");
@@ -1218,6 +1784,8 @@ function makeSim(rootId) {
 
     function executeLine10() {
         S.highlightLine(10);
+        S.setNode(10, [7]);
+        S.setEdge('7-10', 'visited-false');
         S.setActivePanel('screen');
         S.setCpu("Branche VRAI + FAUX ➔ Écran");
         S.print("Accès salle standard.");
@@ -1226,6 +1794,7 @@ function makeSim(rootId) {
 
     function executeLine11() {
         S.highlightLine(11);
+        S.setNode(varVip === "Oui" ? 8 : 10);
         S.setActivePanel('code');
         S.setCpu("Sortie du Si interne (Ligne 11)");
         S.setExplain('<strong>Ligne 11 (FinSi interne) :</strong> Ce <code>FinSi</code> ferme uniquement le <strong>Si de la ligne 7</strong> (couleur rose). Comme on vient du bloc <code>Alors</code> du grand Si, le CPU va maintenant sauter le <code>Sinon</code> externe (lignes 12-13).');
@@ -1233,6 +1802,8 @@ function makeSim(rootId) {
 
     function executeLine13() {
         S.highlightLine(13);
+        S.setNode(13, [4]);
+        S.setEdge('4-13', 'visited-false');
         S.setActivePanel('screen');
         S.setCpu("Branche FAUX externe ➔ Écran");
         S.print("Entrée interdite aux mineurs.");
@@ -1241,6 +1812,13 @@ function makeSim(rootId) {
 
     function executeLine14() {
         S.highlightLine(14);
+        if (varAge < 18) {
+            S.setEdge('13-15', 'visited-true');
+            S.setNode(15, [13]);
+        } else {
+            S.setEdge(varVip === "Oui" ? '8-15' : '10-15', 'visited-true');
+            S.setNode(15, [varVip === "Oui" ? 8 : 10]);
+        }
         S.setActivePanel('code');
         S.setCpu("Sortie du Si externe (Ligne 14)");
         S.setExplain('<strong>Ligne 14 (FinSi externe) :</strong> Ce <code>FinSi</code> ferme le grand <strong>Si de la ligne 4</strong> (couleur violette). Les 3 chemins possibles se rejoignent ici !');
@@ -1248,6 +1826,7 @@ function makeSim(rootId) {
 
     function executeLine15() {
         S.highlightLine(15);
+        S.setNode(15);
         S.setActivePanel('screen');
         S.setCpu("Fin du programme.");
         S.print("Contrôle terminé.");
@@ -1264,6 +1843,7 @@ function makeSim(rootId) {
         isFinished = false;
 
         S.clearHighlights();
+        S.resetFlowchart();
         S.qa('.code-line').forEach(function (el) { el.classList.remove('skipped'); });
 
         btnNext.disabled = false;
@@ -1311,6 +1891,7 @@ function makeSim(rootId) {
     function nextStep() {
         if (waitingForInput || isFinished) return;
 
+        if ((currentLine === 4 || currentLine === 8) && S.ask('i ≤ N', varI <= varN, nextStep)) return;
         switch (currentLine) {
             case 0: currentLine = 1; executeLine1(); break;
             case 1: currentLine = 2; executeLine2(); break;
@@ -1330,6 +1911,7 @@ function makeSim(rootId) {
 
     function executeLine1() {
         S.highlightLine(1);
+        S.setNode(1);
         S.setActivePanel('machine');
         S.setCpu("Allocation de 2 cases en RAM");
         S.updateRAM('N', 'Vide');
@@ -1339,6 +1921,8 @@ function makeSim(rootId) {
 
     function executeLine2() {
         S.highlightLine(2);
+        S.setNode(2, [1]);
+        S.setEdge('1-2', 'visited-true');
         S.setActivePanel('screen');
         S.setCpu("Envoi texte vers Écran");
         S.print("Compter jusqu'à ?");
@@ -1347,6 +1931,8 @@ function makeSim(rootId) {
 
     function executeLine3() {
         S.highlightLine(3);
+        S.setNode(3, [2]);
+        S.setEdge('2-3', 'visited-true');
         S.setActivePanel('keyboard');
         S.setCpu("PAUSE : Attente du Clavier...");
         waitingForInput = true;
@@ -1361,8 +1947,8 @@ function makeSim(rootId) {
         if (!waitingForInput) return;
 
         var val = parseInt(inputN.value, 10);
-        if (isNaN(val) || val < 1) val = 1;
-        if (val > 5) val = 5; /* Limite pédagogique */
+        if (isNaN(val) || val < 0) val = 0;
+        if (val > 5) val = 5;
         inputN.value = val;
 
         varN = val;
@@ -1380,6 +1966,8 @@ function makeSim(rootId) {
 
     function executeLine4() {
         S.highlightLine(4);
+        S.setNode(4, [3]);
+        S.setEdge('3-4', 'visited-true');
         S.setActivePanel('machine');
         varI = 1;
         S.setCpu("Initialisation : i = 1");
@@ -1389,19 +1977,32 @@ function makeSim(rootId) {
 
     function executeLine5() {
         S.highlightLine(5);
+        S.setNode(5, [4]);
+        S.setEdge('4-5', 'visited-true');
         S.setActivePanel('machine');
         var condition = varI <= varN;
         S.setCpu('Test : ' + varI + ' ≤ ' + varN + ' ? ➔ ' + (condition ? 'VRAI ✅' : 'FAUX ❌'));
 
         if (condition) {
+            S.setEdge('5-6', 'active');
+            S.setEdge('5-9', 'skipped');
             S.setExplain('<strong>Ligne 5 (Condition de boucle) :</strong> Le CPU lit <code>i</code> (' + varI + ') et <code>N</code> (' + varN + ') dans la RAM. Comme <strong>' + varI + ' ≤ ' + varN + ' est VRAI</strong>, on entre dans la boucle !');
         } else {
+            S.setEdge('5-9', 'active');
+            if (varI === 1) {
+                S.setEdge('5-6', 'skipped');
+                S.setEdge('6-7', 'skipped');
+                S.setEdge('7-5', 'skipped');
+                S.skipNodes([6, 7]);
+            }
             S.setExplain('<strong>Ligne 5 (Condition de boucle) :</strong> Le CPU compare <code>i</code> (' + varI + ') et <code>N</code> (' + varN + '). Comme <strong>' + varI + ' ≤ ' + varN + ' est FAUX</strong>, la boucle est terminée ! On saute directement après <code>FinTantQue</code>.');
         }
     }
 
     function executeLine6() {
         S.highlightLine(6);
+        S.setNode(6, [5]);
+        S.setEdge('5-6', 'visited-true');
         S.setActivePanel('screen');
         S.setCpu('Lecture RAM (i=' + varI + ') ➔ Écran');
         S.print('Tour n° ' + varI);
@@ -1410,6 +2011,8 @@ function makeSim(rootId) {
 
     function executeLine7() {
         S.highlightLine(7);
+        S.setNode(7, [6]);
+        S.setEdge('6-7', 'visited-true');
         S.setActivePanel('machine');
         var oldI = varI;
         varI = varI + 1;
@@ -1420,6 +2023,8 @@ function makeSim(rootId) {
 
     function executeLine8() {
         S.highlightLine(8);
+        S.setNode(7);
+        S.setEdge('7-5', 'active');
         S.setActivePanel('code');
         S.setCpu("Saut arrière vers Ligne 5 ⤴️");
         S.setExplain('<strong>Ligne 8 (FinTantQue) :</strong> Ce mot-clé ordonne au CPU de remonter automatiquement à la <strong>Ligne 5</strong> pour tester à nouveau la condition avec la nouvelle valeur de <code>i</code>.');
@@ -1427,6 +2032,8 @@ function makeSim(rootId) {
 
     function executeLine9() {
         S.highlightLine(9);
+        S.setNode(9, [5]);
+        S.setEdge('5-9', 'visited-false');
         S.setActivePanel('screen');
         S.setCpu("Fin du programme.");
         S.print("Terminé !");
@@ -1443,6 +2050,7 @@ function makeSim(rootId) {
         isFinished = false;
 
         S.clearHighlights();
+        S.resetFlowchart();
 
         btnNext.disabled = false;
         inputN.disabled = true;
