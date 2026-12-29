@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simulateur de démarrage PC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,"Segoe UI",Tahoma,Arial,sans-serif;color:#e8eefc;background:radial-gradient(900px 500px at 15% -10%,#1b2b55,transparent 70%),radial-gradient(800px 500px at 100% 0,#3a1b55,transparent 70%),#080b14;min-height:100vh}
+main{max-width:1300px;margin:auto;padding:14px}header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+h1{margin:0;font-size:clamp(19px,2.6vw,28px);background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+button{font:600 14px "Segoe UI",Tahoma,sans-serif;color:#e8eefc;background:#ffffff10;border:1px solid #ffffff22;border-radius:12px;padding:9px 14px;cursor:pointer;transition:.2s}button:hover{background:#ffffff1f;transform:translateY(-1px)}button:focus-visible,.p:focus-visible{outline:2px solid #38bdf8}
+button.on{background:linear-gradient(135deg,#f43f5e,#be123c);border-color:#fb7185}#power{background:linear-gradient(135deg,#22c55e,#0d9488);border:0;font-size:16px;padding:11px 22px}#power.run{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+.glass{background:#ffffff0a;border:1px solid #ffffff18;border-radius:20px;padding:14px;backdrop-filter:blur(8px)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+svg{display:block;width:100%;direction:ltr}.p{cursor:pointer}.p text{font-size:13px;font-weight:700;fill:#fff;text-anchor:middle;pointer-events:none}.mv{transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .4s}
+.p.off .mv{opacity:.35;transform:translate(14px,-16px)}.p.off .warn{opacity:1}.warn{opacity:0;pointer-events:none}
+.p.act .halo{opacity:1;animation:bl .5s infinite}.halo{opacity:0;fill:none;stroke:#facc15;stroke-width:5}@keyframes bl{50%{opacity:.25}}
+.fan{transform-box:fill-box;transform-origin:center}.live .fan{animation:spin .6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.cable{fill:none;stroke-width:6;transition:.4s}.live .cable:not(.cut){stroke-dasharray:14 8;animation:fl .7s linear infinite}@keyframes fl{to{stroke-dashoffset:-22}}.cable.cut{opacity:.2;stroke-dasharray:4 12}
+.led{fill:#1f2937;stroke:#64748b}.led.red{fill:#ef4444;filter:drop-shadow(0 0 8px #ef4444)}.led.green{fill:#22c55e;filter:drop-shadow(0 0 8px #22c55e)}
+.monitor{background:linear-gradient(#2a3142,#11151f);border-radius:20px;padding:12px;box-shadow:0 20px 50px #0009}
+#screen{direction:ltr;text-align:left;background:#000;border-radius:8px;height:390px;overflow:auto;padding:16px;font:14px/1.65 Consolas,"Courier New",monospace;color:#d1d5db;white-space:pre-wrap;position:relative}
+.center{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:"Segoe UI",sans-serif;white-space:normal}
+.spin{width:38px;height:38px;border:4px solid #ffffff30;border-top-color:#fff;border-radius:50%;animation:spin .9s linear infinite;margin-top:26px}
+.stand{width:120px;height:18px;margin:auto;background:#2a3142;border-radius:0 0 14px 14px}
+.hot{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+#p-usb .warn{display:none}#say{margin-top:14px;line-height:1.8;min-height:110px;border-inline-start:5px solid #38bdf8}#say.bad{border-inline-start-color:#f43f5e}#say.good{border-inline-start-color:#22c55e}#say h3{margin:0 0 4px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<header><h1 id="title"></h1><div><button id="sound"></button> <button id="lang"></button></div></header>
+<div class="tools glass"><button id="power"></button><button id="slow"></button><button id="fix"></button><span id="hint" style="color:#a5b4d4"></span></div>
+<div class="tools" id="faults"></div>
+<div class="grid"><div class="glass"><svg id="pc" viewBox="0 0 640 500"></svg></div>
+<div><div class="monitor"><div id="screen" aria-live="polite"></div></div><div class="stand"></div><div class="hot"><button data-key="del">Del : Setup BIOS</button><button data-key="f12">F12 : Boot Menu</button><button data-key="f1">F1</button></div></div></div>
+<div id="say" class="glass" aria-live="polite"></div></main>
+<script>
+let L=0,on=false,slow=false,snd=true,timer=[],want='',hold=false,msg=null,audio;
+const $=i=>document.getElementById(i),t=a=>a[L];
+// id: [fr, ar], branché au départ
+const F={ram1:["Barrette RAM 1","شريحة الذاكرة 1"],ram2:["Barrette RAM 2","شريحة الذاكرة 2"],gpu:["Carte graphique","بطاقة العرض"],data:["Câble SATA données","كابل بيانات SATA"],pwr:["Alimentation du disque","تغذية القرص"],disk:["Disque dur / SSD","القرص الصلب"],os:["Système sur le disque","نظام التشغيل في القرص"],kb:["Clavier","لوحة المفاتيح"],fan:["Ventilateur CPU","مروحة المعالج"],cmos:["Pile CMOS","بطارية CMOS"],usb:["Clé USB d'installation","مفتاح USB للتثبيت"]};
+let S={};const reset=()=>{Object.keys(F).forEach(k=>S[k]=true);S.usb=false};reset();
+const hasDisk=()=>S.disk&&S.data&&S.pwr, ramGB=()=>(S.ram1?8:0)+(S.ram2?8:0);
+
+function part(id,x,y,w,h,color,label,inner=''){return `<g class="p ${S[id]?'':'off'}" id="p-${id}" data-f="${id}" tabindex="0" role="button" aria-label="${t(F[id])}"><g class="mv"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${color}" stroke="#ffffff55" stroke-width="2"/>${inner}${label?`<text x="${x+w/2}" y="${y+h/2+5}" direction="${L?'rtl':'ltr'}">${label}</text>`:''}</g><rect class="halo" x="${x-5}" y="${y-5}" width="${w+10}" height="${h+10}" rx="12"/><text class="warn" x="${x+w/2}" y="${y+h+15}" style="fill:#fb7185">✖</text></g>`}
+const fan=(x,y,r)=>`<g class="fan"><circle cx="${x}" cy="${y}" r="${r}" fill="#0b1220" stroke="#38bdf8" stroke-width="3"/>${[0,60,120,180,240,300].map(a=>`<path d="M${x} ${y}q${r*.5} -${r*.2} ${r*.75} -${r*.6}" transform="rotate(${a} ${x} ${y})" stroke="#7dd3fc" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')}<circle cx="${x}" cy="${y}" r="7" fill="#e0f2fe"/></g>`;
+function draw(){const pc=$('pc');pc.setAttribute('class',on?'live':'');pc.innerHTML=`
+<rect x="10" y="10" width="420" height="480" rx="18" fill="#0b2b27" stroke="#14b8a6" stroke-width="3"/>
+<path class="cable ${S.data?'':'cut'}" d="M395 375 C450 375 440 330 470 320" stroke="#f43f5e"/><path class="cable ${S.pwr?'':'cut'}" d="M540 470 L540 380" stroke="#facc15"/>
+<text x="540" y="490" fill="#94a3b8" font-size="12" text-anchor="middle">PSU</text>
+<rect x="95" y="50" width="130" height="130" rx="10" fill="#334155" stroke="#94a3b8"/><text x="160" y="200" fill="#94a3b8" font-size="12" text-anchor="middle">CPU</text>
+${part('fan',105,60,110,110,'#1e293b','',fan(160,115,46))}
+${part('ram1',265,45,44,190,'#0e7490','',[0,1,2,3,4].map(i=>`<rect x="273" y="${60+i*34}" width="28" height="24" rx="3" fill="#0f172a"/>`).join(''))}
+${part('ram2',325,45,44,190,'#0e7490','',[0,1,2,3,4].map(i=>`<rect x="333" y="${60+i*34}" width="28" height="24" rx="3" fill="#0f172a"/>`).join(''))}
+<text x="287" y="260" fill="#67e8f9" font-size="11" text-anchor="middle">RAM 1</text><text x="347" y="260" fill="#67e8f9" font-size="11" text-anchor="middle">RAM 2</text>
+${part('gpu',45,275,300,80,'#5b21b6',t(['Carte graphique','بطاقة العرض']),fan(85,315,27)+fan(305,315,27))}
+<rect x="70" y="395" width="90" height="66" rx="8" fill="#0f172a" stroke="#22d3ee"/><text x="115" y="425" fill="#67e8f9" font-size="13" text-anchor="middle">BIOS</text><text x="115" y="445" fill="#67e8f9" font-size="11" text-anchor="middle">UEFI</text>
+<g class="p ${S.cmos?'':'off'}" data-f="cmos" id="p-cmos" tabindex="0" role="button" aria-label="${t(F.cmos)}"><g class="mv"><circle cx="215" cy="428" r="32" fill="#cbd5e1"/><text x="215" y="433" style="fill:#0f172a">CMOS</text></g><circle class="halo" cx="215" cy="428" r="38"/><text class="warn" x="215" y="478" style="fill:#fb7185">✖</text></g>
+<rect x="355" y="360" width="50" height="30" rx="4" fill="#111827" stroke="#f43f5e"/><text x="380" y="405" fill="#fda4af" font-size="11" text-anchor="middle">SATA</text>
+${['CPU','DRAM','VGA','BOOT'].map((n,i)=>`<circle class="led" id="led-${n}" cx="405" cy="${60+i*38}" r="8"/><text x="405" y="${80+i*38}" fill="#cbd5e1" font-size="9" text-anchor="middle">${n}</text>`).join('')}
+${part('disk',470,270,140,110,'#065f46','SSD / HDD')}
+${part('kb',450,35,160,55,'#1d4ed8',t(['Clavier','لوحة المفاتيح']))}
+${part('usb',450,125,160,55,'#a16207',t(['Clé USB','مفتاح USB']))}
+<g class="p" data-f="data" tabindex="0" role="button" aria-label="${t(F.data)}"><circle cx="440" cy="348" r="14" fill="${S.data?'#f43f5e':'#475569'}"/><text x="440" y="353">${S.data?'⇄':'✖'}</text></g>
+<g class="p" data-f="pwr" tabindex="0" role="button" aria-label="${t(F.pwr)}"><circle cx="540" cy="425" r="14" fill="${S.pwr?'#ca8a04':'#475569'}"/><text x="540" y="430">${S.pwr?'⚡':'✖'}</text></g>`;
+pc.querySelectorAll('[data-f]').forEach(e=>{e.onclick=()=>toggle(e.dataset.f);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();toggle(e.dataset.f)}}})}
+
+function ui(){const r=document.documentElement;r.lang=L?'ar':'fr';r.dir=L?'rtl':'ltr';
+$('title').textContent=t(["Simulateur de démarrage d'un PC","محاكي إقلاع الحاسوب"]);$('lang').textContent=L?'Français':'عربي';
+$('sound').textContent=(snd?'🔊 ':'🔇 ')+t(["Son","الصوت"]);$('power').textContent='⏻ '+t(on?["Éteindre","إطفاء"]:["Allumer le PC","تشغيل الحاسوب"]);$('power').className=on?'run':'';
+$('slow').textContent=t(slow?["Vitesse : classe (lente)","السرعة: بطيئة للشرح"]:["Vitesse : normale","السرعة: عادية"]);$('fix').textContent=t(["↺ Tout rebrancher","↺ إعادة توصيل الكل"]);
+$('hint').textContent=t(["Cliquez sur une pièce ou un bouton pour la débrancher.","اضغط على قطعة أو زر لفصلها."]);
+$('faults').innerHTML=Object.keys(F).map(k=>{const bad=k==='usb'?S.usb:!S[k];const state=k==='usb'?t(S.usb?["insérée","موصول"]:["retirée","غير موصول"]):k==='os'?t(S.os?["installé","مثبت"]:["absent","غائب"]):t(S[k]?["branché","موصول"]:["débranché","مفصول"]);return `<button data-b="${k}" class="${bad?'on':''}" aria-pressed="${bad}">${t(F[k])} : ${state}</button>`}).join('');
+$('faults').querySelectorAll('button').forEach(b=>b.onclick=()=>toggle(b.dataset.b));draw();say(msg)}
+function say(m){msg=m;const d=m||['',["Prêt","جاهز"],["Débranchez ce que vous voulez, puis allumez le PC. Pendant le test, appuyez sur Del (Setup) ou F12 (menu de démarrage).","افصل ما تريد ثم شغّل الحاسوب. أثناء الاختبار اضغط Del (الإعدادات) أو F12 (قائمة الإقلاع)."]];
+$('say').className='glass '+d[0];$('say').innerHTML=`<h3>${t(d[1])}</h3><div>${t(d[2])}</div>`}
+function off(){timer.forEach(clearTimeout);timer=[];on=false;want='';hold=false;$('screen').innerHTML='<div class="center" style="color:#475569">No signal</div>'}
+function toggle(k){const was=on;off();S[k]=!S[k];msg=was?['',["PC éteint","الحاسوب مطفأ"],["On ne branche ni ne débranche une pièce sous tension. Le PC a été éteint : rallumez-le.","لا نفصل ولا نركب قطعة والحاسوب مشتغل. تم إطفاؤه: أعد تشغيله."]]:null;ui()}
+function beep(seq){if(!snd)return;try{audio=audio||new AudioContext();let at=audio.currentTime;seq.forEach(d=>{const o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=900;g.gain.value=.06;o.connect(g).connect(audio.destination);o.start(at);o.stop(at+d);at+=d+.15})}catch(e){}}
+const later=(f,ms)=>timer.push(setTimeout(f,ms*(slow?2.4:1)));
+const act=id=>{document.querySelectorAll('.p.act').forEach(e=>e.classList.remove('act'));const e=id&&$('p-'+id);if(e)e.classList.add('act')};
+const led=(n,c)=>$('led-'+n).setAttribute('class','led '+c);
+const out=h=>{const s=$('screen');s.insertAdjacentHTML('beforeend',h+'\n');s.scrollTop=s.scrollHeight};
+const OK='<b style="color:#4ade80">OK</b>',NO='<b style="color:#f87171">Not Detected</b>';
+function stop(leds,m,sound){act();if(leds)led(leds,'red');say(m);if(sound)beep(sound)}
+
+function power(){if(on){off();msg=null;ui();return}
+off();on=true;msg=null;ui();$('screen').innerHTML='<div class="center" style="color:#475569">No signal</div>';
+const q=[];const step=(ms,f)=>q.push([ms,f]);
+step(200,()=>{led('CPU','red');say(['',["1. Le processeur lit le BIOS","1. المعالج يقرأ BIOS"],["Le courant est là, les ventilateurs tournent. Le programme BIOS démarre.","الكهرباء موجودة والمراوح تدور. ينطلق برنامج BIOS."]])});
+step(900,()=>{led('CPU','green');led('DRAM','red');act(S.ram1?'ram1':'ram2');say(['',["2. Test de la mémoire","2. اختبار الذاكرة"],["Le BIOS cherche les barrettes et mesure leur capacité. L'écran est encore noir.","يبحث BIOS عن الشرائح ويقيس سعتها. الشاشة ما زالت سوداء."]])});
+step(1100,()=>{if(!ramGB()){q.length=0;return stop('DRAM',['bad',["Aucune mémoire : démarrage impossible","لا توجد ذاكرة: الإقلاع مستحيل"],["Bips répétés, LED DRAM allumée, écran noir. Remède : éteindre, débrancher, réinsérer au moins une barrette jusqu'au déclic.","صفير متكرر وضوء DRAM مشتعل وشاشة سوداء. الحل: أطفئ وافصل ثم ركب شريحة على الأقل حتى تسمع النقرة."]],[.5,.5,.5])}led('DRAM','green');led('VGA','red');act('gpu')});
+step(1100,()=>{if(!S.gpu){q.length=0;return stop('VGA',['bad',["Pas de carte graphique : aucune image","لا توجد بطاقة عرض: لا صورة"],["Les ventilateurs tournent mais l'écran reste noir (on suppose un processeur sans puce graphique intégrée). Vérifier la carte, son slot et son alimentation.","المراوح تدور لكن الشاشة سوداء (نفترض معالجاً بدون رسوميات مدمجة). افحص البطاقة ومكانها وتغذيتها."]],[.9,.25,.25])}
+led('VGA','green');act();beep([.15]);$('screen').innerHTML='';out('<b style="color:#fff">American Megatrends</b>   UEFI BIOS v2.21\nCopyright (C) American Megatrends, Inc.\n');out('CPU : Processor @ 3.60GHz ............ '+OK);hold=true;
+say(['',["3. L'écran s'allume","3. الشاشة تضيء"],["La carte graphique est prête : on voit enfin les messages. Appuyez maintenant sur Del ou F12 si vous voulez.","بطاقة العرض جاهزة فتظهر الرسائل. اضغط الآن Del أو F12 إن أردت."]])});
+for(let i=1;i<=4;i++)step(180,()=>{if(i===1)out('Memory Test : <span id="mem">0</span> MB');$('mem').textContent=ramGB()*1024*i/4});
+step(700,()=>{out('Installed RAM : '+ramGB()+' GB ('+(ramGB()===16?'Dual':'Single')+' Channel)');act('fan');out('CPU Fan ........................... '+(S.fan?'1450 RPM  '+OK:'<b style="color:#f87171">0 RPM</b>'))});
+step(800,()=>{act('kb');out('USB Keyboard ...................... '+(S.kb?OK:NO));if(S.usb){act('usb');out('USB Mass Storage .................. '+OK)}});
+step(900,()=>{act(hasDisk()?'disk':S.data?'pwr':'data');out('SATA Port 0 ....................... '+(hasDisk()?'SSD 256GB  '+OK:NO));led('BOOT','red');say(['',["4. Détection des périphériques","4. اكتشاف الملحقات"],["Clavier, ventilateur, puis disques. Regardez ce que l'écran détecte.","لوحة المفاتيح والمروحة ثم الأقراص. انظر ماذا تكتشف الشاشة."]])});
+step(1300,()=>{act();hold=false;if(want==='del'){q.length=0;return setup()}if(want==='f12'){q.length=0;return menu()}
+if(!S.fan){q.length=0;return pause('CPU Fan Error!\nPress F1 to Run SETUP',["Ventilateur du processeur arrêté","مروحة المعالج متوقفة"],["Le BIOS s'arrête pour protéger le processeur. Éteindre et rebrancher le connecteur CPU_FAN.","يتوقف BIOS لحماية المعالج. أطفئ وأعد توصيل CPU_FAN."])}
+if(!S.cmos){q.length=0;return pause('CMOS Checksum Bad - Date/Time Not Set\nPress F1 to continue',["Pile CMOS vide","بطارية CMOS فارغة"],["La date et les réglages sont perdus. F1 pour continuer, puis remplacer la pile CR2032.","ضاع التاريخ والإعدادات. اضغط F1 للمواصلة ثم غيّر البطارية CR2032."])}
+boot()});
+let n=0;(function next(){if(!q[n])return;const [ms,f]=q[n];later(()=>{f();n++;next()},ms)})()}
+function pause(text,title,body){out('\n<b style="color:#facc15">'+text+'</b>');want='';hold='f1';say(['bad',title,body]);beep([.3])}
+function boot(fromUSB){hold=false;if(fromUSB||(S.usb&&!(hasDisk()&&S.os))){if(S.usb){led('BOOT','green');act('usb');$('screen').innerHTML='<div class="center" style="background:#1d4ed8"><h2>Windows Setup</h2><p>Install now</p>'+(hasDisk()?'':'<p style="color:#fde047">We couldn\'t find any drives.</p>')+'</div>';return say([hasDisk()?'good':'bad',["Démarrage sur la clé USB","الإقلاع من مفتاح USB"],hasDisk()?["L'installateur de Windows démarre. Le disque est détecté : on peut installer le système.","يبدأ مثبت Windows والقرص مكتشف: يمكن تثبيت النظام."]:["Le PC fonctionne, mais l'installateur ne trouve aucun disque. Vérifier le disque et ses deux câbles.","الحاسوب يعمل لكن المثبت لا يجد أي قرص. افحص القرص وكابليه."]])}}
+if(!hasDisk()){out('\nNo SATA device found.\n<b style="color:#fff">Reboot and Select proper Boot device\nor Insert Boot Media in selected Boot device\nand press a key_</b>');beep([.15]);
+return say(['bad',["Le PC marche, mais il n'y a pas de disque","الحاسوب يعمل لكن لا يوجد قرص"],!S.disk?["Aucun disque n'est installé. Processeur, RAM et écran fonctionnent : seul le système est introuvable. Installer un disque.","لا يوجد أي قرص. المعالج والذاكرة والشاشة تعمل، لكن لا يوجد نظام. ركب قرصاً."]:!S.data?["Le disque est là mais son câble de données est débranché. Éteindre et rebrancher le câble SATA.","القرص موجود لكن كابل البيانات مفصول. أطفئ وأعد توصيل كابل SATA."]:["Le disque n'est pas alimenté. Éteindre et rebrancher le câble d'alimentation SATA.","القرص غير مغذى. أطفئ وأعد توصيل كابل التغذية."]])}
+if(!S.os){out('\n<b style="color:#fff">Operating System not found_</b>');beep([.15]);return say(['bad',["Disque détecté, mais vide","القرص مكتشف لكنه فارغ"],["Le BIOS voit le disque mais n'y trouve aucun système. Insérer une clé d'installation, rallumer et choisir l'USB (F12).","يرى BIOS القرص لكن لا يجد نظاماً. ضع مفتاح التثبيت وأعد التشغيل واختر USB ‏(F12)."]])}
+led('BOOT','green');act('disk');$('screen').innerHTML='<div class="center"><svg style="width:70px" viewBox="0 0 20 20" fill="#38bdf8"><path d="M0 0h9v9H0zM11 0h9v9h-9zM0 11h9v9H0zM11 11h9v9h-9z"/></svg><div class="spin"></div></div>';
+later(()=>{act();$('screen').innerHTML=`<div class="center" style="background:linear-gradient(135deg,#0c4a6e,#1d4ed8)"><h2>Bienvenue / Welcome</h2><p>RAM ${ramGB()} GB · SSD 256 GB${S.kb?'':'<br><b style="color:#fde047">No keyboard</b>'}</p></div>`;
+const half=ramGB()<16,nok=!S.kb;say(['good',["Windows a démarré","اشتغل Windows"],nok?["Le système démarre, mais on ne peut rien taper : le clavier est débranché.","اشتغل النظام لكن لا يمكن الكتابة: لوحة المفاتيح مفصولة."]:half?["Le PC démarre avec une seule barrette : 8 Go au lieu de 16 Go, en simple canal. Le stagiaire doit remarquer la différence.","يقلع الحاسوب بشريحة واحدة: 8 جيغا بدل 16 وبقناة واحدة. على المتربص ملاحظة الفرق."]:["Tous les tests sont réussis. Le BIOS a passé la main au système.","نجحت كل الاختبارات وسلّم BIOS المهمة إلى النظام."]])},2200)}
+function setup(){hold=false;const row=(a,b)=>a.padEnd(22)+b;$('screen').innerHTML=`<div style="background:#0a1f8f;color:#fff;margin:-16px;padding:16px;min-height:390px">      UEFI BIOS SETUP UTILITY\n${'─'.repeat(38)}\n${row('CPU','3.60GHz')}\n${row('Total Memory',ramGB()+' GB')}\n${row('DIMM 1',S.ram1?'8 GB':'Empty')}\n${row('DIMM 2',S.ram2?'8 GB':'Empty')}\n${row('SATA Port 0',hasDisk()?'SSD 256GB':'Not Present')}\n${row('USB',S.usb?'Mass Storage':'None')}\n${row('CPU Fan',S.fan?'1450 RPM':'N/A')}\n${row('System Date',S.cmos?'29/12/2026':'01/01/2000')}\n${'─'.repeat(38)}\nF10: Save and Exit   Esc: Exit\n\n<button id="exit">Exit &amp; Reboot</button></div>`;
+$('exit').onclick=()=>{off();power()};say(['',["Setup du BIOS","إعدادات BIOS"],["Ici on vérifie ce que la carte mère détecte : mémoire, disque, date. Comparez avec les pièces débranchées.","هنا نتحقق مما تكتشفه اللوحة: الذاكرة والقرص والتاريخ. قارن مع القطع المفصولة."]])}
+function menu(){hold=false;$('screen').innerHTML='Please select boot device:\n\n';if(hasDisk())$('screen').insertAdjacentHTML('beforeend','<button id="bd">SATA : SSD 256GB</button>\n\n');if(S.usb)$('screen').insertAdjacentHTML('beforeend','<button id="bu">USB : Install Media</button>\n');if(!hasDisk()&&!S.usb)out('No boot device available.');
+if($('bd'))$('bd').onclick=()=>{want='';$('screen').innerHTML='';const u=S.usb;S.usb=false;boot();S.usb=u};if($('bu'))$('bu').onclick=()=>{want='';boot(true)};
+say(['',["Menu de démarrage (F12)","قائمة الإقلاع (F12)"],["On choisit, pour cette fois seulement, d'où démarrer.","نختار من أين نقلع لهذه المرة فقط."]])}
+function press(k){if(!on)return;if(hold==='f1'&&k==='f1'){if(!S.fan)return setup();return boot()}if(hold===true&&k!=='f1'){want=k;out(k==='del'?'<span style="color:#38bdf8">Entering Setup...</span>':'<span style="color:#38bdf8">Preparing Boot Menu...</span>')}}
+document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>press(b.dataset.key));
+document.onkeydown=e=>{const k={Delete:'del',F12:'f12',F1:'f1'}[e.key];if(k&&on){e.preventDefault();press(k)}};
+$('power').onclick=power;$('slow').onclick=()=>{slow=!slow;ui()};$('sound').onclick=()=>{snd=!snd;ui()};$('fix').onclick=()=>{off();reset();msg=null;ui()};
+$('lang').onclick=()=>{off();L=1-L;msg=null;ui()};off();ui();
+</script></body></html>
