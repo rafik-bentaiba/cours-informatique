@@ -3,394 +3,468 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>درس: دراسة الذواكر (Étudier les mémoires)</title>
+<title>الدرس: التفريق بين الذواكر والتخزين</title>
 <style>
   :root {
-    --primary: #1e40af;
-    --primary-light: #3b82f6;
-    --sec1: #047857;
-    --sec2: #d97706;
-    --sec3: #6d28d9;
-    --sec4: #0369a1;
-    --sec5: #b91c1c;
-    --sec6: #0f766e;
-    --sec7: #4338ca;
-    --sec8: #be123c;
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --text: #1e293b;
+    --teal: #0d9488;
+    --green: #16a34a;
+    --orange: #ea580c;
+    --purple: #7c3aed;
+    --blue: #2563eb;
+    --red: #dc2626;
+    --pink: #db2777;
+    --slate: #475569;
+    --ink: #1e293b;
     --muted: #64748b;
-    --border: #e2e8f0;
+    --bg: #f8fafc;
+    --line: #cbd5e1;
   }
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
 
   body {
     font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
-    background-color: var(--bg);
-    color: var(--text);
-    line-height: 1.75;
-    font-size: 16px;
-    padding: 20px;
-  }
-
-  .container {
-    max-width: 960px;
+    direction: rtl;
+    background: var(--bg);
+    color: var(--ink);
     margin: 0 auto;
-    background: var(--card);
-    border-radius: 14px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-    overflow: hidden;
-    padding-bottom: 30px;
+    padding: 0 16px 40px;
+    max-width: 1100px;
+    line-height: 1.85;
+    font-size: 15px;
   }
 
-  /* Bouton d'impression fixe */
+  /* ============ PRINT BUTTON ============ */
   .print-btn {
     position: fixed;
-    top: 18px;
-    left: 18px;
-    z-index: 1000;
-    background: linear-gradient(135deg, #1e40af, #2563eb);
+    top: 16px;
+    left: 16px;
+    z-index: 999;
+    background: linear-gradient(135deg, #2563eb, #0d9488);
     color: #fff;
     border: none;
     padding: 10px 18px;
-    border-radius: 30px;
-    font-family: inherit;
+    border-radius: 10px;
     font-size: 14px;
-    font-weight: bold;
+    font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(30, 64, 175, 0.35);
-    transition: transform 0.2s, box-shadow 0.2s;
+    font-family: inherit;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, .35);
+    transition: transform .15s ease;
   }
-  .print-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(30, 64, 175, 0.45);
+  .print-btn:hover { transform: translateY(-2px); }
+
+  /* ============ SHIMMER BAR ============ */
+  .shimmer-bar {
+    height: 5px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #2563eb, #0d9488, #7c3aed, #2563eb);
+    background-size: 200% 100%;
+    animation: shimmer 4s linear infinite;
+    margin: 14px 0 0;
   }
 
-  /* En-tête Hero */
+  /* ============ HERO ============ */
   .hero {
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #2563eb 100%);
-    color: #ffffff;
-    padding: 45px 30px;
+    background: linear-gradient(135deg, #1e3a8a, #2563eb, #0d9488, #1e3a8a);
+    background-size: 200% 200%;
+    color: #fff;
     text-align: center;
+    padding: 36px 20px 30px;
+    border-radius: 18px;
+    margin: 18px 0 22px;
+    box-shadow: 0 12px 30px rgba(30, 58, 138, .25);
+    animation: heroShift 9s ease infinite, fadeInUp .8s ease both;
   }
   .hero h1 {
-    font-size: 2.2rem;
-    margin-bottom: 10px;
-    font-weight: 800;
+    font-size: 30px;
+    margin: 0 0 6px;
+    letter-spacing: .3px;
+    text-shadow: 0 2px 4px rgba(0,0,0,.25);
   }
-  .hero p.subtitle {
-    font-size: 1.15rem;
-    opacity: 0.92;
-    margin-bottom: 22px;
+  .hero .subtitle {
+    font-size: 15px;
+    opacity: 1;
+    margin: 0 0 14px;
+    text-shadow: 0 1px 2px rgba(0,0,0,.25);
   }
   .chips {
     display: flex;
     flex-wrap: wrap;
+    gap: 8px;
     justify-content: center;
-    gap: 10px;
+    margin-top: 12px;
   }
   .chip {
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    padding: 5px 14px;
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.35);
+    padding: 5px 13px;
     border-radius: 20px;
-    font-size: 0.88rem;
+    font-size: 13px;
     font-weight: 600;
+    backdrop-filter: blur(4px);
   }
 
-  /* Contenu principal */
-  .content {
-    padding: 30px 35px;
-  }
-
-  /* Table des matières */
+  /* ============ TOC ============ */
   .toc {
-    background: #f1f5f9;
-    border: 1px solid var(--border);
-    border-right: 5px solid var(--primary);
-    border-radius: 10px;
-    padding: 18px 24px;
-    margin-bottom: 30px;
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px 24px 20px;
+    box-shadow: 0 3px 14px rgba(15, 23, 42, .08);
+    margin: 0 0 26px;
+    animation: fadeInUp .9s ease both;
+    animation-delay: .1s;
   }
-  .toc h3 {
-    margin: 0 0 12px 0;
-    color: var(--primary);
+  .toc h2 {
+    font-size: 18px;
+    margin: 0 0 8px;
+    color: var(--blue);
     border: none;
     padding: 0;
-    font-size: 1.15rem;
+    display: block;
   }
-  .toc ul {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 8px 20px;
-  }
-  .toc a {
-    text-decoration: none;
-    color: #1e293b;
-    font-weight: 600;
-    font-size: 0.95rem;
-    transition: color 0.2s;
-  }
-  .toc a:hover {
-    color: var(--primary-light);
-  }
+  .toc ol { margin: 0; padding-right: 22px; }
+  .toc li { margin: 6px 0; font-size: 14px; }
+  .toc a { color: #1d4ed8; text-decoration: none; font-weight: 600; }
+  .toc a:hover { text-decoration: underline; }
 
-  /* Sections et Titres */
+  /* ============ SECTIONS ============ */
   section {
-    margin-bottom: 36px;
+    background: #fff;
+    border-radius: 14px;
+    padding: 6px 22px 18px;
+    margin: 0 0 22px;
+    box-shadow: 0 3px 14px rgba(15, 23, 42, .07);
+    animation: fadeInUp .9s ease both;
   }
+  section:nth-of-type(1) { animation-delay: .15s; }
+  section:nth-of-type(2) { animation-delay: .2s; }
+  section:nth-of-type(3) { animation-delay: .25s; }
+  section:nth-of-type(4) { animation-delay: .3s; }
+  section:nth-of-type(5) { animation-delay: .35s; }
+  section:nth-of-type(6) { animation-delay: .4s; }
+  section:nth-of-type(7) { animation-delay: .45s; }
+  section:nth-of-type(8) { animation-delay: .5s; }
+  section:nth-of-type(9) { animation-delay: .55s; }
+
+  /* ============ HEADINGS ============ */
   h2 {
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-size: 1.45rem;
+    gap: 10px;
+    font-size: 20px;
+    margin: 22px 0 14px;
     padding-bottom: 8px;
-    margin-bottom: 18px;
-    border-bottom: 2px solid var(--border);
+    border-bottom: 2px solid currentColor;
+    page-break-after: avoid;
   }
+  h2 + * { page-break-before: avoid; }
   .badge {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     color: #fff;
-    font-size: 1rem;
-    font-weight: bold;
+    font-size: 15px;
+    font-weight: 700;
     flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,.15);
   }
-  .s1 h2 { color: var(--sec1); border-color: #a7f3d0; } .s1 .badge { background: var(--sec1); }
-  .s2 h2 { color: var(--sec2); border-color: #fde68a; } .s2 .badge { background: var(--sec2); }
-  .s3 h2 { color: var(--sec3); border-color: #ddd6fe; } .s3 .badge { background: var(--sec3); }
-  .s4 h2 { color: var(--sec4); border-color: #bae6fd; } .s4 .badge { background: var(--sec4); }
-  .s5 h2 { color: var(--sec5); border-color: #fecaca; } .s5 .badge { background: var(--sec5); }
-  .s6 h2 { color: var(--sec6); border-color: #99f6e4; } .s6 .badge { background: var(--sec6); }
-  .s7 h2 { color: var(--sec7); border-color: #c7d2fe; } .s7 .badge { background: var(--sec7); }
-  .s8 h2 { color: var(--sec8); border-color: #fecdd3; } .s8 .badge { background: var(--sec8); }
 
   h3 {
-    font-size: 1.15rem;
-    margin: 20px 0 10px;
+    font-size: 17px;
+    color: var(--ink);
+    margin: 18px 0 10px;
     padding-right: 12px;
-    border-right: 4px solid var(--primary);
-    color: #0f172a;
-  }
-  .s1 h3 { border-right-color: var(--sec1); }
-  .s2 h3 { border-right-color: var(--sec2); }
-  .s3 h3 { border-right-color: var(--sec3); }
-  .s4 h3 { border-right-color: var(--sec4); }
-  .s5 h3 { border-right-color: var(--sec5); }
-  .s6 h3 { border-right-color: var(--sec6); }
-  .s7 h3 { border-right-color: var(--sec7); }
-  .s8 h3 { border-right-color: var(--sec8); }
-
-  p { margin-bottom: 12px; }
-  ul.list {
-    margin: 10px 22px 15px 0;
-  }
-  ul.list li {
-    margin-bottom: 6px;
+    border-right: 4px solid var(--line);
+    page-break-after: avoid;
   }
 
-  /* Contenu LTR / Code */
-  code.ltr {
-    direction: ltr;
-    unicode-bidi: embed;
-    background: #f1f5f9;
-    color: #0f172a;
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-family: Consolas, "Courier New", monospace;
-    font-size: 0.92em;
-    border: 1px solid #cbd5e1;
-  }
-  pre {
-    direction: ltr;
-    unicode-bidi: embed;
-    text-align: left;
-    background: #0f172a;
-    color: #e2e8f0;
-    padding: 16px 20px;
-    border-radius: 8px;
-    border-right: 5px solid #38bdf8;
-    overflow-x: auto;
-    font-family: Consolas, "Courier New", monospace;
-    font-size: 0.92rem;
-    line-height: 1.6;
-    margin: 14px 0;
-  }
+  /* ============ SECTION COLORS ============ */
+  .sec-teal h2 { color: var(--teal); }
+  .sec-teal .badge { background: var(--teal); }
+  .sec-teal h3 { border-right-color: var(--teal); }
+  .sec-teal th { background: var(--teal); }
 
-  /* Boîtes d'information */
-  .box, .warn, .ok {
-    padding: 14px 18px;
-    border-radius: 8px;
-    margin: 16px 0;
-    border: 1px solid transparent;
-  }
-  .box {
-    background: #eff6ff;
-    border-color: #bfdbfe;
-    border-right: 5px solid #2563eb;
-  }
-  .warn {
-    background: #fefce8;
-    border-color: #fde047;
-    border-right: 5px solid #ca8a04;
-  }
-  .ok {
-    background: #f0fdf4;
-    border-color: #86efac;
-    border-right: 5px solid #16a34a;
-  }
+  .sec-green h2 { color: var(--green); }
+  .sec-green .badge { background: var(--green); }
+  .sec-green h3 { border-right-color: var(--green); }
+  .sec-green th { background: var(--green); }
 
-  /* Tableaux */
+  .sec-orange h2 { color: var(--orange); }
+  .sec-orange .badge { background: var(--orange); }
+  .sec-orange h3 { border-right-color: var(--orange); }
+  .sec-orange th { background: var(--orange); }
+
+  .sec-purple h2 { color: var(--purple); }
+  .sec-purple .badge { background: var(--purple); }
+  .sec-purple h3 { border-right-color: var(--purple); }
+  .sec-purple th { background: var(--purple); }
+
+  .sec-blue h2 { color: var(--blue); }
+  .sec-blue .badge { background: var(--blue); }
+  .sec-blue h3 { border-right-color: var(--blue); }
+  .sec-blue th { background: var(--blue); }
+
+  .sec-red h2 { color: var(--red); }
+  .sec-red .badge { background: var(--red); }
+  .sec-red h3 { border-right-color: var(--red); }
+  .sec-red th { background: var(--red); }
+
+  .sec-pink h2 { color: var(--pink); }
+  .sec-pink .badge { background: var(--pink); }
+  .sec-pink h3 { border-right-color: var(--pink); }
+  .sec-pink th { background: var(--pink); }
+
+  .sec-slate h2 { color: var(--slate); }
+  .sec-slate .badge { background: var(--slate); }
+  .sec-slate h3 { border-right-color: var(--slate); }
+  .sec-slate th { background: var(--slate); }
+
+  /* ============ TABLES ============ */
   .table-wrap {
     overflow-x: auto;
-    margin: 16px 0;
+    -webkit-overflow-scrolling: touch;
+    margin: 14px 0;
+    border-radius: 10px;
   }
   table {
     width: 100%;
     border-collapse: collapse;
-    text-align: center;
-    font-size: 0.95rem;
-  }
-  th, td {
-    border: 1px solid #cbd5e1;
-    padding: 10px 12px;
+    margin: 0 auto;
+    font-size: 14px;
+    page-break-inside: avoid;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15,23,42,.06);
+    min-width: 480px;
   }
   th {
-    background: var(--primary);
-    color: #ffffff;
+    color: #fff;
+    padding: 9px 8px;
+    border: 1px solid rgba(255,255,255,.25);
     font-weight: 700;
+    font-size: 13.5px;
   }
-  .s1 th { background: var(--sec1); }
-  .s2 th { background: var(--sec2); }
-  .s3 th { background: var(--sec3); }
-  .s4 th { background: var(--sec4); }
-  .s5 th { background: var(--sec5); }
-  .s6 th { background: var(--sec6); }
-  .s7 th { background: var(--sec7); }
-  tr:nth-child(even) td {
-    background: #f8fafc;
-  }
-
-  /* Schémas SVG */
-  .diagram {
+  td {
+    padding: 9px 8px;
+    border: 1px solid var(--line);
     text-align: center;
-    margin: 20px 0;
-    padding: 16px;
-    background: #f8fafc;
-    border: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  tbody tr:nth-child(even) td { background: #f1f5f9; }
+
+  /* ============ INFO BOXES ============ */
+  .box, .warn, .ok {
+    padding: 12px 16px;
     border-radius: 10px;
+    margin: 12px 0;
+    border-right: 5px solid;
+    page-break-inside: avoid;
+    font-size: 14px;
   }
-  .diagram svg {
-    max-width: 100%;
-    height: auto;
+  .box { background: #eff6ff; border-right-color: #2563eb; }
+  .warn { background: #fef9c3; border-right-color: #ca8a04; }
+  .ok { background: #dcfce7; border-right-color: #16a34a; }
+  .box strong, .warn strong, .ok strong { font-weight: 700; }
+
+  /* ============ CODE / LTR ============ */
+  code.ltr {
+    direction: ltr;
+    unicode-bidi: embed;
+    display: inline-block;
+    background: #1e293b;
+    color: #a5f3fc;
+    padding: 1px 7px;
+    border-radius: 5px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: .9em;
+    line-height: 1.4;
   }
-  .diagram-caption {
-    font-size: 0.88rem;
-    color: var(--muted);
-    margin-top: 8px;
-    font-weight: 600;
+  pre {
+    direction: ltr;
+    unicode-bidi: embed;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 18px;
+    border-radius: 10px;
+    border-right: 5px solid var(--teal);
+    overflow-x: auto;
+    page-break-inside: avoid;
+    text-align: left;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.6;
   }
 
-  /* Cartes d'exercices */
-  .exo-card {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-right: 5px solid var(--sec8);
-    border-radius: 8px;
-    padding: 16px 20px;
-    margin-bottom: 18px;
+  /* ============ SVG ============ */
+  .svg-wrap {
+    max-width: 640px;
+    margin: 18px auto;
+    page-break-inside: avoid;
   }
-  .exo-card h4 {
-    color: var(--sec8);
-    margin-bottom: 8px;
-    font-size: 1.05rem;
-  }
-  .sol {
-    margin-top: 12px;
-    background: #f0fdf4;
-    border: 1px dashed #16a34a;
-    border-radius: 6px;
-    padding: 12px 16px;
-    font-size: 0.95rem;
-  }
-  .sol strong.sol-title {
-    color: #15803d;
+  .svg-wrap svg {
+    width: 100%;
+    height: auto;
     display: block;
+  }
+  .svg-caption {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  /* ============ EXERCISES ============ */
+  .exo-card {
+    background: #fff;
+    border: 2px solid var(--teal);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    page-break-inside: avoid;
+    font-size: 14px;
+  }
+  .exo-card .exo-title {
+    font-weight: 700;
+    color: var(--teal);
+    margin-bottom: 6px;
+    font-size: 15px;
+  }
+  .exo-card.bonus { border-color: var(--pink); }
+  .exo-card.bonus .exo-title { color: var(--pink); }
+  .sol {
+    background: #f0fdf4;
+    border-right: 5px solid var(--green);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 13.5px;
+  }
+  .sol .sol-title {
+    font-weight: 700;
+    color: var(--green);
     margin-bottom: 4px;
   }
 
-  /* Pied de page */
+  /* ============ FOOTER ============ */
   footer {
     text-align: center;
-    padding: 18px 20px 0;
-    border-top: 1px solid var(--border);
     color: var(--muted);
-    font-size: 0.88rem;
-    margin-top: 20px;
+    font-size: 12.5px;
+    margin-top: 30px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
   }
 
-  /* Responsive Mobile */
+  /* ============ ANIMATIONS ============ */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroShift {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -28; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .35; }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px); }
+  }
+  @keyframes shimmer {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .flow-line { stroke-dasharray: 8 6; animation: flowDash 1s linear infinite; }
+  .flow-line.slow { animation-duration: 1.8s; }
+  .flow-line.fast { animation-duration: .6s; }
+  .pulse-dot { animation: pulseDot 1.2s ease-in-out infinite; }
+  .float { animation: floatY 2.4s ease-in-out infinite; }
+
+  /* ============ RESPONSIVE ============ */
   @media (max-width: 640px) {
-    body { padding: 8px; font-size: 15px; }
-    .hero { padding: 35px 16px; }
-    .hero h1 { font-size: 1.65rem; }
-    .content { padding: 18px 16px; }
-    .print-btn { top: 10px; left: 10px; padding: 8px 14px; font-size: 12px; }
-    h2 { font-size: 1.25rem; }
+    body { font-size: 14px; padding: 0 10px 30px; }
+    .hero h1 { font-size: 22px; }
+    h2 { font-size: 17px; }
+    h3 { font-size: 15px; }
+    table { font-size: 12px; min-width: 400px; }
+    th, td { padding: 6px 5px; font-size: 12px; }
+    .toc { padding: 14px 16px; }
+    .box, .warn, .ok { font-size: 13px; }
+    .exo-card { font-size: 13px; padding: 12px 14px; }
+    .print-btn { padding: 8px 12px; font-size: 12.5px; }
   }
 
-  /* Impression A4 / PDF */
-  @page {
-    size: A4;
-    margin: 1.4cm;
-  }
+  /* ============ PRINT ============ */
+  @page { margin: 1.4cm; }
+
   @media print {
+    .print-btn { display: none !important; }
+
     body {
+      font-size: 12px;
       background: #fff;
       padding: 0;
-      font-size: 12px;
-      line-height: 1.55;
+      line-height: 1.6;
+      max-width: none;
     }
-    .container {
-      box-shadow: none;
-      max-width: 100%;
-      border-radius: 0;
-      padding: 0;
+
+    table { font-size: 11px; min-width: 0; }
+    th, td { padding: 5px 6px; font-size: 11px; }
+    .table-wrap { overflow: visible; }
+    pre { font-size: 11px; padding: 10px 12px; }
+    .box, .warn, .ok { font-size: 11.5px; padding: 9px 12px; }
+    .exo-card { font-size: 11.5px; padding: 10px 12px; }
+    .sol { font-size: 11px; padding: 8px 10px; }
+    h2 { font-size: 15px; margin: 14px 0 10px; }
+    h3 { font-size: 13px; margin: 12px 0 8px; }
+    .hero h1 { font-size: 20px; }
+    .hero .subtitle { font-size: 12px; }
+    .chip { font-size: 10.5px; padding: 3px 8px; }
+    .svg-caption { font-size: 10.5px; }
+    .toc li { font-size: 11.5px; }
+
+    * { animation: none !important; }
+    svg animate,
+    svg animateMotion,
+    svg animateTransform { display: none !important; }
+    .packet { display: none !important; }
+
+    h2, h3 { page-break-after: avoid; }
+    h2 + * { page-break-before: avoid; }
+    table, pre, .box, .warn, .ok, .exo-card, .toc, .svg-wrap {
+      page-break-inside: avoid;
     }
-    .content {
-      padding: 15px 0;
+
+    .hero {
+      background: #1e3a8a !important;
+      box-shadow: none !important;
+      border-radius: 8px;
     }
-    .print-btn {
-      display: none !important;
-    }
-    table {
-      font-size: 11px;
-    }
-    pre {
-      font-size: 11px;
-    }
-    .hero, .badge, th, .box, .warn, .ok, pre, .toc, .chip, .sol {
+
+    h2, h3, th, td, .box, .warn, .ok, pre, svg, .badge, .sol, .exo-card, .chip {
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
-    h2, h3 {
-      page-break-after: avoid;
-      break-after: avoid;
+
+    section {
+      box-shadow: none;
+      border: 1px solid #e2e8f0;
+      page-break-inside: auto;
     }
-    table, pre, .box, .warn, .ok, .exo-card, .toc, .diagram {
-      page-break-inside: avoid;
-      break-inside: avoid;
-    }
+
+    .shimmer-bar { display: none; }
   }
 </style>
 </head>
@@ -398,397 +472,1060 @@
 
 <button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
 
-<div class="container">
-  <header class="hero">
-    <h1>دراسة الذواكر في الحاسوب</h1>
-    <p class="subtitle">Étudier les mémoires — المبادئ الأساسية، الخصائص، الأنواع ودور الذاكرة المخبئية</p>
-    <div class="chips">
-      <span class="chip">التعريف (Définition)</span>
-      <span class="chip">الخصائص (Caractéristiques)</span>
-      <span class="chip">العنونة والسعة</span>
-      <span class="chip">ROM / PROM / EPROM / EEPROM / EAROM</span>
-      <span class="chip">الذاكرة المخبئية (Cache)</span>
+<!-- ============ MARQUEURS SVG CENTRALISÉS ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#64748b"/>
+    </marker>
+    <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#64748b"/>
+    </marker>
+    <marker id="arr5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#64748b"/>
+    </marker>
+  </defs>
+</svg>
+
+<div class="shimmer-bar"></div>
+
+<!-- ==================== HERO ==================== -->
+<header class="hero">
+  <h1>التفريق بين الذواكر والتخزين</h1>
+  <p class="subtitle">دليل مبسّط للمبتدئين: من الذاكرة الحية إلى القرص الصلب، ومن الوحدات إلى التطبيقات</p>
+  <div class="chips">
+    <span class="chip">RAM</span>
+    <span class="chip">ROM / BIOS</span>
+    <span class="chip">HDD</span>
+    <span class="chip">SSD / NVMe</span>
+    <span class="chip">Clé USB</span>
+    <span class="chip">Cloud</span>
+    <span class="chip">Ko · Mo · Go · To</span>
+  </div>
+</header>
+
+<!-- ==================== TOC ==================== -->
+<nav class="toc" aria-label="جدول المحتويات">
+  <h2>📑 جدول المحتويات</h2>
+  <ol>
+    <li><a href="#s1">مدخل وتعريفات أساسية</a></li>
+    <li><a href="#s2">الذاكرة الحية (RAM) — طاولة العمل المؤقتة</a></li>
+    <li><a href="#s3">التخزين الدائم: HDD مقابل SSD / NVMe</a></li>
+    <li><a href="#s4">الوسائط الخارجية والتخزين السحابي (Cloud)</a></li>
+    <li><a href="#s5">الذاكرة الميتة (ROM / BIOS-UEFI)</a></li>
+    <li><a href="#s6">وحدات القياس: Ko، Mo، Go، To</a></li>
+    <li><a href="#s7">الأخطاء الشائعة</a></li>
+    <li><a href="#s8">جدول ملخّص نهائي</a></li>
+    <li><a href="#s9">تمارين محلولة + تمرين إضافي</a></li>
+  </ol>
+</nav>
+
+<!-- ==================== SECTION 1 ==================== -->
+<section id="s1" class="sec-teal">
+  <h2><span class="badge">1</span> مدخل وتعريفات أساسية</h2>
+
+  <p>قبل الدخول في التفاصيل، من الضروري التمييز بين ثلاثة عائلات من الذواكر:
+  <strong>الذاكرة الحية (RAM)</strong>، <strong>التخزين الدائم</strong>، و<strong>الذاكرة الميتة (ROM)</strong>.
+  لكلّ منها دور مختلف داخل الحاسوب.</p>
+
+  <h3>1.1 المصطلحات الأساسية</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>المصطلح</th>
+          <th>التعريف المبسّط</th>
+          <th>مثال</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>RAM</strong></td>
+          <td>ذاكرة حية مؤقتة، تفقد محتواها عند إطفاء الحاسوب</td>
+          <td><code class="ltr">8 Go DDR4</code></td>
+        </tr>
+        <tr>
+          <td><strong>ROM</strong></td>
+          <td>ذاكرة دائمة للقراءة فقط، تحتوي برنامج الإقلاع</td>
+          <td><code class="ltr">BIOS / UEFI</code></td>
+        </tr>
+        <tr>
+          <td><strong>HDD</strong></td>
+          <td>قرص صلب تقليدي بأجزاء ميكانيكية دوّارة</td>
+          <td><code class="ltr">1 To</code></td>
+        </tr>
+        <tr>
+          <td><strong>SSD</strong></td>
+          <td>قرص حالة صلبة إلكتروني، سريع جدًا وصامت</td>
+          <td><code class="ltr">512 Go NVMe</code></td>
+        </tr>
+        <tr>
+          <td><strong>Cloud</strong></td>
+          <td>تخزين على خوادم بعيدة عبر الإنترنت</td>
+          <td>Google Drive، OneDrive</td>
+        </tr>
+        <tr>
+          <td><strong>Ko / Mo / Go / To</strong></td>
+          <td>وحدات قياس حجم البيانات</td>
+          <td><code class="ltr">1 Go = 1024 Mo</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <strong>💡 فكرة مفتاحية:</strong> الذاكرة الحية <em>سريعة لكن مؤقتة</em>،
+    والتخزين الدائم <em>أبطأ لكنه يحفظ البيانات</em> بعد إطفاء الحاسوب.
+    أمّا ROM فهي ذاكرة صغيرة <em>دائمة</em> تُستعمل عند بدء التشغيل فقط.
+  </div>
+
+  <h3>1.2 هرم الذواكر: من الأسرع إلى الأبطأ</h3>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 380" role="img" aria-label="هرم الذواكر من المعالج إلى التخزين">
+      <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e293b">هرم الذواكر: من الأسرع (أعلى) إلى الأبطأ (أسفل)</text>
+
+      <!-- CPU -->
+      <rect x="170" y="42" width="300" height="58" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="320" y="68" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">المعالج (CPU)</text>
+      <text x="320" y="88" text-anchor="middle" font-size="11" fill="#1e3a8a">يعالج البيانات وينفّذ التعليمات</text>
+
+      <!-- Arrow CPU -> RAM -->
+      <line x1="320" y1="100" x2="320" y2="125" stroke="#64748b" stroke-width="2" class="flow-line" marker-end="url(#arr1)"/>
+      <circle class="packet" cx="320" cy="100" r="4" fill="#22c55e">
+        <animateMotion dur="1s" repeatCount="indefinite" path="M 320 100 L 320 125"/>
+      </circle>
+
+      <!-- RAM -->
+      <rect x="40" y="125" width="560" height="58" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="320" y="151" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">الذاكرة الحية (RAM) — طاولة العمل</text>
+      <text x="320" y="171" text-anchor="middle" font-size="11" fill="#14532d">سريعة جدًا · مؤقتة (تفقد محتواها عند الإطفاء)</text>
+
+      <!-- Arrow RAM -> SSD -->
+      <line x1="320" y1="183" x2="320" y2="208" stroke="#64748b" stroke-width="2" class="flow-line" marker-end="url(#arr1)"/>
+      <circle class="packet" cx="320" cy="183" r="4" fill="#22c55e">
+        <animateMotion dur="1s" repeatCount="indefinite" path="M 320 183 L 320 208"/>
+      </circle>
+
+      <!-- SSD -->
+      <rect x="40" y="208" width="560" height="58" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+      <text x="320" y="234" text-anchor="middle" font-size="14" font-weight="bold" fill="#7c2d12">قرص الحالة الصلبة (SSD / NVMe)</text>
+      <text x="320" y="254" text-anchor="middle" font-size="11" fill="#7c2d12">تخزين دائم · سريع جدًا · بدون أجزاء متحركة</text>
+
+      <!-- Arrow SSD -> HDD -->
+      <line x1="320" y1="266" x2="320" y2="291" stroke="#64748b" stroke-width="2" class="flow-line" marker-end="url(#arr1)"/>
+      <circle class="packet" cx="320" cy="266" r="4" fill="#22c55e">
+        <animateMotion dur="1s" repeatCount="indefinite" path="M 320 266 L 320 291"/>
+      </circle>
+
+      <!-- HDD -->
+      <rect x="40" y="291" width="560" height="58" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+      <text x="320" y="317" text-anchor="middle" font-size="14" font-weight="bold" fill="#4c1d95">القرص الصلب التقليدي (HDD)</text>
+      <text x="320" y="337" text-anchor="middle" font-size="11" fill="#4c1d95">تخزين دائم · أبطأ · أجزاء ميكانيكية دوّارة</text>
+
+      <!-- ROM note -->
+      <rect x="40" y="356" width="560" height="22" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>
+      <text x="320" y="372" text-anchor="middle" font-size="11" fill="#475569">ROM / BIOS-UEFI: ذاكرة مستقلة تُستعمل عند الإقلاع فقط</text>
+    </svg>
+    <div class="svg-caption">شكل 1: هرم الذواكر — كلما اقتربنا من المعالج زادت السرعة وقلّت السعة.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 2 ==================== -->
+<section id="s2" class="sec-green">
+  <h2><span class="badge">2</span> الذاكرة الحية (RAM) — طاولة العمل المؤقتة</h2>
+
+  <h3>2.1 ما هي RAM؟</h3>
+  <p>
+    <strong>RAM</strong> (Random Access Memory — ذاكرة الوصول العشوائي) هي
+    <em>طاولة عمل</em> المعالج: كلما فتحت برنامجًا أو ملفًا، يقوم النظام بنسخه
+    من التخزين الدائم إلى RAM ليستطيع المعالج قراءته بسرعة فائقة.
+    لكن هذه الطاولة <strong>مؤقتة</strong>: عند إطفاء الحاسوب، تُفرَّغ بالكامل.
+  </p>
+
+  <div class="box">
+    <strong>🧠 تشبيه بسيط:</strong> تخيّل مكتبًا: <em>الرفوف</em> = القرص الصلب (تخزين دائم).
+    <em>الطاولة</em> = RAM (مساحة عمل مؤقتة). <em>الموظف</em> = المعالج.
+    كلما كبرت الطاولة، استطاع الموظف وضع ملفات أكثر أمامه دون أن يقوم من مكانه.
+  </div>
+
+  <h3>2.2 تأثير حجم RAM على سرعة الحاسوب</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>حجم RAM</th>
+          <th>ماذا يسمح به؟</th>
+          <th>مناسب لمن؟</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">4 Go</code></td>
+          <td>تصفّح خفيف، معالجة نصوص، استعمال مكتبي بسيط</td>
+          <td>الاستعمال جد البسيط</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">8 Go</code></td>
+          <td>استعمال يومي عادي، متصفح بعدة تبويبات، دراسة</td>
+          <td>الطالب والمكتب</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">16 Go</code></td>
+          <td>ألعاب حديثة، مونتاج فيديو خفيف، برمجة</td>
+          <td>المستخدم المتقدّم</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">32 Go</code> وأكثر</td>
+          <td>مونتاج فيديو 4K، تصميم ثقيل، برمجة احترافية</td>
+          <td>المحترف</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="warn">
+    <strong>⚠️ انتبه:</strong> عندما تمتلئ RAM، يضطرّ النظام إلى استعمال
+    مساحة من القرص الصلب كذاكرة بديلة (Swap / Fichier d'échange)،
+    فيصبح الحاسوب بطيئًا جدًا. لهذا فإنّ زيادة RAM غالبًا ما تكون
+    <em>أرخص ترقية لتحسين السرعة</em>.
+  </div>
+
+  <h3>2.3 دورة حياة البيانات: من القرص إلى المعالج</h3>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 220" role="img" aria-label="تدفق البيانات بين القرص والذاكرة والمعالج">
+      <text x="320" y="30" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e293b">تدفق البيانات: SSD ← RAM ← CPU</text>
+
+      <!-- SSD -->
+      <rect x="20" y="70" width="150" height="80" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+      <text x="95" y="102" text-anchor="middle" font-size="14" font-weight="bold" fill="#7c2d12">قرص SSD</text>
+      <text x="95" y="124" text-anchor="middle" font-size="11" fill="#7c2d12">تخزين دائم</text>
+      <text x="95" y="140" text-anchor="middle" font-size="10" fill="#7c2d12">(الملفات محفوظة)</text>
+
+      <!-- RAM -->
+      <rect x="245" y="70" width="150" height="80" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="320" y="102" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">RAM</text>
+      <text x="320" y="124" text-anchor="middle" font-size="11" fill="#14532d">طاولة العمل</text>
+      <text x="320" y="140" text-anchor="middle" font-size="10" fill="#14532d">(مؤقتة)</text>
+
+      <!-- CPU -->
+      <rect x="470" y="70" width="150" height="80" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="545" y="102" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e3a8a">CPU</text>
+      <text x="545" y="124" text-anchor="middle" font-size="11" fill="#1e3a8a">المعالج</text>
+      <text x="545" y="140" text-anchor="middle" font-size="10" fill="#1e3a8a">(ينفّذ)</text>
+
+      <!-- Arrows -->
+      <line x1="170" y1="110" x2="245" y2="110" stroke="#64748b" stroke-width="3" class="flow-line" marker-end="url(#arr2)"/>
+      <line x1="395" y1="110" x2="470" y2="110" stroke="#64748b" stroke-width="3" class="flow-line" marker-end="url(#arr2)"/>
+
+      <!-- Packets SSD -> RAM -->
+      <circle class="packet" cx="170" cy="110" r="5" fill="#22c55e">
+        <animateMotion dur="1.4s" repeatCount="indefinite" path="M 170 110 L 245 110"/>
+      </circle>
+      <circle class="packet" cx="170" cy="110" r="5" fill="#22c55e">
+        <animateMotion dur="1.4s" begin="0.5s" repeatCount="indefinite" path="M 170 110 L 245 110"/>
+      </circle>
+      <circle class="packet" cx="170" cy="110" r="5" fill="#22c55e">
+        <animateMotion dur="1.4s" begin="1.0s" repeatCount="indefinite" path="M 170 110 L 245 110"/>
+      </circle>
+
+      <!-- Packets RAM -> CPU -->
+      <circle class="packet" cx="395" cy="110" r="5" fill="#3b82f6">
+        <animateMotion dur="1s" repeatCount="indefinite" path="M 395 110 L 470 110"/>
+      </circle>
+      <circle class="packet" cx="395" cy="110" r="5" fill="#3b82f6">
+        <animateMotion dur="1s" begin="0.5s" repeatCount="indefinite" path="M 395 110 L 470 110"/>
+      </circle>
+
+      <!-- Live dot on SSD -->
+      <circle cx="95" cy="82" r="4" fill="#22c55e" class="pulse-dot"/>
+      <circle class="packet" cx="95" cy="82" r="4" fill="none" stroke="#22c55e" stroke-width="2">
+        <animate attributeName="r" from="4" to="20" dur="1.8s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" from="0.8" to="0" dur="1.8s" repeatCount="indefinite"/>
+      </circle>
+
+      <!-- Labels -->
+      <text x="207" y="165" text-anchor="middle" font-size="11" fill="#475569">تحميل</text>
+      <text x="432" y="165" text-anchor="middle" font-size="11" fill="#475569">قراءة / كتابة</text>
+
+      <text x="320" y="205" text-anchor="middle" font-size="11" fill="#64748b">البرنامج يُنسخ من SSD إلى RAM، ثم يقرأ CPU التعليمات من RAM</text>
+    </svg>
+    <div class="svg-caption">شكل 2: مسار البيانات — القرص يخزّن، والذاكرة تعمل، والمعالج ينفّذ.</div>
+  </div>
+
+  <h3>2.4 مثال تطبيقي كامل</h3>
+  <p>فتحتَ متصفحًا لتصفّح الإنترنت على حاسوب فيه <code class="ltr">8 Go RAM</code>:</p>
+  <ol>
+    <li>المتصفح (بحجم ~ <code class="ltr">200 Mo</code>) موجود على SSD.</li>
+    <li>عند النقر على الأيقونة، يُنسخ المتصفح من SSD إلى RAM.</li>
+    <li>المعالج ينفّذ التعليمات مباشرة من RAM (أسرع بآلاف المرات من SSD).</li>
+    <li>عند إغلاق الحاسوب، تُمحى نسخة RAM ويعود المتصفح للبقاء على SSD فقط.</li>
+  </ol>
+
+  <div class="ok">
+    <strong>✅ خلاصة:</strong> RAM = سرعة. التخزين = حفظ.
+    لا يمكن الاستغناء عن أحدهما: RAM بدون تخزين = لا شيء يُحمَّل،
+    وتخزين بدون RAM = لا شيء يُنفَّذ.
+  </div>
+</section>
+
+<!-- ==================== SECTION 3 ==================== -->
+<section id="s3" class="sec-orange">
+  <h2><span class="badge">3</span> التخزين الدائم: HDD مقابل SSD / NVMe</h2>
+
+  <h3>3.1 ما هو التخزين الدائم؟</h3>
+  <p>
+    التخزين الدائم هو المكان الذي <strong>تبقى فيه البيانات</strong> بعد إطفاء الحاسوب:
+    نظام التشغيل، الملفات، الصور، البرامج… كلها محفوظة هنا.
+    نوعان رئيسيان: <strong>HDD</strong> (قرص صلب تقليدي) و<strong>SSD</strong>
+    (قرص حالة صلبة)، والأخير يأتي أحيانًا بمنفذ <strong>NVMe</strong> الأسرع.
+  </p>
+
+  <h3>3.2 مقارنة HDD و SSD</h3>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 340" role="img" aria-label="مقارنة بين القرص الصلب التقليدي والقرص الصلب الحديث">
+      <text x="320" y="28" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e293b">مقارنة: HDD التقليدي مقابل SSD الحديث</text>
+
+      <!-- HDD panel -->
+      <rect x="20" y="50" width="290" height="250" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+      <text x="165" y="80" text-anchor="middle" font-size="16" font-weight="bold" fill="#4c1d95">HDD</text>
+      <text x="165" y="100" text-anchor="middle" font-size="11" fill="#4c1d95">قرص صلب تقليدي</text>
+
+      <!-- Platters -->
+      <circle cx="120" cy="195" r="55" fill="none" stroke="#7c3aed" stroke-width="3"/>
+      <circle cx="120" cy="195" r="40" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="4 4"/>
+      <circle cx="120" cy="195" r="25" fill="none" stroke="#7c3aed" stroke-width="2"/>
+      <circle cx="120" cy="195" r="8" fill="#7c3aed"/>
+
+      <!-- Arm -->
+      <line x1="120" y1="195" x2="220" y2="160" stroke="#475569" stroke-width="3"/>
+      <circle cx="220" cy="160" r="7" fill="#475569"/>
+      <circle cx="220" cy="160" r="3" fill="#ede9fe"/>
+
+      <text x="165" y="285" text-anchor="middle" font-size="12" fill="#4c1d95">أجزاء متحركة · أبطأ · أرخص</text>
+
+      <!-- SSD panel -->
+      <rect x="330" y="50" width="290" height="250" rx="14" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+      <text x="475" y="80" text-anchor="middle" font-size="16" font-weight="bold" fill="#7c2d12">SSD / NVMe</text>
+      <text x="475" y="100" text-anchor="middle" font-size="11" fill="#7c2d12">قرص حالة صلبة حديث</text>
+
+      <!-- Chip -->
+      <rect x="385" y="140" width="180" height="120" rx="8" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+      <g fill="#ea580c">
+        <rect x="400" y="155" width="20" height="20" rx="2"/>
+        <rect x="430" y="155" width="20" height="20" rx="2"/>
+        <rect x="460" y="155" width="20" height="20" rx="2"/>
+        <rect x="490" y="155" width="20" height="20" rx="2"/>
+        <rect x="520" y="155" width="20" height="20" rx="2"/>
+        <rect x="400" y="185" width="20" height="20" rx="2"/>
+        <rect x="430" y="185" width="20" height="20" rx="2"/>
+        <rect x="460" y="185" width="20" height="20" rx="2"/>
+        <rect x="490" y="185" width="20" height="20" rx="2"/>
+        <rect x="520" y="185" width="20" height="20" rx="2"/>
+        <rect x="400" y="215" width="20" height="20" rx="2"/>
+        <rect x="430" y="215" width="20" height="20" rx="2"/>
+        <rect x="460" y="215" width="20" height="20" rx="2"/>
+        <rect x="490" y="215" width="20" height="20" rx="2"/>
+        <rect x="520" y="215" width="20" height="20" rx="2"/>
+      </g>
+
+      <!-- Pins -->
+      <g fill="#475569">
+        <rect x="400" y="260" width="4" height="10"/>
+        <rect x="420" y="260" width="4" height="10"/>
+        <rect x="440" y="260" width="4" height="10"/>
+        <rect x="460" y="260" width="4" height="10"/>
+        <rect x="480" y="260" width="4" height="10"/>
+        <rect x="500" y="260" width="4" height="10"/>
+        <rect x="520" y="260" width="4" height="10"/>
+        <rect x="540" y="260" width="4" height="10"/>
+      </g>
+
+      <text x="475" y="285" text-anchor="middle" font-size="12" fill="#7c2d12">بدون أجزاء متحركة · سريع جدًا · صامت</text>
+    </svg>
+    <div class="svg-caption">شكل 3: HDD يعتمد على أقراص دوّارة، بينما SSD يعتمد على شرائح إلكترونية.</div>
+  </div>
+
+  <h3>3.3 جدول المقارنة التفصيلي</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>المعيار</th>
+          <th>HDD</th>
+          <th>SSD / NVMe</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>السرعة</strong></td>
+          <td><code class="ltr">~100–200 Mo/s</code></td>
+          <td><code class="ltr">~500–7000 Mo/s</code></td>
+        </tr>
+        <tr>
+          <td><strong>الأجزاء المتحركة</strong></td>
+          <td>نعم (أقراص دوّارة)</td>
+          <td>لا (شرائح إلكترونية)</td>
+        </tr>
+        <tr>
+          <td><strong>المتانة</strong></td>
+          <td>يتأثّر بالصدمات والاهتزاز</td>
+          <td>متين جدًا</td>
+        </tr>
+        <tr>
+          <td><strong>الصوت</strong></td>
+          <td>يصدر طنينًا خفيفًا</td>
+          <td>صامت تمامًا</td>
+        </tr>
+        <tr>
+          <td><strong>السعر</strong></td>
+          <td>أرخص لكل Go</td>
+          <td>أغلى لكل Go</td>
+        </tr>
+        <tr>
+          <td><strong>السعة الشائعة</strong></td>
+          <td><code class="ltr">1 To – 8 To</code></td>
+          <td><code class="ltr">256 Go – 4 To</code></td>
+        </tr>
+        <tr>
+          <td><strong>الاستعمال المثالي</strong></td>
+          <td>أرشيف، نسخ احتياطي، تخزين كبير</td>
+          <td>نظام التشغيل، البرامج، الألعاب</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <strong>💡 ملاحظة على NVMe:</strong> هو <em>بروتوكول</em> اتصال جديد يعتمد على منفذ
+    PCIe، يسمح لـ SSD ببلوغ سرعات تصل إلى <code class="ltr">7000 Mo/s</code> —
+    أي أسرع بنحو 35 مرة من HDD تقليدي.
+  </div>
+
+  <h3>3.4 مثال تطبيقي: نقل ملف 10 Go</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>القرص</th>
+          <th>السرعة التقريبية</th>
+          <th>الزمن اللازم لنقل 10 Go</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>HDD</td>
+          <td><code class="ltr">100 Mo/s</code></td>
+          <td><code class="ltr">10240 / 100 ≈ 102 s ≈ 1 min 42 s</code></td>
+        </tr>
+        <tr>
+          <td>SSD SATA</td>
+          <td><code class="ltr">500 Mo/s</code></td>
+          <td><code class="ltr">10240 / 500 ≈ 20 s</code></td>
+        </tr>
+        <tr>
+          <td>SSD NVMe</td>
+          <td><code class="ltr">3000 Mo/s</code></td>
+          <td><code class="ltr">10240 / 3000 ≈ 3,4 s</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ok">
+    <strong>✅ الخلاصة:</strong> إن كان جهازك قديمًا وبطيئًا، فاستبدال HDD بـ SSD
+    هو أكبر ترقية تشعر بها فورًا. أمّا زيادة السعة الكبيرة فتكون عادة عبر HDD إضافي.
+  </div>
+</section>
+
+<!-- ==================== SECTION 4 ==================== -->
+<section id="s4" class="sec-purple">
+  <h2><span class="badge">4</span> الوسائط الخارجية والتخزين السحابي (Cloud)</h2>
+
+  <h3>4.1 لماذا نحتاج وسائط خارجية؟</h3>
+  <p>
+    التخزين الداخلي (SSD/HDD) ضروري لكنه <em>محدود السعة</em> وقد يتعطّل.
+    لهذا نستعمل وسائط خارجية لنقل الملفات، أو للنسخ الاحتياطي، أو للمشاركة.
+  </p>
+
+  <h3>4.2 جدول الوسائط الخارجية</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>الوسيط</th>
+          <th>السعة الشائعة</th>
+          <th>الاستعمال النموذجي</th>
+          <th>ملاحظة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Clé USB</strong></td>
+          <td><code class="ltr">16 Go – 256 Go</code></td>
+          <td>نقل ملفات صغيرة، عروض تقديمية</td>
+          <td>سهلة الحمل</td>
+        </tr>
+        <tr>
+          <td><strong>Disque dur externe</strong></td>
+          <td><code class="ltr">1 To – 8 To</code></td>
+          <td>نسخ احتياطي كامل للجهاز</td>
+          <td>يحتاج نقلًا بحذر</td>
+        </tr>
+        <tr>
+          <td><strong>Carte SD</strong></td>
+          <td><code class="ltr">8 Go – 512 Go</code></td>
+          <td>كاميرا، هاتف، طائرة مسيّرة</td>
+          <td>صغيرة جدًا</td>
+        </tr>
+        <tr>
+          <td><strong>Cloud</strong></td>
+          <td>غير محدودة (بحد الاشتراك)</td>
+          <td>مزامنة، مشاركة، نسخ احتياطي</td>
+          <td>يحتاج إنترنت</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4.3 التخزين السحابي (Cloud)</h3>
+  <p>
+    التخزين السحابي هو <strong>خدمة عبر الإنترنت</strong>: ملفاتك محفوظة على خوادم
+    شركة (Google، Microsoft، Apple…) ويمكنك الوصول إليها من أي جهاز.
+  </p>
+
+  <div class="box">
+    <strong>☁️ أمثلة:</strong> Google Drive، OneDrive، iCloud، Dropbox.
+  </div>
+
+  <div class="warn">
+    <strong>⚠️ انتبه:</strong> Cloud <em>ليس</em> بديلاً عن النسخ الاحتياطي المحلي.
+    إذا فقدتَ الاتصال بالإنترنت، أو تغيّرت شروط الخدمة، قد لا تستطيع الوصول إلى ملفاتك.
+    القاعدة الذهبية: <strong>3 نسخ</strong> — نسخة على الجهاز، نسخة على وسيط خارجي،
+    نسخة على السحابة.
+  </div>
+
+  <h3>4.4 مقارنة سريعة: محلي مقابل سحابي</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>المعيار</th>
+          <th>وسيط خارجي</th>
+          <th>Cloud</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>الوصول من أي مكان</td>
+          <td>يحتاج أن يكون الوسيط معك</td>
+          <td>نعم (من أي جهاز)</td>
+        </tr>
+        <tr>
+          <td>الحاجة إلى إنترنت</td>
+          <td>لا</td>
+          <td>نعم</td>
+        </tr>
+        <tr>
+          <td>السرعة</td>
+          <td>سريع جدًا (USB 3 / NVMe)</td>
+          <td>يعتمد على الاتصال</td>
+        </tr>
+        <tr>
+          <td>المشاركة مع الآخرين</td>
+          <td>صعبة (يجب تسليم الوسيط)</td>
+          <td>سهلة جدًا (رابط)</td>
+        </tr>
+        <tr>
+          <td>التكلفة</td>
+          <td>شراء لمرة واحدة</td>
+          <td>اشتراك شهري/سنوي</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== SECTION 5 ==================== -->
+<section id="s5" class="sec-blue">
+  <h2><span class="badge">5</span> الذاكرة الميتة (ROM / BIOS-UEFI)</h2>
+
+  <h3>5.1 ما هي ROM؟</h3>
+  <p>
+    <strong>ROM</strong> (Read-Only Memory — ذاكرة القراءة فقط) هي ذاكرة
+    <em>صغيرة</em> (بضع ميغابايتات) لكنها <strong>دائمة</strong>:
+    تحتوي على برنامج صغير يُسمّى <strong>BIOS</strong> أو <strong>UEFI</strong>،
+    وهو أوّل ما يعمل عند الضغط على زر التشغيل.
+  </p>
+
+  <div class="box">
+    <strong>🔑 دور ROM:</strong> عند الإقلاع، يقرأ الـ BIOS/UEFI إعدادات الجهاز،
+    ثم يبحث عن نظام التشغيل على القرص (SSD/HDD) ويُحمّله إلى RAM.
+  </div>
+
+  <h3>5.2 مراحل الإقلاع خطوة بخطوة</h3>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 260" role="img" aria-label="خطوات إقلاع الحاسوب">
+      <text x="320" y="28" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e293b" class="float">مراحل الإقلاع: من الزر إلى النظام</text>
+
+      <!-- Step 1 -->
+      <rect x="10" y="60" width="140" height="110" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="80" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e3a8a">1</text>
+      <text x="80" y="115" text-anchor="middle" font-size="12" fill="#1e3a8a">الضغط على</text>
+      <text x="80" y="135" text-anchor="middle" font-size="12" fill="#1e3a8a">زر التشغيل</text>
+      <text x="80" y="158" text-anchor="middle" font-size="10" fill="#1e3a8a">(Power On)</text>
+
+      <!-- Step 2 -->
+      <rect x="175" y="60" width="140" height="110" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+      <text x="245" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#312e81">2</text>
+      <text x="245" y="115" text-anchor="middle" font-size="12" fill="#312e81">UEFI/BIOS</text>
+      <text x="245" y="135" text-anchor="middle" font-size="12" fill="#312e81">يقرأ الإعدادات</text>
+      <text x="245" y="158" text-anchor="middle" font-size="10" fill="#312e81">(POST)</text>
+
+      <!-- Step 3 -->
+      <rect x="340" y="60" width="140" height="110" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="410" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#14532d">3</text>
+      <text x="410" y="115" text-anchor="middle" font-size="12" fill="#14532d">تحميل نظام</text>
+      <text x="410" y="135" text-anchor="middle" font-size="12" fill="#14532d">التشغيل من SSD</text>
+      <text x="410" y="158" text-anchor="middle" font-size="10" fill="#14532d">إلى RAM</text>
+
+      <!-- Step 4 -->
+      <rect x="505" y="60" width="125" height="110" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+      <text x="567" y="88" text-anchor="middle" font-size="16" font-weight="bold" fill="#7c2d12">4</text>
+      <text x="567" y="115" text-anchor="middle" font-size="12" fill="#7c2d12">CPU ينفّذ</text>
+      <text x="567" y="135" text-anchor="middle" font-size="12" fill="#7c2d12">من RAM</text>
+      <text x="567" y="158" text-anchor="middle" font-size="10" fill="#7c2d12">(نظام جاهز)</text>
+
+      <!-- Arrows -->
+      <line x1="150" y1="115" x2="175" y2="115" stroke="#64748b" stroke-width="2" class="flow-line" marker-end="url(#arr5)"/>
+      <line x1="315" y1="115" x2="340" y2="115" stroke="#64748b" stroke-width="2" class="flow-line" marker-end="url(#arr5)"/>
+      <line x1="480" y1="115" x2="505" y2="115" stroke="#64748b" stroke-width="2" class="flow-line" marker-end="url(#arr5)"/>
+
+      <!-- Packets -->
+      <circle class="packet" cx="150" cy="115" r="4" fill="#22c55e">
+        <animateMotion dur="1s" repeatCount="indefinite" path="M 150 115 L 175 115"/>
+      </circle>
+      <circle class="packet" cx="315" cy="115" r="4" fill="#22c55e">
+        <animateMotion dur="1s" repeatCount="indefinite" path="M 315 115 L 340 115"/>
+      </circle>
+      <circle class="packet" cx="480" cy="115" r="4" fill="#22c55e">
+        <animateMotion dur="1s" repeatCount="indefinite" path="M 480 115 L 505 115"/>
+      </circle>
+
+      <!-- Bottom note -->
+      <text x="320" y="215" text-anchor="middle" font-size="11" fill="#475569">ROM/UEFI يعمل أولاً ← يُحمَّل النظام إلى RAM ← CPU يبدأ التنفيذ</text>
+    </svg>
+    <div class="svg-caption">شكل 4: مراحل الإقلاع — ROM هي نقطة البداية، ثم يأتي دور SSD و RAM.</div>
+  </div>
+
+  <h3>5.3 الفرق بين BIOS و UEFI</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>المعيار</th>
+          <th>BIOS (القديم)</th>
+          <th>UEFI (الحديث)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>تاريخ الظهور</td>
+          <td>سنوات 1980</td>
+          <td>سنوات 2000</td>
+        </tr>
+        <tr>
+          <td>واجهة المستخدم</td>
+          <td>نصية بسيطة</td>
+          <td>رسومية (فأرة، أيقونات)</td>
+        </tr>
+        <tr>
+          <td>الأقراص المدعومة</td>
+          <td>MBR (حتى 2 To)</td>
+          <td>GPT (أكثر من 2 To)</td>
+        </tr>
+        <tr>
+          <td>الأمان</td>
+          <td>محدود</td>
+          <td>Secure Boot</td>
+        </tr>
+        <tr>
+          <td>سرعة الإقلاع</td>
+          <td>أبطأ</td>
+          <td>أسرع</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ok">
+    <strong>✅ الخلاصة:</strong> ROM/UEFI هي <em>بوابة الإقلاع</em>: صغيرة الحجم،
+    دائمة، لا يمكن للمستخدم العادي تعديلها بسهولة.
+  </div>
+</section>
+
+<!-- ==================== SECTION 6 ==================== -->
+<section id="s6" class="sec-red">
+  <h2><span class="badge">6</span> وحدات القياس: Ko، Mo، Go، To</h2>
+
+  <h3>6.1 الوحدات الأساسية</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>الوحدة</th>
+          <th>القيمة التقريبية</th>
+          <th>مثال ملموس</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="ltr">Ko</code> (كيلوبايت)</td>
+          <td><code class="ltr">1000</code> بايت</td>
+          <td>صفحة نصية قصيرة</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">Mo</code> (ميغابايت)</td>
+          <td><code class="ltr">1000 Ko</code></td>
+          <td>صورة عادية (~4 Mo)، أغنية MP3 (~5 Mo)</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">Go</code> (جيغابايت)</td>
+          <td><code class="ltr">1000 Mo</code></td>
+          <td>فيلم (~2 Go)، نظام تشغيل (~30 Go)</td>
+        </tr>
+        <tr>
+          <td><code class="ltr">To</code> (تيرابايت)</td>
+          <td><code class="ltr">1000 Go</code></td>
+          <td>قرص تخزين (~2 To = 2000 Go)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <strong>📏 ملاحظة مهمة:</strong> في أنظمة التشغيل،
+    <code class="ltr">1 Go = 1024 Mo</code> (نظام ثنائي)،
+    بينما الشركات المصنّعة تستعمل أحيانًا
+    <code class="ltr">1 Go = 1000 Mo</code> (نظام عشري).
+    لهذا يظهر قرص مُعلَن عنه <code class="ltr">1 To</code> بحجم أقلّ قليلاً في النظام.
+  </div>
+
+  <h3>6.2 حساب مُفصَّل: تحويل 2 To إلى Mo</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>الخطوة</th>
+          <th>العملية</th>
+          <th>النتيجة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><code class="ltr">2 To × 1024</code></td>
+          <td><code class="ltr">2048 Go</code></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><code class="ltr">2048 Go × 1024</code></td>
+          <td><code class="ltr">2 097 152 Mo</code></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><code class="ltr">2 097 152 Mo × 1024</code></td>
+          <td><code class="ltr">≈ 2 147 483 648 Ko</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>النتيجة النهائية: <strong>2 To ≈ 2 097 152 Mo</strong>.</p>
+
+  <h3>6.3 حساب مُفصَّل: كم صورة في قرص 64 Go؟</h3>
+  <p>نفترض أنّ حجم الصورة الواحدة <code class="ltr">4 Mo</code>.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>الخطوة</th>
+          <th>العملية</th>
+          <th>النتيجة</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>تحويل السعة إلى Mo: <code class="ltr">64 × 1024</code></td>
+          <td><code class="ltr">65 536 Mo</code></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>القسمة على حجم الصورة: <code class="ltr">65 536 / 4</code></td>
+          <td><code class="ltr">16 384 صورة</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ok">
+    <strong>✅ النتيجة:</strong> قرص <code class="ltr">64 Go</code> يتّسع لنحو
+    <strong>16 384 صورة</strong> بحجم <code class="ltr">4 Mo</code> للواحدة
+    (بحساب ثنائي دقيق).
+  </div>
+
+  <h3>6.4 تمثيل بصري للوحدات</h3>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 220" role="img" aria-label="سلم وحدات القياس من الكيلوبايت إلى التيرابايت">
+      <text x="320" y="26" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e293b">سلّم الوحدات: كل خطوة = ×1024</text>
+
+      <!-- 4 boxes -->
+      <rect x="20" y="60" width="130" height="80" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+      <text x="85" y="95" text-anchor="middle" font-size="16" font-weight="bold" fill="#7f1d1d">Ko</text>
+      <text x="85" y="115" text-anchor="middle" font-size="11" fill="#7f1d1d">كيلوبايت</text>
+      <text x="85" y="132" text-anchor="middle" font-size="10" fill="#7f1d1d">~1000 بايت</text>
+
+      <rect x="180" y="60" width="130" height="80" rx="10" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+      <text x="245" y="95" text-anchor="middle" font-size="16" font-weight="bold" fill="#7c2d12">Mo</text>
+      <text x="245" y="115" text-anchor="middle" font-size="11" fill="#7c2d12">ميغابايت</text>
+      <text x="245" y="132" text-anchor="middle" font-size="10" fill="#7c2d12">= 1024 Ko</text>
+
+      <rect x="340" y="60" width="130" height="80" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="405" y="95" text-anchor="middle" font-size="16" font-weight="bold" fill="#14532d">Go</text>
+      <text x="405" y="115" text-anchor="middle" font-size="11" fill="#14532d">جيغابايت</text>
+      <text x="405" y="132" text-anchor="middle" font-size="10" fill="#14532d">= 1024 Mo</text>
+
+      <rect x="500" y="60" width="120" height="80" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="560" y="95" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e3a8a">To</text>
+      <text x="560" y="115" text-anchor="middle" font-size="11" fill="#1e3a8a">تيرابايت</text>
+      <text x="560" y="132" text-anchor="middle" font-size="10" fill="#1e3a8a">= 1024 Go</text>
+
+      <!-- Arrows -->
+      <line x1="150" y1="100" x2="180" y2="100" stroke="#64748b" stroke-width="3" class="flow-line" marker-end="url(#arr5)"/>
+      <line x1="310" y1="100" x2="340" y2="100" stroke="#64748b" stroke-width="3" class="flow-line" marker-end="url(#arr5)"/>
+      <line x1="470" y1="100" x2="500" y2="100" stroke="#64748b" stroke-width="3" class="flow-line" marker-end="url(#arr5)"/>
+
+      <!-- Packets -->
+      <circle class="packet" cx="150" cy="100" r="5" fill="#22c55e">
+        <animateMotion dur="1.2s" repeatCount="indefinite" path="M 150 100 L 180 100"/>
+      </circle>
+      <circle class="packet" cx="310" cy="100" r="5" fill="#22c55e">
+        <animateMotion dur="1.2s" repeatCount="indefinite" path="M 310 100 L 340 100"/>
+      </circle>
+      <circle class="packet" cx="470" cy="100" r="5" fill="#22c55e">
+        <animateMotion dur="1.2s" repeatCount="indefinite" path="M 470 100 L 500 100"/>
+      </circle>
+
+      <text x="320" y="185" text-anchor="middle" font-size="11" fill="#475569">كل انتقال إلى الوحدة الأكبر يُضرب في 1024</text>
+    </svg>
+    <div class="svg-caption">شكل 5: سلّم الوحدات — العلاقة بين Ko و Mo و Go و To.</div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 7 ==================== -->
+<section id="s7" class="sec-pink">
+  <h2><span class="badge">7</span> الأخطاء الشائعة</h2>
+
+  <div class="warn">
+    <strong>⚠️ الخطأ 1: الخلط بين RAM والتخزين</strong><br>
+    كثيرًا ما نسمع: «عندي <code class="ltr">256 Go RAM</code>» — وهذا خطأ!
+    سعة <code class="ltr">256 Go</code> هي عادة <em>سعة تخزين</em> (SSD/HDD)،
+    أمّا RAM فحجمها المعتاد بين <code class="ltr">4 Go</code> و<code class="ltr">32 Go</code>.
+    <br><strong>الصحيح:</strong> RAM = ذاكرة مؤقتة للعمل، والتخزين = مساحة دائمة للحفظ.
+  </div>
+
+  <div class="warn">
+    <strong>⚠️ الخطأ 2: الاعتقاد أنّ RAM تحفظ البيانات بعد الإطفاء</strong><br>
+    RAM <em>متطايرة</em>: عند إطفاء الحاسوب أو انقطاع الكهرباء، تُمحى كل البيانات
+    الموجودة فيها. لهذا يجب دائمًا <strong>حفظ الملفات</strong> على القرص قبل الإغلاق.
+    <br><strong>الصحيح:</strong> البيانات التي نراها بعد إعادة التشغيل هي التي كانت
+    محفوظة على SSD/HDD أو Cloud.
+  </div>
+
+  <div class="warn">
+    <strong>⚠️ الخطأ 3: الخلط بين ROM و RAM في الدور</strong><br>
+    ROM ليست ذاكرة عمل: لا يمكن للمستخدم العادي الكتابة فيها، ودورها يقتصر على
+    <em>الإقلاع</em> (BIOS/UEFI). أمّا RAM فهي ذاكرة العمل اليومية.
+    <br><strong>الصحيح:</strong> ROM = برنامج صغير دائم للإقلاع. RAM = مساحة عمل مؤقتة.
+  </div>
+</section>
+
+<!-- ==================== SECTION 8 ==================== -->
+<section id="s8" class="sec-slate">
+  <h2><span class="badge">8</span> جدول ملخّص نهائي</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>النوع</th>
+          <th>الدور</th>
+          <th>السرعة</th>
+          <th>الدوام</th>
+          <th>مثال</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>RAM</strong></td>
+          <td>طاولة عمل المعالج</td>
+          <td>فائقة</td>
+          <td>مؤقتة</td>
+          <td><code class="ltr">8 Go DDR4</code></td>
+        </tr>
+        <tr>
+          <td><strong>ROM / UEFI</strong></td>
+          <td>إقلاع الجهاز</td>
+          <td>سريعة</td>
+          <td>دائمة</td>
+          <td><code class="ltr">BIOS/UEFI</code></td>
+        </tr>
+        <tr>
+          <td><strong>SSD / NVMe</strong></td>
+          <td>تخزين دائم سريع</td>
+          <td>سريعة جدًا</td>
+          <td>دائمة</td>
+          <td><code class="ltr">512 Go NVMe</code></td>
+        </tr>
+        <tr>
+          <td><strong>HDD</strong></td>
+          <td>تخزين دائم كبير</td>
+          <td>متوسطة</td>
+          <td>دائمة</td>
+          <td><code class="ltr">2 To</code></td>
+        </tr>
+        <tr>
+          <td><strong>Clé USB</strong></td>
+          <td>نقل ملفات</td>
+          <td>سريعة</td>
+          <td>دائمة</td>
+          <td><code class="ltr">64 Go</code></td>
+        </tr>
+        <tr>
+          <td><strong>Cloud</strong></td>
+          <td>مزامنة ومشاركة</td>
+          <td>تعتمد على الشبكة</td>
+          <td>دائمة</td>
+          <td>Google Drive</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== SECTION 9 ==================== -->
+<section id="s9" class="sec-teal">
+  <h2><span class="badge">9</span> تمارين محلولة + تمرين إضافي</h2>
+
+  <div class="exo-card">
+    <div class="exo-title">التمرين 1: حساب عدد الصور</div>
+    <p>كم صورة بحجم <code class="ltr">3 Mo</code> يمكن تخزينها في قرص <code class="ltr">128 Go</code>؟</p>
+    <div class="sol">
+      <div class="sol-title">الحل:</div>
+      <ol>
+        <li>تحويل السعة إلى Mo: <code class="ltr">128 × 1024 = 131 072 Mo</code></li>
+        <li>القسمة على حجم الصورة: <code class="ltr">131 072 / 3 ≈ 43 690,67</code></li>
+        <li>نأخذ الجزء الصحيح: <strong>43 690 صورة</strong> (يمكن إضافة صورة واحدة إضافية بجزء منها).</li>
+      </ol>
     </div>
-  </header>
+  </div>
 
-  <main class="content">
-    <nav class="toc">
-      <h3>فهرس الدرس (Table des matières)</h3>
+  <div class="exo-card">
+    <div class="exo-title">التمرين 2: الترتيب من الأسرع إلى الأبطأ</div>
+    <p>رتّب العناصر التالية حسب سرعة الوصول: <code class="ltr">HDD</code>، <code class="ltr">RAM</code>، <code class="ltr">SSD</code>.</p>
+    <div class="sol">
+      <div class="sol-title">الحل:</div>
+      <p><strong>RAM &gt; SSD &gt; HDD</strong></p>
       <ul>
-        <li><a href="#sec1">1. تذكير بالوحدات الأساسية (Rappel)</a></li>
-        <li><a href="#sec2">2. تعريف الذاكرة (Définition)</a></li>
-        <li><a href="#sec3">3. خصائص الذواكر (Caractéristiques)</a></li>
-        <li><a href="#sec4">4. أنواع ذواكر القراءة فقط (ROM)</a></li>
-        <li><a href="#sec5">5. دور الذاكرة المخبئية (Mémoire Cache)</a></li>
-        <li><a href="#sec6">6. الأخطاء الشائعة (Erreurs fréquentes)</a></li>
-        <li><a href="#sec7">7. جدول ملخص شامل (Récapitulatif)</a></li>
-        <li><a href="#sec8">8. تمارين محلولة (Exercices corrigés)</a></li>
+        <li><strong>RAM</strong>: الأسرع (بضعة نانوثوانٍ).</li>
+        <li><strong>SSD</strong>: سريع جدًا (ميكروثوانٍ إلى نانوثوانٍ حسب النوع NVMe).</li>
+        <li><strong>HDD</strong>: الأبطأ (ميلي ثانية بسبب الأجزاء الميكانيكية).</li>
       </ul>
-    </nav>
+    </div>
+  </div>
 
-    <!-- Section 1: Rappel -->
-    <section id="sec1" class="s1">
-      <h2><span class="badge">1</span> تذكير بالقواعد ووحدات القياس الأساسية</h2>
-      <p>قبل دراسة الذواكر، يجب أن نتذكر أن الحاسوب يخزن جميع المعلومات (نصوص، صور، برامج) على شكل إشارات كهربائية ثنائية تسمى <strong>البت</strong> (<code class="ltr">bit</code>)، وتأخذ القيمة <code class="ltr">0</code> أو <code class="ltr">1</code>.</p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>الوحدة (Unité)</th>
-              <th>الرمز (Symbole)</th>
-              <th>المعادل الثنائي (Équivalent)</th>
-              <th>القيمة بالبايت (Octet)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>البت (Bit)</td>
-              <td><code class="ltr">b</code></td>
-              <td><code class="ltr">0</code> أو <code class="ltr">1</code></td>
-              <td>أصغر وحدة معلومات</td>
-            </tr>
-            <tr>
-              <td>البايت / الأوكتيه (Octet / Byte)</td>
-              <td><code class="ltr">o / B</code></td>
-              <td><code class="ltr">8 bits</code></td>
-              <td><code class="ltr">1 o</code></td>
-            </tr>
-            <tr>
-              <td>كيلوبايت (Kilo-octet)</td>
-              <td><code class="ltr">Ko / KB</code></td>
-              <td><code class="ltr">2^10 o = 1024 o</code></td>
-              <td><code class="ltr">1 024 o</code></td>
-            </tr>
-            <tr>
-              <td>ميغابايت (Méga-octet)</td>
-              <td><code class="ltr">Mo / MB</code></td>
-              <td><code class="ltr">2^20 o = 1024 Ko</code></td>
-              <td><code class="ltr">1 048 576 o</code></td>
-            </tr>
-            <tr>
-              <td>غيغابايت (Giga-octet)</td>
-              <td><code class="ltr">Go / GB</code></td>
-              <td><code class="ltr">2^30 o = 1024 Mo</code></td>
-              <td><code class="ltr">1 073 741 824 o</code></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="box">
-        <strong>ملاحظة بيداغوجية:</strong> في علم الحاسوب (نظام ثنائي)، نستعمل القوة <code class="ltr">2^10 = 1024</code> لحساب السعات الدقيقة للذواكر، وليس <code class="ltr">1000</code>.
-      </div>
-    </section>
-
-    <!-- Section 2: Définition -->
-    <section id="sec2" class="s2">
-      <h2><span class="badge">2</span> تعريف الذاكرة (Définition d'une mémoire)</h2>
-      <p><strong>الذاكرة (Mémoire)</strong> هي مكون إلكتروني (أو جهاز) قادر على <strong>استقبال</strong> البيانات (الكتابة)، <strong>الاحتفاظ</strong> بها (التخزين)، و<strong>استرجاعها</strong> عند الحاجة (القراءة) من طرف المعالج (<code class="ltr">CPU</code>).</p>
-      <p>يمكن تشبيه الذاكرة بـ <strong>خزانة تحتوي على أدراج مرقمة</strong>: كل درج يسمى <strong>خلية أو كلمة ذاكرة (Mot mémoire)</strong>، ورقم الدرج يسمى <strong>العنوان (Adresse)</strong>، وما بداخل الدرج هو <strong>المعلومة (Donnée)</strong>.</p>
-
-      <div class="diagram">
-        <svg viewBox="0 0 600 180" width="560" height="168" xmlns="http://www.w3.org/2000/svg">
-          <!-- CPU -->
-          <rect x="20" y="50" width="120" height="80" rx="10" fill="#1e40af" />
-          <text x="80" y="88" fill="#ffffff" font-size="16" font-weight="bold" text-anchor="middle">المعالج</text>
-          <text x="80" y="108" fill="#dbeafe" font-size="13" text-anchor="middle">CPU</text>
-          <!-- Bus -->
-          <line x1="140" y1="70" x2="290" y2="70" stroke="#d97706" stroke-width="4" />
-          <polygon points="290,70 280,64 280,76" fill="#d97706" />
-          <text x="215" y="60" fill="#b45309" font-size="12" font-weight="bold" text-anchor="middle">ناقل العناوين (Adresse)</text>
-
-          <line x1="140" y1="110" x2="290" y2="110" stroke="#047857" stroke-width="4" />
-          <polygon points="290,110 280,104 280,116" fill="#047857" />
-          <polygon points="140,110 150,104 150,116" fill="#047857" />
-          <text x="215" y="130" fill="#047857" font-size="12" font-weight="bold" text-anchor="middle">ناقل البيانات (Données)</text>
-
-          <!-- Memory Table -->
-          <rect x="300" y="18" width="270" height="145" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2" />
-          <rect x="300" y="18" width="90" height="30" fill="#fef3c7" stroke="#d97706" />
-          <rect x="390" y="18" width="180" height="30" fill="#fef3c7" stroke="#d97706" />
-          <text x="345" y="38" font-size="12" font-weight="bold" text-anchor="middle" fill="#92400e">العنوان</text>
-          <text x="480" y="38" font-size="12" font-weight="bold" text-anchor="middle" fill="#92400e">المحتوى (8 bits)</text>
-
-          <line x1="300" y1="77" x2="570" y2="77" stroke="#cbd5e1" />
-          <line x1="300" y1="106" x2="570" y2="106" stroke="#cbd5e1" />
-          <line x1="300" y1="135" x2="570" y2="135" stroke="#cbd5e1" />
-          <line x1="390" y1="48" x2="390" y2="163" stroke="#cbd5e1" />
-
-          <text x="345" y="67" font-size="12" font-family="Consolas, monospace" text-anchor="middle">000</text>
-          <text x="480" y="67" font-size="12" font-family="Consolas, monospace" text-anchor="middle">0100 0001 ('A')</text>
-          <text x="345" y="96" font-size="12" font-family="Consolas, monospace" text-anchor="middle">001</text>
-          <text x="480" y="96" font-size="12" font-family="Consolas, monospace" text-anchor="middle">0100 0010 ('B')</text>
-          <text x="345" y="125" font-size="12" font-family="Consolas, monospace" text-anchor="middle">010</text>
-          <text x="480" y="125" font-size="12" font-family="Consolas, monospace" text-anchor="middle">0011 0101 ('5')</text>
-          <text x="345" y="153" font-size="12" font-family="Consolas, monospace" text-anchor="middle">011</text>
-          <text x="480" y="153" font-size="12" font-family="Consolas, monospace" text-anchor="middle">1111 0000</text>
-        </svg>
-        <div class="diagram-caption">شكل 1: تبادل البيانات والعناوين بين المعالج والذاكرة</div>
-      </div>
-    </section>
-
-    <!-- Section 3: Caractéristiques -->
-    <section id="sec3" class="s3">
-      <h2><span class="badge">3</span> خصائص الذواكر (Caractéristiques des mémoires)</h2>
-
-      <h3>أ. التطاير (Volatilité)</h3>
-      <p>تحدد هذه الخاصية ما إذا كانت الذاكرة تحافظ على معلوماتها عند انقطاع التيار الكهربائي أم لا:</p>
-      <ul class="list">
-        <li><strong>ذاكرة متطايرة (Volatile):</strong> تفقد جميع محتوياتها بمجرد انقطاع الكهرباء (مثل: <code class="ltr">RAM</code>).</li>
-        <li><strong>ذاكرة غير متطايرة (Non volatile):</strong> تحافظ على محتوياتها حتى بعد إطفاء الحاسوب (مثل: <code class="ltr">ROM</code>، القرص الصلب <code class="ltr">HDD/SSD</code>).</li>
+  <div class="exo-card">
+    <div class="exo-title">التمرين 3: تصنيف الذواكر (متطايرة أم دائمة؟)</div>
+    <p>صنّف: <code class="ltr">RAM</code>، <code class="ltr">ROM</code>، <code class="ltr">SSD</code>، <code class="ltr">Cloud</code>.</p>
+    <div class="sol">
+      <div class="sol-title">الحل:</div>
+      <ul>
+        <li><strong>متطايرة (تفقد البيانات عند الإطفاء):</strong> RAM فقط.</li>
+        <li><strong>دائمة (تحفظ البيانات):</strong> ROM، SSD، Cloud.</li>
       </ul>
+    </div>
+  </div>
 
-      <h3>ب. القراءة والكتابة (Lecture / Écriture)</h3>
-      <p>تُصنف الذواكر حسب العمليات المسموح بها:</p>
-      <ul class="list">
-        <li><strong>قراءة وكتابة (Lecture/Écriture):</strong> يمكن قراءة محتواها وتعديله بسهولة (مثل <code class="ltr">RAM</code>).</li>
-        <li><strong>قراءة فقط (Lecture seule):</strong> لا يمكن للمستخدم العادي تعديل محتواها، وتُستخدم لحفظ البرامج الأساسية (مثل <code class="ltr">ROM</code>).</li>
+  <div class="exo-card">
+    <div class="exo-title">التمرين 4: تحويل الوحدات</div>
+    <p>حوّل <code class="ltr">3 To</code> إلى <code class="ltr">Go</code>، ثم إلى <code class="ltr">Mo</code>.</p>
+    <div class="sol">
+      <div class="sol-title">الحل:</div>
+      <ul>
+        <li><code class="ltr">3 To × 1024 = 3072 Go</code></li>
+        <li><code class="ltr">3072 Go × 1024 = 3 145 728 Mo</code></li>
       </ul>
+      <p>النتيجة: <strong><code class="ltr">3 To = 3072 Go = 3 145 728 Mo</code></strong>.</p>
+    </div>
+  </div>
 
-      <h3>ج. العنونة (Adressage)</h3>
-      <p>هي العملية التي تمكن المعالج من تحديد موقع كل خلية ذاكرة باستخدام رقم فريد بالنظام الثنائي يسمى <strong>العنوان (Adresse)</strong>. إذا كان ناقل العناوين يتكون من <code class="ltr">n</code> بت، فإن عدد العناوين الممكنة هو:</p>
-      <pre>N = 2^n   (عدد الخلايا القابلة للعنونة)</pre>
-      <p><strong>مثال تطبيقي (خطوة بخطوة):</strong> لدينا ذاكرة بناقل عناوين عرضه <code class="ltr">n = 4 bits</code>. كم خلية يمكن عنونتها؟</p>
-      <pre>N = 2^4 = 16 خلية (من العنوان 0000 إلى 1111 بالثنائي)
-التحقق بالعشري: 0 -> 15  ==>  المجموع = 16 خلية</pre>
-
-      <h3>د. الوصول وزمن الوصول (Accès et temps d'accès)</h3>
-      <ul class="list">
-        <li><strong>الوصول العشوائي (Accès aléatoire):</strong> يمكن الوصول مباشرة إلى أي خلية في نفس الوقت الزمني (مثل <code class="ltr">RAM</code>).</li>
-        <li><strong>الوصول التسلسلي (Accès séquentiel):</strong> للوصول إلى معلومة، يجب المرور بجميع المعلومات التي تسبقها (مثل الأشرطة المغناطيسية القديمة).</li>
-        <li><strong>زمن الوصول (Temps d'accès):</strong> هو المدة الزمنية الفاصلة بين طلب القراءة أو الكتابة من المعالج ولحظة توفر المعلومة. يُقاس بالنانو ثانية (<code class="ltr">ns</code>) للذواكر السريعة أو الميلي ثانية (<code class="ltr">ms</code>) للأقراص الصلبة.</li>
+  <div class="exo-card">
+    <div class="exo-title">التمرين 5: الاختيار المناسب</div>
+    <p>تريد تجميع حاسوب لمونتاج فيديو 4K. أي قرص تختار؟ ولماذا؟</p>
+    <div class="sol">
+      <div class="sol-title">الحل:</div>
+      <p><strong>الاختيار: SSD NVMe بسعة <code class="ltr">1 To</code> على الأقل.</strong></p>
+      <ul>
+        <li><strong>السبب 1:</strong> المونتاج يحتاج سرعات قراءة/كتابة عالية جدًا (عدة Go/s).</li>
+        <li><strong>السبب 2:</strong> ملفات 4K كبيرة جدًا، لذا نحتاج سعة كبيرة.</li>
+        <li><strong>السبب 3:</strong> SSD صامت ولا يتأثر بالاهتزاز (مفيد أثناء النقل).</li>
+        <li>يمكن إضافة HDD <code class="ltr">4 To</code> للأرشيف.</li>
       </ul>
+    </div>
+  </div>
 
-      <h3>هـ. السعة (Capacité)</h3>
-      <p>هي الكمية الإجمالية للمعلومات التي يمكن للذاكرة تخزينها، وتُحسب بالبايت (<code class="ltr">Octet</code>) أو البت (<code class="ltr">bit</code>) بالعلاقة:</p>
-      <pre>Capacité = N × M = (2^n) × M
-حيث:
-  n = عدد خطوط (بتات) العناوين
-  N = عدد الخلايا (كلمات الذاكرة)
-  M = حجم كل خلية (بالبت أو البايت)</pre>
-      <div class="ok">
-        <strong>مثال محلول مع التحقق:</strong> ذاكرة لها <code class="ltr">n = 10</code> خطوط عناوين، وحجم كل خلية <code class="ltr">M = 8 bits (1 Octet)</code>.
-        <br>الحساب: <code class="ltr">N = 2^10 = 1024</code> خلية. إذن السعة = <code class="ltr">1024 × 1 Octet = 1024 Octets = 1 Ko</code>.
-        <br>التحقق بالبت: <code class="ltr">1024 × 8 bits = 8192 bits</code>، وبقسمتها على 8 نحصل على <code class="ltr">1024 o = 1 Ko</code>. ✓
-      </div>
-    </section>
+  <div class="exo-card bonus">
+    <div class="exo-title">🎁 تمرين إضافي: صحيح أم خطأ؟</div>
+    <p>أجب بصحيح أو خطأ مع التصحيح عند اللزوم:</p>
+    <ol>
+      <li>RAM تحفظ البيانات بعد إطفاء الحاسوب.</li>
+      <li>SSD أسرع من HDD.</li>
+      <li>ROM ذاكرة للقراءة فقط تُستعمل عند الإقلاع.</li>
+      <li><code class="ltr">1 Go = 1000 Mo</code> بالضبط دائمًا.</li>
+      <li>Cloud يحتاج اتصالاً بالإنترنت للوصول إلى الملفات.</li>
+    </ol>
+    <div class="sol">
+      <div class="sol-title">الحل:</div>
+      <ol>
+        <li><strong>خطأ.</strong> RAM متطايرة، تُفرَّغ عند الإطفاء.</li>
+        <li><strong>صحيح.</strong> SSD أسرع بعشرات المرات من HDD.</li>
+        <li><strong>صحيح.</strong> ROM دائمة وتحتوي BIOS/UEFI.</li>
+        <li><strong>خطأ.</strong> في النظام الثنائي <code class="ltr">1 Go = 1024 Mo</code>،
+        والشركات تستعمل تقريبًا <code class="ltr">1000 Mo</code> للنظام العشري.</li>
+        <li><strong>صحيح.</strong> Cloud يحتاج إنترنت للوصول إلى الملفات.</li>
+      </ol>
+    </div>
+  </div>
+</section>
 
-    <!-- Section 4: Types de ROM -->
-    <section id="sec4" class="s4">
-      <h2><span class="badge">4</span> أنواع ذواكر القراءة فقط (ROM)</h2>
-      <p>تُستخدم ذواكر <strong>ROM (Read-Only Memory)</strong> لتخزين البرامج الثابتة مثل <code class="ltr">BIOS / UEFI</code> الضرورية لإقلاع الحاسوب. وقد تطورت هذه الذواكر عبر عدة أجيال:</p>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>النوع</th>
-              <th>الاسم الكامل</th>
-              <th>طريقة البرمجة</th>
-              <th>إمكانية المسح وإعادة البرمجة</th>
-              <th>مثال للاستعمال</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code class="ltr">ROM</code></td>
-              <td>Read-Only Memory</td>
-              <td>في المصنع (أثناء التصنيع)</td>
-              <td>لا يمكن مسحها أو تعديلها نهائياً</td>
-              <td>أجهزة قديمة، برامج ثابتة بسيطة</td>
-            </tr>
-            <tr>
-              <td><code class="ltr">PROM</code></td>
-              <td>Programmable ROM</td>
-              <td>مرة واحدة بواسطة مبرمج خاص</td>
-              <td>لا يمكن مسحها (تُحرق فيوزات داخلية)</td>
-              <td>شرائح مخصصة لإنتاج محدود</td>
-            </tr>
-            <tr>
-              <td><code class="ltr">EPROM</code></td>
-              <td>Erasable PROM</td>
-              <td>كهربائياً عبر مبرمج خاص</td>
-              <td>نعم، كلياً عبر الأشعة فوق البنفسجية (<code class="ltr">UV</code>)</td>
-              <td>بطاقات إلكترونية قديمة (لها نافذة زجاجية)</td>
-            </tr>
-            <tr>
-              <td><code class="ltr">EEPROM</code></td>
-              <td>Electrically EPROM</td>
-              <td>كهربائياً داخل الدارة</td>
-              <td>نعم، كهربائياً (بايت ببايت) دون نزعها</td>
-              <td>تخزين إعدادات <code class="ltr">BIOS</code> البسيطة</td>
-            </tr>
-            <tr>
-              <td><code class="ltr">EAROM</code></td>
-              <td>Electrically Alterable ROM</td>
-              <td>كهربائياً</td>
-              <td>نعم، كهربائياً مع إمكانية تغيير جزء صغير فقط</td>
-              <td>بعض أنظمة التحكم والعتاد الصناعي</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="box">
-        <strong>قاعدة سهلة للتذكر:</strong> كل حرف إضافي في بداية <code class="ltr">ROM</code> يضيف ميزة جديدة:
-        <code class="ltr">P</code> = قابلة للبرمجة (Programmable)،
-        <code class="ltr">E</code> الأولى = قابلة للمسح (Erasable)،
-        <code class="ltr">E</code> الثانية = كهربائياً (Electrically).
-      </div>
-    </section>
-
-    <!-- Section 5: Mémoire Cache -->
-    <section id="sec5" class="s5">
-      <h2><span class="badge">5</span> دور الذاكرة المخبئية (Mémoire Cache)</h2>
-      <p>يعمل المعالج (<code class="ltr">CPU</code>) بسرعة هائلة تفوق بكثير سرعة الذاكرة الحية (<code class="ltr">RAM</code>). إذا انتظر المعالج البيانات مباشرة من <code class="ltr">RAM</code> في كل مرة، سيتباطأ أداء الحاسوب بشكل كبير.</p>
-      <p><strong>الحل:</strong> وضع ذاكرة صغيرة جداً ولكنها <strong>فائقة السرعة</strong> بين المعالج و<code class="ltr">RAM</code> تسمى <strong>الذاكرة المخبئية (Cache Memory)</strong>. تقوم هذه الذاكرة بتخزين البيانات والتعليمات الأكثر تكراراً واستعمالاً من طرف المعالج لتسريع الوصول إليها.</p>
-
-      <div class="diagram">
-        <svg viewBox="0 0 600 175" width="540" height="158" xmlns="http://www.w3.org/2000/svg">
-          <!-- Pyramid / Hierarchy -->
-          <polygon points="300,10 215,50 385,50" fill="#b91c1c" />
-          <text x="300" y="38" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">السجلات (Registres)</text>
-
-          <polygon points="210,55 390,55 430,90 170,90" fill="#d97706" />
-          <text x="300" y="77" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">الذاكرة المخبئية (Cache L1 / L2 / L3)</text>
-
-          <polygon points="165,95 435,95 480,130 120,130" fill="#0369a1" />
-          <text x="300" y="117" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">الذاكرة الحية (RAM)</text>
-
-          <polygon points="115,135 485,135 530,168 70,168" fill="#047857" />
-          <text x="300" y="156" fill="#ffffff" font-size="13" font-weight="bold" text-anchor="middle">التخزين الثانوي (SSD / HDD)</text>
-
-          <!-- Arrows labels -->
-          <text x="540" y="35" fill="#b91c1c" font-size="11" font-weight="bold" text-anchor="middle">الأسرع ▲</text>
-          <text x="540" y="52" fill="#64748b" font-size="10" text-anchor="middle">(سعة أصغر)</text>
-          <text x="540" y="145" fill="#047857" font-size="11" font-weight="bold" text-anchor="middle">الأكبر سعة ▼</text>
-          <text x="540" y="160" fill="#64748b" font-size="10" text-anchor="middle">(أبطأ سرعة)</text>
-        </svg>
-        <div class="diagram-caption">شكل 2: هرمية الذواكر (السرعة مقابل السعة)</div>
-      </div>
-
-      <p>تنقسم الذاكرة المخبئية عادة إلى 3 مستويات مدمجة داخل المعالج: <code class="ltr">L1</code> (الأصغر والأسرع)، ثم <code class="ltr">L2</code>، ثم <code class="ltr">L3</code> (الأكبر سعة والأقل سرعة نسبياً).</p>
-    </section>
-
-    <!-- Section 6: Erreurs fréquentes -->
-    <section id="sec6" class="s6">
-      <h2><span class="badge">6</span> الأخطاء الشائعة (Erreurs fréquentes)</h2>
-      <div class="warn">
-        <strong>خطأ 1: الخلط بين <code class="ltr">bit</code> و <code class="ltr">Octet</code> عند حساب السعة</strong><br>
-        إذا كان حجم الكلمة <code class="ltr">8 bits</code>، لا تضرب في 8 إذا كان المطلوب بالبايت (<code class="ltr">Octet</code>)! تذكر أن <code class="ltr">1 Octet = 8 bits</code>.
-      </div>
-      <div class="warn">
-        <strong>خطأ 2: الاعتقاد بأن كل ذواكر <code class="ltr">ROM</code> لا يمكن تعديلها أبداً</strong><br>
-        هذا صحيح فقط لـ <code class="ltr">ROM</code> العادية و<code class="ltr">PROM</code>. أما <code class="ltr">EPROM</code> و<code class="ltr">EEPROM</code> و<code class="ltr">EAROM</code> فيمكن مسحها وإعادة برمجتها بطرق مختلفة.
-      </div>
-      <div class="warn">
-        <strong>خطأ 3: نسيان الفرق بين زمن الوصول والسرعة</strong><br>
-        كلما كان <strong>زمن الوصول أصغر</strong> (مثلاً <code class="ltr">2 ns</code> بدلاً من <code class="ltr">20 ns</code>)، كانت الذاكرة <strong>أسرع</strong> وليست أبطأ!
-      </div>
-    </section>
-
-    <!-- Section 7: Récapitulatif -->
-    <section id="sec7" class="s7">
-      <h2><span class="badge">7</span> جدول ملخص شامل (Récapitulatif)</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>الذاكرة</th>
-              <th>التطاير (Volatilité)</th>
-              <th>القراءة / الكتابة</th>
-              <th>السرعة</th>
-              <th>السعة التقريبية</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code class="ltr">Cache (L1/L2/L3)</code></td>
-              <td>متطايرة (Volatile)</td>
-              <td>قراءة وكتابة</td>
-              <td>فائقة السرعة</td>
-              <td>كيلوبايت إلى ميغابايت</td>
-            </tr>
-            <tr>
-              <td><code class="ltr">RAM</code></td>
-              <td>متطايرة (Volatile)</td>
-              <td>قراءة وكتابة</td>
-              <td>سريعة جداً</td>
-              <td><code class="ltr">4 Go</code> إلى <code class="ltr">64+ Go</code></td>
-            </tr>
-            <tr>
-              <td><code class="ltr">ROM / PROM</code></td>
-              <td>غير متطايرة</td>
-              <td>قراءة فقط (بعد البرمجة)</td>
-              <td>متوسطة</td>
-              <td>بضعة كيلوبايت إلى ميغابايت</td>
-            </tr>
-            <tr>
-              <td><code class="ltr">EPROM / EEPROM</code></td>
-              <td>غير متطايرة</td>
-              <td>قراءة (تعديل خاص)</td>
-              <td>متوسطة</td>
-              <td>بضعة كيلوبايت إلى ميغابايت</td>
-            </tr>
-            <tr>
-              <td><code class="ltr">SSD / HDD</code></td>
-              <td>غير متطايرة</td>
-              <td>قراءة وكتابة</td>
-              <td>أبطأ من RAM</td>
-              <td><code class="ltr">256 Go</code> إلى عدة <code class="ltr">To</code></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Section 8: Exercices -->
-    <section id="sec8" class="s8">
-      <h2><span class="badge">8</span> تمارين تطبيقية محلولة (Exercices corrigés)</h2>
-
-      <div class="exo-card">
-        <h4>التمرين 1: حساب عدد العناوين</h4>
-        <p>ذاكرة لها ناقل عناوين يتكون من <code class="ltr">n = 8 bits</code>. ما هو عدد الخلايا (العناوين) الممكنة في هذه الذاكرة؟</p>
-        <div class="sol">
-          <strong class="sol-title">الحل:</strong>
-          نطبق القانون: <code class="ltr">N = 2^n = 2^8 = 256</code> خلية (من العنوان <code class="ltr">0</code> إلى العنوان <code class="ltr">255</code>).
-        </div>
-      </div>
-
-      <div class="exo-card">
-        <h4>التمرين 2: حساب سعة الذاكرة</h4>
-        <p>احسب سعة ذاكرة بالأوكتيه (<code class="ltr">Ko</code>) علماً أن عدد خطوط العناوين هو <code class="ltr">n = 12</code>، وحجم كل كلمة ذاكرة هو <code class="ltr">M = 8 bits</code>.</p>
-        <div class="sol">
-          <strong class="sol-title">الحل:</strong>
-          1) عدد الخلايا: <code class="ltr">N = 2^12 = 4096</code> خلية.<br>
-          2) بما أن <code class="ltr">8 bits = 1 Octet</code>، فإن السعة = <code class="ltr">4096 × 1 = 4096 Octets</code>.<br>
-          3) التحويل إلى كيلوبايت: <code class="ltr">4096 / 1024 = 4 Ko</code>.
-        </div>
-      </div>
-
-      <div class="exo-card">
-        <h4>التمرين 3: اختيار نوع الذاكرة المناسب</h4>
-        <p>أراد تقني تحديث برنامج <code class="ltr">BIOS</code> على اللوحة الأم دون نزع الشريحة من مكانها وبواسطة تيار كهربائي فقط. ما هو نوع ذاكرة <code class="ltr">ROM</code> المستخدمة في هذه الحالة؟</p>
-        <div class="sol">
-          <strong class="sol-title">الحل:</strong>
-          نوع الذاكرة هو <code class="ltr">EEPROM</code> (أو الذاكرة الوميضية الحديثة المشتقة منها <code class="ltr">Flash</code>)، لأنها تُمسح وتُبرمج كهربائياً داخل الدارة دون الحاجة لنزعها.
-        </div>
-      </div>
-
-      <div class="exo-card">
-        <h4>التمرين 4: مقارنة زمن الوصول</h4>
-        <p>لدينا ذاكرتان: الأولى زمن وصولها <code class="ltr">15 ns</code> والثانية <code class="ltr">5 ns</code>. أيهما أسرع؟ ولماذا توجد ذاكرة مخبئية (<code class="ltr">Cache</code>) في المعالج؟</p>
-        <div class="sol">
-          <strong class="sol-title">الحل:</strong>
-          الذاكرة الثانية (<code class="ltr">5 ns</code>) هي الأسرع لأنها تستغرق وقتاً أقل لتسليم المعلومة للمعالج.<br>
-          وتوجد الذاكرة المخبئية (<code class="ltr">Cache</code>) لتقليل الفجوة في السرعة بين المعالج السريع والذاكرة الحية (<code class="ltr">RAM</code>) الأبطأ منه، بتخزين البيانات الأكثر استخداماً.
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      وثيقة بيداغوجية في الإعلام الآلي — درس: دراسة الذواكر (Étudier les mémoires) • <strong>صفحة جاهزة للطباعة أو الحفظ بصيغة PDF</strong>
-    </footer>
-  </main>
-</div>
+<footer>
+  📘 صفحة تعليمية — جاهزة للطباعة على ورق A4 وحفظها بصيغة PDF.
+</footer>
 
 </body>
 </html>
